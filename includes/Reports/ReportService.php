@@ -676,7 +676,7 @@ final class ReportService {
 				? $this->campaign_name( $include_id, $post )
 				: sprintf(
 					/* translators: %d: campaign id. */
-					__( '已刪除的電子報 #%d', 'now-crm' ),
+					__( '已刪除的電子報 #%d', 'now-mailer' ),
 					$include_id
 				);
 		}

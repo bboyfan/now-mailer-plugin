@@ -27,7 +27,7 @@ final class OrderLinkRepository {
 		$contact_id = absint( $data['contact_id'] ?? 0 );
 
 		if ( $order_id <= 0 || $contact_id <= 0 ) {
-			return new WP_Error( 'nowcrm_invalid_link', __( '訂單與聯絡人關聯資料不完整。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_link', __( '訂單與聯絡人關聯資料不完整。', 'now-mailer' ) );
 		}
 
 		$table = Schema::table( 'order_links' );
@@ -94,7 +94,7 @@ final class OrderLinkRepository {
 		// phpcs:enable
 
 		if ( false === $result ) {
-			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法寫入訂單關聯。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法寫入訂單關聯。', 'now-mailer' ) );
 		}
 
 		return true;

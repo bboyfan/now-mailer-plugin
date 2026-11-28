@@ -108,24 +108,24 @@ final class CsvImport {
 	 */
 	public static function fields(): array {
 		return array(
-			'email'          => __( 'Email（必填）', 'now-crm' ),
-			'full_name'      => __( '全名', 'now-crm' ),
-			'first_name'     => __( '名字', 'now-crm' ),
-			'last_name'      => __( '姓氏', 'now-crm' ),
-			'phone'          => __( '電話', 'now-crm' ),
-			'source'         => __( '來源', 'now-crm' ),
-			'prefix'         => __( '稱謂', 'now-crm' ),
-			'contact_type'   => __( '聯絡人類型', 'now-crm' ),
-			'date_of_birth'  => __( '出生日期', 'now-crm' ),
-			'timezone'       => __( '時區', 'now-crm' ),
-			'address_line_1' => __( '地址第 1 行', 'now-crm' ),
-			'address_line_2' => __( '地址第 2 行', 'now-crm' ),
-			'city'           => __( '城市', 'now-crm' ),
-			'state'          => __( '州／省／地區', 'now-crm' ),
-			'postal_code'    => __( '郵遞區號', 'now-crm' ),
-			'country'        => __( '國家代碼', 'now-crm' ),
-			'lists'          => __( '名單（逗號分隔）', 'now-crm' ),
-			'tags'           => __( '標籤（逗號分隔）', 'now-crm' ),
+			'email'          => __( 'Email（必填）', 'now-mailer' ),
+			'full_name'      => __( '全名', 'now-mailer' ),
+			'first_name'     => __( '名字', 'now-mailer' ),
+			'last_name'      => __( '姓氏', 'now-mailer' ),
+			'phone'          => __( '電話', 'now-mailer' ),
+			'source'         => __( '來源', 'now-mailer' ),
+			'prefix'         => __( '稱謂', 'now-mailer' ),
+			'contact_type'   => __( '聯絡人類型', 'now-mailer' ),
+			'date_of_birth'  => __( '出生日期', 'now-mailer' ),
+			'timezone'       => __( '時區', 'now-mailer' ),
+			'address_line_1' => __( '地址第 1 行', 'now-mailer' ),
+			'address_line_2' => __( '地址第 2 行', 'now-mailer' ),
+			'city'           => __( '城市', 'now-mailer' ),
+			'state'          => __( '州／省／地區', 'now-mailer' ),
+			'postal_code'    => __( '郵遞區號', 'now-mailer' ),
+			'country'        => __( '國家代碼', 'now-mailer' ),
+			'lists'          => __( '名單（逗號分隔）', 'now-mailer' ),
+			'tags'           => __( '標籤（逗號分隔）', 'now-mailer' ),
 		);
 	}
 
@@ -142,23 +142,23 @@ final class CsvImport {
 		$tmp   = (string) ( $file['tmp_name'] ?? '' );
 
 		if ( UPLOAD_ERR_NO_FILE === $error || '' === $tmp ) {
-			return new WP_Error( 'nowcrm_csv_no_file', __( '請選擇 CSV 檔案。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_no_file', __( '請選擇 CSV 檔案。', 'now-mailer' ) );
 		}
 
 		if ( UPLOAD_ERR_OK !== $error ) {
-			return new WP_Error( 'nowcrm_csv_upload', __( '檔案上傳失敗，請再試一次。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_upload', __( '檔案上傳失敗，請再試一次。', 'now-mailer' ) );
 		}
 
 		if ( $require_uploaded && ! is_uploaded_file( $tmp ) ) {
-			return new WP_Error( 'nowcrm_csv_upload', __( '檔案不是有效的上傳檔案。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_upload', __( '檔案不是有效的上傳檔案。', 'now-mailer' ) );
 		}
 
 		if ( ! is_readable( $tmp ) ) {
-			return new WP_Error( 'nowcrm_csv_upload', __( '無法讀取上傳檔案。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_upload', __( '無法讀取上傳檔案。', 'now-mailer' ) );
 		}
 
 		if ( 'csv' !== strtolower( (string) pathinfo( $name, PATHINFO_EXTENSION ) ) ) {
-			return new WP_Error( 'nowcrm_csv_type', __( '檔案必須是 .csv。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_type', __( '檔案必須是 .csv。', 'now-mailer' ) );
 		}
 
 		$size = (int) ( $file['size'] ?? 0 );
@@ -168,11 +168,11 @@ final class CsvImport {
 		}
 
 		if ( $size <= 0 ) {
-			return new WP_Error( 'nowcrm_csv_empty', __( 'CSV 檔案是空的。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_empty', __( 'CSV 檔案是空的。', 'now-mailer' ) );
 		}
 
 		if ( $size > self::MAX_BYTES ) {
-			return new WP_Error( 'nowcrm_csv_too_large', __( 'CSV 檔案超過大小上限（10 MB）。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_too_large', __( 'CSV 檔案超過大小上限（10 MB）。', 'now-mailer' ) );
 		}
 
 		$type = strtolower( trim( (string) ( $file['type'] ?? '' ) ) );
@@ -188,7 +188,7 @@ final class CsvImport {
 			),
 			true
 		) ) {
-			return new WP_Error( 'nowcrm_csv_type', __( '檔案類型不是 CSV。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_type', __( '檔案類型不是 CSV。', 'now-mailer' ) );
 		}
 
 		return true;
@@ -214,23 +214,23 @@ final class CsvImport {
 		$delimiter = self::delimiter( $delimiter );
 
 		if ( ! is_readable( $source_path ) ) {
-			return new WP_Error( 'nowcrm_csv_no_file', __( '無法讀取 CSV 檔案。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_no_file', __( '無法讀取 CSV 檔案。', 'now-mailer' ) );
 		}
 
 		$size = (int) filesize( $source_path );
 
 		if ( $size <= 0 ) {
-			return new WP_Error( 'nowcrm_csv_empty', __( 'CSV 檔案是空的。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_empty', __( 'CSV 檔案是空的。', 'now-mailer' ) );
 		}
 
 		if ( $size > self::MAX_BYTES ) {
-			return new WP_Error( 'nowcrm_csv_too_large', __( 'CSV 檔案超過大小上限（10 MB）。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_too_large', __( 'CSV 檔案超過大小上限（10 MB）。', 'now-mailer' ) );
 		}
 
 		$contents = file_get_contents( $source_path );
 
 		if ( ! is_string( $contents ) || '' === $contents ) {
-			return new WP_Error( 'nowcrm_csv_empty', __( 'CSV 檔案是空的。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_empty', __( 'CSV 檔案是空的。', 'now-mailer' ) );
 		}
 
 		$contents = self::normalize_encoding( $contents );
@@ -260,7 +260,7 @@ final class CsvImport {
 		if ( ! is_array( $state ) ) {
 			CsvStorage::delete( $token );
 
-			return new WP_Error( 'nowcrm_csv_storage', __( '無法讀取暫存狀態。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_storage', __( '無法讀取暫存狀態。', 'now-mailer' ) );
 		}
 
 		// phpcs:disable WordPress.WP.AlternativeFunctions -- the uploaded CSV is read row by row from a stream; WP_Filesystem cannot stream a handle.
@@ -269,7 +269,7 @@ final class CsvImport {
 		if ( false === $handle ) {
 			CsvStorage::delete( $token );
 
-			return new WP_Error( 'nowcrm_csv_storage', __( '無法開啟暫存檔案。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_storage', __( '無法開啟暫存檔案。', 'now-mailer' ) );
 		}
 
 		$raw_headers = fgetcsv( $handle, 0, $delimiter, '"', '\\' );
@@ -278,7 +278,7 @@ final class CsvImport {
 			fclose( $handle );
 			CsvStorage::delete( $token );
 
-			return new WP_Error( 'nowcrm_csv_empty', __( 'CSV 檔案缺少標題列。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_empty', __( 'CSV 檔案缺少標題列。', 'now-mailer' ) );
 		}
 
 		$headers = array();
@@ -291,7 +291,7 @@ final class CsvImport {
 			fclose( $handle );
 			CsvStorage::delete( $token );
 
-			return new WP_Error( 'nowcrm_csv_too_many_columns', __( 'CSV 欄位數量過多。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_too_many_columns', __( 'CSV 欄位數量過多。', 'now-mailer' ) );
 		}
 
 		foreach ( $headers as $header ) {
@@ -299,7 +299,7 @@ final class CsvImport {
 				fclose( $handle );
 				CsvStorage::delete( $token );
 
-				return new WP_Error( 'nowcrm_csv_empty_header', __( 'CSV 有空白標題，請補上欄位名稱。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_csv_empty_header', __( 'CSV 有空白標題，請補上欄位名稱。', 'now-mailer' ) );
 			}
 		}
 
@@ -307,7 +307,7 @@ final class CsvImport {
 			fclose( $handle );
 			CsvStorage::delete( $token );
 
-			return new WP_Error( 'nowcrm_csv_duplicate_headers', __( 'CSV 標題重複，請刪除重複欄位後再試。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_duplicate_headers', __( 'CSV 標題重複，請刪除重複欄位後再試。', 'now-mailer' ) );
 		}
 
 		$data_offset = (int) ftell( $handle );
@@ -329,13 +329,13 @@ final class CsvImport {
 		if ( $too_many ) {
 			CsvStorage::delete( $token );
 
-			return new WP_Error( 'nowcrm_csv_too_many_rows', __( 'CSV 資料列超過上限（100,000 列）。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_too_many_rows', __( 'CSV 資料列超過上限（100,000 列）。', 'now-mailer' ) );
 		}
 
 		if ( $total_rows < 1 ) {
 			CsvStorage::delete( $token );
 
-			return new WP_Error( 'nowcrm_csv_no_rows', __( 'CSV 只有標題列，沒有資料。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_no_rows', __( 'CSV 只有標題列，沒有資料。', 'now-mailer' ) );
 		}
 
 		$state['headers']                    = $headers;
@@ -346,7 +346,7 @@ final class CsvImport {
 		if ( ! CsvStorage::write( $token, $state ) ) {
 			CsvStorage::delete( $token );
 
-			return new WP_Error( 'nowcrm_csv_storage', __( '無法寫入暫存狀態。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_storage', __( '無法寫入暫存狀態。', 'now-mailer' ) );
 		}
 
 		$state['token'] = $token;
@@ -478,23 +478,23 @@ final class CsvImport {
 			}
 
 			if ( $index < 0 || $index >= count( $headers ) ) {
-				return new WP_Error( 'nowcrm_csv_invalid_mapping', __( '欄位對應不正確。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_csv_invalid_mapping', __( '欄位對應不正確。', 'now-mailer' ) );
 			}
 
 			if ( str_starts_with( $target, self::CUSTOM_PREFIX ) ) {
 				$field = CustomFieldDefinitions::get( substr( $target, strlen( self::CUSTOM_PREFIX ) ) );
 
 				if ( null === $field ) {
-					return new WP_Error( 'nowcrm_csv_unknown_field', __( '對應到不存在的自訂欄位。', 'now-crm' ) );
+					return new WP_Error( 'nowcrm_csv_unknown_field', __( '對應到不存在的自訂欄位。', 'now-mailer' ) );
 				}
 
 				$target = self::CUSTOM_PREFIX . $field['slug'];
 			} elseif ( ! isset( $standard[ $target ] ) ) {
-				return new WP_Error( 'nowcrm_csv_unknown_field', __( '對應到不支援的欄位。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_csv_unknown_field', __( '對應到不支援的欄位。', 'now-mailer' ) );
 			}
 
 			if ( isset( $used[ $target ] ) ) {
-				return new WP_Error( 'nowcrm_csv_duplicate_mapping', __( '同一個欄位不能被對應兩次。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_csv_duplicate_mapping', __( '同一個欄位不能被對應兩次。', 'now-mailer' ) );
 			}
 
 			$used[ $target ]    = true;
@@ -505,7 +505,7 @@ final class CsvImport {
 		ksort( $clean );
 
 		if ( ! $has_mail ) {
-			return new WP_Error( 'nowcrm_csv_missing_email', __( '必須將一個欄位對應到 Email。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_missing_email', __( '必須將一個欄位對應到 Email。', 'now-mailer' ) );
 		}
 
 		return $clean;
@@ -521,7 +521,7 @@ final class CsvImport {
 		$status = sanitize_key( (string) ( $input['status'] ?? Status::SUBSCRIBED ) );
 
 		if ( ! Status::is_valid( $status ) ) {
-			return new WP_Error( 'nowcrm_csv_invalid_status', __( '新聯絡人的狀態不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_invalid_status', __( '新聯絡人的狀態不正確。', 'now-mailer' ) );
 		}
 
 		$existing_only = '1' === (string) ( $input['existing_only'] ?? '0' );
@@ -560,11 +560,11 @@ final class CsvImport {
 		$state = CsvStorage::read( $token, $user_id );
 
 		if ( ! is_array( $state ) ) {
-			return new WP_Error( 'nowcrm_csv_expired', __( '匯入工作階段已失效，請重新上傳。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_expired', __( '匯入工作階段已失效，請重新上傳。', 'now-mailer' ) );
 		}
 
 		if ( (int) ( $state['progress']['rows'] ?? 0 ) > 0 ) {
-			return new WP_Error( 'nowcrm_csv_started', __( '匯入已經開始，不能重設對應。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_started', __( '匯入已經開始，不能重設對應。', 'now-mailer' ) );
 		}
 
 		$clean = $this->validate_mapping( $mapping, (array) $state['headers'] );
@@ -583,7 +583,7 @@ final class CsvImport {
 		$state['options'] = $clean_options;
 
 		if ( ! CsvStorage::write( $token, $state ) ) {
-			return new WP_Error( 'nowcrm_csv_storage', __( '無法儲存匯入設定。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_storage', __( '無法儲存匯入設定。', 'now-mailer' ) );
 		}
 
 		$state['token'] = $token;
@@ -600,11 +600,11 @@ final class CsvImport {
 		$state = CsvStorage::read( $token, $user_id );
 
 		if ( ! is_array( $state ) ) {
-			return new WP_Error( 'nowcrm_csv_expired', __( '匯入工作階段已失效，請重新上傳。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_expired', __( '匯入工作階段已失效，請重新上傳。', 'now-mailer' ) );
 		}
 
 		if ( ! is_array( $state['mapping'] ) || ! is_array( $state['options'] ) ) {
-			return new WP_Error( 'nowcrm_csv_not_started', __( '尚未完成欄位對應。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_not_started', __( '尚未完成欄位對應。', 'now-mailer' ) );
 		}
 
 		$path = CsvStorage::path( $token );
@@ -612,7 +612,7 @@ final class CsvImport {
 		$handle = fopen( $path, 'rb' );
 
 		if ( false === $handle ) {
-			return new WP_Error( 'nowcrm_csv_expired', __( '找不到暫存檔案，請重新上傳。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_expired', __( '找不到暫存檔案，請重新上傳。', 'now-mailer' ) );
 		}
 
 		$progress = array_merge( $this->empty_progress(), (array) $state['progress'] );
@@ -652,7 +652,7 @@ final class CsvImport {
 			$state['progress'] = $progress;
 
 			if ( ! CsvStorage::write( $token, $state ) ) {
-				return new WP_Error( 'nowcrm_csv_storage', __( '無法儲存匯入進度。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_csv_storage', __( '無法儲存匯入進度。', 'now-mailer' ) );
 			}
 
 			return array(
@@ -1279,14 +1279,14 @@ final class CsvImport {
 		}
 
 		if ( count( $clean ) > self::MAX_TERMS ) {
-			return new WP_Error( 'nowcrm_csv_too_many_terms', __( '一次最多選擇 100 個名單或標籤。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_too_many_terms', __( '一次最多選擇 100 個名單或標籤。', 'now-mailer' ) );
 		}
 
 		foreach ( $clean as $id ) {
 			$term = $this->terms->get( $id );
 
 			if ( ! $term || (string) $term['type'] !== $type ) {
-				return new WP_Error( 'nowcrm_csv_invalid_terms', __( '名單或標籤資料不正確。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_csv_invalid_terms', __( '名單或標籤資料不正確。', 'now-mailer' ) );
 			}
 		}
 

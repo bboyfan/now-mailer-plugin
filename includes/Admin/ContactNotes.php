@@ -178,7 +178,7 @@ final class ContactNotes {
 	public static function render( int $contact_id ): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
 			wp_die(
-				esc_html__( '您沒有權限管理聯絡人筆記。', 'now-crm' ),
+				esc_html__( '您沒有權限管理聯絡人筆記。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -217,20 +217,20 @@ final class ContactNotes {
 		$form_url    = admin_url( 'admin-post.php' );
 		$view_url    = self::page_url( $contact_id, $search, $kind, $paged );
 		$create_url  = add_query_arg( 'note', 'new', $view_url );
-		$confirm_del = esc_js( __( '確定要刪除選取的筆記嗎？此操作無法復原。', 'now-crm' ) );
+		$confirm_del = esc_js( __( '確定要刪除選取的筆記嗎？此操作無法復原。', 'now-mailer' ) );
 		?>
 		<div class="nowcrm-panel" id="nowcrm-contact-notes">
 			<div class="nowcrm-notes__header">
 				<div class="nowcrm-notes__heading">
-					<h2><?php esc_html_e( '聯絡人筆記', 'now-crm' ); ?></h2>
+					<h2><?php esc_html_e( '聯絡人筆記', 'now-mailer' ); ?></h2>
 					<p class="description">
-						<?php esc_html_e( '筆記只記錄聯絡人互動，不會寄送 Email，也不會建立任務。', 'now-crm' ); ?>
+						<?php esc_html_e( '筆記只記錄聯絡人互動，不會寄送 Email，也不會建立任務。', 'now-mailer' ); ?>
 					</p>
 				</div>
 
 				<a class="button button-primary nowcrm-notes__add" href="<?php echo esc_url( $create_url ); ?>"
 					data-nowcrm-note-create aria-haspopup="dialog">
-					<?php esc_html_e( '新增筆記', 'now-crm' ); ?>
+					<?php esc_html_e( '新增筆記', 'now-mailer' ); ?>
 				</a>
 			</div>
 
@@ -242,15 +242,15 @@ final class ContactNotes {
 				<input type="hidden" name="tab" value="notes" />
 
 				<label>
-					<span class="screen-reader-text"><?php esc_html_e( '搜尋筆記標題', 'now-crm' ); ?></span>
+					<span class="screen-reader-text"><?php esc_html_e( '搜尋筆記標題', 'now-mailer' ); ?></span>
 					<input type="search" name="note_search" value="<?php echo esc_attr( $search ); ?>"
-						placeholder="<?php esc_attr_e( '搜尋筆記標題', 'now-crm' ); ?>" />
+						placeholder="<?php esc_attr_e( '搜尋筆記標題', 'now-mailer' ); ?>" />
 				</label>
 
 				<label>
-					<span class="screen-reader-text"><?php esc_html_e( '筆記類型篩選', 'now-crm' ); ?></span>
+					<span class="screen-reader-text"><?php esc_html_e( '筆記類型篩選', 'now-mailer' ); ?></span>
 					<select name="note_kind">
-						<option value=""><?php esc_html_e( '全部類型', 'now-crm' ); ?></option>
+						<option value=""><?php esc_html_e( '全部類型', 'now-mailer' ); ?></option>
 						<?php foreach ( NoteRepository::kinds() as $key => $label ) : ?>
 							<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $kind, $key ); ?>>
 								<?php echo esc_html( $label ); ?>
@@ -259,27 +259,27 @@ final class ContactNotes {
 					</select>
 				</label>
 
-				<button type="submit" class="button"><?php esc_html_e( '篩選', 'now-crm' ); ?></button>
+				<button type="submit" class="button"><?php esc_html_e( '篩選', 'now-mailer' ); ?></button>
 			</form>
 
 			<?php if ( array() === $items ) : ?>
 				<p class="nowcrm-notes__empty">
-					<?php esc_html_e( '尚無筆記。使用上方「新增筆記」建立第一則。', 'now-crm' ); ?>
+					<?php esc_html_e( '尚無筆記。使用上方「新增筆記」建立第一則。', 'now-mailer' ); ?>
 				</p>
 			<?php else : ?>
 				<table class="wp-list-table widefat striped nowcrm-table">
 					<thead>
 						<tr>
 							<td class="check-column">
-								<span class="screen-reader-text"><?php esc_html_e( '選取', 'now-crm' ); ?></span>
+								<span class="screen-reader-text"><?php esc_html_e( '選取', 'now-mailer' ); ?></span>
 							</td>
-							<th><?php esc_html_e( '類型', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '標題', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '內容', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '作者', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '建立時間', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '更新時間', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '操作', 'now-crm' ); ?></th>
+							<th><?php esc_html_e( '類型', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '標題', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '內容', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '作者', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '建立時間', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '更新時間', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '操作', 'now-mailer' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -289,7 +289,7 @@ final class ContactNotes {
 										<input type="checkbox" name="note_ids[]"
 											form="nowcrm-notes-bulk"
 											value="<?php echo esc_attr( (string) (int) $note['id'] ); ?>"
-											aria-label="<?php echo esc_attr( sprintf( /* translators: %s: note title. */ __( '選取筆記：%s', 'now-crm' ), (string) $note['title'] ) ); ?>" />
+											aria-label="<?php echo esc_attr( sprintf( /* translators: %s: note title. */ __( '選取筆記：%s', 'now-mailer' ), (string) $note['title'] ) ); ?>" />
 									</th>
 									<td><?php echo esc_html( NoteRepository::label( (string) $note['kind'] ) ); ?></td>
 									<td><?php echo esc_html( (string) $note['title'] ); ?></td>
@@ -305,15 +305,15 @@ final class ContactNotes {
 											data-note-title="<?php echo esc_attr( (string) $note['title'] ); ?>"
 											data-note-created="<?php echo esc_attr( (string) get_date_from_gmt( (string) $note['created_at'], 'Y-m-d\TH:i' ) ); ?>"
 											data-note-body="<?php echo esc_attr( (string) $note['body'] ); ?>">
-											<?php esc_html_e( '編輯', 'now-crm' ); ?>
+											<?php esc_html_e( '編輯', 'now-mailer' ); ?>
 										</a>
 										<form method="post" action="<?php echo esc_url( $form_url ); ?>" class="nowcrm-note-delete">
 											<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION_DELETE ); ?>" />
 											<input type="hidden" name="contact_id" value="<?php echo esc_attr( (string) $contact_id ); ?>" />
 											<input type="hidden" name="note_id" value="<?php echo esc_attr( (string) (int) $note['id'] ); ?>" />
 											<?php wp_nonce_field( self::ACTION_DELETE ); ?>
-											<button type="submit" class="button-link-delete" onclick="return confirm('<?php echo esc_js( __( '確定要刪除此筆記嗎？此操作無法復原。', 'now-crm' ) ); ?>');">
-												<?php esc_html_e( '刪除', 'now-crm' ); ?>
+											<button type="submit" class="button-link-delete" onclick="return confirm('<?php echo esc_js( __( '確定要刪除此筆記嗎？此操作無法復原。', 'now-mailer' ) ); ?>');">
+												<?php esc_html_e( '刪除', 'now-mailer' ); ?>
 											</button>
 										</form>
 									</td>
@@ -329,13 +329,13 @@ final class ContactNotes {
 
 				<p class="submit">
 					<button type="submit" class="button button-link-delete" onclick="return confirm('<?php echo $confirm_del; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above. ?>');">
-						<?php esc_html_e( '刪除選取的筆記', 'now-crm' ); ?>
+						<?php esc_html_e( '刪除選取的筆記', 'now-mailer' ); ?>
 					</button>
 					<span class="description">
 						<?php
 						printf(
 							/* translators: %d: maximum number of notes per bulk delete. */
-							esc_html__( '一次最多刪除 %d 筆。', 'now-crm' ),
+							esc_html__( '一次最多刪除 %d 筆。', 'now-mailer' ),
 							(int) NoteRepository::BULK_LIMIT
 						);
 						?>
@@ -350,7 +350,7 @@ final class ContactNotes {
 							<?php
 							printf(
 								/* translators: %s: number of notes. */
-								esc_html__( '共 %s 筆', 'now-crm' ),
+								esc_html__( '共 %s 筆', 'now-mailer' ),
 								esc_html( number_format_i18n( $total ) )
 							);
 							?>
@@ -358,7 +358,7 @@ final class ContactNotes {
 
 						<?php if ( $paged > 1 ) : ?>
 							<a class="prev-page button" href="<?php echo esc_url( self::page_url( $contact_id, $search, $kind, $paged - 1 ) ); ?>">
-								<?php esc_html_e( '上一頁', 'now-crm' ); ?>
+								<?php esc_html_e( '上一頁', 'now-mailer' ); ?>
 							</a>
 						<?php endif; ?>
 
@@ -366,7 +366,7 @@ final class ContactNotes {
 							<?php
 							printf(
 								/* translators: 1: current page, 2: total pages. */
-								esc_html__( '第 %1$s / %2$s 頁', 'now-crm' ),
+								esc_html__( '第 %1$s / %2$s 頁', 'now-mailer' ),
 								esc_html( number_format_i18n( $paged ) ),
 								esc_html( number_format_i18n( $total_pages ) )
 							);
@@ -375,7 +375,7 @@ final class ContactNotes {
 
 						<?php if ( $paged < $total_pages ) : ?>
 							<a class="next-page button" href="<?php echo esc_url( self::page_url( $contact_id, $search, $kind, $paged + 1 ) ); ?>">
-								<?php esc_html_e( '下一頁', 'now-crm' ); ?>
+								<?php esc_html_e( '下一頁', 'now-mailer' ); ?>
 							</a>
 						<?php endif; ?>
 					</div>
@@ -385,16 +385,16 @@ final class ContactNotes {
 
 			<dialog class="nowcrm-drawer nowcrm-notes__drawer" id="nowcrm-note-drawer"
 				aria-labelledby="nowcrm-note-drawer-title"
-				data-error-text="<?php esc_attr_e( '筆記儲存失敗，請再試一次。', 'now-crm' ); ?>"
-				data-confirm-discard="<?php esc_attr_e( '尚未儲存的內容會遺失，確定要關閉嗎？', 'now-crm' ); ?>"
+				data-error-text="<?php esc_attr_e( '筆記儲存失敗，請再試一次。', 'now-mailer' ); ?>"
+				data-confirm-discard="<?php esc_attr_e( '尚未儲存的內容會遺失，確定要關閉嗎？', 'now-mailer' ); ?>"
 				<?php echo $composer_open ? 'open' : ''; ?>>
 				<form method="post" action="<?php echo esc_url( $form_url ); ?>" class="nowcrm-drawer__form"
 					id="nowcrm-note-form"
 					data-mode="<?php echo $editing ? 'edit' : 'create'; ?>"
 					data-default-kind="<?php echo esc_attr( NoteRepository::KIND_NOTE ); ?>"
-					data-label-create="<?php esc_attr_e( '新增筆記', 'now-crm' ); ?>"
-					data-label-edit="<?php esc_attr_e( '編輯筆記', 'now-crm' ); ?>"
-					data-label-save="<?php esc_attr_e( '儲存筆記', 'now-crm' ); ?>">
+					data-label-create="<?php esc_attr_e( '新增筆記', 'now-mailer' ); ?>"
+					data-label-edit="<?php esc_attr_e( '編輯筆記', 'now-mailer' ); ?>"
+					data-label-save="<?php esc_attr_e( '儲存筆記', 'now-mailer' ); ?>">
 					<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION_SAVE ); ?>" />
 					<input type="hidden" name="contact_id" value="<?php echo esc_attr( (string) $contact_id ); ?>" />
 					<input type="hidden" name="note_id" value="<?php echo esc_attr( (string) ( $editing ? (int) $editing['id'] : 0 ) ); ?>" />
@@ -402,10 +402,10 @@ final class ContactNotes {
 
 					<div class="nowcrm-drawer__header">
 						<h2 id="nowcrm-note-drawer-title" data-nowcrm-note-heading>
-							<?php echo $editing ? esc_html__( '編輯筆記', 'now-crm' ) : esc_html__( '新增筆記', 'now-crm' ); ?>
+							<?php echo $editing ? esc_html__( '編輯筆記', 'now-mailer' ) : esc_html__( '新增筆記', 'now-mailer' ); ?>
 						</h2>
 						<button type="button" class="nowcrm-drawer__close" data-nowcrm-close-note
-							aria-label="<?php esc_attr_e( '關閉', 'now-crm' ); ?>">
+							aria-label="<?php esc_attr_e( '關閉', 'now-mailer' ); ?>">
 							<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
 						</button>
 					</div>
@@ -415,7 +415,7 @@ final class ContactNotes {
 							role="alert" tabindex="-1" hidden></p>
 
 						<div class="nowcrm-notes__field">
-							<label for="nowcrm-note-title"><?php esc_html_e( '標題', 'now-crm' ); ?></label>
+							<label for="nowcrm-note-title"><?php esc_html_e( '標題', 'now-mailer' ); ?></label>
 							<input type="text" id="nowcrm-note-title" name="title" maxlength="255" required="required"
 								value="<?php echo esc_attr( $editing ? (string) $editing['title'] : '' ); ?>"
 								data-nowcrm-note-title />
@@ -423,7 +423,7 @@ final class ContactNotes {
 
 						<div class="nowcrm-notes__row">
 							<div class="nowcrm-notes__field">
-								<label for="nowcrm-note-kind"><?php esc_html_e( '類型', 'now-crm' ); ?></label>
+								<label for="nowcrm-note-kind"><?php esc_html_e( '類型', 'now-mailer' ); ?></label>
 								<select id="nowcrm-note-kind" name="kind">
 									<?php foreach ( NoteRepository::kinds() as $key => $label ) : ?>
 										<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $editing_kind, $key ); ?>>
@@ -434,30 +434,30 @@ final class ContactNotes {
 							</div>
 
 							<div class="nowcrm-notes__field">
-								<label for="nowcrm-note-created"><?php esc_html_e( '日期與時間（選填）', 'now-crm' ); ?></label>
+								<label for="nowcrm-note-created"><?php esc_html_e( '日期與時間（選填）', 'now-mailer' ); ?></label>
 								<input type="datetime-local" id="nowcrm-note-created" name="created_at"
 									value="<?php echo esc_attr( $created_local ); ?>" />
 								<p class="description">
-									<?php esc_html_e( '留空時，新增使用目前時間，編輯保留原日期。', 'now-crm' ); ?>
+									<?php esc_html_e( '留空時，新增使用目前時間，編輯保留原日期。', 'now-mailer' ); ?>
 								</p>
 							</div>
 						</div>
 
 						<div class="nowcrm-notes__field nowcrm-notes__field--body">
-							<label for="nowcrm-note-body"><?php esc_html_e( '內容', 'now-crm' ); ?></label>
+							<label for="nowcrm-note-body"><?php esc_html_e( '內容', 'now-mailer' ); ?></label>
 							<textarea id="nowcrm-note-body" name="body" rows="8" required="required"><?php echo esc_textarea( $editing ? (string) $editing['body'] : '' ); ?></textarea>
 							<p class="description">
-								<?php esc_html_e( '內容可使用基本 HTML。送出後會依 WordPress 允許的張貼標籤過濾。', 'now-crm' ); ?>
+								<?php esc_html_e( '內容可使用基本 HTML。送出後會依 WordPress 允許的張貼標籤過濾。', 'now-mailer' ); ?>
 							</p>
 						</div>
 					</div>
 
 					<div class="nowcrm-drawer__footer">
 						<a class="button" href="<?php echo esc_url( $view_url ); ?>" data-nowcrm-close-note>
-							<?php esc_html_e( '取消', 'now-crm' ); ?>
+							<?php esc_html_e( '取消', 'now-mailer' ); ?>
 						</a>
 						<button type="submit" class="button button-primary" data-nowcrm-note-submit>
-							<?php echo $editing ? esc_html__( '儲存筆記', 'now-crm' ) : esc_html__( '新增筆記', 'now-crm' ); ?>
+							<?php echo $editing ? esc_html__( '儲存筆記', 'now-mailer' ) : esc_html__( '新增筆記', 'now-mailer' ); ?>
 						</button>
 					</div>
 				</form>
@@ -487,7 +487,7 @@ final class ContactNotes {
 		if ( 'bulk_deleted' === $code ) {
 			$message = sprintf(
 				/* translators: %d: number of deleted notes. */
-				__( '已刪除 %d 筆筆記。', 'now-crm' ),
+				__( '已刪除 %d 筆筆記。', 'now-mailer' ),
 				absint( Menu::query( self::DELETED_KEY, '0' ) )
 			);
 		}
@@ -506,18 +506,18 @@ final class ContactNotes {
 	 */
 	private static function messages(): array {
 		return array(
-			'saved'         => __( '筆記已儲存。', 'now-crm' ),
-			'deleted'       => __( '筆記已刪除。', 'now-crm' ),
-			'bulk_deleted'  => __( '已刪除筆記。', 'now-crm' ),
-			'invalid_kind'  => __( '筆記類型不正確。', 'now-crm' ),
-			'invalid_title' => __( '請輸入筆記標題。', 'now-crm' ),
-			'invalid_body'  => __( '請輸入筆記內容。', 'now-crm' ),
-			'invalid_created_at' => __( '筆記日期不正確。', 'now-crm' ),
-			'not_found'     => __( '找不到筆記，可能已刪除或屬於其他聯絡人。', 'now-crm' ),
-			'no_selection'  => __( '請先選取要刪除的筆記。', 'now-crm' ),
-			'too_many'      => __( '一次最多刪除 200 筆筆記。', 'now-crm' ),
-			'db_error'      => __( '資料庫寫入失敗，請再試一次。', 'now-crm' ),
-			'error'         => __( '操作失敗，請再試一次。', 'now-crm' ),
+			'saved'         => __( '筆記已儲存。', 'now-mailer' ),
+			'deleted'       => __( '筆記已刪除。', 'now-mailer' ),
+			'bulk_deleted'  => __( '已刪除筆記。', 'now-mailer' ),
+			'invalid_kind'  => __( '筆記類型不正確。', 'now-mailer' ),
+			'invalid_title' => __( '請輸入筆記標題。', 'now-mailer' ),
+			'invalid_body'  => __( '請輸入筆記內容。', 'now-mailer' ),
+			'invalid_created_at' => __( '筆記日期不正確。', 'now-mailer' ),
+			'not_found'     => __( '找不到筆記，可能已刪除或屬於其他聯絡人。', 'now-mailer' ),
+			'no_selection'  => __( '請先選取要刪除的筆記。', 'now-mailer' ),
+			'too_many'      => __( '一次最多刪除 200 筆筆記。', 'now-mailer' ),
+			'db_error'      => __( '資料庫寫入失敗，請再試一次。', 'now-mailer' ),
+			'error'         => __( '操作失敗，請再試一次。', 'now-mailer' ),
 		);
 	}
 
@@ -537,7 +537,7 @@ final class ContactNotes {
 	private static function guard( string $action ): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
 			wp_die(
-				esc_html__( '您沒有權限執行此操作。', 'now-crm' ),
+				esc_html__( '您沒有權限執行此操作。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);

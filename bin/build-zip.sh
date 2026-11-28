@@ -1,26 +1,26 @@
 #!/usr/bin/env bash
 #
-# Build the distributable plugin ZIP: dist/now-crm-<version>.zip with a single
-# top-level folder named now-crm/. Only runtime files are copied. Source, tests,
+# Build the distributable plugin ZIP: dist/now-mailer-<version>.zip with a single
+# top-level folder named now-mailer/. Only runtime files are copied. Source, tests,
 # docs, and build tooling stay in the public repository.
 set -euo pipefail
 
 PLUGIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST_DIR="${PLUGIN_DIR}/dist"
-VERSION="$(sed -n 's/^ \* Version: *//p' "${PLUGIN_DIR}/now-crm.php" | head -1)"
+VERSION="$(sed -n 's/^ \* Version: *//p' "${PLUGIN_DIR}/now-mailer.php" | head -1)"
 
 if [ -z "${VERSION}" ]; then
-	echo "Cannot read the plugin version from now-crm.php" >&2
+	echo "Cannot read the plugin version from now-mailer.php" >&2
 	exit 1
 fi
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "${STAGE}"' EXIT
 
-DEST="${STAGE}/now-crm"
+DEST="${STAGE}/now-mailer"
 
 PLUGIN_FILES=(
-	now-crm.php
+	now-mailer.php
 	readme.txt
 	LICENSE
 )
@@ -33,13 +33,20 @@ ASSET_FILES=(
 	assets/css/cart-admin.css
 	assets/css/contact-detail.css
 	assets/css/contact-terms.css
+	assets/css/content-editor.css
 	assets/css/form-workspace.css
 	assets/css/order-panel.css
 	assets/css/workflow-catalog.css
 	assets/css/workflow-email.css
+	assets/js/automation-editor.js
+	assets/js/automation-list.js
+	assets/js/contact-advanced-filters.js
+	assets/js/contact-csv.js
 	assets/js/contact-detail.js
 	assets/js/contact-list.js
 	assets/js/contact-terms.js
+	assets/js/form-editor.js
+	assets/js/sequence-editor.js
 	assets/js/workflow-catalog.js
 	assets/js/workflow-email.js
 )
@@ -87,10 +94,10 @@ done
 	copy_file "${file}"
 done
 
-ZIP="${DIST_DIR}/now-crm-${VERSION}.zip"
+ZIP="${DIST_DIR}/now-mailer-${VERSION}.zip"
 
 rm -f "${ZIP}"
-(cd "${STAGE}" && zip -qr "${ZIP}" now-crm)
+(cd "${STAGE}" && zip -qr "${ZIP}" now-mailer)
 
 echo "${ZIP}"
 unzip -l "${ZIP}" | tail -1

@@ -1,6 +1,6 @@
 <?php
 /**
- * Read-only NOW CRM contact panel on the WooCommerce order screen.
+ * Read-only NOW Mailer contact panel on the WooCommerce order screen.
  *
  * The placement follows the reference product: a side metabox on both the
  * HPOS and legacy order editors, shown only when the order resolves to a
@@ -99,7 +99,7 @@ final class OrderContactPanel {
 
 		add_meta_box(
 			self::ID,
-			__( 'NOW CRM', 'now-crm' ),
+			__( 'NOW Mailer', 'now-mailer' ),
 			static function () use ( $context ): void {
 				self::render( $context );
 			},
@@ -209,11 +209,11 @@ final class OrderContactPanel {
 
 			<dl class="nowcrm-order-panel__stats">
 				<div>
-					<dt><?php esc_html_e( '計入訂單', 'now-crm' ); ?></dt>
+					<dt><?php esc_html_e( '計入訂單', 'now-mailer' ); ?></dt>
 					<dd><?php echo esc_html( (string) (int) $aggregate['order_count'] ); ?></dd>
 				</div>
 				<div>
-					<dt><?php esc_html_e( '累計消費', 'now-crm' ); ?></dt>
+					<dt><?php esc_html_e( '累計消費', 'now-mailer' ); ?></dt>
 					<dd>
 						<?php
 						echo esc_html(
@@ -226,13 +226,13 @@ final class OrderContactPanel {
 					</dd>
 				</div>
 				<div>
-					<dt><?php esc_html_e( '最近訂單', 'now-crm' ); ?></dt>
+					<dt><?php esc_html_e( '最近訂單', 'now-mailer' ); ?></dt>
 					<dd><?php echo esc_html( Menu::format_datetime( $aggregate['last_order_at'] ) ); ?></dd>
 				</div>
 			</dl>
 
 			<p class="nowcrm-order-panel__meta">
-				<span><?php esc_html_e( '本單行銷同意', 'now-crm' ); ?></span>
+				<span><?php esc_html_e( '本單行銷同意', 'now-mailer' ); ?></span>
 				<strong><?php echo esc_html( self::optin_label( $context['optin'] ) ); ?></strong>
 			</p>
 
@@ -242,7 +242,7 @@ final class OrderContactPanel {
 					echo esc_html(
 						sprintf(
 							/* translators: %s: suppression reason, for example "bounced". */
-							__( '已抑制行銷信：%s', 'now-crm' ),
+							__( '已抑制行銷信：%s', 'now-mailer' ),
 							self::suppression_label( (string) $context['suppression']['reason'] )
 						)
 					);
@@ -254,13 +254,13 @@ final class OrderContactPanel {
 
 			<?php if ( ! $context['linked'] ) : ?>
 				<p class="nowcrm-order-panel__notice">
-					<?php esc_html_e( '此訂單尚未建立 NOW 關聯，以上為 Email 比對結果。', 'now-crm' ); ?>
+					<?php esc_html_e( '此訂單尚未建立 NOW 關聯，以上為 Email 比對結果。', 'now-mailer' ); ?>
 				</p>
 			<?php endif; ?>
 
 			<p class="nowcrm-order-panel__action-row">
 				<a class="button nowcrm-order-panel__action" href="<?php echo esc_url( $profile ); ?>">
-					<?php esc_html_e( '開啟聯絡人', 'now-crm' ); ?>
+					<?php esc_html_e( '開啟聯絡人', 'now-mailer' ); ?>
 				</a>
 			</p>
 		</div>
@@ -279,11 +279,11 @@ final class OrderContactPanel {
 
 		$groups = array(
 			TermRepository::TYPE_LIST => array(
-				'label' => __( '名單', 'now-crm' ),
+				'label' => __( '名單', 'now-mailer' ),
 				'names' => array(),
 			),
 			TermRepository::TYPE_TAG  => array(
-				'label' => __( '標籤', 'now-crm' ),
+				'label' => __( '標籤', 'now-mailer' ),
 				'names' => array(),
 			),
 		);
@@ -328,10 +328,10 @@ final class OrderContactPanel {
 	 */
 	private static function optin_label( ?int $optin ): string {
 		if ( null === $optin ) {
-			return __( '未記錄', 'now-crm' );
+			return __( '未記錄', 'now-mailer' );
 		}
 
-		return 1 === $optin ? __( '已同意', 'now-crm' ) : __( '未同意', 'now-crm' );
+		return 1 === $optin ? __( '已同意', 'now-mailer' ) : __( '未同意', 'now-mailer' );
 	}
 
 	/**
@@ -341,10 +341,10 @@ final class OrderContactPanel {
 	 */
 	private static function suppression_label( string $reason ): string {
 		$labels = array(
-			SuppressionRepository::REASON_UNSUBSCRIBED => __( '已退訂', 'now-crm' ),
-			SuppressionRepository::REASON_BOUNCED      => __( '退信', 'now-crm' ),
-			SuppressionRepository::REASON_COMPLAINED   => __( '投訴', 'now-crm' ),
-			SuppressionRepository::REASON_MANUAL       => __( '手動', 'now-crm' ),
+			SuppressionRepository::REASON_UNSUBSCRIBED => __( '已退訂', 'now-mailer' ),
+			SuppressionRepository::REASON_BOUNCED      => __( '退信', 'now-mailer' ),
+			SuppressionRepository::REASON_COMPLAINED   => __( '投訴', 'now-mailer' ),
+			SuppressionRepository::REASON_MANUAL       => __( '手動', 'now-mailer' ),
 		);
 
 		return $labels[ $reason ] ?? $reason;

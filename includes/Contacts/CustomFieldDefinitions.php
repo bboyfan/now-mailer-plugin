@@ -313,7 +313,7 @@ final class CustomFieldDefinitions {
 				'nowcrm_too_many_fields',
 				sprintf(
 					/* translators: %d: maximum number of custom fields. */
-					__( '自訂欄位最多 %d 個。', 'now-crm' ),
+					__( '自訂欄位最多 %d 個。', 'now-mailer' ),
 					self::MAX_FIELDS
 				)
 			);
@@ -336,7 +336,7 @@ final class CustomFieldDefinitions {
 			if ( ! is_array( $raw ) ) {
 				$errors[ $index ] = sprintf(
 					/* translators: %d: field position. */
-					__( '第 %d 個欄位格式不正確。', 'now-crm' ),
+					__( '第 %d 個欄位格式不正確。', 'now-mailer' ),
 					$position
 				);
 				continue;
@@ -347,7 +347,7 @@ final class CustomFieldDefinitions {
 			if ( '' === $label ) {
 				$errors[ $index ] = sprintf(
 					/* translators: %d: field position. */
-					__( '第 %d 個欄位缺少名稱。', 'now-crm' ),
+					__( '第 %d 個欄位缺少名稱。', 'now-mailer' ),
 					$position
 				);
 				continue;
@@ -358,7 +358,7 @@ final class CustomFieldDefinitions {
 			if ( ! isset( self::KINDS[ $type ] ) ) {
 				$errors[ $index ] = sprintf(
 					/* translators: %s: field label. */
-					__( '「%s」的欄位類型不支援。', 'now-crm' ),
+					__( '「%s」的欄位類型不支援。', 'now-mailer' ),
 					$label
 				);
 				continue;
@@ -372,7 +372,7 @@ final class CustomFieldDefinitions {
 				if ( array() === $options ) {
 					$errors[ $index ] = sprintf(
 						/* translators: %s: field label. */
-						__( '「%s」需要至少一個選項。', 'now-crm' ),
+						__( '「%s」需要至少一個選項。', 'now-mailer' ),
 						$label
 					);
 					continue;
@@ -390,7 +390,7 @@ final class CustomFieldDefinitions {
 				if ( isset( $seen[ $slug ] ) ) {
 					$errors[ $index ] = sprintf(
 						/* translators: %s: field key. */
-						__( '欄位代稱「%s」重複。', 'now-crm' ),
+						__( '欄位代稱「%s」重複。', 'now-mailer' ),
 						$slug
 					);
 					continue;
@@ -415,14 +415,14 @@ final class CustomFieldDefinitions {
 			$seen[ $slug ]           = true;
 			$group_slugs[ $group_slug ] = '' !== $group_raw
 				? sanitize_text_field( $group_raw )
-				: ( self::DEFAULT_GROUP === $group_slug ? __( 'Custom Profile Data', 'now-crm' ) : ucfirst( $group_slug ) );
+				: ( self::DEFAULT_GROUP === $group_slug ? __( 'Custom Profile Data', 'now-mailer' ) : ucfirst( $group_slug ) );
 			$fields[]                = $field;
 		}
 
 		if ( array() !== $errors ) {
 			return new WP_Error(
 				'nowcrm_invalid_custom_fields',
-				__( '自訂欄位資料不正確，尚未儲存。', 'now-crm' ),
+				__( '自訂欄位資料不正確，尚未儲存。', 'now-mailer' ),
 				array( 'errors' => $errors )
 			);
 		}
@@ -442,7 +442,7 @@ final class CustomFieldDefinitions {
 		$stored = get_option( self::GROUPS_OPTION, array() );
 
 		if ( ! is_array( $stored ) || array() === $stored ) {
-			$stored = array( self::DEFAULT_GROUP => __( 'Custom Profile Data', 'now-crm' ) );
+			$stored = array( self::DEFAULT_GROUP => __( 'Custom Profile Data', 'now-mailer' ) );
 		}
 
 		$groups = array();
@@ -494,7 +494,7 @@ final class CustomFieldDefinitions {
 		}
 
 		if ( array() === $saved ) {
-			$saved = array( self::DEFAULT_GROUP => __( 'Custom Profile Data', 'now-crm' ) );
+			$saved = array( self::DEFAULT_GROUP => __( 'Custom Profile Data', 'now-mailer' ) );
 		}
 
 		self::write_groups( $saved );
@@ -516,7 +516,7 @@ final class CustomFieldDefinitions {
 				'nowcrm_too_many_groups',
 				sprintf(
 					/* translators: %d: maximum number of groups. */
-					__( '欄位群組最多 %d 個。', 'now-crm' ),
+					__( '欄位群組最多 %d 個。', 'now-mailer' ),
 					self::MAX_GROUPS
 				)
 			);
@@ -528,14 +528,14 @@ final class CustomFieldDefinitions {
 
 		foreach ( $groups as $index => $raw ) {
 			if ( ! is_array( $raw ) ) {
-				$errors[ $index ] = __( '群組格式不正確。', 'now-crm' );
+				$errors[ $index ] = __( '群組格式不正確。', 'now-mailer' );
 				continue;
 			}
 
 			$title = sanitize_text_field( trim( (string) ( $raw['title'] ?? $raw['label'] ?? '' ) ) );
 
 			if ( '' === $title ) {
-				$errors[ $index ] = __( '群組缺少名稱。', 'now-crm' );
+				$errors[ $index ] = __( '群組缺少名稱。', 'now-mailer' );
 				continue;
 			}
 
@@ -548,7 +548,7 @@ final class CustomFieldDefinitions {
 			if ( isset( $seen[ $slug ] ) ) {
 				$errors[ $index ] = sprintf(
 					/* translators: %s: group key. */
-					__( '群組代稱「%s」重複。', 'now-crm' ),
+					__( '群組代稱「%s」重複。', 'now-mailer' ),
 					$slug
 				);
 				continue;
@@ -561,7 +561,7 @@ final class CustomFieldDefinitions {
 		if ( array() !== $errors ) {
 			return new WP_Error(
 				'nowcrm_invalid_field_groups',
-				__( '欄位群組資料不正確，尚未儲存。', 'now-crm' ),
+				__( '欄位群組資料不正確，尚未儲存。', 'now-mailer' ),
 				array( 'errors' => $errors )
 			);
 		}
@@ -580,17 +580,17 @@ final class CustomFieldDefinitions {
 		$title = sanitize_text_field( trim( $title ) );
 
 		if ( '' === $slug ) {
-			return new WP_Error( 'nowcrm_invalid_group', __( '群組代稱不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_group', __( '群組代稱不正確。', 'now-mailer' ) );
 		}
 
 		if ( '' === $title ) {
-			return new WP_Error( 'nowcrm_invalid_group', __( '請輸入群組名稱。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_group', __( '請輸入群組名稱。', 'now-mailer' ) );
 		}
 
 		$groups = self::stored_groups();
 
 		if ( ! isset( $groups[ $slug ] ) ) {
-			return new WP_Error( 'nowcrm_group_not_found', __( '找不到此欄位群組。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_group_not_found', __( '找不到此欄位群組。', 'now-mailer' ) );
 		}
 
 		$groups[ $slug ] = $title;

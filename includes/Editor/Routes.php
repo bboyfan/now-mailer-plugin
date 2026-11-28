@@ -60,10 +60,10 @@ final class Routes {
 		$post = Campaigns::get( $id );
 
 		if ( ! $post ) {
-			return Campaigns::error( 'not_found', __( '找不到電子報。', 'now-crm' ), 404 );
+			return Campaigns::error( 'not_found', __( '找不到電子報。', 'now-mailer' ), 404 );
 		}
 		if ( Campaigns::STATUS_DRAFT !== Campaigns::state( $id ) ) {
-			return Campaigns::error( 'campaign_state', __( '只有草稿可以編輯內容。', 'now-crm' ), 409 );
+			return Campaigns::error( 'campaign_state', __( '只有草稿可以編輯內容。', 'now-mailer' ), 409 );
 		}
 
 		$draft = Campaigns::draft( $post );
@@ -91,12 +91,12 @@ final class Routes {
 		$template = $repo->get( $id );
 
 		if ( ! $template ) {
-			return $repo->error( 'not_found', __( '找不到電子報範本。', 'now-crm' ), 404 );
+			return $repo->error( 'not_found', __( '找不到電子報範本。', 'now-mailer' ), 404 );
 		}
 
 		$current = $repo->revision( $template );
 		if ( ! hash_equals( $current, (string) $request['revision'] ) ) {
-			return $repo->error( 'changed', __( '範本已變更。請重新整理後再編輯。', 'now-crm' ), 409 );
+			return $repo->error( 'changed', __( '範本已變更。請重新整理後再編輯。', 'now-mailer' ), 409 );
 		}
 
 		$title = sanitize_text_field( (string) $request['title'] );

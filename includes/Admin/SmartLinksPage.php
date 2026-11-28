@@ -51,13 +51,13 @@ final class SmartLinksPage {
 	}
 
 	/**
-	 * Add the smart links screen below the NOW CRM menu.
+	 * Add the smart links screen below the NOW Mailer menu.
 	 */
 	public static function add_page(): void {
 		add_submenu_page(
 			Menu::DASHBOARD_SLUG,
-			__( '智慧連結', 'now-crm' ),
-			__( '智慧連結', 'now-crm' ),
+			__( '智慧連結', 'now-mailer' ),
+			__( '智慧連結', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::SLUG,
 			array( __CLASS__, 'render' )
@@ -88,7 +88,7 @@ final class SmartLinksPage {
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
 			wp_die(
-				esc_html__( '您沒有權限管理智慧連結。', 'now-crm' ),
+				esc_html__( '您沒有權限管理智慧連結。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -185,12 +185,12 @@ final class SmartLinksPage {
 		<div class="wrap nowcrm-wrap" id="nowcrm-smart-links">
 			<div class="nowcrm-contacts__head">
 				<div>
-					<h1 class="wp-heading-inline"><?php esc_html_e( '智慧連結', 'now-crm' ); ?></h1>
+					<h1 class="wp-heading-inline"><?php esc_html_e( '智慧連結', 'now-mailer' ); ?></h1>
 					<span class="nowcrm-contacts__count">
 						<?php
 						printf(
 							/* translators: %d: number of links. */
-							esc_html__( '（%d）', 'now-crm' ),
+							esc_html__( '（%d）', 'now-mailer' ),
 							(int) $total
 						);
 						?>
@@ -198,7 +198,7 @@ final class SmartLinksPage {
 				</div>
 				<div class="nowcrm-contacts__toolbar">
 					<a class="button button-primary" href="<?php echo esc_url( $create_url ); ?>">
-						<?php esc_html_e( '新增智慧連結', 'now-crm' ); ?>
+						<?php esc_html_e( '新增智慧連結', 'now-mailer' ); ?>
 					</a>
 				</div>
 			</div>
@@ -208,20 +208,20 @@ final class SmartLinksPage {
 
 			<?php if ( $not_found ) : ?>
 				<div class="notice notice-error inline">
-					<p><?php esc_html_e( '找不到這個智慧連結，已返回列表。', 'now-crm' ); ?></p>
+					<p><?php esc_html_e( '找不到這個智慧連結，已返回列表。', 'now-mailer' ); ?></p>
 				</div>
 			<?php endif; ?>
 
 			<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="nowcrm-contacts-filters">
 				<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>" />
 				<label class="nowcrm-contacts-search">
-					<span class="screen-reader-text"><?php esc_html_e( '搜尋智慧連結', 'now-crm' ); ?></span>
+					<span class="screen-reader-text"><?php esc_html_e( '搜尋智慧連結', 'now-mailer' ); ?></span>
 					<input type="search" name="s" value="<?php echo esc_attr( $search ); ?>"
-						placeholder="<?php esc_attr_e( '搜尋名稱、Slug 或目標網址', 'now-crm' ); ?>" />
-					<button type="submit" class="button"><?php esc_html_e( '搜尋', 'now-crm' ); ?></button>
+						placeholder="<?php esc_attr_e( '搜尋名稱、Slug 或目標網址', 'now-mailer' ); ?>" />
+					<button type="submit" class="button"><?php esc_html_e( '搜尋', 'now-mailer' ); ?></button>
 					<?php if ( '' !== $search ) : ?>
 						<a class="nowcrm-filter-clear" href="<?php echo esc_url( Menu::page_url( self::SLUG ) ); ?>">
-							<?php esc_html_e( '清除搜尋', 'now-crm' ); ?>
+							<?php esc_html_e( '清除搜尋', 'now-mailer' ); ?>
 						</a>
 					<?php endif; ?>
 				</label>
@@ -232,7 +232,7 @@ final class SmartLinksPage {
 				echo wp_kses_post(
 					sprintf(
 						/* translators: %s: query parameter name. */
-						esc_html__( '短網址固定使用 %s 查詢參數。電子報寄送時附加的聯絡人簽章不會顯示在後台，也不會在後台開啟連結。', 'now-crm' ),
+						esc_html__( '短網址固定使用 %s 查詢參數。電子報寄送時附加的聯絡人簽章不會顯示在後台，也不會在後台開啟連結。', 'now-mailer' ),
 						'<code>?nowcrm_smart=&lt;slug&gt;</code>'
 					)
 				);
@@ -243,13 +243,13 @@ final class SmartLinksPage {
 				<table class="nowcrm-contacts-table">
 					<thead>
 						<tr>
-							<th scope="col"><?php esc_html_e( '名稱', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '目標網址', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '狀態', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '對象動作', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '點擊', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '短網址', 'now-crm' ); ?></th>
-							<th scope="col" class="nowcrm-col-actions"><?php esc_html_e( '操作', 'now-crm' ); ?></th>
+							<th scope="col"><?php esc_html_e( '名稱', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '目標網址', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '狀態', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '對象動作', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '點擊', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '短網址', 'now-mailer' ); ?></th>
+							<th scope="col" class="nowcrm-col-actions"><?php esc_html_e( '操作', 'now-mailer' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -258,17 +258,17 @@ final class SmartLinksPage {
 								<td colspan="7">
 									<div class="nowcrm-empty">
 										<?php if ( '' !== $search ) : ?>
-											<p><?php esc_html_e( '沒有符合目前搜尋的智慧連結。', 'now-crm' ); ?></p>
+											<p><?php esc_html_e( '沒有符合目前搜尋的智慧連結。', 'now-mailer' ); ?></p>
 											<p class="nowcrm-empty__actions">
 												<a class="button" href="<?php echo esc_url( Menu::page_url( self::SLUG ) ); ?>">
-													<?php esc_html_e( '清除搜尋', 'now-crm' ); ?>
+													<?php esc_html_e( '清除搜尋', 'now-mailer' ); ?>
 												</a>
 											</p>
 										<?php else : ?>
-											<p><?php esc_html_e( '尚未建立任何智慧連結。', 'now-crm' ); ?></p>
+											<p><?php esc_html_e( '尚未建立任何智慧連結。', 'now-mailer' ); ?></p>
 											<p class="nowcrm-empty__actions">
 												<a class="button button-primary" href="<?php echo esc_url( $create_url ); ?>">
-													<?php esc_html_e( '新增智慧連結', 'now-crm' ); ?>
+													<?php esc_html_e( '新增智慧連結', 'now-mailer' ); ?>
 												</a>
 											</p>
 										<?php endif; ?>
@@ -305,7 +305,7 @@ final class SmartLinksPage {
 									<td>
 										<span class="nowcrm-status-badge">
 											<span class="nowcrm-status-dot" aria-hidden="true"></span>
-											<?php echo esc_html( $is_paused ? __( '已暫停', 'now-crm' ) : __( '啟用中', 'now-crm' ) ); ?>
+											<?php echo esc_html( $is_paused ? __( '已暫停', 'now-mailer' ) : __( '啟用中', 'now-mailer' ) ); ?>
 										</span>
 									</td>
 									<td>
@@ -317,7 +317,7 @@ final class SmartLinksPage {
 											<?php
 											printf(
 												/* translators: 1: clicks with a contact, 2: anonymous clicks. */
-												esc_html__( '聯絡人 %1$d · 匿名 %2$d', 'now-crm' ),
+												esc_html__( '聯絡人 %1$d · 匿名 %2$d', 'now-mailer' ),
 												(int) $contacts,
 												(int) $anonymous
 											);
@@ -327,12 +327,12 @@ final class SmartLinksPage {
 									<td>
 										<input type="text" readonly="readonly" class="code nowcrm-smart-links__short"
 											data-nowcrm-smart-link-url="<?php echo esc_attr( (string) $link_id ); ?>"
-											aria-label="<?php esc_attr_e( '短網址', 'now-crm' ); ?>"
+											aria-label="<?php esc_attr_e( '短網址', 'now-mailer' ); ?>"
 											value="<?php echo esc_attr( (string) $link['short_url'] ); ?>" />
 									</td>
 									<td>
 										<a class="button button-small" href="<?php echo esc_url( $edit_url ); ?>">
-											<?php esc_html_e( '編輯', 'now-crm' ); ?>
+											<?php esc_html_e( '編輯', 'now-mailer' ); ?>
 										</a>
 										<form method="post" action="<?php echo esc_url( $form_url ); ?>" class="nowcrm-inline">
 											<input type="hidden" name="action" value="nowcrm_set_smart_link_status" />
@@ -345,7 +345,7 @@ final class SmartLinksPage {
 											<?php wp_nonce_field( 'nowcrm_set_smart_link_status' ); ?>
 											<button type="submit" class="button button-small"
 												data-nowcrm-smart-link-action="<?php echo esc_attr( $is_paused ? 'activate' : 'pause' ); ?>">
-												<?php echo esc_html( $is_paused ? __( '啟用', 'now-crm' ) : __( '暫停', 'now-crm' ) ); ?>
+												<?php echo esc_html( $is_paused ? __( '啟用', 'now-mailer' ) : __( '暫停', 'now-mailer' ) ); ?>
 											</button>
 										</form>
 										<form method="post" action="<?php echo esc_url( $form_url ); ?>" class="nowcrm-inline">
@@ -358,8 +358,8 @@ final class SmartLinksPage {
 											<?php wp_nonce_field( 'nowcrm_delete_smart_link' ); ?>
 											<button type="submit" class="button button-small button-link-delete"
 												data-nowcrm-smart-link-action="delete"
-												onclick="return confirm('<?php echo esc_js( __( '確定要刪除這個智慧連結嗎？', 'now-crm' ) ); ?>');">
-												<?php esc_html_e( '刪除', 'now-crm' ); ?>
+												onclick="return confirm('<?php echo esc_js( __( '確定要刪除這個智慧連結嗎？', 'now-mailer' ) ); ?>');">
+												<?php esc_html_e( '刪除', 'now-mailer' ); ?>
 											</button>
 										</form>
 									</td>
@@ -375,19 +375,19 @@ final class SmartLinksPage {
 						if ( $total > 0 ) {
 							printf(
 								/* translators: 1: first row number, 2: last row number, 3: total links. */
-								esc_html__( '顯示 %1$d–%2$d，共 %3$d 筆智慧連結', 'now-crm' ),
+								esc_html__( '顯示 %1$d–%2$d，共 %3$d 筆智慧連結', 'now-mailer' ),
 								(int) $first_row,
 								(int) $last_row,
 								(int) $total
 							);
 						} else {
-							esc_html_e( '共 0 筆智慧連結', 'now-crm' );
+							esc_html_e( '共 0 筆智慧連結', 'now-mailer' );
 						}
 						?>
 					</p>
 
 					<?php if ( $total_pages > 1 ) : ?>
-						<nav class="nowcrm-pagination" aria-label="<?php esc_attr_e( '智慧連結分頁', 'now-crm' ); ?>">
+						<nav class="nowcrm-pagination" aria-label="<?php esc_attr_e( '智慧連結分頁', 'now-mailer' ); ?>">
 							<?php if ( $paged > 1 ) : ?>
 								<a class="nowcrm-page-link" href="<?php echo esc_url( Menu::page_url( self::SLUG, array_merge( array_filter( array( 's' => $search ) ), array( 'paged' => $paged - 1 ) ) ) ); ?>">‹</a>
 							<?php endif; ?>
@@ -442,14 +442,14 @@ final class SmartLinksPage {
 		$heading     = $is_edit
 			? sprintf(
 				/* translators: %s: link title. */
-				__( '編輯：%s', 'now-crm' ),
+				__( '編輯：%s', 'now-mailer' ),
 				(string) $link['title']
 			)
-			: __( '新增智慧連結', 'now-crm' );
+			: __( '新增智慧連結', 'now-mailer' );
 		?>
 		<div class="wrap nowcrm-wrap" id="nowcrm-smart-links">
 			<p class="nowcrm-smart-links__back">
-				<a href="<?php echo esc_url( $list_url ); ?>">← <?php esc_html_e( '返回智慧連結', 'now-crm' ); ?></a>
+				<a href="<?php echo esc_url( $list_url ); ?>">← <?php esc_html_e( '返回智慧連結', 'now-mailer' ); ?></a>
 			</p>
 
 			<div class="nowcrm-contacts__head">
@@ -459,7 +459,7 @@ final class SmartLinksPage {
 						<span class="nowcrm-contacts__count">
 							<span class="nowcrm-status-badge">
 								<span class="nowcrm-status-dot" aria-hidden="true"></span>
-								<?php echo esc_html( $is_paused ? __( '已暫停', 'now-crm' ) : __( '啟用中', 'now-crm' ) ); ?>
+								<?php echo esc_html( $is_paused ? __( '已暫停', 'now-mailer' ) : __( '啟用中', 'now-mailer' ) ); ?>
 							</span>
 							<code><?php echo esc_html( $slug ); ?></code>
 						</span>
@@ -486,10 +486,10 @@ final class SmartLinksPage {
 
 					<p class="nowcrm-smart-links__buttons">
 						<button type="submit" class="button button-primary">
-							<?php echo esc_html( $is_edit ? __( '儲存', 'now-crm' ) : __( '建立', 'now-crm' ) ); ?>
+							<?php echo esc_html( $is_edit ? __( '儲存', 'now-mailer' ) : __( '建立', 'now-mailer' ) ); ?>
 						</button>
 						<a class="button" href="<?php echo esc_url( $list_url ); ?>">
-							<?php esc_html_e( '取消', 'now-crm' ); ?>
+							<?php esc_html_e( '取消', 'now-mailer' ); ?>
 						</a>
 					</p>
 				</form>
@@ -497,28 +497,28 @@ final class SmartLinksPage {
 				<aside class="nowcrm-smart-links__side">
 					<?php if ( $is_edit ) : ?>
 						<div class="nowcrm-panel">
-							<h2><?php esc_html_e( '成效', 'now-crm' ); ?></h2>
+							<h2><?php esc_html_e( '成效', 'now-mailer' ); ?></h2>
 							<dl class="nowcrm-smart-links__metrics">
-								<dt><?php esc_html_e( '全部點擊', 'now-crm' ); ?></dt>
+								<dt><?php esc_html_e( '全部點擊', 'now-mailer' ); ?></dt>
 								<dd><?php echo esc_html( (string) $all ); ?></dd>
-								<dt><?php esc_html_e( '聯絡人點擊', 'now-crm' ); ?></dt>
+								<dt><?php esc_html_e( '聯絡人點擊', 'now-mailer' ); ?></dt>
 								<dd><?php echo esc_html( (string) $contacts ); ?></dd>
-								<dt><?php esc_html_e( '匿名點擊', 'now-crm' ); ?></dt>
+								<dt><?php esc_html_e( '匿名點擊', 'now-mailer' ); ?></dt>
 								<dd><?php echo esc_html( (string) $anonymous ); ?></dd>
-								<dt><?php esc_html_e( '建立時間', 'now-crm' ); ?></dt>
+								<dt><?php esc_html_e( '建立時間', 'now-mailer' ); ?></dt>
 								<dd><?php echo esc_html( Menu::format_datetime( (string) $link['created_at'] ) ); ?></dd>
-								<dt><?php esc_html_e( '更新時間', 'now-crm' ); ?></dt>
+								<dt><?php esc_html_e( '更新時間', 'now-mailer' ); ?></dt>
 								<dd><?php echo esc_html( Menu::format_datetime( (string) $link['updated_at'] ) ); ?></dd>
 							</dl>
 							<p class="description">
-								<?php esc_html_e( '聯絡人點擊帶有有效簽章；其他點擊計為匿名。暫停期間不計入任何點擊。', 'now-crm' ); ?>
+								<?php esc_html_e( '聯絡人點擊帶有有效簽章；其他點擊計為匿名。暫停期間不計入任何點擊。', 'now-mailer' ); ?>
 							</p>
 						</div>
 
 						<div class="nowcrm-panel">
-							<h2><?php esc_html_e( '使用方式', 'now-crm' ); ?></h2>
+							<h2><?php esc_html_e( '使用方式', 'now-mailer' ); ?></h2>
 							<label class="nowcrm-field">
-								<span><?php esc_html_e( '短網址', 'now-crm' ); ?></span>
+								<span><?php esc_html_e( '短網址', 'now-mailer' ); ?></span>
 								<input type="text" readonly="readonly" class="large-text code"
 									value="<?php echo esc_attr( (string) $link['short_url'] ); ?>" />
 							</label>
@@ -527,24 +527,24 @@ final class SmartLinksPage {
 								echo wp_kses_post(
 									sprintf(
 										/* translators: %s: query parameter name. */
-										esc_html__( '固定查詢參數：%s。把短網址貼到電子報、頁面或外部素材；外掛只用 slug 轉址。', 'now-crm' ),
+										esc_html__( '固定查詢參數：%s。把短網址貼到電子報、頁面或外部素材；外掛只用 slug 轉址。', 'now-mailer' ),
 										'<code>nowcrm_smart=' . esc_html( $slug ) . '</code>'
 									)
 								);
 								?>
 							</p>
 							<p class="description">
-								<?php esc_html_e( '電子報寄送時由系統附加的聯絡人簽章不會顯示在這裡。請勿手動附加 nowcrm_contact 參數，也不要在後台開啟連結。', 'now-crm' ); ?>
+								<?php esc_html_e( '電子報寄送時由系統附加的聯絡人簽章不會顯示在這裡。請勿手動附加 nowcrm_contact 參數，也不要在後台開啟連結。', 'now-mailer' ); ?>
 							</p>
 						</div>
 					<?php else : ?>
 						<div class="nowcrm-panel">
-							<h2><?php esc_html_e( '使用方式', 'now-crm' ); ?></h2>
+							<h2><?php esc_html_e( '使用方式', 'now-mailer' ); ?></h2>
 							<p class="description">
-								<?php esc_html_e( '儲存後會產生短網址。短網址固定使用 ?nowcrm_smart=<slug>；Slug 留空時自動產生。', 'now-crm' ); ?>
+								<?php esc_html_e( '儲存後會產生短網址。短網址固定使用 ?nowcrm_smart=<slug>；Slug 留空時自動產生。', 'now-mailer' ); ?>
 							</p>
 							<p class="description">
-								<?php esc_html_e( '只有帶有效聯絡人簽章的點擊才會套用下方名單與標籤；後台不會開啟或預覽目標網址。', 'now-crm' ); ?>
+								<?php esc_html_e( '只有帶有效聯絡人簽章的點擊才會套用下方名單與標籤；後台不會開啟或預覽目標網址。', 'now-mailer' ); ?>
 							</p>
 						</div>
 					<?php endif; ?>
@@ -564,22 +564,22 @@ final class SmartLinksPage {
 	private static function render_actions_cell( array $link, array $list_names, array $tag_names ): void {
 		$groups = array(
 			array(
-				'label' => __( '加入名單', 'now-crm' ),
+				'label' => __( '加入名單', 'now-mailer' ),
 				'ids'   => (array) $link['apply_lists'],
 				'names' => $list_names,
 			),
 			array(
-				'label' => __( '加入標籤', 'now-crm' ),
+				'label' => __( '加入標籤', 'now-mailer' ),
 				'ids'   => (array) $link['apply_tags'],
 				'names' => $tag_names,
 			),
 			array(
-				'label' => __( '移出名單', 'now-crm' ),
+				'label' => __( '移出名單', 'now-mailer' ),
 				'ids'   => (array) $link['remove_lists'],
 				'names' => $list_names,
 			),
 			array(
-				'label' => __( '移除標籤', 'now-crm' ),
+				'label' => __( '移除標籤', 'now-mailer' ),
 				'ids'   => (array) $link['remove_tags'],
 				'names' => $tag_names,
 			),
@@ -609,7 +609,7 @@ final class SmartLinksPage {
 
 		if ( 0 === $printed ) {
 			?>
-			<span class="description"><?php esc_html_e( '無', 'now-crm' ); ?></span>
+			<span class="description"><?php esc_html_e( '無', 'now-mailer' ); ?></span>
 			<?php
 		}
 	}
@@ -631,7 +631,7 @@ final class SmartLinksPage {
 
 			$resolved[] = $names[ $id ] ?? sprintf(
 				/* translators: %d: deleted term ID. */
-				__( '已刪除 (#%d)', 'now-crm' ),
+				__( '已刪除 (#%d)', 'now-mailer' ),
 				$id
 			);
 		}
@@ -801,7 +801,7 @@ final class SmartLinksPage {
 	private static function guard( string $action ): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
 			wp_die(
-				esc_html__( '您沒有權限執行此操作。', 'now-crm' ),
+				esc_html__( '您沒有權限執行此操作。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -817,19 +817,19 @@ final class SmartLinksPage {
 	 */
 	private static function messages(): array {
 		return array(
-			'created'        => __( '智慧連結已建立。', 'now-crm' ),
-			'saved'          => __( '智慧連結已儲存。', 'now-crm' ),
-			'paused'         => __( '智慧連結已暫停，短網址會回傳 404。', 'now-crm' ),
-			'activated'      => __( '智慧連結已啟用。', 'now-crm' ),
-			'deleted'        => __( '智慧連結已刪除。', 'now-crm' ),
-			'title_required' => __( '請輸入智慧連結名稱。', 'now-crm' ),
-			'invalid_target' => __( '目標網址必須是完整的 http 或 https 網址。', 'now-crm' ),
-			'invalid_slug'   => __( 'Slug 只能使用小寫英數字與連字號，長度 3 到 64 個字元。', 'now-crm' ),
-			'duplicate_slug' => __( '這個 Slug 已被其他智慧連結使用。', 'now-crm' ),
-			'invalid_term'   => __( '選取的名單或標籤已不存在。', 'now-crm' ),
-			'invalid_status' => __( '連結狀態不正確。', 'now-crm' ),
-			'not_found'      => __( '找不到這個智慧連結。', 'now-crm' ),
-			'db_error'       => __( '資料庫寫入失敗，請再試一次。', 'now-crm' ),
+			'created'        => __( '智慧連結已建立。', 'now-mailer' ),
+			'saved'          => __( '智慧連結已儲存。', 'now-mailer' ),
+			'paused'         => __( '智慧連結已暫停，短網址會回傳 404。', 'now-mailer' ),
+			'activated'      => __( '智慧連結已啟用。', 'now-mailer' ),
+			'deleted'        => __( '智慧連結已刪除。', 'now-mailer' ),
+			'title_required' => __( '請輸入智慧連結名稱。', 'now-mailer' ),
+			'invalid_target' => __( '目標網址必須是完整的 http 或 https 網址。', 'now-mailer' ),
+			'invalid_slug'   => __( 'Slug 只能使用小寫英數字與連字號，長度 3 到 64 個字元。', 'now-mailer' ),
+			'duplicate_slug' => __( '這個 Slug 已被其他智慧連結使用。', 'now-mailer' ),
+			'invalid_term'   => __( '選取的名單或標籤已不存在。', 'now-mailer' ),
+			'invalid_status' => __( '連結狀態不正確。', 'now-mailer' ),
+			'not_found'      => __( '找不到這個智慧連結。', 'now-mailer' ),
+			'db_error'       => __( '資料庫寫入失敗，請再試一次。', 'now-mailer' ),
 		);
 	}
 
@@ -895,41 +895,41 @@ final class SmartLinksPage {
 		?>
 		<div class="nowcrm-contact-fields">
 			<label class="nowcrm-field">
-				<span><?php esc_html_e( '名稱', 'now-crm' ); ?></span>
+				<span><?php esc_html_e( '名稱', 'now-mailer' ); ?></span>
 				<input type="text" name="title" class="regular-text" required="required"
 					value="<?php echo esc_attr( $title ); ?>" />
 			</label>
 
 			<label class="nowcrm-field">
-				<span><?php esc_html_e( '目標網址', 'now-crm' ); ?></span>
+				<span><?php esc_html_e( '目標網址', 'now-mailer' ); ?></span>
 				<input type="url" name="target_url" class="large-text code" required="required"
 					placeholder="https://example.com/offer"
 					value="<?php echo esc_attr( $target ); ?>" />
 			</label>
 
 			<label class="nowcrm-field">
-				<span><?php echo esc_html( $link ? __( 'Slug', 'now-crm' ) : __( 'Slug（選填）', 'now-crm' ) ); ?></span>
+				<span><?php echo esc_html( $link ? __( 'Slug', 'now-mailer' ) : __( 'Slug（選填）', 'now-mailer' ) ); ?></span>
 				<input type="text" name="slug" class="regular-text code"
 					value="<?php echo esc_attr( $slug ); ?>" />
 			</label>
 
 			<label class="nowcrm-field">
-				<span><?php esc_html_e( '狀態', 'now-crm' ); ?></span>
+				<span><?php esc_html_e( '狀態', 'now-mailer' ); ?></span>
 				<select name="status">
 					<option value="<?php echo esc_attr( SmartLinkRepository::STATUS_ACTIVE ); ?>" <?php selected( SmartLinkRepository::STATUS_ACTIVE, $status ); ?>>
-						<?php esc_html_e( '啟用中', 'now-crm' ); ?>
+						<?php esc_html_e( '啟用中', 'now-mailer' ); ?>
 					</option>
 					<option value="<?php echo esc_attr( SmartLinkRepository::STATUS_PAUSED ); ?>" <?php selected( SmartLinkRepository::STATUS_PAUSED, $status ); ?>>
-						<?php esc_html_e( '已暫停', 'now-crm' ); ?>
+						<?php esc_html_e( '已暫停', 'now-mailer' ); ?>
 					</option>
 				</select>
 			</label>
 		</div>
 		<p class="description">
-			<?php esc_html_e( '目標網址只接受完整的 http 或 https 網址，且只作為轉址目的地，後台不會開啟。', 'now-crm' ); ?>
+			<?php esc_html_e( '目標網址只接受完整的 http 或 https 網址，且只作為轉址目的地，後台不會開啟。', 'now-mailer' ); ?>
 		</p>
 		<p class="description">
-			<?php esc_html_e( '暫停後短網址回傳 404，且不計入點擊。', 'now-crm' ); ?>
+			<?php esc_html_e( '暫停後短網址回傳 404，且不計入點擊。', 'now-mailer' ); ?>
 		</p>
 		<?php
 	}
@@ -945,37 +945,37 @@ final class SmartLinksPage {
 		$groups = array(
 			array(
 				'field'    => 'apply_lists',
-				'label'    => __( '加入名單', 'now-crm' ),
+				'label'    => __( '加入名單', 'now-mailer' ),
 				'terms'    => $lists,
 				'selected' => $link ? (array) $link['apply_lists'] : array(),
-				'empty'    => __( '尚無名單。', 'now-crm' ),
+				'empty'    => __( '尚無名單。', 'now-mailer' ),
 			),
 			array(
 				'field'    => 'apply_tags',
-				'label'    => __( '加入標籤', 'now-crm' ),
+				'label'    => __( '加入標籤', 'now-mailer' ),
 				'terms'    => $tags,
 				'selected' => $link ? (array) $link['apply_tags'] : array(),
-				'empty'    => __( '尚無標籤。', 'now-crm' ),
+				'empty'    => __( '尚無標籤。', 'now-mailer' ),
 			),
 			array(
 				'field'    => 'remove_lists',
-				'label'    => __( '移出名單', 'now-crm' ),
+				'label'    => __( '移出名單', 'now-mailer' ),
 				'terms'    => $lists,
 				'selected' => $link ? (array) $link['remove_lists'] : array(),
-				'empty'    => __( '尚無名單。', 'now-crm' ),
+				'empty'    => __( '尚無名單。', 'now-mailer' ),
 			),
 			array(
 				'field'    => 'remove_tags',
-				'label'    => __( '移除標籤', 'now-crm' ),
+				'label'    => __( '移除標籤', 'now-mailer' ),
 				'terms'    => $tags,
 				'selected' => $link ? (array) $link['remove_tags'] : array(),
-				'empty'    => __( '尚無標籤。', 'now-crm' ),
+				'empty'    => __( '尚無標籤。', 'now-mailer' ),
 			),
 		);
 		?>
-		<h2><?php esc_html_e( '對象動作', 'now-crm' ); ?></h2>
+		<h2><?php esc_html_e( '對象動作', 'now-mailer' ); ?></h2>
 		<p class="description">
-			<?php esc_html_e( '只有帶有效聯絡人簽章的點擊才會加入或移除下列名單與標籤。', 'now-crm' ); ?>
+			<?php esc_html_e( '只有帶有效聯絡人簽章的點擊才會加入或移除下列名單與標籤。', 'now-mailer' ); ?>
 		</p>
 		<div class="nowcrm-smart-links__terms">
 			<?php foreach ( $groups as $group ) : ?>

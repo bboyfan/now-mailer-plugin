@@ -1,6 +1,6 @@
 <?php
 /**
- * WordPress Application Password wrappers for NOW CRM API access.
+ * WordPress Application Password wrappers for NOW Mailer API access.
  *
  * Keys are ordinary WordPress Application Passwords, so HTTP Basic auth and
  * revoke-on-password-change are handled by core. Only a user with
@@ -38,7 +38,7 @@ final class RestKeys {
 	}
 
 	/**
-	 * Users who hold at least one NOW CRM capability.
+	 * Users who hold at least one NOW Mailer capability.
 	 *
 	 * @return WP_User[]
 	 */
@@ -75,7 +75,7 @@ final class RestKeys {
 	}
 
 	/**
-	 * Whether a user has a NOW CRM capability.
+	 * Whether a user has a NOW Mailer capability.
 	 */
 	public static function is_capable( int $user_id ): bool {
 		$user = $user_id > 0 ? get_user_by( 'ID', $user_id ) : false;
@@ -154,31 +154,31 @@ final class RestKeys {
 	 */
 	public static function create( int $user_id, string $name ) {
 		if ( ! self::can_manage() ) {
-			return new WP_Error( 'nowcrm_rest_keys_forbidden', __( '只有 manage_options 可以建立 API 金鑰。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_rest_keys_forbidden', __( '只有 manage_options 可以建立 API 金鑰。', 'now-mailer' ) );
 		}
 
 		if ( ! self::available() ) {
-			return new WP_Error( 'nowcrm_rest_keys_unavailable', __( '這個站台目前無法使用 WordPress Application Passwords。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_rest_keys_unavailable', __( '這個站台目前無法使用 WordPress Application Passwords。', 'now-mailer' ) );
 		}
 
 		if ( ! self::is_capable( $user_id ) ) {
-			return new WP_Error( 'nowcrm_rest_keys_user', __( '此使用者沒有 NOW CRM 權限。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_rest_keys_user', __( '此使用者沒有 NOW Mailer 權限。', 'now-mailer' ) );
 		}
 
 		$user = get_user_by( 'ID', $user_id );
 
 		if ( ! $user instanceof WP_User ) {
-			return new WP_Error( 'nowcrm_rest_keys_user', __( '找不到此使用者。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_rest_keys_user', __( '找不到此使用者。', 'now-mailer' ) );
 		}
 
 		if ( ! wp_is_application_passwords_available_for_user( $user ) ) {
-			return new WP_Error( 'nowcrm_rest_keys_unavailable', __( '此使用者目前無法使用 Application Passwords。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_rest_keys_unavailable', __( '此使用者目前無法使用 Application Passwords。', 'now-mailer' ) );
 		}
 
 		$name = trim( sanitize_text_field( $name ) );
 
 		if ( '' === $name || mb_strlen( $name, 'UTF-8' ) > self::MAX_NAME ) {
-			return new WP_Error( 'nowcrm_rest_keys_name', __( '請輸入 100 字以內的金鑰名稱。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_rest_keys_name', __( '請輸入 100 字以內的金鑰名稱。', 'now-mailer' ) );
 		}
 
 		$created = \WP_Application_Passwords::create_new_application_password(
@@ -208,19 +208,19 @@ final class RestKeys {
 	 */
 	public static function delete( int $user_id, string $uuid ) {
 		if ( ! self::can_manage() ) {
-			return new WP_Error( 'nowcrm_rest_keys_forbidden', __( '只有 manage_options 可以刪除 API 金鑰。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_rest_keys_forbidden', __( '只有 manage_options 可以刪除 API 金鑰。', 'now-mailer' ) );
 		}
 
 		$user = get_user_by( 'ID', $user_id );
 
 		if ( ! $user instanceof WP_User ) {
-			return new WP_Error( 'nowcrm_rest_keys_user', __( '找不到此使用者。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_rest_keys_user', __( '找不到此使用者。', 'now-mailer' ) );
 		}
 
 		$uuid = sanitize_text_field( $uuid );
 
 		if ( '' === $uuid ) {
-			return new WP_Error( 'nowcrm_rest_keys_uuid', __( '金鑰 ID 不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_rest_keys_uuid', __( '金鑰 ID 不正確。', 'now-mailer' ) );
 		}
 
 		return \WP_Application_Passwords::delete_application_password( $user_id, $uuid );

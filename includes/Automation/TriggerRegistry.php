@@ -48,18 +48,18 @@ final class TriggerRegistry {
 	 */
 	public static function triggers(): array {
 		return array(
-			self::CONTACT_CREATED   => __( '聯絡人建立', 'now-crm' ),
-			self::CONTACT_UPDATED   => __( '聯絡人更新', 'now-crm' ),
-			self::CONTACT_STATUS    => __( '聯絡人狀態變更', 'now-crm' ),
-			self::TERM_ATTACHED     => __( '加入名單或標籤', 'now-crm' ),
-			self::TERM_DETACHED     => __( '移出名單或標籤', 'now-crm' ),
-			self::CSV_IMPORTED      => __( 'CSV 匯入聯絡人', 'now-crm' ),
-			self::ORDER_COMPLETED   => __( '訂單完成', 'now-crm' ),
-			self::ORDER_REFUNDED    => __( '訂單退款', 'now-crm' ),
-			self::ORDER_CANCELLED   => __( '訂單取消', 'now-crm' ),
-			self::CART_ABANDONED    => __( '購物車放棄', 'now-crm' ),
-			self::CONTACT_BIRTHDAY  => __( '聯絡人生日', 'now-crm' ),
-			self::WP_LOGIN          => __( '使用者登入', 'now-crm' ),
+			self::CONTACT_CREATED   => __( '聯絡人建立', 'now-mailer' ),
+			self::CONTACT_UPDATED   => __( '聯絡人更新', 'now-mailer' ),
+			self::CONTACT_STATUS    => __( '聯絡人狀態變更', 'now-mailer' ),
+			self::TERM_ATTACHED     => __( '加入名單或標籤', 'now-mailer' ),
+			self::TERM_DETACHED     => __( '移出名單或標籤', 'now-mailer' ),
+			self::CSV_IMPORTED      => __( 'CSV 匯入聯絡人', 'now-mailer' ),
+			self::ORDER_COMPLETED   => __( '訂單完成', 'now-mailer' ),
+			self::ORDER_REFUNDED    => __( '訂單退款', 'now-mailer' ),
+			self::ORDER_CANCELLED   => __( '訂單取消', 'now-mailer' ),
+			self::CART_ABANDONED    => __( '購物車放棄', 'now-mailer' ),
+			self::CONTACT_BIRTHDAY  => __( '聯絡人生日', 'now-mailer' ),
+			self::WP_LOGIN          => __( '使用者登入', 'now-mailer' ),
 		);
 	}
 
@@ -71,18 +71,18 @@ final class TriggerRegistry {
 	 */
 	public static function description( string $key ): string {
 		$descriptions = array(
-			self::CONTACT_CREATED   => __( '聯絡人建立後立即執行。', 'now-crm' ),
-			self::CONTACT_UPDATED   => __( '聯絡人資料更新後執行。', 'now-crm' ),
-			self::CONTACT_STATUS    => __( '聯絡人狀態變更後執行。', 'now-crm' ),
-			self::TERM_ATTACHED     => __( '聯絡人加入名單或標籤後執行。', 'now-crm' ),
-			self::TERM_DETACHED     => __( '聯絡人移出名單或標籤後執行。', 'now-crm' ),
-			self::CSV_IMPORTED      => __( 'CSV 匯入建立聯絡人後執行。', 'now-crm' ),
-			self::ORDER_COMPLETED   => __( '訂單完成後執行。', 'now-crm' ),
-			self::ORDER_REFUNDED    => __( '訂單退款後執行。', 'now-crm' ),
-			self::ORDER_CANCELLED   => __( '訂單取消後執行。', 'now-crm' ),
-			self::CART_ABANDONED    => __( '購物車放棄後執行。', 'now-crm' ),
-			self::CONTACT_BIRTHDAY  => __( '聯絡人生日當天執行。', 'now-crm' ),
-			self::WP_LOGIN          => __( '使用者登入後執行。', 'now-crm' ),
+			self::CONTACT_CREATED   => __( '聯絡人建立後立即執行。', 'now-mailer' ),
+			self::CONTACT_UPDATED   => __( '聯絡人資料更新後執行。', 'now-mailer' ),
+			self::CONTACT_STATUS    => __( '聯絡人狀態變更後執行。', 'now-mailer' ),
+			self::TERM_ATTACHED     => __( '聯絡人加入名單或標籤後執行。', 'now-mailer' ),
+			self::TERM_DETACHED     => __( '聯絡人移出名單或標籤後執行。', 'now-mailer' ),
+			self::CSV_IMPORTED      => __( 'CSV 匯入建立聯絡人後執行。', 'now-mailer' ),
+			self::ORDER_COMPLETED   => __( '訂單完成後執行。', 'now-mailer' ),
+			self::ORDER_REFUNDED    => __( '訂單退款後執行。', 'now-mailer' ),
+			self::ORDER_CANCELLED   => __( '訂單取消後執行。', 'now-mailer' ),
+			self::CART_ABANDONED    => __( '購物車放棄後執行。', 'now-mailer' ),
+			self::CONTACT_BIRTHDAY  => __( '聯絡人生日當天執行。', 'now-mailer' ),
+			self::WP_LOGIN          => __( '使用者登入後執行。', 'now-mailer' ),
 		);
 
 		return $descriptions[ $key ] ?? '';

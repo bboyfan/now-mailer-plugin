@@ -34,7 +34,7 @@ final class ConditionEvaluator {
 		}
 
 		if ( array() === ( $plan['groups'] ?? array() ) ) {
-			return new WP_Error( 'nowcrm_automation_empty_condition', __( '條件步驟至少要有一個條件。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_empty_condition', __( '條件步驟至少要有一個條件。', 'now-mailer' ) );
 		}
 
 		return $plan;

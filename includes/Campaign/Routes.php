@@ -146,7 +146,7 @@ final class Routes {
 		$id = self::id( $request );
 		$post = Campaigns::get( $id );
 		if ( ! $post ) {
-			return Campaigns::error( 'not_found', __( '找不到電子報。', 'now-crm' ), 404 );
+			return Campaigns::error( 'not_found', __( '找不到電子報。', 'now-mailer' ), 404 );
 		}
 
 		$state = Campaigns::state( $id );
@@ -256,17 +256,17 @@ final class Routes {
 		$post = Campaigns::get( $id );
 
 		if ( ! $post ) {
-			return Campaigns::error( 'not_found', __( '找不到電子報。', 'now-crm' ), 404 );
+			return Campaigns::error( 'not_found', __( '找不到電子報。', 'now-mailer' ), 404 );
 		}
 
 		if ( Campaigns::STATUS_DRAFT !== Campaigns::state( $id ) ) {
-			return Campaigns::error( 'campaign_state', __( '只有草稿可以套用電子報範本。', 'now-crm' ), 409 );
+			return Campaigns::error( 'campaign_state', __( '只有草稿可以套用電子報範本。', 'now-mailer' ), 409 );
 		}
 
 		$template = ( new TemplateRepository() )->for_campaign( (int) $request['template_id'] );
 
 		if ( ! $template ) {
-			return Campaigns::error( 'template_not_found', __( '找不到可用的電子報範本。', 'now-crm' ), 404 );
+			return Campaigns::error( 'template_not_found', __( '找不到可用的電子報範本。', 'now-mailer' ), 404 );
 		}
 
 		$draft              = Campaigns::draft( $post );
@@ -295,7 +295,7 @@ final class Routes {
 	public function review( \WP_REST_Request $request ) {
 		$id = self::id( $request );
 		if ( Campaigns::STATUS_DRAFT !== Campaigns::state( $id ) ) {
-			return Campaigns::error( 'campaign_state', __( '此電子報已確認寄送。', 'now-crm' ), 409 );
+			return Campaigns::error( 'campaign_state', __( '此電子報已確認寄送。', 'now-mailer' ), 409 );
 		}
 		$review = ( new Delivery() )->review( Campaigns::get( $id ), $request['revision'] );
 		if ( is_wp_error( $review ) ) {
@@ -315,10 +315,10 @@ final class Routes {
 		if ( 'POST' === $request->get_method() ) {
 			$post = Campaigns::get( $id );
 			if ( ! $post ) {
-				return Campaigns::error( 'not_found', __( '找不到電子報。', 'now-crm' ), 404 );
+				return Campaigns::error( 'not_found', __( '找不到電子報。', 'now-mailer' ), 404 );
 			}
 			if ( Campaigns::STATUS_DRAFT !== Campaigns::state( $id ) ) {
-				return Campaigns::error( 'campaign_state', __( '只有草稿可以預覽未儲存的內容。', 'now-crm' ), 409 );
+				return Campaigns::error( 'campaign_state', __( '只有草稿可以預覽未儲存的內容。', 'now-mailer' ), 409 );
 			}
 
 			$draft         = Campaigns::draft( $post );
@@ -326,7 +326,7 @@ final class Routes {
 			$has_blocks    = $request->has_param( 'blocks' );
 
 			if ( $has_html === $has_blocks ) {
-				return Campaigns::error( 'invalid_preview', __( '請提供 HTML 或區塊正文其中一種預覽內容。', 'now-crm' ), 400 );
+				return Campaigns::error( 'invalid_preview', __( '請提供 HTML 或區塊正文其中一種預覽內容。', 'now-mailer' ), 400 );
 			}
 
 			if ( $has_blocks ) {
@@ -359,7 +359,7 @@ final class Routes {
 		$rendered = ( new EmailRenderer() )->render(
 			$template,
 			array(
-				'first_name'      => $user->first_name ?: __( '示範', 'now-crm' ),
+				'first_name'      => $user->first_name ?: __( '示範', 'now-mailer' ),
 				'last_name'       => $user->last_name,
 				'email'           => $user->user_email,
 				'unsubscribe_url' => '#unsubscribe',
@@ -385,7 +385,7 @@ final class Routes {
 		if ( 'confirm' === $request['op'] && Recurring::settings( $id )['enabled'] ) {
 			return Campaigns::error(
 				'recurring_parent',
-				__( '這封電子報是定期寄送範本，不會直接寄送。請在定期寄送面板產生或調整寄送。', 'now-crm' ),
+				__( '這封電子報是定期寄送範本，不會直接寄送。請在定期寄送面板產生或調整寄送。', 'now-mailer' ),
 				409
 			);
 		}
@@ -401,7 +401,7 @@ final class Routes {
 	public function duplicate( \WP_REST_Request $request ) {
 		$type = get_post_type_object( Campaigns::POST_TYPE );
 		if ( ! $type || ! current_user_can( $type->cap->create_posts ) ) {
-			return Campaigns::error( 'campaign_forbidden', __( '您沒有建立電子報的權限。', 'now-crm' ), 403 );
+			return Campaigns::error( 'campaign_forbidden', __( '您沒有建立電子報的權限。', 'now-mailer' ), 403 );
 		}
 		$id = Campaigns::duplicate( Campaigns::get( self::id( $request ) ) );
 		return is_wp_error( $id ) ? $id : new \WP_REST_Response( array( 'url' => CampaignPage::url( $id ) ), 201 );
@@ -423,7 +423,7 @@ final class Routes {
 		$catalog = RecipientFilters::catalog();
 		$fields = isset( $catalog['fields'] ) && is_array( $catalog['fields'] ) ? $catalog['fields'] : array();
 		if ( '' === $field || ! isset( $fields[ $field ] ) ) {
-			return Campaigns::error( 'invalid_field', __( '不支援的篩選欄位。', 'now-crm' ) );
+			return Campaigns::error( 'invalid_field', __( '不支援的篩選欄位。', 'now-mailer' ) );
 		}
 
 		$selected = array();
@@ -439,7 +439,7 @@ final class Routes {
 		$options = RecipientFilters::options( $field, $search, $selected );
 		if ( is_wp_error( $options ) ) {
 			$message = $options->get_error_message();
-			return Campaigns::error( 'invalid_field', '' !== $message ? $message : __( '不支援的篩選欄位。', 'now-crm' ) );
+			return Campaigns::error( 'invalid_field', '' !== $message ? $message : __( '不支援的篩選欄位。', 'now-mailer' ) );
 		}
 
 		$list = isset( $options['options'] ) && is_array( $options['options'] ) ? $options['options'] : (array) $options;
@@ -472,7 +472,7 @@ final class Routes {
 
 		$audience = $request->get_param( 'audience' );
 		if ( ! is_array( $audience ) ) {
-			return Campaigns::error( 'invalid_audience', __( '請檢查收件規則。', 'now-crm' ) );
+			return Campaigns::error( 'invalid_audience', __( '請檢查收件規則。', 'now-mailer' ) );
 		}
 		$validated = Audience::validate( $audience );
 		if ( is_wp_error( $validated ) ) {
@@ -496,10 +496,10 @@ final class Routes {
 	private function draft_post( int $id ) {
 		$post = Campaigns::get( $id );
 		if ( ! $post ) {
-			return Campaigns::error( 'not_found', __( '找不到電子報。', 'now-crm' ), 404 );
+			return Campaigns::error( 'not_found', __( '找不到電子報。', 'now-mailer' ), 404 );
 		}
 		if ( Campaigns::STATUS_DRAFT !== Campaigns::state( $id ) ) {
-			return Campaigns::error( 'campaign_state', __( '只有草稿可以編輯收件人。', 'now-crm' ), 409 );
+			return Campaigns::error( 'campaign_state', __( '只有草稿可以編輯收件人。', 'now-mailer' ), 409 );
 		}
 		return $post;
 	}

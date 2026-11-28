@@ -74,7 +74,7 @@ final class Campaigns {
 		register_post_type(
 			self::POST_TYPE,
 			array(
-				'label'        => __( '電子報', 'now-crm' ),
+				'label'        => __( '電子報', 'now-mailer' ),
 				'public'       => false,
 				'show_ui'      => false,
 				'show_in_rest' => false,
@@ -102,12 +102,12 @@ final class Campaigns {
 
 	public static function status_label( string $state ): string {
 		return array(
-			self::STATUS_DRAFT     => __( '草稿', 'now-crm' ),
-			self::STATUS_SCHEDULED => __( '已排程', 'now-crm' ),
-			self::STATUS_SENDING   => __( '寄送中', 'now-crm' ),
-			self::STATUS_PAUSED    => __( '已暫停', 'now-crm' ),
-			self::STATUS_SENT      => __( '寄送結束', 'now-crm' ),
-			self::STATUS_CANCELLED => __( '已取消', 'now-crm' ),
+			self::STATUS_DRAFT     => __( '草稿', 'now-mailer' ),
+			self::STATUS_SCHEDULED => __( '已排程', 'now-mailer' ),
+			self::STATUS_SENDING   => __( '寄送中', 'now-mailer' ),
+			self::STATUS_PAUSED    => __( '已暫停', 'now-mailer' ),
+			self::STATUS_SENT      => __( '寄送結束', 'now-mailer' ),
+			self::STATUS_CANCELLED => __( '已取消', 'now-mailer' ),
 		)[ $state ] ?? $state;
 	}
 
@@ -151,7 +151,7 @@ final class Campaigns {
 				global $wpdb;
 
 				if ( self::STATUS_DRAFT !== self::state( $id ) || $revision !== self::revision( self::draft( $post ) ) ) {
-					return self::error( 'draft_changed', __( '草稿已變更。請重新整理後再編輯。', 'now-crm' ), 409 );
+					return self::error( 'draft_changed', __( '草稿已變更。請重新整理後再編輯。', 'now-mailer' ), 409 );
 				}
 
 				$fields = self::sanitize( $input );
@@ -193,16 +193,16 @@ final class Campaigns {
 		$fields = array();
 		foreach ( array_merge( array( 'title', 'blocks' ), array_keys( self::FIELDS ) ) as $field ) {
 			if ( ! isset( $input[ $field ] ) || ! is_string( $input[ $field ] ) ) {
-				return self::error( 'invalid_field', __( '草稿欄位格式不正確。', 'now-crm' ) );
+				return self::error( 'invalid_field', __( '草稿欄位格式不正確。', 'now-mailer' ) );
 			}
 			$fields[ $field ] = sanitize_text_field( $input[ $field ] );
 		}
 		if ( '' === $fields['title'] || ! in_array( $fields['mode'], array( self::MODE_BLOCKS, self::MODE_HTML ), true ) ) {
-			return self::error( 'invalid_content', __( '請填寫內部標題並選擇編輯方式。', 'now-crm' ) );
+			return self::error( 'invalid_content', __( '請填寫內部標題並選擇編輯方式。', 'now-mailer' ) );
 		}
 		foreach ( array( 'from_address', 'reply_to' ) as $field ) {
 			if ( '' !== $fields[ $field ] && ! is_email( $fields[ $field ] ) ) {
-				return self::error( 'invalid_email', __( '請輸入有效的寄件或回覆地址。', 'now-crm' ) );
+				return self::error( 'invalid_email', __( '請輸入有效的寄件或回覆地址。', 'now-mailer' ) );
 			}
 		}
 		$fields['footer_text'] = sanitize_textarea_field( $input['footer_text'] );
@@ -236,7 +236,7 @@ final class Campaigns {
 
 		if ( array_key_exists( 'design', $input ) ) {
 			if ( ! is_array( $input['design'] ) && ! is_object( $input['design'] ) ) {
-				return self::error( 'invalid_design', __( '設計顏色格式不正確。', 'now-crm' ) );
+				return self::error( 'invalid_design', __( '設計顏色格式不正確。', 'now-mailer' ) );
 			}
 			$fields['design'] = EmailDesign::normalize( $input['design'] );
 		}
@@ -256,7 +256,7 @@ final class Campaigns {
 
 		return self::allowed_blocks( parse_blocks( $blocks ) )
 			? $blocks
-			: self::error( 'unsupported_block', __( '正文內含不支援電子郵件的區塊。', 'now-crm' ) );
+			: self::error( 'unsupported_block', __( '正文內含不支援電子郵件的區塊。', 'now-mailer' ) );
 	}
 
 	private static function allowed_blocks( array $blocks ): bool {
@@ -324,13 +324,13 @@ final class Campaigns {
 		$post_type = get_post_type_object( self::POST_TYPE );
 
 		if ( ! Capabilities::can_manage_contacts() || ! $post_type || ! current_user_can( $post_type->cap->create_posts ) ) {
-			return self::error( 'campaign_forbidden', __( '您沒有建立電子報的權限。', 'now-crm' ), 403 );
+			return self::error( 'campaign_forbidden', __( '您沒有建立電子報的權限。', 'now-mailer' ), 403 );
 		}
 
 		$title = sanitize_text_field( $title );
 
 		if ( '' === $title ) {
-			return self::error( 'campaign_title_required', __( '請輸入電子報的內部標題。', 'now-crm' ) );
+			return self::error( 'campaign_title_required', __( '請輸入電子報的內部標題。', 'now-mailer' ) );
 		}
 
 		$mode     = self::MODE_HTML === $mode ? self::MODE_HTML : self::MODE_BLOCKS;
@@ -340,7 +340,7 @@ final class Campaigns {
 			$template = ( new TemplateRepository() )->for_campaign( $template_id );
 
 			if ( ! $template ) {
-				return self::error( 'template_not_found', __( '找不到可用的電子報範本。', 'now-crm' ), 404 );
+				return self::error( 'template_not_found', __( '找不到可用的電子報範本。', 'now-mailer' ), 404 );
 			}
 
 			$mode = $template['mode'];
@@ -388,7 +388,7 @@ final class Campaigns {
 			array(
 				'post_type'    => self::POST_TYPE,
 				'post_status'  => 'draft',
-				'post_title'   => wp_slash( $draft['title'] . __( '（複製）', 'now-crm' ) ),
+				'post_title'   => wp_slash( $draft['title'] . __( '（複製）', 'now-mailer' ) ),
 				'post_content' => wp_slash( $draft['blocks'] ),
 			),
 			true
@@ -418,7 +418,7 @@ final class Campaigns {
 			wp_cache_delete( $id, 'post_meta' );
 			$post = self::get( $id );
 			if ( ! $post ) {
-				return self::error( 'not_found', __( '找不到電子報。', 'now-crm' ), 404 );
+				return self::error( 'not_found', __( '找不到電子報。', 'now-mailer' ), 404 );
 			}
 			$result = $operation( $post );
 			if ( is_wp_error( $result ) ) {
@@ -464,7 +464,7 @@ final class Campaigns {
 	}
 
 	public static function ab_error(): \WP_Error {
-		return self::error( 'invalid_ab', __( '請填寫 B 版郵件主旨，或關閉主旨 A／B 測試。', 'now-crm' ) );
+		return self::error( 'invalid_ab', __( '請填寫 B 版郵件主旨，或關閉主旨 A／B 測試。', 'now-mailer' ) );
 	}
 
 	/**
@@ -487,7 +487,7 @@ final class Campaigns {
 	}
 
 	public static function storage_error(): \WP_Error {
-		return self::error( 'campaign_storage', __( '無法儲存電子報。請重試。', 'now-crm' ), 500 );
+		return self::error( 'campaign_storage', __( '無法儲存電子報。請重試。', 'now-mailer' ), 500 );
 	}
 
 	private static function meta_array( int $id, string $key ): array {

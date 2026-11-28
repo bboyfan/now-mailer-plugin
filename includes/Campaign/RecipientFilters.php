@@ -148,7 +148,7 @@ final class RecipientFilters {
 				'nowcrm_advanced_filter_invalid',
 				sprintf(
 					/* translators: %s: field name from the request. */
-					__( '不支援的篩選欄位：%s。', 'now-crm' ),
+					__( '不支援的篩選欄位：%s。', 'now-mailer' ),
 					$field
 				)
 			);
@@ -159,7 +159,7 @@ final class RecipientFilters {
 		if ( ! is_string( $source ) || '' === $source ) {
 			return new WP_Error(
 				'nowcrm_advanced_filter_invalid',
-				__( '此欄位沒有選項。', 'now-crm' )
+				__( '此欄位沒有選項。', 'now-mailer' )
 			);
 		}
 
@@ -188,7 +188,7 @@ final class RecipientFilters {
 
 		return new WP_Error(
 			'nowcrm_advanced_filter_invalid',
-			__( '此欄位沒有選項。', 'now-crm' )
+			__( '此欄位沒有選項。', 'now-mailer' )
 		);
 	}
 
@@ -201,10 +201,10 @@ final class RecipientFilters {
 		return array_merge(
 			AdvancedFilters::operator_labels(),
 			array(
-				'completed' => __( '已完成', 'now-crm' ),
-				'active'    => __( '進行中', 'now-crm' ),
-				'cancelled' => __( '已取消', 'now-crm' ),
-				'waiting'   => __( '等待中', 'now-crm' ),
+				'completed' => __( '已完成', 'now-mailer' ),
+				'active'    => __( '進行中', 'now-mailer' ),
+				'cancelled' => __( '已取消', 'now-mailer' ),
+				'waiting'   => __( '等待中', 'now-mailer' ),
 			)
 		);
 	}
@@ -218,10 +218,10 @@ final class RecipientFilters {
 		return array_merge(
 			AdvancedFilters::provider_labels(),
 			array(
-				self::PROVIDER_EMAIL      => __( 'Email 互動', 'now-crm' ),
-				self::PROVIDER_WOO        => __( 'WooCommerce 訂購', 'now-crm' ),
-				self::PROVIDER_AUTOMATION => __( '自動化', 'now-crm' ),
-				self::PROVIDER_SEQUENCE   => __( '序列郵件', 'now-crm' ),
+				self::PROVIDER_EMAIL      => __( 'Email 互動', 'now-mailer' ),
+				self::PROVIDER_WOO        => __( 'WooCommerce 訂購', 'now-mailer' ),
+				self::PROVIDER_AUTOMATION => __( '自動化', 'now-mailer' ),
+				self::PROVIDER_SEQUENCE   => __( '序列郵件', 'now-mailer' ),
 			)
 		);
 	}
@@ -248,20 +248,20 @@ final class RecipientFilters {
 
 		$email_activities = array(
 			'sent'     => array(
-				__( '已寄出電子報', 'now-crm' ),
-				__( '只比對正式寄送且郵件系統已接受的工作；測試寄送不計入。', 'now-crm' ),
+				__( '已寄出電子報', 'now-mailer' ),
+				__( '只比對正式寄送且郵件系統已接受的工作；測試寄送不計入。', 'now-mailer' ),
 			),
 			'received' => array(
-				__( '已送達電子報', 'now-crm' ),
-				__( '正式寄送已接受，且沒有本站記錄的退信。', 'now-crm' ),
+				__( '已送達電子報', 'now-mailer' ),
+				__( '正式寄送已接受，且沒有本站記錄的退信。', 'now-mailer' ),
 			),
 			'opened'   => array(
-				__( '已開啟電子報', 'now-crm' ),
-				__( '只比對寄出過所選電子報的聯絡人；未寄出者不算開啟，也不算未開啟。部分郵件軟體會自動載入圖片，開啟數據僅供參考。', 'now-crm' ),
+				__( '已開啟電子報', 'now-mailer' ),
+				__( '只比對寄出過所選電子報的聯絡人；未寄出者不算開啟，也不算未開啟。部分郵件軟體會自動載入圖片，開啟數據僅供參考。', 'now-mailer' ),
 			),
 			'clicked'  => array(
-				__( '已點擊電子報連結', 'now-crm' ),
-				__( '只比對寄出過所選電子報的聯絡人；未寄出者不算在內。', 'now-crm' ),
+				__( '已點擊電子報連結', 'now-mailer' ),
+				__( '只比對寄出過所選電子報的聯絡人；未寄出者不算在內。', 'now-mailer' ),
 			),
 		);
 
@@ -286,16 +286,16 @@ final class RecipientFilters {
 
 		$last_dates = array(
 			'last_sent'    => array(
-				__( '最後寄出時間', 'now-crm' ),
-				__( '正式寄送被郵件系統接受的時間。', 'now-crm' ),
+				__( '最後寄出時間', 'now-mailer' ),
+				__( '正式寄送被郵件系統接受的時間。', 'now-mailer' ),
 			),
 			'last_opened'  => array(
-				__( '最後開啟時間', 'now-crm' ),
-				__( '依本站記錄的開啟事件；部分郵件軟體會自動載入圖片，數據僅供參考。', 'now-crm' ),
+				__( '最後開啟時間', 'now-mailer' ),
+				__( '依本站記錄的開啟事件；部分郵件軟體會自動載入圖片，數據僅供參考。', 'now-mailer' ),
 			),
 			'last_clicked' => array(
-				__( '最後點擊時間', 'now-crm' ),
-				__( '依本站記錄的點擊事件。', 'now-crm' ),
+				__( '最後點擊時間', 'now-mailer' ),
+				__( '依本站記錄的點擊事件。', 'now-mailer' ),
 			),
 		);
 
@@ -316,19 +316,19 @@ final class RecipientFilters {
 		$definitions[ self::PROVIDER_WOO . '.order_count' ] = array(
 			'provider'    => self::PROVIDER_WOO,
 			'field'       => 'order_count',
-			'label'       => __( '訂單數（已計入）', 'now-crm' ),
+			'label'       => __( '訂單數（已計入）', 'now-mailer' ),
 			'type'        => 'number',
 			'ops'         => $number,
 			'number_kind' => 'integer',
-			'help'        => __( '只計算已收款狀態的訂單連結。', 'now-crm' ),
+			'help'        => __( '只計算已收款狀態的訂單連結。', 'now-mailer' ),
 			'compile'     => static function ( array $definition, string $operator, $value ): ?array {
 				return self::compile_order_metric( $definition, $operator, $value );
 			},
 		);
 
 		$order_dates = array(
-			'first_order_date' => __( '首筆計入訂單日期', 'now-crm' ),
-			'last_order_date'  => __( '最近計入訂單日期', 'now-crm' ),
+			'first_order_date' => __( '首筆計入訂單日期', 'now-mailer' ),
+			'last_order_date'  => __( '最近計入訂單日期', 'now-mailer' ),
 		);
 
 		foreach ( $order_dates as $field => $label ) {
@@ -338,7 +338,7 @@ final class RecipientFilters {
 				'label'    => $label,
 				'type'     => 'date',
 				'ops'      => $dates,
-				'help'     => __( '只計算已收款狀態的訂單連結；沒有訂單時為空白。', 'now-crm' ),
+				'help'     => __( '只計算已收款狀態的訂單連結；沒有訂單時為空白。', 'now-mailer' ),
 				'compile'  => static function ( array $definition, string $operator, $value ): ?array {
 					return self::compile_order_metric( $definition, $operator, $value );
 				},
@@ -353,14 +353,14 @@ final class RecipientFilters {
 				'field'       => $field,
 				'label'       => sprintf(
 					/* translators: %s: currency code. */
-					__( '累計消費淨額（%s）', 'now-crm' ),
+					__( '累計消費淨額（%s）', 'now-mailer' ),
 					$currency
 				),
 				'type'        => 'number',
 				'ops'         => $number,
 				'number_kind' => 'decimal',
 				'currency'    => $currency,
-				'help'        => __( '只加總同一幣別的已計入訂單淨額；跨幣別請分開篩選。', 'now-crm' ),
+				'help'        => __( '只加總同一幣別的已計入訂單淨額；跨幣別請分開篩選。', 'now-mailer' ),
 				'compile'     => static function ( array $definition, string $operator, $value ): ?array {
 					return self::compile_order_metric( $definition, $operator, $value );
 				},
@@ -371,11 +371,11 @@ final class RecipientFilters {
 			$definitions[ self::PROVIDER_WOO . '.products' ] = array(
 				'provider'       => self::PROVIDER_WOO,
 				'field'          => 'products',
-				'label'          => __( '購買過商品', 'now-crm' ),
+				'label'          => __( '購買過商品', 'now-mailer' ),
 				'type'           => 'select',
 				'ops'            => array_merge( $choice, array( 'is_null', 'not_null' ) ),
 				'lookup'         => true,
-				'help'           => __( '比對已計入訂單的商品與商品變化 ID；商品刪除後歷史購買仍可比對。', 'now-crm' ),
+				'help'           => __( '比對已計入訂單的商品與商品變化 ID；商品刪除後歷史購買仍可比對。', 'now-mailer' ),
 				'options_source' => 'products',
 				'validate'       => static function ( $value, string $operator, int $groupNo, int $rowNo ) {
 					return self::validate_id_set( $value, $operator, array( '=', '!=' ), $groupNo, $rowNo );
@@ -386,8 +386,8 @@ final class RecipientFilters {
 			);
 
 			$taxonomies = array(
-				'categories' => array( 'product_cat', __( '購買過商品分類', 'now-crm' ) ),
-				'tags'       => array( 'product_tag', __( '購買過商品標籤', 'now-crm' ) ),
+				'categories' => array( 'product_cat', __( '購買過商品分類', 'now-mailer' ) ),
+				'tags'       => array( 'product_tag', __( '購買過商品標籤', 'now-mailer' ) ),
 			);
 
 			foreach ( $taxonomies as $field => $meta ) {
@@ -412,11 +412,11 @@ final class RecipientFilters {
 			$definitions[ self::PROVIDER_WOO . '.coupons' ] = array(
 				'provider'       => self::PROVIDER_WOO,
 				'field'          => 'coupons',
-				'label'          => __( '使用過優惠碼', 'now-crm' ),
+				'label'          => __( '使用過優惠碼', 'now-mailer' ),
 				'type'           => 'select',
 				'ops'            => array_merge( $choice, array( 'is_null', 'not_null' ) ),
 				'lookup'         => true,
-				'help'           => __( '比對訂單上的優惠碼名稱，不分大小寫。', 'now-crm' ),
+				'help'           => __( '比對訂單上的優惠碼名稱，不分大小寫。', 'now-mailer' ),
 				'options_source' => 'coupons',
 				'validate'       => static function ( $value, string $operator, int $groupNo, int $rowNo ) {
 					return self::validate_code_set( $value, $operator, array( '=', '!=' ), $groupNo, $rowNo );
@@ -430,11 +430,11 @@ final class RecipientFilters {
 		$definitions[ self::PROVIDER_AUTOMATION . '.activity' ] = array(
 			'provider'       => self::PROVIDER_AUTOMATION,
 			'field'          => 'activity',
-			'label'          => __( '自動化活動', 'now-crm' ),
+			'label'          => __( '自動化活動', 'now-mailer' ),
 			'type'           => 'select',
 			'ops'            => array( 'in', 'not_in', 'completed', 'active', 'cancelled', 'waiting' ),
 			'lookup'         => true,
-			'help'           => __( 'in 表示進入過所選自動化；狀態運算子比對該次參與的目前狀態。', 'now-crm' ),
+			'help'           => __( 'in 表示進入過所選自動化；狀態運算子比對該次參與的目前狀態。', 'now-mailer' ),
 			'options_source' => 'automations',
 			'validate'       => static function ( $value, string $operator, int $groupNo, int $rowNo ) {
 				return self::validate_id_set( $value, $operator, array( '=', '!=', 'completed', 'active', 'cancelled', 'waiting' ), $groupNo, $rowNo );
@@ -447,11 +447,11 @@ final class RecipientFilters {
 		$definitions[ self::PROVIDER_SEQUENCE . '.activity' ] = array(
 			'provider'       => self::PROVIDER_SEQUENCE,
 			'field'          => 'activity',
-			'label'          => __( '序列活動', 'now-crm' ),
+			'label'          => __( '序列活動', 'now-mailer' ),
 			'type'           => 'select',
 			'ops'            => array( 'in', 'not_in', 'completed', 'active', 'cancelled' ),
 			'lookup'         => true,
-			'help'           => __( 'in 表示進入過所選序列；狀態運算子比對該次參與的目前狀態。', 'now-crm' ),
+			'help'           => __( 'in 表示進入過所選序列；狀態運算子比對該次參與的目前狀態。', 'now-mailer' ),
 			'options_source' => 'sequences',
 			'validate'       => static function ( $value, string $operator, int $groupNo, int $rowNo ) {
 				return self::validate_id_set( $value, $operator, array( '=', '!=', 'completed', 'active', 'cancelled' ), $groupNo, $rowNo );
@@ -490,7 +490,7 @@ final class RecipientFilters {
 				'value_limit',
 				sprintf(
 					/* translators: %d: maximum number of values. */
-					__( '一個條件最多只能有 %d 個值。', 'now-crm' ),
+					__( '一個條件最多只能有 %d 個值。', 'now-mailer' ),
 					AdvancedFilters::MAX_VALUES
 				),
 				$groupNo,
@@ -502,7 +502,7 @@ final class RecipientFilters {
 
 		foreach ( $items as $item ) {
 			if ( ! is_scalar( $item ) || ! preg_match( '/^\d{1,15}$/', trim( (string) $item ) ) || (int) $item <= 0 ) {
-				return self::row_error( 'value_format', __( '值必須是正整數 ID。', 'now-crm' ), $groupNo, $rowNo );
+				return self::row_error( 'value_format', __( '值必須是正整數 ID。', 'now-mailer' ), $groupNo, $rowNo );
 			}
 
 			$id = (int) $item;
@@ -513,12 +513,12 @@ final class RecipientFilters {
 		}
 
 		if ( array() === $ids ) {
-			return self::row_error( 'empty_value', __( '請至少選擇一個值。', 'now-crm' ), $groupNo, $rowNo );
+			return self::row_error( 'empty_value', __( '請至少選擇一個值。', 'now-mailer' ), $groupNo, $rowNo );
 		}
 
 		if ( in_array( $operator, $single_ops, true ) ) {
 			if ( 1 !== count( $ids ) ) {
-				return self::row_error( 'value_single', __( '此運算子需要單一值。', 'now-crm' ), $groupNo, $rowNo );
+				return self::row_error( 'value_single', __( '此運算子需要單一值。', 'now-mailer' ), $groupNo, $rowNo );
 			}
 
 			return $ids[0];
@@ -549,7 +549,7 @@ final class RecipientFilters {
 				'value_limit',
 				sprintf(
 					/* translators: %d: maximum number of values. */
-					__( '一個條件最多只能有 %d 個值。', 'now-crm' ),
+					__( '一個條件最多只能有 %d 個值。', 'now-mailer' ),
 					AdvancedFilters::MAX_VALUES
 				),
 				$groupNo,
@@ -561,7 +561,7 @@ final class RecipientFilters {
 
 		foreach ( $items as $item ) {
 			if ( ! is_scalar( $item ) ) {
-				return self::row_error( 'value_format', __( '優惠碼格式不正確。', 'now-crm' ), $groupNo, $rowNo );
+				return self::row_error( 'value_format', __( '優惠碼格式不正確。', 'now-mailer' ), $groupNo, $rowNo );
 			}
 
 			$code = strtolower( trim( (string) $item ) );
@@ -571,7 +571,7 @@ final class RecipientFilters {
 			}
 
 			if ( strlen( $code ) > 191 || ! preg_match( '//u', $code ) ) {
-				return self::row_error( 'value_format', __( '優惠碼格式不正確。', 'now-crm' ), $groupNo, $rowNo );
+				return self::row_error( 'value_format', __( '優惠碼格式不正確。', 'now-mailer' ), $groupNo, $rowNo );
 			}
 
 			if ( ! in_array( $code, $codes, true ) ) {
@@ -580,12 +580,12 @@ final class RecipientFilters {
 		}
 
 		if ( array() === $codes ) {
-			return self::row_error( 'empty_value', __( '請至少選擇一個值。', 'now-crm' ), $groupNo, $rowNo );
+			return self::row_error( 'empty_value', __( '請至少選擇一個值。', 'now-mailer' ), $groupNo, $rowNo );
 		}
 
 		if ( in_array( $operator, $single_ops, true ) ) {
 			if ( 1 !== count( $codes ) ) {
-				return self::row_error( 'value_single', __( '此運算子需要單一值。', 'now-crm' ), $groupNo, $rowNo );
+				return self::row_error( 'value_single', __( '此運算子需要單一值。', 'now-mailer' ), $groupNo, $rowNo );
 			}
 
 			return $codes[0];
@@ -602,7 +602,7 @@ final class RecipientFilters {
 			'nowcrm_advanced_filter_invalid',
 			sprintf(
 				/* translators: 1: group number, 2: row number, 3: reason. */
-				__( '第 %1$d 組第 %2$d 個條件：%3$s', 'now-crm' ),
+				__( '第 %1$d 組第 %2$d 個條件：%3$s', 'now-mailer' ),
 				$groupNo,
 				$rowNo,
 				$message
@@ -1478,13 +1478,13 @@ final class RecipientFilters {
 		if ( '' === $title ) {
 			$title = sprintf(
 				/* translators: %d: campaign ID. */
-				__( '電子報 #%d', 'now-crm' ),
+				__( '電子報 #%d', 'now-mailer' ),
 				(int) $row['ID']
 			);
 		}
 
 		if ( ! empty( $row['has_test'] ) ) {
-			$title .= __( '（含測試寄送）', 'now-crm' );
+			$title .= __( '（含測試寄送）', 'now-mailer' );
 		}
 
 		return array(
@@ -1876,7 +1876,7 @@ final class RecipientFilters {
 	private static function unavailable(): WP_Error {
 		return new WP_Error(
 			'nowcrm_recipient_unavailable',
-			__( '此欄位的選項目前無法使用。', 'now-crm' )
+			__( '此欄位的選項目前無法使用。', 'now-mailer' )
 		);
 	}
 

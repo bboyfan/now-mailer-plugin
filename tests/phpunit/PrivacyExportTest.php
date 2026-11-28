@@ -39,10 +39,10 @@ final class PrivacyExportTest extends NowCrmTestCase {
 	private function export( string $email = self::EMAIL, int $page = 1 ): array {
 		$exporters = apply_filters( 'wp_privacy_personal_data_exporters', array() );
 
-		$this->assertArrayHasKey( 'now-crm', $exporters );
-		$this->assertSame( 'NOW CRM', $exporters['now-crm']['exporter_friendly_name'] );
+		$this->assertArrayHasKey( 'now-mailer', $exporters );
+		$this->assertSame( 'NOW Mailer', $exporters['now-mailer']['exporter_friendly_name'] );
 
-		return call_user_func( $exporters['now-crm']['callback'], $email, $page );
+		return call_user_func( $exporters['now-mailer']['callback'], $email, $page );
 	}
 
 	public function test_exporter_covers_now_stores_without_secrets(): void {
@@ -296,12 +296,12 @@ final class PrivacyExportTest extends NowCrmTestCase {
 			);
 		}
 
-		$first = $this->export( 1 );
+		$first = $this->export( self::EMAIL, 1 );
 
 		$this->assertFalse( $first['done'] );
 		$this->assertCount( 100, $this->field_items( $first ) );
 
-		$second = $this->export( 2 );
+		$second = $this->export( self::EMAIL, 2 );
 
 		$this->assertTrue( $second['done'] );
 		$this->assertCount( 1, $this->field_items( $second ) );

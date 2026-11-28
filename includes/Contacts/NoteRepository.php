@@ -47,21 +47,21 @@ final class NoteRepository {
 	 */
 	public static function kinds(): array {
 		return array(
-			'note'              => __( '筆記', 'now-crm' ),
-			'call'              => __( '通話', 'now-crm' ),
-			'email'             => __( '電子郵件', 'now-crm' ),
-			'meeting'           => __( '會議', 'now-crm' ),
-			'quote_sent'        => __( '報價：已寄出', 'now-crm' ),
-			'quote_accepted'    => __( '報價：已接受', 'now-crm' ),
-			'quote_refused'     => __( '報價：已拒絕', 'now-crm' ),
-			'invoice_sent'      => __( '發票：已寄出', 'now-crm' ),
-			'invoice_part_paid' => __( '發票：部分付款', 'now-crm' ),
-			'invoice_paid'      => __( '發票：已付款', 'now-crm' ),
-			'invoice_refunded'  => __( '發票：已退款', 'now-crm' ),
-			'transaction'       => __( '交易', 'now-crm' ),
-			'feedback'          => __( '回饋', 'now-crm' ),
-			'tweet'             => __( '推文', 'now-crm' ),
-			'facebook_post'     => __( 'Facebook 貼文', 'now-crm' ),
+			'note'              => __( '筆記', 'now-mailer' ),
+			'call'              => __( '通話', 'now-mailer' ),
+			'email'             => __( '電子郵件', 'now-mailer' ),
+			'meeting'           => __( '會議', 'now-mailer' ),
+			'quote_sent'        => __( '報價：已寄出', 'now-mailer' ),
+			'quote_accepted'    => __( '報價：已接受', 'now-mailer' ),
+			'quote_refused'     => __( '報價：已拒絕', 'now-mailer' ),
+			'invoice_sent'      => __( '發票：已寄出', 'now-mailer' ),
+			'invoice_part_paid' => __( '發票：部分付款', 'now-mailer' ),
+			'invoice_paid'      => __( '發票：已付款', 'now-mailer' ),
+			'invoice_refunded'  => __( '發票：已退款', 'now-mailer' ),
+			'transaction'       => __( '交易', 'now-mailer' ),
+			'feedback'          => __( '回饋', 'now-mailer' ),
+			'tweet'             => __( '推文', 'now-mailer' ),
+			'facebook_post'     => __( 'Facebook 貼文', 'now-mailer' ),
 		);
 	}
 
@@ -94,7 +94,7 @@ final class NoteRepository {
 		$contact = ( new ContactRepository() )->get( $contact_id );
 
 		if ( ! $contact ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到聯絡人。', 'now-mailer' ) );
 		}
 
 		$kind = $this->validated_kind( $data['kind'] ?? self::KIND_NOTE );
@@ -141,7 +141,7 @@ final class NoteRepository {
 		);
 
 		if ( ! $inserted ) {
-			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法寫入筆記。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法寫入筆記。', 'now-mailer' ) );
 		}
 
 		return (int) $wpdb->insert_id;
@@ -184,7 +184,7 @@ final class NoteRepository {
 		$note = $this->get( $contact_id, $note_id );
 
 		if ( ! $note ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到筆記。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到筆記。', 'now-mailer' ) );
 		}
 
 		$fields  = array();
@@ -255,7 +255,7 @@ final class NoteRepository {
 		);
 
 		if ( false === $updated ) {
-			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新筆記。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新筆記。', 'now-mailer' ) );
 		}
 
 		return true;
@@ -270,7 +270,7 @@ final class NoteRepository {
 		global $wpdb;
 
 		if ( $note_id <= 0 ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到筆記。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到筆記。', 'now-mailer' ) );
 		}
 
 		$deleted = $wpdb->delete(
@@ -283,11 +283,11 @@ final class NoteRepository {
 		);
 
 		if ( false === $deleted ) {
-			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法刪除筆記。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法刪除筆記。', 'now-mailer' ) );
 		}
 
 		if ( 0 === $deleted ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到筆記。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到筆記。', 'now-mailer' ) );
 		}
 
 		return true;
@@ -321,11 +321,11 @@ final class NoteRepository {
 		$ids = array_values( $ids );
 
 		if ( array() === $ids ) {
-			return new WP_Error( 'nowcrm_no_selection', __( '請先選取要刪除的筆記。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_no_selection', __( '請先選取要刪除的筆記。', 'now-mailer' ) );
 		}
 
 		if ( count( $ids ) > self::BULK_LIMIT ) {
-			return new WP_Error( 'nowcrm_too_many', __( '一次最多刪除 200 筆筆記。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_too_many', __( '一次最多刪除 200 筆筆記。', 'now-mailer' ) );
 		}
 
 		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
@@ -342,7 +342,7 @@ final class NoteRepository {
 		// phpcs:enable
 
 		if ( false === $deleted ) {
-			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法刪除筆記。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法刪除筆記。', 'now-mailer' ) );
 		}
 
 		return (int) $deleted;
@@ -445,13 +445,13 @@ final class NoteRepository {
 	 */
 	private function validated_kind( $kind ) {
 		if ( ! is_scalar( $kind ) ) {
-			return new WP_Error( 'nowcrm_invalid_kind', __( '筆記類型不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_kind', __( '筆記類型不正確。', 'now-mailer' ) );
 		}
 
 		$kind = sanitize_key( (string) $kind );
 
 		if ( ! self::is_valid_kind( $kind ) ) {
-			return new WP_Error( 'nowcrm_invalid_kind', __( '筆記類型不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_kind', __( '筆記類型不正確。', 'now-mailer' ) );
 		}
 
 		return $kind;
@@ -465,13 +465,13 @@ final class NoteRepository {
 	 */
 	private function validated_title( $title ) {
 		if ( ! is_scalar( $title ) ) {
-			return new WP_Error( 'nowcrm_invalid_title', __( '請輸入筆記標題。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_title', __( '請輸入筆記標題。', 'now-mailer' ) );
 		}
 
 		$title = trim( sanitize_text_field( (string) $title ) );
 
 		if ( '' === $title ) {
-			return new WP_Error( 'nowcrm_invalid_title', __( '請輸入筆記標題。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_title', __( '請輸入筆記標題。', 'now-mailer' ) );
 		}
 
 		return mb_substr( $title, 0, self::TITLE_LENGTH, 'UTF-8' );
@@ -485,13 +485,13 @@ final class NoteRepository {
 	 */
 	private function validated_body( $body ) {
 		if ( ! is_scalar( $body ) ) {
-			return new WP_Error( 'nowcrm_invalid_body', __( '請輸入筆記內容。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_body', __( '請輸入筆記內容。', 'now-mailer' ) );
 		}
 
 		$body = trim( wp_kses_post( (string) $body ) );
 
 		if ( '' === $body ) {
-			return new WP_Error( 'nowcrm_invalid_body', __( '請輸入筆記內容。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_body', __( '請輸入筆記內容。', 'now-mailer' ) );
 		}
 
 		return $body;
@@ -508,7 +508,7 @@ final class NoteRepository {
 	 */
 	private function validated_created_at( $created_at ) {
 		if ( ! is_scalar( $created_at ) ) {
-			return new WP_Error( 'nowcrm_invalid_created_at', __( '筆記日期不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_created_at', __( '筆記日期不正確。', 'now-mailer' ) );
 		}
 
 		$created_at = trim( (string) $created_at );
@@ -518,13 +518,13 @@ final class NoteRepository {
 		}
 
 		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $created_at ) ) {
-			return new WP_Error( 'nowcrm_invalid_created_at', __( '筆記日期不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_created_at', __( '筆記日期不正確。', 'now-mailer' ) );
 		}
 
 		$timestamp = strtotime( $created_at . ' UTC' );
 
 		if ( false === $timestamp ) {
-			return new WP_Error( 'nowcrm_invalid_created_at', __( '筆記日期不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_created_at', __( '筆記日期不正確。', 'now-mailer' ) );
 		}
 
 		return gmdate( 'Y-m-d H:i:s', $timestamp );

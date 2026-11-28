@@ -379,7 +379,7 @@ final class RunRepository {
 			$wpdb->prepare(
 				'UPDATE ' . Schema::table( 'automation_runs' ) . ' SET status = %s, next_run_at = NULL, last_error = %s, finished_at = %s, updated_at = %s WHERE id = %d AND status IN (%s, %s)',
 				self::STATUS_CANCELLED,
-				__( '由管理員取消。', 'now-crm' ),
+				__( '由管理員取消。', 'now-mailer' ),
 				$now,
 				$now,
 				$run_id,
@@ -411,17 +411,17 @@ final class RunRepository {
 		$run = $this->get( $run_id );
 
 		if ( ! $run ) {
-			return new WP_Error( 'nowcrm_run_not_found', __( '找不到執行紀錄。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_run_not_found', __( '找不到執行紀錄。', 'now-mailer' ) );
 		}
 
 		if ( self::STATUS_FAILED !== $run['status'] ) {
-			return new WP_Error( 'nowcrm_run_not_retryable', __( '只有失敗的執行可以重試。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_run_not_retryable', __( '只有失敗的執行可以重試。', 'now-mailer' ) );
 		}
 
 		$step_id = (int) ( $run['next_step_id'] ?? 0 );
 
 		if ( $step_id <= 0 ) {
-			return new WP_Error( 'nowcrm_run_no_step', __( '這次執行沒有可重試的步驟。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_run_no_step', __( '這次執行沒有可重試的步驟。', 'now-mailer' ) );
 		}
 
 		$event = $this->event_for_step( $run_id, $step_id );
@@ -429,7 +429,7 @@ final class RunRepository {
 		if ( $event && in_array( (string) $event['status'], array( self::EVENT_IN_PROGRESS, self::EVENT_INTERRUPTED ), true ) ) {
 			return new WP_Error(
 				'nowcrm_run_outcome_unknown',
-				__( '步驟結果不明，無法安全重試。請先確認動作是否已完成。', 'now-crm' )
+				__( '步驟結果不明，無法安全重試。請先確認動作是否已完成。', 'now-mailer' )
 			);
 		}
 
@@ -458,7 +458,7 @@ final class RunRepository {
 		// phpcs:enable
 
 		if ( 1 !== (int) $updated ) {
-			return new WP_Error( 'nowcrm_run_not_retryable', __( '這次執行狀態已改變，請重新整理。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_run_not_retryable', __( '這次執行狀態已改變，請重新整理。', 'now-mailer' ) );
 		}
 
 		return $this->get( $run_id ) ?? array();
@@ -756,7 +756,7 @@ final class RunRepository {
 			if ( false === $updated ) {
 				$wpdb->query( 'ROLLBACK' );
 
-				return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法重新啟動自動化。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法重新啟動自動化。', 'now-mailer' ) );
 			}
 
 			$wpdb->query( 'COMMIT' );
@@ -795,7 +795,7 @@ final class RunRepository {
 				);
 			}
 
-			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法建立自動化執行。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法建立自動化執行。', 'now-mailer' ) );
 		}
 
 		return array(
@@ -826,7 +826,7 @@ final class RunRepository {
 		$automation_id = (int) ( $automation['id'] ?? 0 );
 
 		if ( $automation_id <= 0 || $contact_id <= 0 || $first_step <= 0 || $cart_id <= 0 || $version <= 0 ) {
-			return new WP_Error( 'nowcrm_invalid_cart_source', __( '購物車來源資料不完整。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_cart_source', __( '購物車來源資料不完整。', 'now-mailer' ) );
 		}
 
 		$source  = 'cart:' . $cart_id . ':' . $version;
@@ -881,13 +881,13 @@ final class RunRepository {
 				return $this->source_result( false, 'duplicate_source', $existing );
 			}
 
-			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法建立購物車執行紀錄。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法建立購物車執行紀錄。', 'now-mailer' ) );
 		}
 
 		$run = $this->get( (int) $wpdb->insert_id );
 
 		if ( ! $run ) {
-			return new WP_Error( 'nowcrm_db_error', __( '無法讀取購物車執行紀錄。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', __( '無法讀取購物車執行紀錄。', 'now-mailer' ) );
 		}
 
 		return $this->source_result( true, 'created', $run );

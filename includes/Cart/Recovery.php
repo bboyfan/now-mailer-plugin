@@ -43,7 +43,7 @@ final class Recovery {
 		}
 
 		if ( ! Settings::bool( 'abandoned_cart_enabled' ) ) {
-			$this->render_page( 200, __( '購物車提醒目前未啟用。', 'now-crm' ) );
+			$this->render_page( 200, __( '購物車提醒目前未啟用。', 'now-mailer' ) );
 			exit;
 		}
 
@@ -52,7 +52,7 @@ final class Recovery {
 		$cart  = $carts->find_by_recovery_token( $token );
 
 		if ( ! $cart ) {
-			$this->render_page( 410, __( '這個購物車連結無效或已過期。', 'now-crm' ) );
+			$this->render_page( 410, __( '這個購物車連結無效或已過期。', 'now-mailer' ) );
 			exit;
 		}
 
@@ -62,9 +62,9 @@ final class Recovery {
 		// and never reactivates another cycle, pending order or completed cart.
 		if ( ! self::supports_status( (string) $cart['status'] ) ) {
 			if ( in_array( (string) $cart['status'], array( CartRepository::STATUS_COMPLETED, CartRepository::STATUS_RECOVERED ), true ) ) {
-				$this->render_page( 200, __( '這個購物車已經完成訂單，不需要再還原。', 'now-crm' ) );
+				$this->render_page( 200, __( '這個購物車已經完成訂單，不需要再還原。', 'now-mailer' ) );
 			} else {
-				$this->render_page( 410, __( '這個購物車連結已失效，或購物車已有較新的活動。', 'now-crm' ) );
+				$this->render_page( 410, __( '這個購物車連結已失效，或購物車已有較新的活動。', 'now-mailer' ) );
 			}
 
 			exit;
@@ -81,14 +81,14 @@ final class Recovery {
 		if ( ! $validation['ok'] ) {
 			$this->render_page(
 				409,
-				__( '購物車內有商品已無法購買，為避免覆蓋您目前的購物車，這次沒有進行還原。', 'now-crm' ),
+				__( '購物車內有商品已無法購買，為避免覆蓋您目前的購物車，這次沒有進行還原。', 'now-mailer' ),
 				$validation['errors']
 			);
 			exit;
 		}
 
 		if ( ! $this->session_cycle_matches( $cart ) ) {
-			$this->render_page( 409, __( '您目前的購物車已有其他商品，為避免覆蓋，這次沒有進行還原。', 'now-crm' ) );
+			$this->render_page( 409, __( '您目前的購物車已有其他商品，為避免覆蓋，這次沒有進行還原。', 'now-mailer' ) );
 			exit;
 		}
 
@@ -145,7 +145,7 @@ final class Recovery {
 		if ( ! $items ) {
 			return array(
 				'ok'     => false,
-				'errors' => array( __( '沒有可還原的商品。', 'now-crm' ) ),
+				'errors' => array( __( '沒有可還原的商品。', 'now-mailer' ) ),
 			);
 		}
 
@@ -153,7 +153,7 @@ final class Recovery {
 
 		foreach ( $items as $item ) {
 			if ( ! is_array( $item ) ) {
-				$errors[] = __( '商品資料格式不正確。', 'now-crm' );
+				$errors[] = __( '商品資料格式不正確。', 'now-mailer' );
 				continue;
 			}
 
@@ -163,17 +163,17 @@ final class Recovery {
 			$variation_input = isset( $item['variation'] ) ? $item['variation'] : array();
 
 			if ( ! empty( $item['requires_item_data'] ) ) {
-				$errors[] = sprintf( /* translators: %d: product id. */ __( '商品 #%d 含有外掛自訂的購物車資料，無法安全還原。', 'now-crm' ), $product_id );
+				$errors[] = sprintf( /* translators: %d: product id. */ __( '商品 #%d 含有外掛自訂的購物車資料，無法安全還原。', 'now-mailer' ), $product_id );
 				continue;
 			}
 
 			if ( array_diff( array_keys( $item ), self::ITEM_KEYS ) ) {
-				$errors[] = sprintf( /* translators: %d: product id. */ __( '商品 #%d 含有無法辨識的購物車資料，無法安全還原。', 'now-crm' ), $product_id );
+				$errors[] = sprintf( /* translators: %d: product id. */ __( '商品 #%d 含有無法辨識的購物車資料，無法安全還原。', 'now-mailer' ), $product_id );
 				continue;
 			}
 
 			if ( ! is_array( $variation_input ) ) {
-				$errors[] = sprintf( /* translators: %d: product id. */ __( '商品 #%d 的規格資料格式不正確。', 'now-crm' ), $product_id );
+				$errors[] = sprintf( /* translators: %d: product id. */ __( '商品 #%d 的規格資料格式不正確。', 'now-mailer' ), $product_id );
 				continue;
 			}
 
@@ -202,7 +202,7 @@ final class Recovery {
 			$owner = $owners[ $owner_id ] ?? null;
 
 			if ( ! $owner instanceof \WC_Product ) {
-				$errors[] = __( '商品庫存資料不完整，無法安全還原。', 'now-crm' );
+				$errors[] = __( '商品庫存資料不完整，無法安全還原。', 'now-mailer' );
 				continue;
 			}
 
@@ -210,12 +210,12 @@ final class Recovery {
 				continue;
 			}
 
-			$errors[] = sprintf( /* translators: %s: product name. */ __( '「%s」庫存不足。', 'now-crm' ), $owner->get_name() );
+			$errors[] = sprintf( /* translators: %s: product name. */ __( '「%s」庫存不足。', 'now-mailer' ), $owner->get_name() );
 		}
 
 		foreach ( $sold_qty as $identity => $quantity ) {
 			if ( $quantity > 1 ) {
-				$errors[] = sprintf( /* translators: %s: product name. */ __( '「%s」限量一件，無法還原多件。', 'now-crm' ), $sold[ $identity ] );
+				$errors[] = sprintf( /* translators: %s: product name. */ __( '「%s」限量一件，無法還原多件。', 'now-mailer' ), $sold[ $identity ] );
 			}
 		}
 
@@ -245,14 +245,14 @@ final class Recovery {
 		if ( ! $validation['ok'] ) {
 			return array(
 				'ok'    => false,
-				'error' => __( '購物車內有商品已無法購買，為避免覆蓋您目前的購物車，這次沒有進行還原。', 'now-crm' ),
+				'error' => __( '購物車內有商品已無法購買，為避免覆蓋您目前的購物車，這次沒有進行還原。', 'now-mailer' ),
 			);
 		}
 
 		if ( ! function_exists( 'WC' ) || ! WC()->cart ) {
 			return array(
 				'ok'    => false,
-				'error' => __( '無法載入購物車。', 'now-crm' ),
+				'error' => __( '無法載入購物車。', 'now-mailer' ),
 			);
 		}
 
@@ -313,8 +313,8 @@ final class Recovery {
 			return array(
 				'ok'    => false,
 				'error' => $blocked
-					? __( '這個還原連結已失效，或購物車已有較新的內容；已保留您原本的購物車。', 'now-crm' )
-					: __( '還原時發生錯誤，已保留您原本的購物車。', 'now-crm' ),
+					? __( '這個還原連結已失效，或購物車已有較新的內容；已保留您原本的購物車。', 'now-mailer' )
+					: __( '還原時發生錯誤，已保留您原本的購物車。', 'now-mailer' ),
 			);
 		}
 
@@ -337,13 +337,13 @@ final class Recovery {
 	 */
 	private function resolve_line( int $product_id, int $variation_id, array $variation_input, float $quantity, array &$errors ): ?array {
 		if ( $product_id <= 0 ) {
-			$errors[] = __( '商品資料不完整。', 'now-crm' );
+			$errors[] = __( '商品資料不完整。', 'now-mailer' );
 
 			return null;
 		}
 
 		if ( ! is_finite( $quantity ) || $quantity <= 0 ) {
-			$errors[] = sprintf( /* translators: %d: product id. */ __( '商品 #%d 的數量不正確。', 'now-crm' ), $product_id );
+			$errors[] = sprintf( /* translators: %d: product id. */ __( '商品 #%d 的數量不正確。', 'now-mailer' ), $product_id );
 
 			return null;
 		}
@@ -356,7 +356,7 @@ final class Recovery {
 			if ( ! $variation instanceof \WC_Product_Variation
 				|| ! $parent instanceof \WC_Product
 				|| (int) $variation->get_parent_id() !== $product_id ) {
-				$errors[] = sprintf( /* translators: %d: product id. */ __( '商品 #%d 的規格已不存在。', 'now-crm' ), $product_id );
+				$errors[] = sprintf( /* translators: %d: product id. */ __( '商品 #%d 的規格已不存在。', 'now-mailer' ), $product_id );
 
 				return null;
 			}
@@ -368,19 +368,19 @@ final class Recovery {
 			$product = $variation;
 		} else {
 			if ( ! $parent instanceof \WC_Product ) {
-				$errors[] = sprintf( /* translators: %d: product id. */ __( '商品 #%d 已不存在。', 'now-crm' ), $product_id );
+				$errors[] = sprintf( /* translators: %d: product id. */ __( '商品 #%d 已不存在。', 'now-mailer' ), $product_id );
 
 				return null;
 			}
 
 			if ( $parent->is_type( 'variable' ) ) {
-				$errors[] = sprintf( /* translators: %d: product id. */ __( '商品 #%d 需要選擇規格才能還原。', 'now-crm' ), $product_id );
+				$errors[] = sprintf( /* translators: %d: product id. */ __( '商品 #%d 需要選擇規格才能還原。', 'now-mailer' ), $product_id );
 
 				return null;
 			}
 
 			if ( $variation_input ) {
-				$errors[] = sprintf( /* translators: %d: product id. */ __( '商品 #%d 含有無法辨識的規格資料。', 'now-crm' ), $product_id );
+				$errors[] = sprintf( /* translators: %d: product id. */ __( '商品 #%d 含有無法辨識的規格資料。', 'now-mailer' ), $product_id );
 
 				return null;
 			}
@@ -389,13 +389,13 @@ final class Recovery {
 		}
 
 		if ( ! $product->is_purchasable() || ! $product->is_in_stock() ) {
-			$errors[] = sprintf( /* translators: %s: product name. */ __( '「%s」目前無法購買。', 'now-crm' ), $product->get_name() );
+			$errors[] = sprintf( /* translators: %s: product name. */ __( '「%s」目前無法購買。', 'now-mailer' ), $product->get_name() );
 
 			return null;
 		}
 
 		if ( $product->is_sold_individually() && 1.0 !== $quantity ) {
-			$errors[] = sprintf( /* translators: %s: product name. */ __( '「%s」限量一件，無法還原多件。', 'now-crm' ), $product->get_name() );
+			$errors[] = sprintf( /* translators: %s: product name. */ __( '「%s」限量一件，無法還原多件。', 'now-mailer' ), $product->get_name() );
 
 			return null;
 		}
@@ -430,7 +430,7 @@ final class Recovery {
 			if ( ! array_key_exists( $key, $payload ) ) {
 				$errors[] = sprintf(
 					/* translators: 1: product id, 2: attribute label. */
-					__( '商品 #%1$d 缺少規格「%2$s」。', 'now-crm' ),
+					__( '商品 #%1$d 缺少規格「%2$s」。', 'now-mailer' ),
 					(int) $variation->get_parent_id(),
 					wc_attribute_label( $attribute->get_name() )
 				);
@@ -445,7 +445,7 @@ final class Recovery {
 				if ( '' === $value || ! in_array( $value, $attribute->get_slugs(), true ) ) {
 					$errors[] = sprintf(
 						/* translators: 1: product id, 2: attribute label. */
-						__( '商品 #%1$d 的規格「%2$s」已無法選購。', 'now-crm' ),
+						__( '商品 #%1$d 的規格「%2$s」已無法選購。', 'now-mailer' ),
 						(int) $variation->get_parent_id(),
 						wc_attribute_label( $attribute->get_name() )
 					);
@@ -454,7 +454,7 @@ final class Recovery {
 			} elseif ( $value !== $valid ) {
 				$errors[] = sprintf(
 					/* translators: 1: product id, 2: attribute label. */
-					__( '商品 #%1$d 的規格「%2$s」與紀錄不符。', 'now-crm' ),
+					__( '商品 #%1$d 的規格「%2$s」與紀錄不符。', 'now-mailer' ),
 					(int) $variation->get_parent_id(),
 					wc_attribute_label( $attribute->get_name() )
 				);
@@ -464,7 +464,7 @@ final class Recovery {
 
 		foreach ( array_keys( $payload ) as $key ) {
 			if ( ! is_string( $key ) || 0 !== strpos( $key, 'attribute_' ) || ! isset( $allowed[ $key ] ) ) {
-				$errors[] = sprintf( /* translators: %d: product id. */ __( '商品 #%d 含有無法辨識的規格資料。', 'now-crm' ), (int) $variation->get_parent_id() );
+				$errors[] = sprintf( /* translators: %d: product id. */ __( '商品 #%d 含有無法辨識的規格資料。', 'now-mailer' ), (int) $variation->get_parent_id() );
 				$ok = false;
 			}
 		}
@@ -487,7 +487,7 @@ final class Recovery {
 			return array();
 		}
 
-		$unsupported = __( '原購物車的優惠券資料格式不正確，無法安全還原。', 'now-crm' );
+		$unsupported = __( '原購物車的優惠券資料格式不正確，無法安全還原。', 'now-mailer' );
 
 		if ( ! is_array( $cart['coupons'] ) ) {
 			return array( $unsupported );
@@ -501,7 +501,7 @@ final class Recovery {
 			}
 
 			if ( ! in_array( $code, $live, true ) ) {
-				return array( __( '原購物車的優惠券無法自動套用，為避免折扣錯誤，這次沒有進行還原。', 'now-crm' ) );
+				return array( __( '原購物車的優惠券無法自動套用，為避免折扣錯誤，這次沒有進行還原。', 'now-mailer' ) );
 			}
 		}
 
@@ -631,6 +631,6 @@ final class Recovery {
 		}
 
 		echo '<p style="margin:24px 0 0;"><a href="' . esc_url( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/' ) ) . '" style="color:#111827;">'
-			. esc_html__( '回到購物車', 'now-crm' ) . '</a></p></div></body></html>';
+			. esc_html__( '回到購物車', 'now-mailer' ) . '</a></p></div></body></html>';
 	}
 }

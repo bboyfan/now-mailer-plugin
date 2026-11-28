@@ -84,9 +84,9 @@ final class RecurringPage {
 	 */
 	public static function frequency_text( array $settings ): string {
 		return match ( (string) ( $settings['frequency'] ?? 'daily' ) ) {
-			'weekly'  => __( '每週', 'now-crm' ),
-			'monthly' => __( '每月', 'now-crm' ),
-			default   => __( '每日', 'now-crm' ),
+			'weekly'  => __( '每週', 'now-mailer' ),
+			'monthly' => __( '每月', 'now-mailer' ),
+			default   => __( '每日', 'now-mailer' ),
 		};
 	}
 
@@ -100,16 +100,16 @@ final class RecurringPage {
 
 		if ( 'weekly' === ( $settings['frequency'] ?? '' ) ) {
 			/* translators: 1: weekday label, 2: send time */
-			return sprintf( __( '每週%1$s %2$s', 'now-crm' ), self::day_label( (string) ( $settings['day'] ?? '' ) ), $time );
+			return sprintf( __( '每週%1$s %2$s', 'now-mailer' ), self::day_label( (string) ( $settings['day'] ?? '' ) ), $time );
 		}
 
 		if ( 'monthly' === ( $settings['frequency'] ?? '' ) ) {
 			/* translators: 1: day of month, 2: send time */
-			return sprintf( __( '每月 %1$d 日 %2$s', 'now-crm' ), max( 1, (int) ( $settings['day'] ?? 1 ) ), $time );
+			return sprintf( __( '每月 %1$d 日 %2$s', 'now-mailer' ), max( 1, (int) ( $settings['day'] ?? 1 ) ), $time );
 		}
 
 		/* translators: %s: send time */
-		return sprintf( __( '每日 %s', 'now-crm' ), $time );
+		return sprintf( __( '每日 %s', 'now-mailer' ), $time );
 	}
 
 	/**
@@ -117,13 +117,13 @@ final class RecurringPage {
 	 */
 	public static function day_label( string $day ): string {
 		return array(
-			'mon' => __( '週一', 'now-crm' ),
-			'tue' => __( '週二', 'now-crm' ),
-			'wed' => __( '週三', 'now-crm' ),
-			'thu' => __( '週四', 'now-crm' ),
-			'fri' => __( '週五', 'now-crm' ),
-			'sat' => __( '週六', 'now-crm' ),
-			'sun' => __( '週日', 'now-crm' ),
+			'mon' => __( '週一', 'now-mailer' ),
+			'tue' => __( '週二', 'now-mailer' ),
+			'wed' => __( '週三', 'now-mailer' ),
+			'thu' => __( '週四', 'now-mailer' ),
+			'fri' => __( '週五', 'now-mailer' ),
+			'sat' => __( '週六', 'now-mailer' ),
+			'sun' => __( '週日', 'now-mailer' ),
 		)[ $day ] ?? '';
 	}
 
@@ -152,23 +152,23 @@ final class RecurringPage {
 	public static function render_notice(): void {
 		$code = sanitize_key( Menu::query( 'nowcrm_notice' ) );
 		$messages = array(
-			'recurring_created'         => __( '已建立定期電子報草稿。請先編輯內容，再啟用定期寄送。', 'now-crm' ),
-			'recurring_saved'           => __( '已儲存定期寄送設定。', 'now-crm' ),
-			'recurring_paused'          => __( '已暫停定期寄送。', 'now-crm' ),
-			'recurring_resumed'         => __( '已啟用定期寄送。', 'now-crm' ),
-			'recurring_disabled'        => __( '已停用定期寄送。', 'now-crm' ),
-			'recurring_generated'       => __( '已建立這一期的子電子報。', 'now-crm' ),
-			'recurring_duplicate_period' => __( '這個期間的子電子報已存在。', 'now-crm' ),
-			'recurring_generate_failed' => __( '無法建立子電子報。請確認主旨、正文與收件人。', 'now-crm' ),
-			'recurring_inactive'        => __( '請先啟用定期寄送。', 'now-crm' ),
-			'recurring_duplicated'      => __( '已複製定期電子報，副本為未啟用狀態。', 'now-crm' ),
-			'recurring_deleted'         => __( '已刪除定期電子報與其子電子報。', 'now-crm' ),
-			'recurring_delete_blocked'  => __( '有子電子報正在排程、寄送或暫停中，未刪除任何資料。', 'now-crm' ),
-			'recurring_content_required' => __( '請先填寫主旨和正文，再啟用定期寄送。', 'now-crm' ),
-			'recurring_invalid'         => __( '設定不正確，未儲存任何變更。', 'now-crm' ),
-			'recurring_not_found'       => __( '找不到定期電子報。', 'now-crm' ),
-			'recurring_forbidden'       => __( '您沒有執行此操作的權限。', 'now-crm' ),
-			'recurring_failed'          => __( '操作失敗，請再試一次。', 'now-crm' ),
+			'recurring_created'         => __( '已建立定期電子報草稿。請先編輯內容，再啟用定期寄送。', 'now-mailer' ),
+			'recurring_saved'           => __( '已儲存定期寄送設定。', 'now-mailer' ),
+			'recurring_paused'          => __( '已暫停定期寄送。', 'now-mailer' ),
+			'recurring_resumed'         => __( '已啟用定期寄送。', 'now-mailer' ),
+			'recurring_disabled'        => __( '已停用定期寄送。', 'now-mailer' ),
+			'recurring_generated'       => __( '已建立這一期的子電子報。', 'now-mailer' ),
+			'recurring_duplicate_period' => __( '這個期間的子電子報已存在。', 'now-mailer' ),
+			'recurring_generate_failed' => __( '無法建立子電子報。請確認主旨、正文與收件人。', 'now-mailer' ),
+			'recurring_inactive'        => __( '請先啟用定期寄送。', 'now-mailer' ),
+			'recurring_duplicated'      => __( '已複製定期電子報，副本為未啟用狀態。', 'now-mailer' ),
+			'recurring_deleted'         => __( '已刪除定期電子報與其子電子報。', 'now-mailer' ),
+			'recurring_delete_blocked'  => __( '有子電子報正在排程、寄送或暫停中，未刪除任何資料。', 'now-mailer' ),
+			'recurring_content_required' => __( '請先填寫主旨和正文，再啟用定期寄送。', 'now-mailer' ),
+			'recurring_invalid'         => __( '設定不正確，未儲存任何變更。', 'now-mailer' ),
+			'recurring_not_found'       => __( '找不到定期電子報。', 'now-mailer' ),
+			'recurring_forbidden'       => __( '您沒有執行此操作的權限。', 'now-mailer' ),
+			'recurring_failed'          => __( '操作失敗，請再試一次。', 'now-mailer' ),
 		);
 
 		if ( ! isset( $messages[ $code ] ) ) {
@@ -207,22 +207,22 @@ final class RecurringPage {
 		$monthly   = 'monthly' === $frequency;
 		?>
 		<label>
-			<span><?php esc_html_e( '頻率', 'now-crm' ); ?></span>
+			<span><?php esc_html_e( '頻率', 'now-mailer' ); ?></span>
 			<select name="frequency" data-nowcrm-recurring-frequency>
-				<option value="daily" <?php selected( $frequency, 'daily' ); ?>><?php esc_html_e( '每日', 'now-crm' ); ?></option>
-				<option value="weekly" <?php selected( $frequency, 'weekly' ); ?>><?php esc_html_e( '每週', 'now-crm' ); ?></option>
-				<option value="monthly" <?php selected( $frequency, 'monthly' ); ?>><?php esc_html_e( '每月', 'now-crm' ); ?></option>
+				<option value="daily" <?php selected( $frequency, 'daily' ); ?>><?php esc_html_e( '每日', 'now-mailer' ); ?></option>
+				<option value="weekly" <?php selected( $frequency, 'weekly' ); ?>><?php esc_html_e( '每週', 'now-mailer' ); ?></option>
+				<option value="monthly" <?php selected( $frequency, 'monthly' ); ?>><?php esc_html_e( '每月', 'now-mailer' ); ?></option>
 			</select>
 		</label>
 
 		<label>
-			<span><?php esc_html_e( '時間', 'now-crm' ); ?></span>
+			<span><?php esc_html_e( '時間', 'now-mailer' ); ?></span>
 			<input type="time" name="time" value="<?php echo esc_attr( $time ); ?>" required="required">
 		</label>
 
 		<div data-nowcrm-day-group="weekly"<?php echo $weekly ? '' : ' hidden'; ?>>
 			<label>
-				<span><?php esc_html_e( '每週星期', 'now-crm' ); ?></span>
+				<span><?php esc_html_e( '每週星期', 'now-mailer' ); ?></span>
 				<select name="day" <?php disabled( ! $weekly ); ?>>
 					<?php foreach ( array( 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun' ) as $key ) : ?>
 						<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $weekly ? $day : 'mon', $key ); ?>>
@@ -235,7 +235,7 @@ final class RecurringPage {
 
 		<div data-nowcrm-day-group="monthly"<?php echo $monthly ? '' : ' hidden'; ?>>
 			<label>
-				<span><?php esc_html_e( '每月日期', 'now-crm' ); ?></span>
+				<span><?php esc_html_e( '每月日期', 'now-mailer' ); ?></span>
 				<input type="number" name="day" min="1" max="31" step="1"
 					value="<?php echo esc_attr( $monthly ? (string) max( 1, min( 31, (int) $day ) ) : '1' ); ?>"
 					<?php disabled( ! $monthly ); ?>>
@@ -243,7 +243,7 @@ final class RecurringPage {
 		</div>
 
 		<label class="nowcrm-recurring__check">
-			<span><?php esc_html_e( '自動寄送', 'now-crm' ); ?></span>
+			<span><?php esc_html_e( '自動寄送', 'now-mailer' ); ?></span>
 			<input type="checkbox" name="auto_send" value="1" <?php checked( ! empty( $settings['auto_send'] ) ); ?>>
 		</label>
 
@@ -288,11 +288,11 @@ JS
 		$post_type = get_post_type_object( Campaigns::POST_TYPE );
 
 		if ( $id < 1 || ! Capabilities::can_manage_contacts() || ! $post_type || ! self::parent( $id ) ) {
-			return Campaigns::error( 'recurring_not_found', __( '找不到定期電子報。', 'now-crm' ), 404 );
+			return Campaigns::error( 'recurring_not_found', __( '找不到定期電子報。', 'now-mailer' ), 404 );
 		}
 
 		if ( ! current_user_can( $post_type->cap->delete_post, $id ) ) {
-			return Campaigns::error( 'recurring_forbidden', __( '您沒有刪除這封定期電子報的權限。', 'now-crm' ), 403 );
+			return Campaigns::error( 'recurring_forbidden', __( '您沒有刪除這封定期電子報的權限。', 'now-mailer' ), 403 );
 		}
 
 		return Campaigns::transaction(
@@ -301,30 +301,30 @@ JS
 				unset( $post );
 
 				if ( ! current_user_can( $post_type->cap->delete_post, $id ) ) {
-					return Campaigns::error( 'recurring_forbidden', __( '您沒有刪除這封定期電子報的權限。', 'now-crm' ), 403 );
+					return Campaigns::error( 'recurring_forbidden', __( '您沒有刪除這封定期電子報的權限。', 'now-mailer' ), 403 );
 				}
 
 				if ( null === self::parent( $id ) ) {
-					return Campaigns::error( 'recurring_not_found', __( '找不到定期電子報。', 'now-crm' ), 404 );
+					return Campaigns::error( 'recurring_not_found', __( '找不到定期電子報。', 'now-mailer' ), 404 );
 				}
 
 				$children = Recurring::children( $id, PHP_INT_MAX );
 
 				foreach ( $children as $child ) {
 					if ( in_array( Campaigns::state( $child ), array( Campaigns::STATUS_SCHEDULED, Campaigns::STATUS_SENDING, Campaigns::STATUS_PAUSED ), true ) ) {
-						return Campaigns::error( 'recurring_active_child', __( '有子電子報正在排程、寄送或暫停中。', 'now-crm' ), 409 );
+						return Campaigns::error( 'recurring_active_child', __( '有子電子報正在排程、寄送或暫停中。', 'now-mailer' ), 409 );
 					}
 				}
 
 				foreach ( $children as $child ) {
 					if ( ! wp_trash_post( $child ) ) {
-						return Campaigns::error( 'recurring_delete', __( '無法刪除子電子報。', 'now-crm' ) );
+						return Campaigns::error( 'recurring_delete', __( '無法刪除子電子報。', 'now-mailer' ) );
 					}
 				}
 
 				return wp_trash_post( $id )
 					? true
-					: Campaigns::error( 'recurring_delete', __( '無法刪除定期電子報。', 'now-crm' ) );
+					: Campaigns::error( 'recurring_delete', __( '無法刪除定期電子報。', 'now-mailer' ) );
 			}
 		);
 	}
@@ -459,7 +459,7 @@ JS
 		$post_type = get_post_type_object( Campaigns::POST_TYPE );
 
 		if ( ! $post_type || ! current_user_can( $post_type->cap->create_posts ) ) {
-			wp_die( esc_html__( '您沒有權限執行此操作。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '您沒有權限執行此操作。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$id   = self::posted_id();
@@ -536,7 +536,7 @@ JS
 	 */
 	private static function guard( string $action ): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '您沒有執行此操作的權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '您沒有執行此操作的權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		check_admin_referer( $action );

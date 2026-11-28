@@ -48,7 +48,7 @@ final class SequenceRepository {
 		register_post_type(
 			self::POST_TYPE,
 			array(
-				'label'               => __( '電子報序列', 'now-crm' ),
+				'label'               => __( '電子報序列', 'now-mailer' ),
 				'public'              => false,
 				'show_ui'             => false,
 				'show_in_rest'        => false,
@@ -346,7 +346,7 @@ final class SequenceRepository {
 		$existing = $this->get( $id );
 
 		if ( ! $existing ) {
-			return new WP_Error( 'nowcrm_sequence_not_found', __( '找不到這個序列。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_not_found', __( '找不到這個序列。', 'now-mailer' ) );
 		}
 
 		$definition = $this->normalize_definition( $input );
@@ -387,17 +387,17 @@ final class SequenceRepository {
 		$sequence = $this->get( $id );
 
 		if ( ! $sequence ) {
-			return new WP_Error( 'nowcrm_sequence_not_found', __( '找不到這個序列。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_not_found', __( '找不到這個序列。', 'now-mailer' ) );
 		}
 
 		$status = sanitize_key( $status );
 
 		if ( ! in_array( $status, array( self::STATUS_DRAFT, self::STATUS_ACTIVE, self::STATUS_PAUSED ), true ) ) {
-			return new WP_Error( 'nowcrm_sequence_status', __( '序列狀態不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_status', __( '序列狀態不正確。', 'now-mailer' ) );
 		}
 
 		if ( self::STATUS_ACTIVE === $status && array() === $sequence['steps'] ) {
-			return new WP_Error( 'nowcrm_sequence_steps', __( '啟用序列前請至少加入一個步驟。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_steps', __( '啟用序列前請至少加入一個步驟。', 'now-mailer' ) );
 		}
 
 		if ( self::STATUS_ACTIVE === $status ) {
@@ -428,7 +428,7 @@ final class SequenceRepository {
 		$sequence = $this->get( $id );
 
 		if ( ! $sequence ) {
-			return new WP_Error( 'nowcrm_sequence_not_found', __( '找不到這個序列。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_not_found', __( '找不到這個序列。', 'now-mailer' ) );
 		}
 
 		return $this->create(
@@ -459,7 +459,7 @@ final class SequenceRepository {
 		$sequence = $this->get( $id );
 
 		if ( ! $sequence ) {
-			return new WP_Error( 'nowcrm_sequence_not_found', __( '找不到這個序列。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_not_found', __( '找不到這個序列。', 'now-mailer' ) );
 		}
 
 		( new Engine() )->cancel( $id );
@@ -471,7 +471,7 @@ final class SequenceRepository {
 		$deleted = wp_delete_post( $id, $force );
 
 		if ( ! $deleted ) {
-			return new WP_Error( 'nowcrm_sequence_delete_failed', __( '無法刪除這個序列。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_delete_failed', __( '無法刪除這個序列。', 'now-mailer' ) );
 		}
 
 		Scheduler::sync();
@@ -488,7 +488,7 @@ final class SequenceRepository {
 		$sequence = $this->get( $id );
 
 		if ( ! $sequence ) {
-			return new WP_Error( 'nowcrm_sequence_not_found', __( '找不到這個序列。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_not_found', __( '找不到這個序列。', 'now-mailer' ) );
 		}
 
 		$audience = $this->audience->normalize( $sequence['audience'] );
@@ -510,17 +510,17 @@ final class SequenceRepository {
 		$name = trim( sanitize_text_field( (string) ( $input['name'] ?? '' ) ) );
 
 		if ( '' === $name ) {
-			return new WP_Error( 'nowcrm_sequence_name', __( '請輸入序列名稱。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_name', __( '請輸入序列名稱。', 'now-mailer' ) );
 		}
 
 		if ( mb_strlen( $name, 'UTF-8' ) > self::MAX_NAME ) {
-			return new WP_Error( 'nowcrm_sequence_name', __( '序列名稱過長。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_name', __( '序列名稱過長。', 'now-mailer' ) );
 		}
 
 		$status = sanitize_key( (string) ( $input['status'] ?? self::STATUS_DRAFT ) );
 
 		if ( ! in_array( $status, array( self::STATUS_DRAFT, self::STATUS_ACTIVE, self::STATUS_PAUSED ), true ) ) {
-			return new WP_Error( 'nowcrm_sequence_status', __( '序列狀態不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_status', __( '序列狀態不正確。', 'now-mailer' ) );
 		}
 
 		$audience = $this->audience->normalize( $input['audience'] ?? array( 'type' => AudienceResolver::TYPE_ALL ) );
@@ -576,14 +576,14 @@ final class SequenceRepository {
 			}
 
 			if ( ! isset( $units[ $unit ] ) || ! is_numeric( $value ) || ! is_numeric( $remainder ) ) {
-				return new WP_Error( 'nowcrm_sequence_delay', __( '步驟延遲必須是有效的時間。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_sequence_delay', __( '步驟延遲必須是有效的時間。', 'now-mailer' ) );
 			}
 
 			$value     = (int) $value;
 			$remainder = (int) $remainder;
 
 			if ( $value < 0 || $remainder < 0 || $remainder > 59 ) {
-				return new WP_Error( 'nowcrm_sequence_delay', __( '步驟延遲超出允許範圍。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_sequence_delay', __( '步驟延遲超出允許範圍。', 'now-mailer' ) );
 			}
 
 			$delay = $value * $units[ $unit ] + $remainder;
@@ -591,14 +591,14 @@ final class SequenceRepository {
 			$delay_raw = $row['delay_seconds'] ?? 0;
 
 			if ( ! is_numeric( $delay_raw ) ) {
-				return new WP_Error( 'nowcrm_sequence_delay', __( '步驟延遲必須是秒數。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_sequence_delay', __( '步驟延遲必須是秒數。', 'now-mailer' ) );
 			}
 
 			$delay = (int) $delay_raw;
 		}
 
 		if ( $delay < 0 || $delay > self::MAX_DELAY_SECONDS ) {
-			return new WP_Error( 'nowcrm_sequence_delay', __( '步驟延遲超出允許範圍。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_delay', __( '步驟延遲超出允許範圍。', 'now-mailer' ) );
 		}
 
 		return $delay;
@@ -630,7 +630,7 @@ final class SequenceRepository {
 	 */
 	private function normalize_steps( $raw ) {
 		if ( ! is_array( $raw ) || array() === $raw ) {
-			return new WP_Error( 'nowcrm_sequence_steps', __( '序列至少需要一個步驟。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_steps', __( '序列至少需要一個步驟。', 'now-mailer' ) );
 		}
 
 		if ( count( $raw ) > self::MAX_STEPS ) {
@@ -638,7 +638,7 @@ final class SequenceRepository {
 				'nowcrm_sequence_steps',
 				sprintf(
 					/* translators: %d: maximum number of steps. */
-					__( '序列最多只能有 %d 個步驟。', 'now-crm' ),
+					__( '序列最多只能有 %d 個步驟。', 'now-mailer' ),
 					self::MAX_STEPS
 				)
 			);
@@ -651,7 +651,7 @@ final class SequenceRepository {
 			++$index;
 
 			if ( ! is_array( $row ) ) {
-				return new WP_Error( 'nowcrm_sequence_steps', __( '序列步驟格式不正確。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_sequence_steps', __( '序列步驟格式不正確。', 'now-mailer' ) );
 			}
 
 			$subject = trim( sanitize_text_field( (string) ( $row['subject'] ?? '' ) ) );
@@ -661,36 +661,36 @@ final class SequenceRepository {
 					'nowcrm_sequence_subject',
 					sprintf(
 						/* translators: %d: step number. */
-						__( '第 %d 個步驟缺少主旨。', 'now-crm' ),
+						__( '第 %d 個步驟缺少主旨。', 'now-mailer' ),
 						$index
 					)
 				);
 			}
 
 			if ( mb_strlen( $subject, 'UTF-8' ) > self::MAX_SUBJECT ) {
-				return new WP_Error( 'nowcrm_sequence_subject', __( '步驟主旨過長。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_sequence_subject', __( '步驟主旨過長。', 'now-mailer' ) );
 			}
 
 			$preheader = trim( sanitize_text_field( (string) ( $row['preheader'] ?? '' ) ) );
 
 			if ( mb_strlen( $preheader, 'UTF-8' ) > self::MAX_PREHEADER ) {
-				return new WP_Error( 'nowcrm_sequence_preheader', __( '步驟 Preheader 過長。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_sequence_preheader', __( '步驟 Preheader 過長。', 'now-mailer' ) );
 			}
 
 			$mode = sanitize_key( (string) ( $row['mode'] ?? 'html' ) );
 
 			if ( ! in_array( $mode, array( 'html', 'blocks' ), true ) ) {
-				return new WP_Error( 'nowcrm_sequence_mode', __( '步驟內容格式不正確。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_sequence_mode', __( '步驟內容格式不正確。', 'now-mailer' ) );
 			}
 
 			$content = (string) ( $row['content'] ?? '' );
 
 			if ( '' === trim( $content ) ) {
-				return new WP_Error( 'nowcrm_sequence_content', __( '步驟內容不能空白。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_sequence_content', __( '步驟內容不能空白。', 'now-mailer' ) );
 			}
 
 			if ( strlen( $content ) > self::MAX_CONTENT ) {
-				return new WP_Error( 'nowcrm_sequence_content', __( '步驟內容過長。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_sequence_content', __( '步驟內容過長。', 'now-mailer' ) );
 			}
 
 			$delay = $this->normalize_delay( $row );
@@ -704,7 +704,7 @@ final class SequenceRepository {
 			if ( '' === $step_name ) {
 				$step_name = sprintf(
 					/* translators: %d: step number. */
-					__( '步驟 %d', 'now-crm' ),
+					__( '步驟 %d', 'now-mailer' ),
 					$index
 				);
 			}
@@ -760,6 +760,6 @@ final class SequenceRepository {
 			return $fallback;
 		}
 
-		return new WP_Error( 'nowcrm_sequence_save_failed', __( '無法儲存序列。', 'now-crm' ) );
+		return new WP_Error( 'nowcrm_sequence_save_failed', __( '無法儲存序列。', 'now-mailer' ) );
 	}
 }

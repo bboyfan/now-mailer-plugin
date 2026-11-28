@@ -46,7 +46,7 @@ final class EmailJobRepository {
 		$recipient = (string) ( $job['recipient'] ?? '' );
 
 		if ( '' === $job_key || ! is_email( $recipient ) ) {
-			return new WP_Error( 'nowcrm_invalid_job', __( 'Email Job 資料不完整。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_job', __( 'Email Job 資料不完整。', 'now-mailer' ) );
 		}
 
 		$available = $this->utc( $job['available_at'] ?? null );
@@ -114,7 +114,7 @@ final class EmailJobRepository {
 		$result = $wpdb->query( $wpdb->prepare( $sql, $params ) );
 
 		if ( false === $result ) {
-			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法建立 Email Job。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法建立 Email Job。', 'now-mailer' ) );
 		}
 
 		$id = (int) $wpdb->insert_id;
@@ -125,7 +125,7 @@ final class EmailJobRepository {
 
 		$existing = $this->get_by_key( $job_key );
 
-		return $existing ? (int) $existing['id'] : new WP_Error( 'nowcrm_job_failed', __( '無法建立 Email Job。', 'now-crm' ) );
+		return $existing ? (int) $existing['id'] : new WP_Error( 'nowcrm_job_failed', __( '無法建立 Email Job。', 'now-mailer' ) );
 	}
 
 	/**
@@ -260,7 +260,7 @@ final class EmailJobRepository {
 			$wpdb->prepare(
 				"UPDATE {$table} SET status = %s, last_error = %s, updated_at = %s WHERE id = %d AND status = %s",
 				self::STATUS_CANCELLED,
-				substr( $reason ?: __( 'Cart source invalidated.', 'now-crm' ), 0, 1000 ),
+				substr( $reason ?: __( 'Cart source invalidated.', 'now-mailer' ), 0, 1000 ),
 				gmdate( 'Y-m-d H:i:s' ),
 				$id,
 				self::STATUS_QUEUED
@@ -288,7 +288,7 @@ final class EmailJobRepository {
 				"UPDATE {$table} SET status = %s, last_error = %s, updated_at = %s
 				WHERE cart_id = %d AND status = %s AND source_key IS NOT NULL AND source_key <> %s",
 				self::STATUS_CANCELLED,
-				substr( $reason ?: __( 'Cart source invalidated.', 'now-crm' ), 0, 1000 ),
+				substr( $reason ?: __( 'Cart source invalidated.', 'now-mailer' ), 0, 1000 ),
 				gmdate( 'Y-m-d H:i:s' ),
 				$cart_id,
 				self::STATUS_QUEUED,
@@ -627,7 +627,7 @@ final class EmailJobRepository {
 				SET status = %s, last_error = %s, claim_token = NULL, claimed_at = NULL, lease_expires_at = NULL, updated_at = %s
 				WHERE status = %s AND lease_expires_at IS NOT NULL AND lease_expires_at < %s",
 				self::STATUS_UNKNOWN,
-				__( 'Worker lease expired; delivery result unknown.', 'now-crm' ),
+				__( 'Worker lease expired; delivery result unknown.', 'now-mailer' ),
 				$now,
 				self::STATUS_SENDING,
 				$now
@@ -668,7 +668,7 @@ final class EmailJobRepository {
 				"UPDATE {$table} SET status = %s, last_error = %s, updated_at = %s
 				WHERE cart_id = %d AND status = %s",
 				self::STATUS_CANCELLED,
-				substr( $reason ?: __( 'Cart no longer eligible.', 'now-crm' ), 0, 1000 ),
+				substr( $reason ?: __( 'Cart no longer eligible.', 'now-mailer' ), 0, 1000 ),
 				gmdate( 'Y-m-d H:i:s' ),
 				$cart_id,
 				self::STATUS_QUEUED

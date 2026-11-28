@@ -48,7 +48,7 @@ final class Submission {
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_text_field( wp_unslash( (string) $_SERVER['REQUEST_METHOD'] ) ) ) : 'GET';
 
 		if ( 'POST' !== $method ) {
-			wp_die( esc_html__( '請使用表單送出。', 'now-crm' ), '', array( 'response' => 405 ) );
+			wp_die( esc_html__( '請使用表單送出。', 'now-mailer' ), '', array( 'response' => 405 ) );
 		}
 
 		$form_id = isset( $_POST['nowcrm_form_id'] ) && is_scalar( $_POST['nowcrm_form_id'] )
@@ -63,7 +63,7 @@ final class Submission {
 		$form = $form_id > 0 ? $this->forms->get( $form_id ) : null;
 
 		if ( ! $form ) {
-			wp_die( esc_html__( '找不到表單。', 'now-crm' ), '', array( 'response' => 404 ) );
+			wp_die( esc_html__( '找不到表單。', 'now-mailer' ), '', array( 'response' => 404 ) );
 		}
 
 		$nonce = isset( $_POST['_nowcrm_form_nonce'] ) && is_string( $_POST['_nowcrm_form_nonce'] )
@@ -71,7 +71,7 @@ final class Submission {
 			: '';
 
 		if ( '' === $nonce || ! wp_verify_nonce( $nonce, self::ACTION . '_' . $form_id ) ) {
-			wp_die( esc_html__( '表單驗證失敗，請重新整理頁面再試。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '表單驗證失敗，請重新整理頁面再試。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$honeypot = isset( $_POST['nowcrm_form_hp'] )
@@ -142,7 +142,7 @@ final class Submission {
 		$form = $this->forms->get( $form_id );
 
 		if ( ! $form ) {
-			return new WP_Error( 'nowcrm_form_not_found', __( '找不到表單。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_form_not_found', __( '找不到表單。', 'now-mailer' ) );
 		}
 
 		$clean = Fields::validate( $form['fields'], $values );
@@ -157,10 +157,10 @@ final class Submission {
 		if ( '' === $email || ! is_email( $email ) ) {
 			return new WP_Error(
 				'nowcrm_form_invalid',
-				__( '表單缺少有效的 Email。', 'now-crm' ),
+				__( '表單缺少有效的 Email。', 'now-mailer' ),
 				array(
 					'field_errors' => array(
-						$email_key => __( '請填寫有效的 Email。', 'now-crm' ),
+						$email_key => __( '請填寫有效的 Email。', 'now-mailer' ),
 					),
 					'values'       => $clean,
 				)
@@ -183,7 +183,7 @@ final class Submission {
 		$contact_id = (int) ( $contact_result['contact']['id'] ?? 0 );
 
 		if ( $contact_id <= 0 ) {
-			return new WP_Error( 'nowcrm_form_contact', __( '無法建立聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_form_contact', __( '無法建立聯絡人。', 'now-mailer' ) );
 		}
 
 		$snapshot = array();

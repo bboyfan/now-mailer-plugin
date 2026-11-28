@@ -56,13 +56,13 @@ final class ContactCsvAdmin {
 	}
 
 	/**
-	 * Add the CSV screen under NOW CRM.
+	 * Add the CSV screen under NOW Mailer.
 	 */
 	public function add_page(): void {
 		$this->hook = (string) add_submenu_page(
 			Menu::DASHBOARD_SLUG,
-			__( '聯絡人匯入／匯出', 'now-crm' ),
-			__( '匯入／匯出', 'now-crm' ),
+			__( '聯絡人匯入／匯出', 'now-mailer' ),
+			__( '匯入／匯出', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::SLUG,
 			array( ContactCsvPage::class, 'render' )
@@ -82,6 +82,13 @@ final class ContactCsvAdmin {
 			plugins_url( 'assets/css/admin.css', NOWCRM_FILE ),
 			array(),
 			NOWCRM_VERSION
+		);
+		wp_enqueue_script(
+			'nowcrm-contact-csv',
+			plugins_url( 'assets/js/contact-csv.js', NOWCRM_FILE ),
+			array(),
+			(string) filemtime( NOWCRM_DIR . '/assets/js/contact-csv.js' ),
+			true
 		);
 	}
 
@@ -266,7 +273,7 @@ final class ContactCsvAdmin {
 	private function guard( string $action ): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
 			wp_die(
-				esc_html__( '您沒有權限執行此操作。', 'now-crm' ),
+				esc_html__( '您沒有權限執行此操作。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);

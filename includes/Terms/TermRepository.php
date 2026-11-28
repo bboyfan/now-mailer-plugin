@@ -80,13 +80,13 @@ final class TermRepository {
 	 */
 	public function create( string $type, string $name, array $args = array() ) {
 		if ( ! in_array( $type, self::types(), true ) ) {
-			return new WP_Error( 'nowcrm_invalid_term_type', __( '名單或標籤類型不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_term_type', __( '名單或標籤類型不正確。', 'now-mailer' ) );
 		}
 
 		$name = sanitize_text_field( $name );
 
 		if ( '' === $name ) {
-			return new WP_Error( 'nowcrm_invalid_term_name', __( '名稱不可空白。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_term_name', __( '名稱不可空白。', 'now-mailer' ) );
 		}
 
 		$slug = isset( $args['slug'] ) && '' !== (string) $args['slug']
@@ -94,11 +94,11 @@ final class TermRepository {
 			: self::slug_for( $name );
 
 		if ( '' === $slug ) {
-			return new WP_Error( 'nowcrm_invalid_term_slug', __( '無法產生有效的 slug。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_term_slug', __( '無法產生有效的 slug。', 'now-mailer' ) );
 		}
 
 		if ( $this->find_by_slug( $type, $slug ) ) {
-			return new WP_Error( 'nowcrm_duplicate_term', __( '同名或同 slug 的名單／標籤已存在。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_duplicate_term', __( '同名或同 slug 的名單／標籤已存在。', 'now-mailer' ) );
 		}
 
 		return $this->insert_row(
@@ -137,7 +137,7 @@ final class TermRepository {
 		);
 
 		if ( ! $inserted ) {
-			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法建立名單／標籤。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法建立名單／標籤。', 'now-mailer' ) );
 		}
 
 		$id = (int) $wpdb->insert_id;
@@ -500,7 +500,7 @@ final class TermRepository {
 		$term = $this->get( $id );
 
 		if ( ! $term ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到名單／標籤。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到名單／標籤。', 'now-mailer' ) );
 		}
 
 		$fields  = array();
@@ -510,7 +510,7 @@ final class TermRepository {
 			$name = sanitize_text_field( (string) $data['name'] );
 
 			if ( '' === $name ) {
-				return new WP_Error( 'nowcrm_invalid_term_name', __( '名稱不可空白。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_invalid_term_name', __( '名稱不可空白。', 'now-mailer' ) );
 			}
 
 			$fields['name'] = $name;
@@ -521,13 +521,13 @@ final class TermRepository {
 			$slug = sanitize_title( (string) $data['slug'] );
 
 			if ( '' === $slug ) {
-				return new WP_Error( 'nowcrm_invalid_term_slug', __( '無法產生有效的 slug。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_invalid_term_slug', __( '無法產生有效的 slug。', 'now-mailer' ) );
 			}
 
 			$dupe = $this->find_by_slug( (string) $term['type'], $slug );
 
 			if ( $dupe && (int) $dupe['id'] !== $id ) {
-				return new WP_Error( 'nowcrm_duplicate_term', __( '此 slug 已存在。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_duplicate_term', __( '此 slug 已存在。', 'now-mailer' ) );
 			}
 
 			$fields['slug'] = $slug;
@@ -549,7 +549,7 @@ final class TermRepository {
 		$updated = $wpdb->update( Schema::table( 'terms' ), $fields, array( 'id' => $id ), $formats, array( '%d' ) );
 
 		if ( false === $updated ) {
-			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新名單／標籤。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新名單／標籤。', 'now-mailer' ) );
 		}
 
 		do_action( 'nowcrm_term_updated', $id, (string) $term['type'] );

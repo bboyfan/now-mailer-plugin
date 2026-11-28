@@ -247,11 +247,11 @@ final class SegmentResolver {
 		$segment = $this->segments->find( $ref );
 
 		if ( null === $segment ) {
-			return new WP_Error( 'nowcrm_segment_not_found', __( '找不到這個分眾。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_segment_not_found', __( '找不到這個分眾。', 'now-mailer' ) );
 		}
 
 		if ( ! $allow_archived && SegmentRepository::STATUS_ACTIVE !== $segment['status'] ) {
-			return new WP_Error( 'nowcrm_segment_inactive', __( '這個分眾已封存，無法用於寄送或匯出。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_segment_inactive', __( '這個分眾已封存，無法用於寄送或匯出。', 'now-mailer' ) );
 		}
 
 		$predicate = (string) ( $segment['predicate'] ?? '' );
@@ -292,7 +292,7 @@ final class SegmentResolver {
 		}
 
 		if ( array() === (array) ( $plan['groups'] ?? array() ) ) {
-			return new WP_Error( 'nowcrm_segment_empty', __( '這個分眾沒有篩選條件，已停止解析。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_segment_empty', __( '這個分眾沒有篩選條件，已停止解析。', 'now-mailer' ) );
 		}
 
 		$compiled = AdvancedFilters::compile( $plan );

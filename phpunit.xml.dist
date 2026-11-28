@@ -14,13 +14,13 @@
 	cacheResultFile=".phpunit.result.cache"
 >
 	<testsuites>
-		<testsuite name="now-crm">
+		<testsuite name="now-mailer">
 			<directory suffix="Test.php">tests/phpunit</directory>
 		</testsuite>
 	</testsuites>
 	<coverage>
 		<include>
-			<file>now-crm.php</file>
+			<file>now-mailer.php</file>
 			<directory suffix=".php">includes</directory>
 		</include>
 	</coverage>

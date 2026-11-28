@@ -86,7 +86,7 @@ final class ReportsPage {
 	 */
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '沒有權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '沒有權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$filters = self::filters();
@@ -96,7 +96,7 @@ final class ReportsPage {
 		?>
 		<div class="wrap nowcrm-wrap nowcrm-analytics">
 			<div class="nowcrm-contacts__head">
-				<h1 class="wp-heading-inline"><?php esc_html_e( '報表', 'now-crm' ); ?></h1>
+				<h1 class="wp-heading-inline"><?php esc_html_e( '報表', 'now-mailer' ); ?></h1>
 			</div>
 			<hr class="wp-header-end" />
 
@@ -132,7 +132,7 @@ final class ReportsPage {
 	 */
 	public static function export(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '沒有權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '沒有權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		check_admin_referer( self::NONCE_EXPORT );
@@ -173,7 +173,7 @@ final class ReportsPage {
 	 */
 	private static function render_tabs( array $filters ): void {
 		?>
-		<nav class="nowcrm-contact-tabs" aria-label="<?php esc_attr_e( '報表', 'now-crm' ); ?>">
+		<nav class="nowcrm-contact-tabs" aria-label="<?php esc_attr_e( '報表', 'now-mailer' ); ?>">
 			<?php foreach ( self::TABS as $key => $label ) : ?>
 				<a class="nowcrm-contact-tabs__item" href="<?php echo esc_url( self::tab_url( $filters, $key ) ); ?>"
 					<?php echo $key === $filters['tab'] ? 'aria-current="page"' : ''; ?>>
@@ -195,8 +195,8 @@ final class ReportsPage {
 		$zone = wp_timezone();
 		$now  = new \DateTimeImmutable( 'now', $zone );
 		?>
-		<nav class="nowcrm-analytics__filter-fields" aria-label="<?php esc_attr_e( '快速期間', 'now-crm' ); ?>">
-			<span class="nowcrm-analytics__subtle"><?php esc_html_e( '快速期間', 'now-crm' ); ?></span>
+		<nav class="nowcrm-analytics__filter-fields" aria-label="<?php esc_attr_e( '快速期間', 'now-mailer' ); ?>">
+			<span class="nowcrm-analytics__subtle"><?php esc_html_e( '快速期間', 'now-mailer' ); ?></span>
 			<?php foreach ( self::PRESETS as $days ) : ?>
 				<?php
 				$to      = $now->format( 'Y-m-d' );
@@ -208,13 +208,13 @@ final class ReportsPage {
 					<?php
 					printf(
 						/* translators: %d: number of days. */
-						esc_html__( '近 %d 天', 'now-crm' ),
+						esc_html__( '近 %d 天', 'now-mailer' ),
 						(int) $days
 					);
 					?>
 				</a>
 			<?php endforeach; ?>
-			<span class="nowcrm-analytics__subtle"><?php esc_html_e( '自訂期間請使用下方日期欄位。', 'now-crm' ); ?></span>
+			<span class="nowcrm-analytics__subtle"><?php esc_html_e( '自訂期間請使用下方日期欄位。', 'now-mailer' ); ?></span>
 		</nav>
 		<?php
 	}
@@ -239,40 +239,40 @@ final class ReportsPage {
 			<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>">
 			<input type="hidden" name="tab" value="<?php echo esc_attr( (string) $filters['tab'] ); ?>">
 			<div class="nowcrm-analytics__filter-fields">
-				<label class="nowcrm-analytics__filter-field"><?php esc_html_e( '起始日', 'now-crm' ); ?>
+				<label class="nowcrm-analytics__filter-field"><?php esc_html_e( '起始日', 'now-mailer' ); ?>
 					<input type="date" name="from" value="<?php echo esc_attr( $range->from ); ?>">
 				</label>
-				<label class="nowcrm-analytics__filter-field"><?php esc_html_e( '結束日', 'now-crm' ); ?>
+				<label class="nowcrm-analytics__filter-field"><?php esc_html_e( '結束日', 'now-mailer' ); ?>
 					<input type="date" name="to" value="<?php echo esc_attr( $range->to ); ?>">
 				</label>
-				<label class="nowcrm-analytics__filter-field"><?php esc_html_e( '比較', 'now-crm' ); ?>
+				<label class="nowcrm-analytics__filter-field"><?php esc_html_e( '比較', 'now-mailer' ); ?>
 					<select name="compare">
-						<option value=""><?php esc_html_e( '不比較', 'now-crm' ); ?></option>
+						<option value=""><?php esc_html_e( '不比較', 'now-mailer' ); ?></option>
 						<?php foreach ( self::COMPARE as $value => $label ) : ?>
 							<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $filters['compare'], $value ); ?>><?php echo esc_html( $label ); ?></option>
 						<?php endforeach; ?>
 					</select>
 				</label>
-				<label class="nowcrm-analytics__filter-field"><?php esc_html_e( '比較起日（自訂）', 'now-crm' ); ?>
+				<label class="nowcrm-analytics__filter-field"><?php esc_html_e( '比較起日（自訂）', 'now-mailer' ); ?>
 					<input type="date" name="compare_from" value="<?php echo esc_attr( (string) $filters['compare_from'] ); ?>">
 				</label>
-				<label class="nowcrm-analytics__filter-field"><?php esc_html_e( '比較迄日（自訂）', 'now-crm' ); ?>
+				<label class="nowcrm-analytics__filter-field"><?php esc_html_e( '比較迄日（自訂）', 'now-mailer' ); ?>
 					<input type="date" name="compare_to" value="<?php echo esc_attr( (string) $filters['compare_to'] ); ?>">
 				</label>
 			</div>
 			<div class="nowcrm-analytics__filter-fields">
 				<?php if ( $email ) : ?>
-					<label class="nowcrm-analytics__filter-field"><?php esc_html_e( '電子報', 'now-crm' ); ?>
+					<label class="nowcrm-analytics__filter-field"><?php esc_html_e( '電子報', 'now-mailer' ); ?>
 						<select name="campaign_id">
-							<option value=""><?php esc_html_e( '全部', 'now-crm' ); ?></option>
+							<option value=""><?php esc_html_e( '全部', 'now-mailer' ); ?></option>
 							<?php foreach ( $options as $option_id => $option_name ) : ?>
 								<option value="<?php echo esc_attr( (string) $option_id ); ?>" <?php selected( (int) $filters['campaign_id'], (int) $option_id ); ?>><?php echo esc_html( $option_name ); ?></option>
 							<?php endforeach; ?>
 						</select>
 					</label>
-					<label class="nowcrm-analytics__filter-field"><?php esc_html_e( '電子報狀態', 'now-crm' ); ?>
+					<label class="nowcrm-analytics__filter-field"><?php esc_html_e( '電子報狀態', 'now-mailer' ); ?>
 						<select name="status">
-							<option value=""><?php esc_html_e( '全部', 'now-crm' ); ?></option>
+							<option value=""><?php esc_html_e( '全部', 'now-mailer' ); ?></option>
 							<?php foreach ( self::states() as $state ) : ?>
 								<option value="<?php echo esc_attr( $state ); ?>" <?php selected( $filters['status'], $state ); ?>><?php echo esc_html( Campaigns::status_label( $state ) ); ?></option>
 							<?php endforeach; ?>
@@ -280,25 +280,25 @@ final class ReportsPage {
 					</label>
 				<?php endif; ?>
 				<?php if ( $contacts && null !== $terms ) : ?>
-					<label class="nowcrm-analytics__filter-field"><?php esc_html_e( '名單', 'now-crm' ); ?>
+					<label class="nowcrm-analytics__filter-field"><?php esc_html_e( '名單', 'now-mailer' ); ?>
 						<select name="list_id">
-							<option value=""><?php esc_html_e( '全部', 'now-crm' ); ?></option>
+							<option value=""><?php esc_html_e( '全部', 'now-mailer' ); ?></option>
 							<?php foreach ( $terms->all( TermRepository::TYPE_LIST ) as $term ) : ?>
 								<option value="<?php echo esc_attr( (string) (int) $term['id'] ); ?>" <?php selected( (int) $filters['list_id'], (int) $term['id'] ); ?>><?php echo esc_html( (string) $term['name'] ); ?></option>
 							<?php endforeach; ?>
 						</select>
 					</label>
-					<label class="nowcrm-analytics__filter-field"><?php esc_html_e( '標籤', 'now-crm' ); ?>
+					<label class="nowcrm-analytics__filter-field"><?php esc_html_e( '標籤', 'now-mailer' ); ?>
 						<select name="tag_id">
-							<option value=""><?php esc_html_e( '全部', 'now-crm' ); ?></option>
+							<option value=""><?php esc_html_e( '全部', 'now-mailer' ); ?></option>
 							<?php foreach ( $terms->all( TermRepository::TYPE_TAG ) as $term ) : ?>
 								<option value="<?php echo esc_attr( (string) (int) $term['id'] ); ?>" <?php selected( (int) $filters['tag_id'], (int) $term['id'] ); ?>><?php echo esc_html( (string) $term['name'] ); ?></option>
 							<?php endforeach; ?>
 						</select>
 					</label>
 				<?php endif; ?>
-				<button type="submit" class="button"><?php esc_html_e( '套用', 'now-crm' ); ?></button>
-				<a class="button" href="<?php echo esc_url( self::reset_url( $filters ) ); ?>"><?php esc_html_e( '清除篩選', 'now-crm' ); ?></a>
+				<button type="submit" class="button"><?php esc_html_e( '套用', 'now-mailer' ); ?></button>
+				<a class="button" href="<?php echo esc_url( self::reset_url( $filters ) ); ?>"><?php esc_html_e( '清除篩選', 'now-mailer' ); ?></a>
 			</div>
 		</form>
 		<?php
@@ -317,7 +317,7 @@ final class ReportsPage {
 		if ( 'email' === $filters['tab'] && '' !== $filters['status'] ) {
 			$parts[] = sprintf(
 				/* translators: %s: campaign status label or raw key. */
-				__( '電子報狀態：%s', 'now-crm' ),
+				__( '電子報狀態：%s', 'now-mailer' ),
 				Campaigns::status_label( (string) $filters['status'] )
 			);
 		}
@@ -325,7 +325,7 @@ final class ReportsPage {
 		if ( 'email' === $filters['tab'] && (int) $filters['campaign_id'] > 0 ) {
 			$parts[] = sprintf(
 				/* translators: %d: campaign id. */
-				__( '電子報 #%d', 'now-crm' ),
+				__( '電子報 #%d', 'now-mailer' ),
 				(int) $filters['campaign_id']
 			);
 		}
@@ -334,7 +334,7 @@ final class ReportsPage {
 			if ( (int) $filters['list_id'] > 0 ) {
 				$parts[] = sprintf(
 					/* translators: %d: list id. */
-					__( '名單 #%d', 'now-crm' ),
+					__( '名單 #%d', 'now-mailer' ),
 					(int) $filters['list_id']
 				);
 			}
@@ -342,7 +342,7 @@ final class ReportsPage {
 			if ( (int) $filters['tag_id'] > 0 ) {
 				$parts[] = sprintf(
 					/* translators: %d: tag id. */
-					__( '標籤 #%d', 'now-crm' ),
+					__( '標籤 #%d', 'now-mailer' ),
 					(int) $filters['tag_id']
 				);
 			}
@@ -352,7 +352,7 @@ final class ReportsPage {
 			<?php
 			printf(
 				/* translators: 1: first local date, 2: last local date, 3: day count, 4: timezone. */
-				esc_html__( '目前範圍：%1$s 至 %2$s（%3$s 天，最多 366 天）；日界線依網站時區 %4$s。', 'now-crm' ),
+				esc_html__( '目前範圍：%1$s 至 %2$s（%3$s 天，最多 366 天）；日界線依網站時區 %4$s。', 'now-mailer' ),
 				esc_html( $range->from ),
 				esc_html( $range->to ),
 				esc_html( (string) $range->days() ),
@@ -363,14 +363,14 @@ final class ReportsPage {
 				<?php
 				printf(
 					/* translators: 1: first local date, 2: last local date, 3: day count. */
-					esc_html__( '比較範圍：%1$s 至 %2$s（%3$s 天）。', 'now-crm' ),
+					esc_html__( '比較範圍：%1$s 至 %2$s（%3$s 天）。', 'now-mailer' ),
 					esc_html( $compare->from ),
 					esc_html( $compare->to ),
 					esc_html( (string) $compare->days() )
 				);
 				?>
 			<?php elseif ( '' !== $filters['compare'] ) : ?>
-				<?php esc_html_e( '比較範圍無效，已省略比較。', 'now-crm' ); ?>
+				<?php esc_html_e( '比較範圍無效，已省略比較。', 'now-mailer' ); ?>
 			<?php endif; ?>
 		</p>
 		<?php if ( null !== $compare ) : ?>
@@ -381,18 +381,18 @@ final class ReportsPage {
 			<p class="nowcrm-analytics__subtle">
 				<?php
 				if ( 'custom' === $filters['compare'] ) {
-					esc_html_e( '自訂比較只採用上方填寫的比較起迄日，不會自動延長、對齊或改成與本期相同長度。', 'now-crm' );
+					esc_html_e( '自訂比較只採用上方填寫的比較起迄日，不會自動延長、對齊或改成與本期相同長度。', 'now-mailer' );
 				} elseif ( '' !== $calendar_unit ) {
 					printf(
 						/* translators: 1: from-date anchor, 2: calendar unit, 3: first comparison date, 4: last comparison date. */
-						esc_html__( '以本期起始日 %1$s 為錨點，比較採前一個完整日曆%2$s（%3$s 至 %4$s）；長度不必與本期相同，也不會與本期重疊。', 'now-crm' ),
+						esc_html__( '以本期起始日 %1$s 為錨點，比較採前一個完整日曆%2$s（%3$s 至 %4$s）；長度不必與本期相同，也不會與本期重疊。', 'now-mailer' ),
 						esc_html( $range->from ),
 						esc_html( $calendar_unit ),
 						esc_html( $compare->from ),
 						esc_html( $compare->to )
 					);
 				} else {
-					esc_html_e( '此比較是緊接在本期開始日之前、天數相同的期間；不會改變本期的起迄日。', 'now-crm' );
+					esc_html_e( '此比較是緊接在本期開始日之前、天數相同的期間；不會改變本期的起迄日。', 'now-mailer' );
 				}
 				?>
 			</p>
@@ -401,7 +401,7 @@ final class ReportsPage {
 					<?php
 					printf(
 						/* translators: 1: first overlapping local date, 2: last overlapping local date. */
-						esc_html__( '注意：比較範圍與目前範圍重疊 %1$s 至 %2$s，重疊期間的事件會同時計入兩邊；兩欄差距只反映各自範圍的總量，不能當成單純的前後變化。', 'now-crm' ),
+						esc_html__( '注意：比較範圍與目前範圍重疊 %1$s 至 %2$s，重疊期間的事件會同時計入兩邊；兩欄差距只反映各自範圍的總量，不能當成單純的前後變化。', 'now-mailer' ),
 						esc_html( $overlap[0] ),
 						esc_html( $overlap[1] )
 					);
@@ -412,7 +412,7 @@ final class ReportsPage {
 		<?php if ( $parts ) : ?>
 			<p class="nowcrm-analytics__subtle">
 				<?php echo esc_html( implode( ' · ', $parts ) ); ?>
-				<a href="<?php echo esc_url( self::reset_url( $filters ) ); ?>"><?php esc_html_e( '清除篩選', 'now-crm' ); ?></a>
+				<a href="<?php echo esc_url( self::reset_url( $filters ) ); ?>"><?php esc_html_e( '清除篩選', 'now-mailer' ); ?></a>
 			</p>
 		<?php endif; ?>
 		<?php
@@ -437,12 +437,12 @@ final class ReportsPage {
 		$list_ok = 0 === $list_id || ( null !== $list && TermRepository::TYPE_LIST === (string) $list['type'] );
 		$tag_ok  = 0 === $tag_id || ( null !== $tag && TermRepository::TYPE_TAG === (string) $tag['type'] );
 
-		self::render_panel_open( 'nowcrm-report-contacts', __( '聯絡人', 'now-crm' ) );
+		self::render_panel_open( 'nowcrm-report-contacts', __( '聯絡人', 'now-mailer' ) );
 
 		if ( ! $list_ok || ! $tag_ok ) {
 			?>
-			<div class="notice notice-warning inline"><p><?php esc_html_e( '名單或標籤篩選無效，未顯示任何資料；不會自動改成全部聯絡人。', 'now-crm' ); ?></p></div>
-			<p><a class="button" href="<?php echo esc_url( self::reset_url( $filters ) ); ?>"><?php esc_html_e( '清除無效篩選', 'now-crm' ); ?></a></p>
+			<div class="notice notice-warning inline"><p><?php esc_html_e( '名單或標籤篩選無效，未顯示任何資料；不會自動改成全部聯絡人。', 'now-mailer' ); ?></p></div>
+			<p><a class="button" href="<?php echo esc_url( self::reset_url( $filters ) ); ?>"><?php esc_html_e( '清除無效篩選', 'now-mailer' ); ?></a></p>
 			<?php
 			self::render_panel_close();
 
@@ -460,7 +460,7 @@ final class ReportsPage {
 		if ( null !== $list ) {
 			$scope[] = sprintf(
 				/* translators: %s: list name. */
-				esc_html__( '名單「%s」', 'now-crm' ),
+				esc_html__( '名單「%s」', 'now-mailer' ),
 				(string) $list['name']
 			);
 		}
@@ -468,7 +468,7 @@ final class ReportsPage {
 		if ( null !== $tag ) {
 			$scope[] = sprintf(
 				/* translators: %s: tag name. */
-				esc_html__( '標籤「%s」', 'now-crm' ),
+				esc_html__( '標籤「%s」', 'now-mailer' ),
 				(string) $tag['name']
 			);
 		}
@@ -478,25 +478,25 @@ final class ReportsPage {
 				<?php
 				printf(
 					/* translators: %s: filter scope. */
-					esc_html__( '新增與每日趨勢套用目前成員資格：%s（同時成立）。狀態與排行榜是目前全部聯絡人的快照，不受此篩選影響。', 'now-crm' ),
+					esc_html__( '新增與每日趨勢套用目前成員資格：%s（同時成立）。狀態與排行榜是目前全部聯絡人的快照，不受此篩選影響。', 'now-mailer' ),
 					esc_html( implode( '＋', $scope ) )
 				);
 				?>
 			<?php else : ?>
-				<?php esc_html_e( '新增與每日趨勢以聯絡人建立時間計算；狀態與排行榜是目前全部聯絡人的快照，兩者分開呈現、不相加。', 'now-crm' ); ?>
+				<?php esc_html_e( '新增與每日趨勢以聯絡人建立時間計算；狀態與排行榜是目前全部聯絡人的快照，兩者分開呈現、不相加。', 'now-mailer' ); ?>
 			<?php endif; ?>
 		</p>
 		<?php
 		self::render_metrics(
 			array(
 				array(
-					'label'    => __( '期間內新增', 'now-crm' ),
+					'label'    => __( '期間內新增', 'now-mailer' ),
 					'current'  => $contacts['new'],
 					'previous' => $previous_new,
 					'type'     => 'int',
 				),
 				array(
-					'label'    => __( '目前總數', 'now-crm' ),
+					'label'    => __( '目前總數', 'now-mailer' ),
 					'current'  => $contacts['total'],
 					'previous' => null,
 					'type'     => 'snapshot',
@@ -505,16 +505,16 @@ final class ReportsPage {
 			$compare
 		);
 
-		$chart_title = __( '每日新增聯絡人', 'now-crm' );
+		$chart_title = __( '每日新增聯絡人', 'now-mailer' );
 
 		if ( $scope ) {
 			$chart_title .= '（' . implode( '＋', $scope ) . '）';
 		}
 
-		$trend_series = array( __( '本期新增', 'now-crm' ) => $growth );
+		$trend_series = array( __( '本期新增', 'now-mailer' ) => $growth );
 
 		if ( null !== $previous_growth ) {
-			$trend_series[ __( '前期新增', 'now-crm' ) ] = $previous_growth;
+			$trend_series[ __( '前期新增', 'now-mailer' ) ] = $previous_growth;
 		}
 
 		AnalyticsTrend::render( $chart_title, $trend_series );
@@ -522,12 +522,12 @@ final class ReportsPage {
 		<div class="nowcrm-analytics__grid nowcrm-analytics__grid--split">
 			<section class="nowcrm-analytics__card">
 				<div class="nowcrm-analytics__card-head">
-					<h3><?php esc_html_e( '目前狀態分佈', 'now-crm' ); ?></h3>
-					<span class="nowcrm-analytics__subtle"><?php esc_html_e( '目前快照', 'now-crm' ); ?></span>
+					<h3><?php esc_html_e( '目前狀態分佈', 'now-mailer' ); ?></h3>
+					<span class="nowcrm-analytics__subtle"><?php esc_html_e( '目前快照', 'now-mailer' ); ?></span>
 				</div>
 				<div class="nowcrm-contacts-surface">
 					<table class="widefat striped nowcrm-contacts-table">
-						<thead><tr><th scope="col"><?php esc_html_e( '狀態', 'now-crm' ); ?></th><th scope="col"><?php esc_html_e( '人數', 'now-crm' ); ?></th></tr></thead>
+						<thead><tr><th scope="col"><?php esc_html_e( '狀態', 'now-mailer' ); ?></th><th scope="col"><?php esc_html_e( '人數', 'now-mailer' ); ?></th></tr></thead>
 						<tbody>
 						<?php foreach ( $contacts['status_mix'] as $state => $count ) : ?>
 							<tr data-nowcrm-contact-status="<?php echo esc_attr( (string) $state ); ?>">
@@ -546,9 +546,9 @@ final class ReportsPage {
 
 			<?php self::render_rankings( $breakdowns ); ?>
 		</div>
-		<p class="description"><?php esc_html_e( '狀態分佈是目前快照；新增只計算建立時間落在範圍內的聯絡人。', 'now-crm' ); ?></p>
+		<p class="description"><?php esc_html_e( '狀態分佈是目前快照；新增只計算建立時間落在範圍內的聯絡人。', 'now-mailer' ); ?></p>
 		<?php if ( null !== $compare ) : ?>
-			<p class="description"><?php esc_html_e( '比較只套用在期間內新增；目前總數與狀態分佈不隨範圍變動。', 'now-crm' ); ?></p>
+			<p class="description"><?php esc_html_e( '比較只套用在期間內新增；目前總數與狀態分佈不隨範圍變動。', 'now-mailer' ); ?></p>
 		<?php endif; ?>
 		<?php
 		self::render_panel_close();
@@ -561,9 +561,9 @@ final class ReportsPage {
 	 */
 	private static function render_rankings( array $breakdowns ): void {
 		$groups = array(
-			'lists'     => array( __( '目前名單人數', 'now-crm' ), TermRepository::TYPE_LIST ),
-			'tags'      => array( __( '目前標籤人數', 'now-crm' ), TermRepository::TYPE_TAG ),
-			'countries' => array( __( '目前國家分佈', 'now-crm' ), '' ),
+			'lists'     => array( __( '目前名單人數', 'now-mailer' ), TermRepository::TYPE_LIST ),
+			'tags'      => array( __( '目前標籤人數', 'now-mailer' ), TermRepository::TYPE_TAG ),
+			'countries' => array( __( '目前國家分佈', 'now-mailer' ), '' ),
 		);
 
 		foreach ( $groups as $key => [ $title, $type ] ) {
@@ -572,7 +572,7 @@ final class ReportsPage {
 			<section class="nowcrm-analytics__card">
 				<div class="nowcrm-analytics__card-head">
 					<h3><?php echo esc_html( $title ); ?></h3>
-					<span class="nowcrm-analytics__subtle"><?php esc_html_e( '目前快照・最多 5 筆', 'now-crm' ); ?></span>
+					<span class="nowcrm-analytics__subtle"><?php esc_html_e( '目前快照・最多 5 筆', 'now-mailer' ); ?></span>
 				</div>
 				<?php if ( $rows ) : ?>
 					<ul class="nowcrm-analytics__list">
@@ -590,7 +590,7 @@ final class ReportsPage {
 						<?php endforeach; ?>
 					</ul>
 				<?php else : ?>
-					<p class="nowcrm-analytics__subtle"><?php esc_html_e( '目前沒有可排名的人員。', 'now-crm' ); ?></p>
+					<p class="nowcrm-analytics__subtle"><?php esc_html_e( '目前沒有可排名的人員。', 'now-mailer' ); ?></p>
 				<?php endif; ?>
 			</section>
 			<?php
@@ -620,16 +620,16 @@ final class ReportsPage {
 		$totals      = $table['totals'];
 		$prior       = $previous['totals'] ?? array();
 
-		self::render_panel_open( 'nowcrm-report-campaigns', __( '電子報', 'now-crm' ) );
+		self::render_panel_open( 'nowcrm-report-campaigns', __( '電子報', 'now-mailer' ) );
 		?>
 		<?php if ( $missing ) : ?>
 			<div class="notice notice-warning inline">
-				<p><?php esc_html_e( '找不到這封電子報，原電子報目前無法使用；不套用狀態篩選時，下方仍會列出保留的歷史寄送與互動資料。', 'now-crm' ); ?></p>
+				<p><?php esc_html_e( '找不到這封電子報，原電子報目前無法使用；不套用狀態篩選時，下方仍會列出保留的歷史寄送與互動資料。', 'now-mailer' ); ?></p>
 			</div>
-			<p><a class="button" href="<?php echo esc_url( self::report_url( $filters, array( 'campaign_id' => '', 'paged' => '' ) ) ); ?>"><?php esc_html_e( '清除電子報篩選', 'now-crm' ); ?></a></p>
+			<p><a class="button" href="<?php echo esc_url( self::report_url( $filters, array( 'campaign_id' => '', 'paged' => '' ) ) ); ?>"><?php esc_html_e( '清除電子報篩選', 'now-mailer' ); ?></a></p>
 		<?php endif; ?>
 		<?php if ( $bad_status ) : ?>
-			<div class="notice notice-warning inline"><p><?php esc_html_e( '電子報狀態篩選無效，未顯示任何電子報；不會自動改成全部狀態。', 'now-crm' ); ?></p></div>
+			<div class="notice notice-warning inline"><p><?php esc_html_e( '電子報狀態篩選無效，未顯示任何電子報；不會自動改成全部狀態。', 'now-mailer' ); ?></p></div>
 		<?php endif; ?>
 		<?php if ( $mismatch ) : ?>
 			<div class="notice notice-warning inline">
@@ -637,33 +637,33 @@ final class ReportsPage {
 					<?php
 					printf(
 						/* translators: 1: current campaign status, 2: selected status. */
-						esc_html__( '這封電子報目前的狀態是「%1$s」，與所選的「%2$s」不同；表格、明細與 CSV 都不顯示它的資料。', 'now-crm' ),
+						esc_html__( '這封電子報目前的狀態是「%1$s」，與所選的「%2$s」不同；表格、明細與 CSV 都不顯示它的資料。', 'now-mailer' ),
 						esc_html( Campaigns::status_label( $state ) ),
 						esc_html( Campaigns::status_label( (string) $filters['status'] ) )
 					);
 					?>
 				</p>
 				<p>
-					<a class="button" href="<?php echo esc_url( self::report_url( $filters, array( 'status' => '', 'paged' => '' ) ) ); ?>"><?php esc_html_e( '清除狀態篩選', 'now-crm' ); ?></a>
-					<a class="button" href="<?php echo esc_url( self::report_url( $filters, array( 'campaign_id' => '', 'paged' => '' ) ) ); ?>"><?php esc_html_e( '清除電子報篩選', 'now-crm' ); ?></a>
+					<a class="button" href="<?php echo esc_url( self::report_url( $filters, array( 'status' => '', 'paged' => '' ) ) ); ?>"><?php esc_html_e( '清除狀態篩選', 'now-mailer' ); ?></a>
+					<a class="button" href="<?php echo esc_url( self::report_url( $filters, array( 'campaign_id' => '', 'paged' => '' ) ) ); ?>"><?php esc_html_e( '清除電子報篩選', 'now-mailer' ); ?></a>
 				</p>
 			</div>
 		<?php endif; ?>
 		<p>
-			<a class="button" id="nowcrm-report-export" href="<?php echo esc_url( self::export_url( $filters ) ); ?>"><?php esc_html_e( '匯出 CSV', 'now-crm' ); ?></a>
-			<span class="nowcrm-analytics__subtle"><?php esc_html_e( '匯出只含目前電子報篩選與目前期間。', 'now-crm' ); ?></span>
+			<a class="button" id="nowcrm-report-export" href="<?php echo esc_url( self::export_url( $filters ) ); ?>"><?php esc_html_e( '匯出 CSV', 'now-mailer' ); ?></a>
+			<span class="nowcrm-analytics__subtle"><?php esc_html_e( '匯出只含目前電子報篩選與目前期間。', 'now-mailer' ); ?></span>
 		</p>
 		<?php
 		self::render_metrics(
 			array(
-				array( 'label' => __( '已交付', 'now-crm' ), 'current' => $totals['accepted'], 'previous' => $prior['accepted'] ?? null, 'type' => 'int' ),
-				array( 'label' => __( '開信', 'now-crm' ), 'current' => $totals['opens'], 'previous' => $prior['opens'] ?? null, 'type' => 'int' ),
-				array( 'label' => __( '點擊', 'now-crm' ), 'current' => $totals['clicks'], 'previous' => $prior['clicks'] ?? null, 'type' => 'int' ),
-				array( 'label' => __( '退信', 'now-crm' ), 'current' => $totals['bounces'], 'previous' => $prior['bounces'] ?? null, 'type' => 'int' ),
-				array( 'label' => __( '投訴', 'now-crm' ), 'current' => $totals['complaints'], 'previous' => $prior['complaints'] ?? null, 'type' => 'int' ),
-				array( 'label' => __( '退訂', 'now-crm' ), 'current' => $totals['unsubscribes'], 'previous' => $prior['unsubscribes'] ?? null, 'type' => 'int' ),
-				array( 'label' => __( '開信率', 'now-crm' ), 'current' => $totals['open_rate'], 'previous' => $prior['open_rate'] ?? null, 'type' => 'rate' ),
-				array( 'label' => __( '點擊率', 'now-crm' ), 'current' => $totals['click_rate'], 'previous' => $prior['click_rate'] ?? null, 'type' => 'rate' ),
+				array( 'label' => __( '已交付', 'now-mailer' ), 'current' => $totals['accepted'], 'previous' => $prior['accepted'] ?? null, 'type' => 'int' ),
+				array( 'label' => __( '開信', 'now-mailer' ), 'current' => $totals['opens'], 'previous' => $prior['opens'] ?? null, 'type' => 'int' ),
+				array( 'label' => __( '點擊', 'now-mailer' ), 'current' => $totals['clicks'], 'previous' => $prior['clicks'] ?? null, 'type' => 'int' ),
+				array( 'label' => __( '退信', 'now-mailer' ), 'current' => $totals['bounces'], 'previous' => $prior['bounces'] ?? null, 'type' => 'int' ),
+				array( 'label' => __( '投訴', 'now-mailer' ), 'current' => $totals['complaints'], 'previous' => $prior['complaints'] ?? null, 'type' => 'int' ),
+				array( 'label' => __( '退訂', 'now-mailer' ), 'current' => $totals['unsubscribes'], 'previous' => $prior['unsubscribes'] ?? null, 'type' => 'int' ),
+				array( 'label' => __( '開信率', 'now-mailer' ), 'current' => $totals['open_rate'], 'previous' => $prior['open_rate'] ?? null, 'type' => 'rate' ),
+				array( 'label' => __( '點擊率', 'now-mailer' ), 'current' => $totals['click_rate'], 'previous' => $prior['click_rate'] ?? null, 'type' => 'rate' ),
 			),
 			$compare
 		);
@@ -673,15 +673,15 @@ final class ReportsPage {
 		if ( $activity > 0 ) {
 			?>
 			<div class="nowcrm-analytics__grid nowcrm-analytics__grid--split">
-				<div><?php AnalyticsTrend::render( __( '每日已交付', 'now-crm' ), array( __( '本期已交付', 'now-crm' ) => $trends['accepted'] ) ); ?></div>
-				<div><?php AnalyticsTrend::render( __( '每日開信', 'now-crm' ), array( __( '本期開信', 'now-crm' ) => $trends['opens'] ) ); ?></div>
-				<div><?php AnalyticsTrend::render( __( '每日點擊', 'now-crm' ), array( __( '本期點擊', 'now-crm' ) => $trends['clicks'] ) ); ?></div>
-				<div><?php AnalyticsTrend::render( __( '每日退訂', 'now-crm' ), array( __( '本期退訂', 'now-crm' ) => $trends['unsubscribes'] ) ); ?></div>
+				<div><?php AnalyticsTrend::render( __( '每日已交付', 'now-mailer' ), array( __( '本期已交付', 'now-mailer' ) => $trends['accepted'] ) ); ?></div>
+				<div><?php AnalyticsTrend::render( __( '每日開信', 'now-mailer' ), array( __( '本期開信', 'now-mailer' ) => $trends['opens'] ) ); ?></div>
+				<div><?php AnalyticsTrend::render( __( '每日點擊', 'now-mailer' ), array( __( '本期點擊', 'now-mailer' ) => $trends['clicks'] ) ); ?></div>
+				<div><?php AnalyticsTrend::render( __( '每日退訂', 'now-mailer' ), array( __( '本期退訂', 'now-mailer' ) => $trends['unsubscribes'] ) ); ?></div>
 			</div>
 			<?php
 		} else {
 			?>
-			<p class="nowcrm-analytics__subtle"><?php esc_html_e( '範圍內沒有可繪製的每日寄送或互動資料；總計仍以上方指標為準。', 'now-crm' ); ?></p>
+			<p class="nowcrm-analytics__subtle"><?php esc_html_e( '範圍內沒有可繪製的每日寄送或互動資料；總計仍以上方指標為準。', 'now-mailer' ); ?></p>
 			<?php
 		}
 		?>
@@ -693,34 +693,34 @@ final class ReportsPage {
 		<div class="nowcrm-contacts-surface">
 			<table class="widefat striped nowcrm-contacts-table">
 				<thead><tr>
-					<th scope="col"><?php esc_html_e( '電子報', 'now-crm' ); ?></th>
-					<th scope="col"><?php esc_html_e( '狀態', 'now-crm' ); ?></th>
-					<th scope="col"><?php esc_html_e( '已交付', 'now-crm' ); ?></th>
-					<th scope="col"><?php esc_html_e( '開信', 'now-crm' ); ?></th>
-					<th scope="col"><?php esc_html_e( '點擊', 'now-crm' ); ?></th>
-					<th scope="col"><?php esc_html_e( '退信', 'now-crm' ); ?></th>
-					<th scope="col"><?php esc_html_e( '投訴', 'now-crm' ); ?></th>
-					<th scope="col"><?php esc_html_e( '退訂', 'now-crm' ); ?></th>
-					<th scope="col"><?php esc_html_e( '開信率', 'now-crm' ); ?></th>
-					<th scope="col"><?php esc_html_e( '點擊率', 'now-crm' ); ?></th>
-					<th scope="col"><?php esc_html_e( '退信率', 'now-crm' ); ?></th>
-					<th scope="col"><?php esc_html_e( '投訴率', 'now-crm' ); ?></th>
-					<th scope="col"><?php esc_html_e( '退訂率', 'now-crm' ); ?></th>
+					<th scope="col"><?php esc_html_e( '電子報', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '狀態', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '已交付', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '開信', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '點擊', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '退信', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '投訴', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '退訂', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '開信率', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '點擊率', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '退信率', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '投訴率', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '退訂率', 'now-mailer' ); ?></th>
 				</tr></thead>
 				<tbody>
 				<?php if ( ! $table['rows'] ) : ?>
 					<tr><td colspan="13">
 						<?php
 						if ( $missing ) {
-							esc_html_e( '找不到這封電子報，沒有可顯示的資料。', 'now-crm' );
+							esc_html_e( '找不到這封電子報，沒有可顯示的資料。', 'now-mailer' );
 						} elseif ( $bad_status ) {
-							esc_html_e( '電子報狀態篩選無效，未顯示任何電子報。', 'now-crm' );
+							esc_html_e( '電子報狀態篩選無效，未顯示任何電子報。', 'now-mailer' );
 						} elseif ( $mismatch ) {
-							esc_html_e( '這封電子報目前的狀態不符合所選狀態，未顯示任何資料。', 'now-crm' );
+							esc_html_e( '這封電子報目前的狀態不符合所選狀態，未顯示任何資料。', 'now-mailer' );
 						} elseif ( $campaign_id > 0 ) {
-							esc_html_e( '這封電子報在目前範圍內沒有寄送或互動紀錄。', 'now-crm' );
+							esc_html_e( '這封電子報在目前範圍內沒有寄送或互動紀錄。', 'now-mailer' );
 						} else {
-							esc_html_e( '範圍內沒有電子報活動。', 'now-crm' );
+							esc_html_e( '範圍內沒有電子報活動。', 'now-mailer' );
 						}
 						?>
 					</td></tr>
@@ -734,7 +734,7 @@ final class ReportsPage {
 								</a>
 							<?php else : ?>
 								<?php echo esc_html( (string) $row['name'] ); ?>
-								<span class="description"><?php esc_html_e( '歷史資料，沒有可開啟的明細', 'now-crm' ); ?></span>
+								<span class="description"><?php esc_html_e( '歷史資料，沒有可開啟的明細', 'now-mailer' ); ?></span>
 							<?php endif; ?>
 						</td>
 						<td><?php echo esc_html( Campaigns::status_label( (string) $row['status'] ) ); ?></td>
@@ -758,20 +758,20 @@ final class ReportsPage {
 		<?php if ( $table['pages'] > 1 ) : ?>
 			<p class="nowcrm-pagination">
 				<?php if ( $table['page'] > 1 ) : ?>
-					<a class="button button-small" href="<?php echo esc_url( self::report_url( $filters, array( 'paged' => $table['page'] - 1 ) ) ); ?>"><?php esc_html_e( '上一頁', 'now-crm' ); ?></a>
+					<a class="button button-small" href="<?php echo esc_url( self::report_url( $filters, array( 'paged' => $table['page'] - 1 ) ) ); ?>"><?php esc_html_e( '上一頁', 'now-mailer' ); ?></a>
 				<?php endif; ?>
 				<span>
 					<?php
 					printf(
 						/* translators: 1: current page, 2: total pages. */
-						esc_html__( '第 %1$s / %2$s 頁', 'now-crm' ),
+						esc_html__( '第 %1$s / %2$s 頁', 'now-mailer' ),
 						esc_html( (string) $table['page'] ),
 						esc_html( (string) $table['pages'] )
 					);
 					?>
 				</span>
 				<?php if ( $table['page'] < $table['pages'] ) : ?>
-					<a class="button button-small" href="<?php echo esc_url( self::report_url( $filters, array( 'paged' => $table['page'] + 1 ) ) ); ?>"><?php esc_html_e( '下一頁', 'now-crm' ); ?></a>
+					<a class="button button-small" href="<?php echo esc_url( self::report_url( $filters, array( 'paged' => $table['page'] + 1 ) ) ); ?>"><?php esc_html_e( '下一頁', 'now-mailer' ); ?></a>
 				<?php endif; ?>
 			</p>
 		<?php endif; ?>
@@ -781,22 +781,22 @@ final class ReportsPage {
 		<?php endif; ?>
 
 		<p class="description">
-			<?php esc_html_e( '已交付表示郵件系統接受，不等於送達。開信是弱訊號，郵件用戶端可能預取。', 'now-crm' ); ?>
+			<?php esc_html_e( '已交付表示郵件系統接受，不等於送達。開信是弱訊號，郵件用戶端可能預取。', 'now-mailer' ); ?>
 		</p>
 		<p class="description">
-			<?php esc_html_e( '每日趨勢在每一天內去重；上方總計與 CSV 在整段期間內去重。同一位收件人跨兩天活動會出現在兩個每日點，但整段期間只算一次，兩者不可相加。', 'now-crm' ); ?>
+			<?php esc_html_e( '每日趨勢在每一天內去重；上方總計與 CSV 在整段期間內去重。同一位收件人跨兩天活動會出現在兩個每日點，但整段期間只算一次，兩者不可相加。', 'now-mailer' ); ?>
 		</p>
 		<p class="description">
-			<?php esc_html_e( '開信率與點擊率沿用既有契約：期間內不重複事件數除以期間內已交付數。事件可能來自期間之前寄出的電子報，所以比率可能超過 100%，此讀數不是修正後的隊列比率。', 'now-crm' ); ?>
+			<?php esc_html_e( '開信率與點擊率沿用既有契約：期間內不重複事件數除以期間內已交付數。事件可能來自期間之前寄出的電子報，所以比率可能超過 100%，此讀數不是修正後的隊列比率。', 'now-mailer' ); ?>
 		</p>
 		<p class="description">
-			<?php esc_html_e( '營收無法歸因到單一電子報：order_links 沒有 campaign 欄位，因此本表不列每檔營收，也不以推測補值。', 'now-crm' ); ?>
+			<?php esc_html_e( '營收無法歸因到單一電子報：order_links 沒有 campaign 欄位，因此本表不列每檔營收，也不以推測補值。', 'now-mailer' ); ?>
 		</p>
 		<p class="description">
-			<?php esc_html_e( '沒有 campaign_id 的退訂（例如偏好中心）不列入電子報表。', 'now-crm' ); ?>
+			<?php esc_html_e( '沒有 campaign_id 的退訂（例如偏好中心）不列入電子報表。', 'now-mailer' ); ?>
 		</p>
 		<?php if ( null !== $compare ) : ?>
-			<p class="description"><?php esc_html_e( '比較套用在整份篩選後的電子報總計；下方清單與單檔明細仍只列本期。', 'now-crm' ); ?></p>
+			<p class="description"><?php esc_html_e( '比較套用在整份篩選後的電子報總計；下方清單與單檔明細仍只列本期。', 'now-mailer' ); ?></p>
 		<?php endif; ?>
 		<?php
 		self::render_panel_close();
@@ -816,13 +816,13 @@ final class ReportsPage {
 			return;
 		}
 		?>
-		<h3><?php esc_html_e( '最多點擊的連結（全部電子報）', 'now-crm' ); ?></h3>
+		<h3><?php esc_html_e( '最多點擊的連結（全部電子報）', 'now-mailer' ); ?></h3>
 		<div class="nowcrm-contacts-surface">
 			<table class="widefat striped nowcrm-contacts-table" id="nowcrm-report-top-links">
 				<thead><tr>
-					<th scope="col"><?php esc_html_e( '電子報', 'now-crm' ); ?></th>
-					<th scope="col"><?php esc_html_e( '網址', 'now-crm' ); ?></th>
-					<th scope="col"><?php esc_html_e( '不重複點擊人數', 'now-crm' ); ?></th>
+					<th scope="col"><?php esc_html_e( '電子報', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '網址', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '不重複點擊人數', 'now-mailer' ); ?></th>
 				</tr></thead>
 				<tbody>
 				<?php foreach ( $links as $link ) : ?>
@@ -832,7 +832,7 @@ final class ReportsPage {
 								<a href="<?php echo esc_url( self::report_url( $filters, array( 'campaign_id' => (int) $link['campaign_id'] ) ) . '#nowcrm-report-campaign-detail' ); ?>"><?php echo esc_html( (string) $link['name'] ); ?></a>
 							<?php else : ?>
 								<?php echo esc_html( (string) $link['name'] ); ?>
-								<span class="description"><?php esc_html_e( '歷史資料', 'now-crm' ); ?></span>
+								<span class="description"><?php esc_html_e( '歷史資料', 'now-mailer' ); ?></span>
 							<?php endif; ?>
 						</td>
 						<td><a href="<?php echo esc_url( (string) $link['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( mb_substr( (string) $link['url'], 0, 120 ) ); ?></a></td>
@@ -842,7 +842,7 @@ final class ReportsPage {
 				</tbody>
 			</table>
 		</div>
-		<p class="description"><?php esc_html_e( '只列目前篩選與期間內最多 10 個連結；不查詢全部可見聯絡人。', 'now-crm' ); ?></p>
+		<p class="description"><?php esc_html_e( '只列目前篩選與期間內最多 10 個連結；不查詢全部可見聯絡人。', 'now-mailer' ); ?></p>
 		<?php
 	}
 
@@ -858,20 +858,20 @@ final class ReportsPage {
 		$previous = null !== $compare ? $service->automation_summary( $compare ) : null;
 		$trend    = $service->automation_trend( $range );
 
-		self::render_panel_open( 'nowcrm-report-automation', __( '自動化', 'now-crm' ) );
+		self::render_panel_open( 'nowcrm-report-automation', __( '自動化', 'now-mailer' ) );
 		?>
-		<p class="nowcrm-analytics__subtle"><?php esc_html_e( '只計算目前保留的自動化＋聯絡人列，開始時間落在範圍內；不是完整註冊歷史，也不顯示步驟漏斗。', 'now-crm' ); ?></p>
+		<p class="nowcrm-analytics__subtle"><?php esc_html_e( '只計算目前保留的自動化＋聯絡人列，開始時間落在範圍內；不是完整註冊歷史，也不顯示步驟漏斗。', 'now-mailer' ); ?></p>
 		<?php
 		self::render_metrics(
 			array(
-				array( 'label' => __( '期間內開始的執行（僅保留列）', 'now-crm' ), 'current' => $summary['total'], 'previous' => $previous['total'] ?? null, 'type' => 'int' ),
-				array( 'label' => __( '有開始紀錄的自動化（僅保留列）', 'now-crm' ), 'current' => $summary['automations'], 'previous' => $previous['automations'] ?? null, 'type' => 'int' ),
+				array( 'label' => __( '期間內開始的執行（僅保留列）', 'now-mailer' ), 'current' => $summary['total'], 'previous' => $previous['total'] ?? null, 'type' => 'int' ),
+				array( 'label' => __( '有開始紀錄的自動化（僅保留列）', 'now-mailer' ), 'current' => $summary['automations'], 'previous' => $previous['automations'] ?? null, 'type' => 'int' ),
 			),
 			$compare
 		);
 		AnalyticsTrend::render(
-			__( '每日保留列的執行開始數', 'now-crm' ),
-			array( __( '本期開始（僅保留列）', 'now-crm' ) => $trend )
+			__( '每日保留列的執行開始數', 'now-mailer' ),
+			array( __( '本期開始（僅保留列）', 'now-mailer' ) => $trend )
 		);
 
 		if ( $summary['rows'] ) :
@@ -879,11 +879,11 @@ final class ReportsPage {
 			<div class="nowcrm-contacts-surface">
 				<table class="widefat striped nowcrm-contacts-table">
 					<thead><tr>
-						<th scope="col"><?php esc_html_e( '自動化', 'now-crm' ); ?></th>
-						<th scope="col"><?php esc_html_e( '期間開始數（僅保留列）', 'now-crm' ); ?></th>
-						<th scope="col"><?php esc_html_e( '目前狀態分佈', 'now-crm' ); ?></th>
-						<th scope="col"><?php esc_html_e( '最近開始', 'now-crm' ); ?></th>
-						<th scope="col"><?php esc_html_e( '紀錄', 'now-crm' ); ?></th>
+						<th scope="col"><?php esc_html_e( '自動化', 'now-mailer' ); ?></th>
+						<th scope="col"><?php esc_html_e( '期間開始數（僅保留列）', 'now-mailer' ); ?></th>
+						<th scope="col"><?php esc_html_e( '目前狀態分佈', 'now-mailer' ); ?></th>
+						<th scope="col"><?php esc_html_e( '最近開始', 'now-mailer' ); ?></th>
+						<th scope="col"><?php esc_html_e( '紀錄', 'now-mailer' ); ?></th>
 					</tr></thead>
 					<tbody>
 					<?php foreach ( $summary['rows'] as $row ) : ?>
@@ -894,7 +894,7 @@ final class ReportsPage {
 								<?php
 								printf(
 									/* translators: 1: active, 2: waiting, 3: completed, 4: cancelled, 5: failed. */
-									esc_html__( '進行中 %1$d／等待 %2$d／完成 %3$d／取消 %4$d／失敗 %5$d', 'now-crm' ),
+									esc_html__( '進行中 %1$d／等待 %2$d／完成 %3$d／取消 %4$d／失敗 %5$d', 'now-mailer' ),
 									(int) $row['active'],
 									(int) $row['waiting'],
 									(int) $row['completed'],
@@ -904,19 +904,19 @@ final class ReportsPage {
 								?>
 							</td>
 							<td><?php echo esc_html( Menu::format_datetime( (string) $row['last_start'] ) ); ?></td>
-							<td><a href="<?php echo esc_url( Menu::page_url( Menu::AUTOMATION_RUNS_SLUG, array( 'id' => (int) $row['automation_id'] ) ) ); ?>"><?php esc_html_e( '執行紀錄', 'now-crm' ); ?></a></td>
+							<td><a href="<?php echo esc_url( Menu::page_url( Menu::AUTOMATION_RUNS_SLUG, array( 'id' => (int) $row['automation_id'] ) ) ); ?>"><?php esc_html_e( '執行紀錄', 'now-mailer' ); ?></a></td>
 						</tr>
 					<?php endforeach; ?>
 					</tbody>
 				</table>
 			</div>
 			<p class="description">
-				<?php esc_html_e( '最多列出 50 個自動化，依期間開始數排序。狀態是每一列的目前狀態，不是開始當時的狀態。', 'now-crm' ); ?>
+				<?php esc_html_e( '最多列出 50 個自動化，依期間開始數排序。狀態是每一列的目前狀態，不是開始當時的狀態。', 'now-mailer' ); ?>
 				<?php if ( (int) $summary['automations'] > count( $summary['rows'] ) ) : ?>
 					<?php
 					printf(
 						/* translators: 1: listed automations, 2: total automations. */
-						esc_html__( '目前清單顯示前 %1$d 個，共 %2$d 個自動化有開始紀錄。', 'now-crm' ),
+						esc_html__( '目前清單顯示前 %1$d 個，共 %2$d 個自動化有開始紀錄。', 'now-mailer' ),
 						count( $summary['rows'] ),
 						(int) $summary['automations']
 					);
@@ -924,11 +924,11 @@ final class ReportsPage {
 				<?php endif; ?>
 			</p>
 		<?php else : ?>
-			<p class="nowcrm-analytics__subtle"><?php esc_html_e( '範圍內沒有自動化執行紀錄。自動化只保留每個流程與聯絡人的一列，不會補造註冊歷史。', 'now-crm' ); ?></p>
-			<p><a href="<?php echo esc_url( Menu::page_url( Menu::AUTOMATIONS_SLUG ) ); ?>"><?php esc_html_e( '查看自動化', 'now-crm' ); ?></a></p>
+			<p class="nowcrm-analytics__subtle"><?php esc_html_e( '範圍內沒有自動化執行紀錄。自動化只保留每個流程與聯絡人的一列，不會補造註冊歷史。', 'now-mailer' ); ?></p>
+			<p><a href="<?php echo esc_url( Menu::page_url( Menu::AUTOMATIONS_SLUG ) ); ?>"><?php esc_html_e( '查看自動化', 'now-mailer' ); ?></a></p>
 		<?php endif; ?>
 		<?php if ( null !== $compare ) : ?>
-			<p class="description"><?php esc_html_e( '比較只套用在期間內開始的執行總數與有紀錄的自動化數；下方狀態分佈仍只列本期。', 'now-crm' ); ?></p>
+			<p class="description"><?php esc_html_e( '比較只套用在期間內開始的執行總數與有紀錄的自動化數；下方狀態分佈仍只列本期。', 'now-mailer' ); ?></p>
 		<?php endif; ?>
 		<?php
 		self::render_panel_close();
@@ -946,19 +946,19 @@ final class ReportsPage {
 		$previous = null !== $compare ? $service->order_summary( $compare ) : null;
 		$trend    = $service->order_trend( $range );
 
-		self::render_panel_open( 'nowcrm-report-orders', __( '訂單與營收', 'now-crm' ) );
+		self::render_panel_open( 'nowcrm-report-orders', __( '訂單與營收', 'now-mailer' ) );
 		self::render_metrics(
 			array(
-				array( 'label' => __( '計入營收的訂單數', 'now-crm' ), 'current' => $orders['orders'], 'previous' => $previous['orders'] ?? null, 'type' => 'int' ),
-				array( 'label' => __( '下單聯絡人數', 'now-crm' ), 'current' => $orders['customers'], 'previous' => $previous['customers'] ?? null, 'type' => 'int' ),
-				array( 'label' => __( '平均每聯絡人訂單', 'now-crm' ), 'current' => $orders['average_orders'], 'previous' => $previous['average_orders'] ?? null, 'type' => 'decimal' ),
+				array( 'label' => __( '計入營收的訂單數', 'now-mailer' ), 'current' => $orders['orders'], 'previous' => $previous['orders'] ?? null, 'type' => 'int' ),
+				array( 'label' => __( '下單聯絡人數', 'now-mailer' ), 'current' => $orders['customers'], 'previous' => $previous['customers'] ?? null, 'type' => 'int' ),
+				array( 'label' => __( '平均每聯絡人訂單', 'now-mailer' ), 'current' => $orders['average_orders'], 'previous' => $previous['average_orders'] ?? null, 'type' => 'decimal' ),
 			),
 			$compare
 		);
 
 		AnalyticsTrend::render(
-			__( '每日計入營收的訂單數', 'now-crm' ),
-			array( __( '本期訂單', 'now-crm' ) => $trend )
+			__( '每日計入營收的訂單數', 'now-mailer' ),
+			array( __( '本期訂單', 'now-mailer' ) => $trend )
 		);
 
 		$currencies = array_keys( $orders['by_currency'] );
@@ -975,19 +975,19 @@ final class ReportsPage {
 				<table class="widefat striped nowcrm-contacts-table">
 					<thead>
 						<tr>
-							<th scope="col" rowspan="2"><?php esc_html_e( '幣別', 'now-crm' ); ?></th>
-							<th scope="colgroup" colspan="3"><?php esc_html_e( '本期', 'now-crm' ); ?></th>
+							<th scope="col" rowspan="2"><?php esc_html_e( '幣別', 'now-mailer' ); ?></th>
+							<th scope="colgroup" colspan="3"><?php esc_html_e( '本期', 'now-mailer' ); ?></th>
 							<?php if ( null !== $previous ) : ?>
-								<th scope="colgroup" colspan="2"><?php esc_html_e( '前期', 'now-crm' ); ?></th>
+								<th scope="colgroup" colspan="2"><?php esc_html_e( '前期', 'now-mailer' ); ?></th>
 							<?php endif; ?>
 						</tr>
 						<tr>
-							<th scope="col"><?php esc_html_e( '訂單數', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '營收', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '平均客單', 'now-crm' ); ?></th>
+							<th scope="col"><?php esc_html_e( '訂單數', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '營收', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '平均客單', 'now-mailer' ); ?></th>
 							<?php if ( null !== $previous ) : ?>
-								<th scope="col"><?php esc_html_e( '訂單數', 'now-crm' ); ?></th>
-								<th scope="col"><?php esc_html_e( '營收', 'now-crm' ); ?></th>
+								<th scope="col"><?php esc_html_e( '訂單數', 'now-mailer' ); ?></th>
+								<th scope="col"><?php esc_html_e( '營收', 'now-mailer' ); ?></th>
 							<?php endif; ?>
 						</tr>
 					</thead>
@@ -1013,10 +1013,10 @@ final class ReportsPage {
 				</table>
 			</div>
 		<?php else : ?>
-			<p><?php esc_html_e( '範圍內沒有計入營收的訂單。', 'now-crm' ); ?></p>
+			<p><?php esc_html_e( '範圍內沒有計入營收的訂單。', 'now-mailer' ); ?></p>
 		<?php endif; ?>
-		<p class="description"><?php esc_html_e( '只使用 is_counted=1 的 order_links，並依幣別分開，不跨幣別加總；平均客單也只依幣別計算。', 'now-crm' ); ?></p>
-		<p class="description"><?php esc_html_e( '電子報營收無法歸因：order_links 沒有 campaign 欄位，不以推測補值。', 'now-crm' ); ?></p>
+		<p class="description"><?php esc_html_e( '只使用 is_counted=1 的 order_links，並依幣別分開，不跨幣別加總；平均客單也只依幣別計算。', 'now-mailer' ); ?></p>
+		<p class="description"><?php esc_html_e( '電子報營收無法歸因：order_links 沒有 campaign 欄位，不以推測補值。', 'now-mailer' ); ?></p>
 		<?php
 		self::render_panel_close();
 	}
@@ -1035,48 +1035,48 @@ final class ReportsPage {
 		$previous = null !== $compare ? $service->cart_summary( $compare ) : null;
 		$trend    = $service->cart_trend( $range );
 
-		self::render_panel_open( 'nowcrm-report-carts', __( '購物車挽回', 'now-crm' ) );
+		self::render_panel_open( 'nowcrm-report-carts', __( '購物車挽回', 'now-mailer' ) );
 		self::render_metrics(
 			array(
-				array( 'label' => __( '放棄的購物車', 'now-crm' ), 'current' => $carts['abandoned'], 'previous' => $previous['abandoned'] ?? null, 'type' => 'int' ),
-				array( 'label' => __( '仍放棄中（目前狀態）', 'now-crm' ), 'current' => $carts['abandoned_open'], 'previous' => $previous['abandoned_open'] ?? null, 'type' => 'int' ),
-				array( 'label' => __( '待付款訂單（目前狀態）', 'now-crm' ), 'current' => $carts['order_pending'], 'previous' => $previous['order_pending'] ?? null, 'type' => 'int' ),
-				array( 'label' => __( '已流失（目前狀態）', 'now-crm' ), 'current' => $carts['lost'], 'previous' => $previous['lost'] ?? null, 'type' => 'int' ),
-				array( 'label' => __( '郵件挽回（目前狀態，不代表已付款）', 'now-crm' ), 'current' => $carts['recovered'], 'previous' => $previous['recovered'] ?? null, 'type' => 'int' ),
-				array( 'label' => __( '郵件挽回已付款訂單', 'now-crm' ), 'current' => $carts['recovered_paid'], 'previous' => $previous['recovered_paid'] ?? null, 'type' => 'int' ),
-				array( 'label' => __( '自然完成（未確認付款）', 'now-crm' ), 'current' => $carts['completed'], 'previous' => $previous['completed'] ?? null, 'type' => 'int' ),
-				array( 'label' => __( '挽回率（已付款訂單／放棄購物車）', 'now-crm' ), 'current' => $carts['recovery_rate'], 'previous' => $previous['recovery_rate'] ?? null, 'type' => 'rate' ),
+				array( 'label' => __( '放棄的購物車', 'now-mailer' ), 'current' => $carts['abandoned'], 'previous' => $previous['abandoned'] ?? null, 'type' => 'int' ),
+				array( 'label' => __( '仍放棄中（目前狀態）', 'now-mailer' ), 'current' => $carts['abandoned_open'], 'previous' => $previous['abandoned_open'] ?? null, 'type' => 'int' ),
+				array( 'label' => __( '待付款訂單（目前狀態）', 'now-mailer' ), 'current' => $carts['order_pending'], 'previous' => $previous['order_pending'] ?? null, 'type' => 'int' ),
+				array( 'label' => __( '已流失（目前狀態）', 'now-mailer' ), 'current' => $carts['lost'], 'previous' => $previous['lost'] ?? null, 'type' => 'int' ),
+				array( 'label' => __( '郵件挽回（目前狀態，不代表已付款）', 'now-mailer' ), 'current' => $carts['recovered'], 'previous' => $previous['recovered'] ?? null, 'type' => 'int' ),
+				array( 'label' => __( '郵件挽回已付款訂單', 'now-mailer' ), 'current' => $carts['recovered_paid'], 'previous' => $previous['recovered_paid'] ?? null, 'type' => 'int' ),
+				array( 'label' => __( '自然完成（未確認付款）', 'now-mailer' ), 'current' => $carts['completed'], 'previous' => $previous['completed'] ?? null, 'type' => 'int' ),
+				array( 'label' => __( '挽回率（已付款訂單／放棄購物車）', 'now-mailer' ), 'current' => $carts['recovery_rate'], 'previous' => $previous['recovery_rate'] ?? null, 'type' => 'rate' ),
 			),
 			$compare
 		);
 		if ( null !== $previous ) {
 			printf(
 				'<p class="description">%s</p>',
-				esc_html__( '狀態類指標的前期欄位是前期 cohort 的目前狀態，不是當時快照；期間事件則依各自期間計算。', 'now-crm' )
+				esc_html__( '狀態類指標的前期欄位是前期 cohort 的目前狀態，不是當時快照；期間事件則依各自期間計算。', 'now-mailer' )
 			);
 		}
 		AnalyticsTrend::render(
-			__( '每日放棄的購物車', 'now-crm' ),
-			array( __( '本期放棄', 'now-crm' ) => $trend )
+			__( '每日放棄的購物車', 'now-mailer' ),
+			array( __( '本期放棄', 'now-mailer' ) => $trend )
 		);
 
 		$event_rows = array(
-			'reminder_queued' => __( '提醒已排入佇列', 'now-crm' ),
-			'reminder_sent'   => __( '提醒已交寄（transport 接受，非送達）', 'now-crm' ),
-			'recovery_click'  => __( '挽回連結點擊', 'now-crm' ),
-			'cart_restored'   => __( '購物車已還原', 'now-crm' ),
-			'order_placed'    => __( '訂單已建立（事件，含自然完成）', 'now-crm' ),
-			'order_paid'      => __( '訂單已付款（事件，含自然完成）', 'now-crm' ),
+			'reminder_queued' => __( '提醒已排入佇列', 'now-mailer' ),
+			'reminder_sent'   => __( '提醒已交寄（transport 接受，非送達）', 'now-mailer' ),
+			'recovery_click'  => __( '挽回連結點擊', 'now-mailer' ),
+			'cart_restored'   => __( '購物車已還原', 'now-mailer' ),
+			'order_placed'    => __( '訂單已建立（事件，含自然完成）', 'now-mailer' ),
+			'order_paid'      => __( '訂單已付款（事件，含自然完成）', 'now-mailer' ),
 		);
 		?>
-		<h3><?php esc_html_e( '期間事件（依事件發生時間）', 'now-crm' ); ?></h3>
+		<h3><?php esc_html_e( '期間事件（依事件發生時間）', 'now-mailer' ); ?></h3>
 		<div class="nowcrm-contacts-surface">
 			<table class="widefat striped nowcrm-contacts-table">
 				<thead><tr>
-					<th scope="col"><?php esc_html_e( '事件', 'now-crm' ); ?></th>
-					<th scope="col"><?php esc_html_e( '本期筆數', 'now-crm' ); ?></th>
+					<th scope="col"><?php esc_html_e( '事件', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '本期筆數', 'now-mailer' ); ?></th>
 					<?php if ( null !== $previous ) : ?>
-						<th scope="col"><?php esc_html_e( '前期筆數', 'now-crm' ); ?></th>
+						<th scope="col"><?php esc_html_e( '前期筆數', 'now-mailer' ); ?></th>
 					<?php endif; ?>
 				</tr></thead>
 				<tbody>
@@ -1107,10 +1107,10 @@ final class ReportsPage {
 			<div class="nowcrm-contacts-surface">
 				<table class="widefat striped nowcrm-contacts-table">
 					<thead><tr>
-						<th scope="col"><?php esc_html_e( '幣別', 'now-crm' ); ?></th>
-						<th scope="col"><?php esc_html_e( '挽回金額（已付款，扣除退款）', 'now-crm' ); ?></th>
+						<th scope="col"><?php esc_html_e( '幣別', 'now-mailer' ); ?></th>
+						<th scope="col"><?php esc_html_e( '挽回金額（已付款，扣除退款）', 'now-mailer' ); ?></th>
 						<?php if ( null !== $previous ) : ?>
-							<th scope="col"><?php esc_html_e( '前期挽回金額（已付款，扣除退款）', 'now-crm' ); ?></th>
+							<th scope="col"><?php esc_html_e( '前期挽回金額（已付款，扣除退款）', 'now-mailer' ); ?></th>
 						<?php endif; ?>
 					</tr></thead>
 					<tbody>
@@ -1127,9 +1127,9 @@ final class ReportsPage {
 				</table>
 			</div>
 		<?php endif; ?>
-		<p class="description"><?php esc_html_e( '分母是本範圍內記錄到 abandoned 事件的購物車；同一台購物車只計一次。目前狀態的「待付款訂單」「郵件挽回」與「自然完成」都不代表已付款：建立訂單只進入待付款，未取得 WooCommerce 付款時間前不算成交；升級前的「郵件挽回」列可能只有狀態、沒有可核對的付款，因此不保證已付款。「郵件挽回已付款訂單」只計目前狀態為「郵件挽回」、具郵件歸因，且 is_counted=1 並有實際付款時間的訂單；待付款狀態即使 WooCommerce 已有付款時間也不提前計入。挽回金額是這批已付款訂單的實際淨額（扣除退款），依幣別分開，不跨幣別加總；挽回率是已付款挽回訂單數除以不重複的放棄購物車數，分母為 0 時顯示「—」。期間事件依事件的 occurred_at 落在本範圍計算，只計固定事件類型，同一事件可重複計次；事件筆數不是目前狀態，也不是營收，「提醒已交寄」只代表 transport 接受。只使用 WooCommerce 既有紀錄，沒有訂單連結時不推估補值。', 'now-crm' ); ?></p>
+		<p class="description"><?php esc_html_e( '分母是本範圍內記錄到 abandoned 事件的購物車；同一台購物車只計一次。目前狀態的「待付款訂單」「郵件挽回」與「自然完成」都不代表已付款：建立訂單只進入待付款，未取得 WooCommerce 付款時間前不算成交；升級前的「郵件挽回」列可能只有狀態、沒有可核對的付款，因此不保證已付款。「郵件挽回已付款訂單」只計目前狀態為「郵件挽回」、具郵件歸因，且 is_counted=1 並有實際付款時間的訂單；待付款狀態即使 WooCommerce 已有付款時間也不提前計入。挽回金額是這批已付款訂單的實際淨額（扣除退款），依幣別分開，不跨幣別加總；挽回率是已付款挽回訂單數除以不重複的放棄購物車數，分母為 0 時顯示「—」。期間事件依事件的 occurred_at 落在本範圍計算，只計固定事件類型，同一事件可重複計次；事件筆數不是目前狀態，也不是營收，「提醒已交寄」只代表 transport 接受。只使用 WooCommerce 既有紀錄，沒有訂單連結時不推估補值。', 'now-mailer' ); ?></p>
 		<p class="description">
-			<a href="<?php echo esc_url( Menu::page_url( Menu::CART_SLUG ) ); ?>"><?php esc_html_e( '查看購物車清單與提醒設定', 'now-crm' ); ?></a>
+			<a href="<?php echo esc_url( Menu::page_url( Menu::CART_SLUG ) ); ?>"><?php esc_html_e( '查看購物車清單與提醒設定', 'now-mailer' ); ?></a>
 		</p>
 		<?php
 		self::render_panel_close();
@@ -1180,10 +1180,10 @@ final class ReportsPage {
 		<div class="nowcrm-contacts-surface">
 			<table class="widefat striped nowcrm-contacts-table">
 				<thead><tr>
-					<th scope="col"><?php esc_html_e( '指標', 'now-crm' ); ?></th>
-					<th scope="col"><?php esc_html_e( '本期', 'now-crm' ); ?></th>
-					<th scope="col"><?php esc_html_e( '前期', 'now-crm' ); ?></th>
-					<th scope="col"><?php esc_html_e( '變化', 'now-crm' ); ?></th>
+					<th scope="col"><?php esc_html_e( '指標', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '本期', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '前期', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '變化', 'now-mailer' ); ?></th>
 				</tr></thead>
 				<tbody>
 				<?php foreach ( $metrics as $metric ) : ?>
@@ -1198,7 +1198,7 @@ final class ReportsPage {
 			</table>
 		</div>
 		<p class="description">
-			<?php esc_html_e( '前期為上方比較範圍；變化是本期減前期。比率變化以百分點表示，分母為 0 或為快照值時顯示「—」。', 'now-crm' ); ?>
+			<?php esc_html_e( '前期為上方比較範圍；變化是本期減前期。比率變化以百分點表示，分母為 0 或為快照值時顯示「—」。', 'now-mailer' ); ?>
 		</p>
 		<?php
 	}
@@ -1262,22 +1262,22 @@ final class ReportsPage {
 		<div id="nowcrm-report-campaign-detail">
 			<div class="nowcrm-analytics__card-head">
 				<h3><?php echo esc_html( (string) $campaign['name'] ); ?></h3>
-				<a href="<?php echo esc_url( self::report_url( $filters, array( 'campaign_id' => '', 'paged' => '' ) ) ); ?>"><?php esc_html_e( '清除電子報篩選（保留期間）', 'now-crm' ); ?></a>
+				<a href="<?php echo esc_url( self::report_url( $filters, array( 'campaign_id' => '', 'paged' => '' ) ) ); ?>"><?php esc_html_e( '清除電子報篩選（保留期間）', 'now-mailer' ); ?></a>
 			</div>
 			<div class="nowcrm-analytics__metrics">
-				<div><span><?php esc_html_e( '已交付', 'now-crm' ); ?></span><strong><?php echo esc_html( (string) $campaign['accepted'] ); ?></strong></div>
-				<div><span><?php esc_html_e( '開信', 'now-crm' ); ?></span><strong><?php echo esc_html( (string) $campaign['opens'] ); ?></strong></div>
-				<div><span><?php esc_html_e( '點擊', 'now-crm' ); ?></span><strong><?php echo esc_html( (string) $campaign['clicks'] ); ?></strong></div>
-				<div><span><?php esc_html_e( '退信', 'now-crm' ); ?></span><strong><?php echo esc_html( (string) $campaign['bounces'] ); ?></strong></div>
-				<div><span><?php esc_html_e( '投訴', 'now-crm' ); ?></span><strong><?php echo esc_html( (string) $campaign['complaints'] ); ?></strong></div>
-				<div><span><?php esc_html_e( '退訂', 'now-crm' ); ?></span><strong><?php echo esc_html( (string) $campaign['unsubscribes'] ); ?></strong></div>
+				<div><span><?php esc_html_e( '已交付', 'now-mailer' ); ?></span><strong><?php echo esc_html( (string) $campaign['accepted'] ); ?></strong></div>
+				<div><span><?php esc_html_e( '開信', 'now-mailer' ); ?></span><strong><?php echo esc_html( (string) $campaign['opens'] ); ?></strong></div>
+				<div><span><?php esc_html_e( '點擊', 'now-mailer' ); ?></span><strong><?php echo esc_html( (string) $campaign['clicks'] ); ?></strong></div>
+				<div><span><?php esc_html_e( '退信', 'now-mailer' ); ?></span><strong><?php echo esc_html( (string) $campaign['bounces'] ); ?></strong></div>
+				<div><span><?php esc_html_e( '投訴', 'now-mailer' ); ?></span><strong><?php echo esc_html( (string) $campaign['complaints'] ); ?></strong></div>
+				<div><span><?php esc_html_e( '退訂', 'now-mailer' ); ?></span><strong><?php echo esc_html( (string) $campaign['unsubscribes'] ); ?></strong></div>
 			</div>
 
 			<?php if ( $detail['links'] ) : ?>
-				<h4><?php esc_html_e( '點擊連結', 'now-crm' ); ?></h4>
+				<h4><?php esc_html_e( '點擊連結', 'now-mailer' ); ?></h4>
 				<div class="nowcrm-contacts-surface">
 					<table class="widefat striped nowcrm-contacts-table" id="nowcrm-report-campaign-links">
-						<thead><tr><th scope="col"><?php esc_html_e( '網址', 'now-crm' ); ?></th><th scope="col"><?php esc_html_e( '收件人數', 'now-crm' ); ?></th></tr></thead>
+						<thead><tr><th scope="col"><?php esc_html_e( '網址', 'now-mailer' ); ?></th><th scope="col"><?php esc_html_e( '收件人數', 'now-mailer' ); ?></th></tr></thead>
 						<tbody>
 						<?php foreach ( $detail['links'] as $link ) : ?>
 							<tr>
@@ -1289,19 +1289,19 @@ final class ReportsPage {
 					</table>
 				</div>
 			<?php else : ?>
-				<p class="nowcrm-analytics__subtle"><?php esc_html_e( '目前範圍內沒有點擊連結。', 'now-crm' ); ?></p>
+				<p class="nowcrm-analytics__subtle"><?php esc_html_e( '目前範圍內沒有點擊連結。', 'now-mailer' ); ?></p>
 			<?php endif; ?>
 
 			<?php if ( $detail['events'] ) : ?>
-				<h4><?php esc_html_e( '最近事件', 'now-crm' ); ?></h4>
+				<h4><?php esc_html_e( '最近事件', 'now-mailer' ); ?></h4>
 				<div class="nowcrm-contacts-surface">
 					<table class="widefat striped nowcrm-contacts-table" id="nowcrm-report-campaign-events">
 						<thead><tr>
-							<th scope="col"><?php esc_html_e( '時間', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '類型', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '聯絡人', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( 'Job', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '網址', 'now-crm' ); ?></th>
+							<th scope="col"><?php esc_html_e( '時間', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '類型', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '聯絡人', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Job', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '網址', 'now-mailer' ); ?></th>
 						</tr></thead>
 						<tbody>
 						<?php foreach ( $detail['events'] as $event ) : ?>
@@ -1325,9 +1325,9 @@ final class ReportsPage {
 			<?php endif; ?>
 
 			<p class="description">
-				<a href="<?php echo esc_url( Menu::page_url( Menu::EMAIL_SLUG, array( 'campaign_id' => (int) $campaign['campaign_id'] ) ) ); ?>"><?php esc_html_e( '查看這封電子報的寄送紀錄', 'now-crm' ); ?></a>
+				<a href="<?php echo esc_url( Menu::page_url( Menu::EMAIL_SLUG, array( 'campaign_id' => (int) $campaign['campaign_id'] ) ) ); ?>"><?php esc_html_e( '查看這封電子報的寄送紀錄', 'now-mailer' ); ?></a>
 			</p>
-			<p class="description"><?php esc_html_e( '此明細只列目前期間；切換期間請使用上方日期欄位，篩選會保留。', 'now-crm' ); ?></p>
+			<p class="description"><?php esc_html_e( '此明細只列目前期間；切換期間請使用上方日期欄位，篩選會保留。', 'now-mailer' ); ?></p>
 		</div>
 		<?php
 	}
@@ -1677,11 +1677,11 @@ final class ReportsPage {
 	 */
 	private static function event_label( string $type ): string {
 		$labels = array(
-			'open'        => __( '開信', 'now-crm' ),
-			'click'       => __( '點擊', 'now-crm' ),
-			'bounce'      => __( '退信', 'now-crm' ),
-			'complaint'   => __( '投訴', 'now-crm' ),
-			'unsubscribe' => __( '退訂', 'now-crm' ),
+			'open'        => __( '開信', 'now-mailer' ),
+			'click'       => __( '點擊', 'now-mailer' ),
+			'bounce'      => __( '退信', 'now-mailer' ),
+			'complaint'   => __( '投訴', 'now-mailer' ),
+			'unsubscribe' => __( '退訂', 'now-mailer' ),
 		);
 
 		return $labels[ $type ] ?? $type;

@@ -36,14 +36,14 @@ final class ActionRegistry {
 	 */
 	public static function actions(): array {
 		return array(
-			self::APPLY_LIST     => __( '加入名單', 'now-crm' ),
-			self::REMOVE_LIST    => __( '移除名單', 'now-crm' ),
-			self::APPLY_TAG      => __( '加入標籤', 'now-crm' ),
-			self::REMOVE_TAG     => __( '移除標籤', 'now-crm' ),
-			self::SET_STATUS     => __( '變更聯絡人狀態', 'now-crm' ),
-			self::APPLY_COMPANY  => __( '加入公司', 'now-crm' ),
-			self::DETACH_COMPANY => __( '移除公司', 'now-crm' ),
-			self::ADD_TO_SEQUENCE => __( '加入序列', 'now-crm' ),
+			self::APPLY_LIST     => __( '加入名單', 'now-mailer' ),
+			self::REMOVE_LIST    => __( '移除名單', 'now-mailer' ),
+			self::APPLY_TAG      => __( '加入標籤', 'now-mailer' ),
+			self::REMOVE_TAG     => __( '移除標籤', 'now-mailer' ),
+			self::SET_STATUS     => __( '變更聯絡人狀態', 'now-mailer' ),
+			self::APPLY_COMPANY  => __( '加入公司', 'now-mailer' ),
+			self::DETACH_COMPANY => __( '移除公司', 'now-mailer' ),
+			self::ADD_TO_SEQUENCE => __( '加入序列', 'now-mailer' ),
 		);
 	}
 
@@ -80,7 +80,7 @@ final class ActionRegistry {
 	 */
 	public static function normalize_config( string $key, array $config, array $trusted_sequence_ids = array() ) {
 		if ( ! self::is_valid( $key ) ) {
-			return new WP_Error( 'nowcrm_automation_invalid_action', __( '不支援的自動化動作。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_invalid_action', __( '不支援的自動化動作。', 'now-mailer' ) );
 		}
 
 		$type = self::term_type( $key );
@@ -95,7 +95,7 @@ final class ActionRegistry {
 			$ids = array_values( array_unique( array_filter( array_map( 'absint', $ids ) ) ) );
 
 			if ( array() === $ids || count( $ids ) > 100 ) {
-				return new WP_Error( 'nowcrm_automation_invalid_term', __( '請選擇一個有效的名單或標籤。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_automation_invalid_term', __( '請選擇一個有效的名單或標籤。', 'now-mailer' ) );
 			}
 
 			$terms = new TermRepository();
@@ -104,7 +104,7 @@ final class ActionRegistry {
 				$term = $terms->get( $term_id );
 
 				if ( ! $term || $type !== $term['type'] ) {
-					return new WP_Error( 'nowcrm_automation_invalid_term', __( '名單或標籤不存在或類型不符。', 'now-crm' ) );
+					return new WP_Error( 'nowcrm_automation_invalid_term', __( '名單或標籤不存在或類型不符。', 'now-mailer' ) );
 				}
 			}
 
@@ -115,7 +115,7 @@ final class ActionRegistry {
 			$status = sanitize_key( (string) ( $config['status'] ?? '' ) );
 
 			if ( ! Status::is_valid( $status ) ) {
-				return new WP_Error( 'nowcrm_automation_invalid_status', __( '聯絡人狀態不正確。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_automation_invalid_status', __( '聯絡人狀態不正確。', 'now-mailer' ) );
 			}
 
 			return array( 'status' => $status );
@@ -126,11 +126,11 @@ final class ActionRegistry {
 			$sequence    = $sequence_id > 0 ? ( new SequenceRepository() )->get( $sequence_id ) : null;
 
 			if ( ! $sequence ) {
-				return new WP_Error( 'nowcrm_automation_invalid_sequence', __( '找不到指定的序列。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_automation_invalid_sequence', __( '找不到指定的序列。', 'now-mailer' ) );
 			}
 
 			if ( SequenceRepository::STATUS_ACTIVE !== $sequence['status'] && ! in_array( $sequence_id, array_map( 'absint', $trusted_sequence_ids ), true ) ) {
-				return new WP_Error( 'nowcrm_automation_invalid_sequence', __( '只有啟用中的序列可以加入聯絡人。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_automation_invalid_sequence', __( '只有啟用中的序列可以加入聯絡人。', 'now-mailer' ) );
 			}
 
 			return array( 'sequence_id' => $sequence_id );
@@ -139,7 +139,7 @@ final class ActionRegistry {
 		$company_id = absint( $config['company_id'] ?? 0 );
 
 		if ( $company_id <= 0 || ! ( new CompanyRepository() )->get( $company_id ) ) {
-			return new WP_Error( 'nowcrm_automation_invalid_company', __( '找不到指定的公司。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_invalid_company', __( '找不到指定的公司。', 'now-mailer' ) );
 		}
 
 		return array( 'company_id' => $company_id );

@@ -133,7 +133,7 @@ final class Automation {
 		}
 
 		$config          = (array) ( $steps[ $index ]['config'] ?? array() );
-		$default_subject = __( '{{first_name}}，您的購物車還留著', 'now-crm' );
+		$default_subject = __( '{{first_name}}，您的購物車還留著', 'now-mailer' );
 		$content         = trim( (string) ( $config['content'] ?? '' ) );
 		$subject         = trim( (string) ( $config['subject'] ?? '' ) );
 
@@ -290,15 +290,15 @@ final class Automation {
 		$automation = ( new AutomationRepository() )->get( $automation_id );
 
 		if ( ! $automation || TriggerRegistry::CART_ABANDONED !== (string) $automation['trigger_key'] ) {
-			return new WP_Error( self::REASON_OWNER_UNAVAILABLE, __( '所選流程不是購物車放棄流程。', 'now-crm' ) );
+			return new WP_Error( self::REASON_OWNER_UNAVAILABLE, __( '所選流程不是購物車放棄流程。', 'now-mailer' ) );
 		}
 
 		if ( AutomationRepository::STATUS_ACTIVE !== (string) $automation['status'] ) {
-			return new WP_Error( self::REASON_OWNER_UNAVAILABLE, __( '所選流程必須是啟用狀態。', 'now-crm' ) );
+			return new WP_Error( self::REASON_OWNER_UNAVAILABLE, __( '所選流程必須是啟用狀態。', 'now-mailer' ) );
 		}
 
 		if ( ! self::has_email_step( $automation_id ) ) {
-			return new WP_Error( self::REASON_OWNER_UNAVAILABLE, __( '所選流程需要至少一個 Email 步驟。', 'now-crm' ) );
+			return new WP_Error( self::REASON_OWNER_UNAVAILABLE, __( '所選流程需要至少一個 Email 步驟。', 'now-mailer' ) );
 		}
 
 		return true;
@@ -372,7 +372,7 @@ final class Automation {
 
 		$legacy = self::legacy_template_config();
 		$config = $legacy ?? array(
-			'subject'   => __( '{{first_name}}，您的購物車還留著', 'now-crm' ),
+			'subject'   => __( '{{first_name}}，您的購物車還留著', 'now-mailer' ),
 			'preheader' => '',
 			'mode'      => 'html',
 			'content'   => Reminder::default_content(),
@@ -380,7 +380,7 @@ final class Automation {
 
 		$id = ( new AutomationRepository() )->save(
 			array(
-				'name'         => __( '購物車挽回（系統託管）', 'now-crm' ),
+				'name'         => __( '購物車挽回（系統託管）', 'now-mailer' ),
 				'status'       => AutomationRepository::STATUS_ACTIVE,
 				'trigger_key'  => TriggerRegistry::CART_ABANDONED,
 				'entry_config' => array( 'run_once' => false, 'force_run' => false ),
@@ -415,7 +415,7 @@ final class Automation {
 	 */
 	public static function start_for_cart( int $cart_id, string $source_ref = '' ) {
 		if ( $cart_id <= 0 ) {
-			return new WP_Error( self::REASON_CART_MISSING, __( '找不到購物車。', 'now-crm' ) );
+			return new WP_Error( self::REASON_CART_MISSING, __( '找不到購物車。', 'now-mailer' ) );
 		}
 
 		// Cheap preflight so the managed owner is created only for a cart that
@@ -423,15 +423,15 @@ final class Automation {
 		$cart = ( new CartRepository() )->get( $cart_id );
 
 		if ( ! $cart ) {
-			return new WP_Error( self::REASON_CART_MISSING, __( '找不到購物車。', 'now-crm' ) );
+			return new WP_Error( self::REASON_CART_MISSING, __( '找不到購物車。', 'now-mailer' ) );
 		}
 
 		if ( ! Settings::bool( 'abandoned_cart_enabled' ) ) {
-			return new WP_Error( self::REASON_CART_DISABLED, __( '購物車挽回已停用。', 'now-crm' ) );
+			return new WP_Error( self::REASON_CART_DISABLED, __( '購物車挽回已停用。', 'now-mailer' ) );
 		}
 
 		if ( CartRepository::STATUS_ABANDONED !== (string) $cart['status'] ) {
-			return new WP_Error( self::REASON_CART_NOT_ABANDONED, __( '購物車不是放棄狀態。', 'now-crm' ) );
+			return new WP_Error( self::REASON_CART_NOT_ABANDONED, __( '購物車不是放棄狀態。', 'now-mailer' ) );
 		}
 
 		$owner = self::resolve_owner();
@@ -439,7 +439,7 @@ final class Automation {
 		if ( empty( $owner['valid'] ) ) {
 			self::note_once( $cart_id, 'not_eligible', array( 'reason' => $owner['reason'] ) );
 
-			return new WP_Error( self::REASON_OWNER_UNAVAILABLE, __( '購物車挽回流程目前不可用。', 'now-crm' ) );
+			return new WP_Error( self::REASON_OWNER_UNAVAILABLE, __( '購物車挽回流程目前不可用。', 'now-mailer' ) );
 		}
 
 		// Lifecycle first, then cart. No path holds the cart lock and then
@@ -595,15 +595,15 @@ final class Automation {
 		$cart = $repo->get( $cart_id );
 
 		if ( ! $cart ) {
-			return new WP_Error( self::REASON_CART_MISSING, __( '找不到購物車。', 'now-crm' ) );
+			return new WP_Error( self::REASON_CART_MISSING, __( '找不到購物車。', 'now-mailer' ) );
 		}
 
 		if ( ! Settings::bool( 'abandoned_cart_enabled' ) ) {
-			return new WP_Error( self::REASON_CART_DISABLED, __( '購物車挽回已停用。', 'now-crm' ) );
+			return new WP_Error( self::REASON_CART_DISABLED, __( '購物車挽回已停用。', 'now-mailer' ) );
 		}
 
 		if ( CartRepository::STATUS_ABANDONED !== (string) $cart['status'] ) {
-			return new WP_Error( self::REASON_CART_NOT_ABANDONED, __( '購物車不是放棄狀態。', 'now-crm' ) );
+			return new WP_Error( self::REASON_CART_NOT_ABANDONED, __( '購物車不是放棄狀態。', 'now-mailer' ) );
 		}
 
 		$version = (int) $cart['version'];
@@ -632,7 +632,7 @@ final class Automation {
 		if ( ! $automation ) {
 			self::note_once( $cart_id, 'not_eligible', array( 'reason' => self::REASON_OWNER_UNAVAILABLE ) );
 
-			return new WP_Error( self::REASON_OWNER_UNAVAILABLE, __( '購物車挽回流程目前不可用。', 'now-crm' ) );
+			return new WP_Error( self::REASON_OWNER_UNAVAILABLE, __( '購物車挽回流程目前不可用。', 'now-mailer' ) );
 		}
 
 		$contact = self::contact_for_cart( $cart );
@@ -695,7 +695,7 @@ final class Automation {
 		$email = trim( (string) $cart['email'] );
 
 		if ( ! is_email( $email ) ) {
-			return new WP_Error( self::REASON_NO_EMAIL, __( '購物車沒有有效 Email。', 'now-crm' ) );
+			return new WP_Error( self::REASON_NO_EMAIL, __( '購物車沒有有效 Email。', 'now-mailer' ) );
 		}
 
 		$repo    = new ContactRepository();
@@ -719,7 +719,7 @@ final class Automation {
 
 		$contact = $created['contact'] ?? null;
 
-		return is_array( $contact ) ? $contact : new WP_Error( self::REASON_NO_EMAIL, __( '無法建立聯絡人。', 'now-crm' ) );
+		return is_array( $contact ) ? $contact : new WP_Error( self::REASON_NO_EMAIL, __( '無法建立聯絡人。', 'now-mailer' ) );
 	}
 
 	/**
@@ -768,12 +768,12 @@ final class Automation {
 				// A claimed worker handoff owns the cart regardless of its
 				// payload version. It is never cancelled; the accepted or
 				// unknown outcome decides the result.
-				return new WP_Error( self::REASON_LEGACY_OWNER, __( '既有購物車提醒仍是唯一寄送者。', 'now-crm' ) );
+				return new WP_Error( self::REASON_LEGACY_OWNER, __( '既有購物車提醒仍是唯一寄送者。', 'now-mailer' ) );
 			}
 
 			if ( EmailJobRepository::STATUS_QUEUED === $status ) {
 				if ( $job_version === $version ) {
-					return new WP_Error( self::REASON_LEGACY_OWNER, __( '既有購物車提醒仍是唯一寄送者。', 'now-crm' ) );
+					return new WP_Error( self::REASON_LEGACY_OWNER, __( '既有購物車提醒仍是唯一寄送者。', 'now-mailer' ) );
 				}
 
 				// Only an older, provably undispatched row may be cancelled.
@@ -782,7 +782,7 @@ final class Automation {
 			}
 
 			if ( $job_version <= 0 || $job_version === $version ) {
-				return new WP_Error( self::REASON_LEGACY_OWNER, __( '既有購物車提醒結果不可重送。', 'now-crm' ) );
+				return new WP_Error( self::REASON_LEGACY_OWNER, __( '既有購物車提醒結果不可重送。', 'now-mailer' ) );
 			}
 		}
 
@@ -831,7 +831,7 @@ final class Automation {
 					array( EmailJobRepository::STATUS_SENDING, EmailJobRepository::STATUS_ACCEPTED, EmailJobRepository::STATUS_UNKNOWN ),
 					true
 				) ) {
-					return new WP_Error( self::REASON_LEGACY_OWNER, __( '既有購物車流程的寄送結果不可重送。', 'now-crm' ) );
+					return new WP_Error( self::REASON_LEGACY_OWNER, __( '既有購物車流程的寄送結果不可重送。', 'now-mailer' ) );
 				}
 			}
 		}

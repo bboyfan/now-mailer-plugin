@@ -52,7 +52,7 @@ type Lookup = ( field: string, search: string, selected: string[] ) => Promise< 
 
 const MULTI_OPERATORS: Record< string, true > = { in: true, not_in: true, in_all: true, not_in_all: true };
 const VALUELESS_OPERATORS: Record< string, true > = { is_null: true, not_null: true };
-const STALE_LABEL = __( '（已失效）', 'now-crm' );
+const STALE_LABEL = __( '（已失效）', 'now-mailer' );
 
 function segmentLabelFor( value: number | string, segments: Segment[] ): string | null {
 	const match = segments.find( ( segment ) => String( segment.ref ) === String( value ) );
@@ -110,13 +110,13 @@ function RuleTable( { rows, lists, tags, segments, busy, section, showSegment, o
 	onToggleSegment?: () => void;
 	onChange: ( rows: Rule[] ) => void;
 } ) {
-	const sectionLabel = section === 'include' ? __( '包含', 'now-crm' ) : __( '排除', 'now-crm' );
+	const sectionLabel = section === 'include' ? __( '包含', 'now-mailer' ) : __( '排除', 'now-mailer' );
 	const listOptions = useMemo(
-		() => [ { value: '', label: __( '不限名單', 'now-crm' ) }, ...lists.map( ( term ) => ( { value: String( term.id ), label: term.name } ) ) ],
+		() => [ { value: '', label: __( '不限名單', 'now-mailer' ) }, ...lists.map( ( term ) => ( { value: String( term.id ), label: term.name } ) ) ],
 		[ lists ]
 	);
 	const tagOptions = useMemo(
-		() => [ { value: '', label: __( '不限標籤', 'now-crm' ) }, ...tags.map( ( term ) => ( { value: String( term.id ), label: term.name } ) ) ],
+		() => [ { value: '', label: __( '不限標籤', 'now-mailer' ) }, ...tags.map( ( term ) => ( { value: String( term.id ), label: term.name } ) ) ],
 		[ tags ]
 	);
 	const segmentOptions = useMemo( () => {
@@ -127,9 +127,9 @@ function RuleTable( { rows, lists, tags, segments, busy, section, showSegment, o
 			label: prefix + segment.name,
 		} ) );
 		return [
-			{ value: '', label: __( '不限分眾', 'now-crm' ) },
-			...group( system, __( '系統分眾：', 'now-crm' ) ),
-			...group( custom, __( '自訂分眾：', 'now-crm' ) ),
+			{ value: '', label: __( '不限分眾', 'now-mailer' ) },
+			...group( system, __( '系統分眾：', 'now-mailer' ) ),
+			...group( custom, __( '自訂分眾：', 'now-mailer' ) ),
 		];
 	}, [ segments ] );
 	const [ draft, setDraft ] = useState< Rule >( EMPTY_RULE );
@@ -158,10 +158,10 @@ function RuleTable( { rows, lists, tags, segments, busy, section, showSegment, o
 			<table className="nowcrm-recipients__rule-table">
 				<thead>
 					<tr>
-						<th scope="col">{ __( '名單', 'now-crm' ) }</th>
-						<th scope="col">{ __( '標籤', 'now-crm' ) }</th>
-						{ showSegment && <th scope="col">{ __( '分眾', 'now-crm' ) }</th> }
-						<th scope="col" className="nowcrm-recipients__rule-action"><span className="nowcrm-recipients__sr-only">{ __( '操作', 'now-crm' ) }</span></th>
+						<th scope="col">{ __( '名單', 'now-mailer' ) }</th>
+						<th scope="col">{ __( '標籤', 'now-mailer' ) }</th>
+						{ showSegment && <th scope="col">{ __( '分眾', 'now-mailer' ) }</th> }
+						<th scope="col" className="nowcrm-recipients__rule-action"><span className="nowcrm-recipients__sr-only">{ __( '操作', 'now-mailer' ) }</span></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -170,42 +170,42 @@ function RuleTable( { rows, lists, tags, segments, busy, section, showSegment, o
 						return (
 							<Fragment key={ index }>
 								<tr className={ isPlaceholder ? 'is-placeholder' : undefined }>
-									<td data-label={ __( '名單', 'now-crm' ) }>
+									<td data-label={ __( '名單', 'now-mailer' ) }>
 										<TermChoice
 											hideLabel
-											label={ __( '名單', 'now-crm' ) }
+											label={ __( '名單', 'now-mailer' ) }
 											value={ row.list ? String( row.list ) : '' }
 											options={ listOptions }
-											placeholder={ __( '不限名單', 'now-crm' ) }
+											placeholder={ __( '不限名單', 'now-mailer' ) }
 											busy={ busy }
 											onChange={ ( next ) => set( index, { ...row, list: next ? Number( next ) : 0 } ) }
 										/>
 									</td>
-									<td data-label={ __( '標籤', 'now-crm' ) }>
+									<td data-label={ __( '標籤', 'now-mailer' ) }>
 										<TermChoice
 											hideLabel
-											label={ __( '標籤', 'now-crm' ) }
+											label={ __( '標籤', 'now-mailer' ) }
 											value={ row.tag ? String( row.tag ) : '' }
 											options={ tagOptions }
-											placeholder={ __( '不限標籤', 'now-crm' ) }
+											placeholder={ __( '不限標籤', 'now-mailer' ) }
 											busy={ busy }
 											onChange={ ( next ) => set( index, { ...row, tag: next ? Number( next ) : 0 } ) }
 										/>
 									</td>
 									{ showSegment && (
-										<td data-label={ __( '分眾', 'now-crm' ) }>
+										<td data-label={ __( '分眾', 'now-mailer' ) }>
 											<TermChoice
 												hideLabel
-												label={ __( '分眾', 'now-crm' ) }
+												label={ __( '分眾', 'now-mailer' ) }
 												value={ row.segment === 0 || row.segment === '' ? '' : String( row.segment ) }
 												options={ segmentOptions }
-												placeholder={ __( '不限分眾', 'now-crm' ) }
+												placeholder={ __( '不限分眾', 'now-mailer' ) }
 												busy={ busy }
 												onChange={ ( next ) => set( index, { ...row, segment: next === '' ? 0 : ( /^\d+$/.test( next ) ? Number( next ) : next ) } ) }
 											/>
 										</td>
 									) }
-									<td className="nowcrm-recipients__rule-action" data-label={ __( '操作', 'now-crm' ) }>
+									<td className="nowcrm-recipients__rule-action" data-label={ __( '操作', 'now-mailer' ) }>
 										<Button
 											className="nowcrm-recipients__rule-remove"
 											variant="tertiary"
@@ -213,7 +213,7 @@ function RuleTable( { rows, lists, tags, segments, busy, section, showSegment, o
 											disabled={ busy || isPlaceholder }
 											aria-label={ sprintf(
 												/* translators: 1: include or exclude section, 2: rule number. */
-												__( '移除%1$s第 %2$d 列', 'now-crm' ),
+												__( '移除%1$s第 %2$d 列', 'now-mailer' ),
 												sectionLabel,
 												index + 1
 											) }
@@ -226,7 +226,7 @@ function RuleTable( { rows, lists, tags, segments, busy, section, showSegment, o
 								{ ! isPlaceholder && ! meaningfulRule( row ) && (
 									<tr className="nowcrm-recipients__rule-note">
 										<td colSpan={ showSegment ? 4 : 3 }>
-											<p className="description" role="note">{ __( '這一列尚未選擇任何條件，不會影響結果。請完成或移除。', 'now-crm' ) }</p>
+											<p className="description" role="note">{ __( '這一列尚未選擇任何條件，不會影響結果。請完成或移除。', 'now-mailer' ) }</p>
 										</td>
 									</tr>
 								) }
@@ -242,11 +242,11 @@ function RuleTable( { rows, lists, tags, segments, busy, section, showSegment, o
 					disabled={ busy || rows.length >= 50 }
 					onClick={ () => onChange( [ ...rows, { ...EMPTY_RULE } ] ) }
 				>
-					{ __( '＋ 新增一列', 'now-crm' ) }
+					{ __( '＋ 新增一列', 'now-mailer' ) }
 				</Button>
 				{ onToggleSegment && (
 					<Button variant="tertiary" size="small" disabled={ busy } onClick={ onToggleSegment }>
-						{ showSegment ? __( '隱藏分眾欄位', 'now-crm' ) : __( '顯示分眾欄位', 'now-crm' ) }
+						{ showSegment ? __( '隱藏分眾欄位', 'now-mailer' ) : __( '顯示分眾欄位', 'now-mailer' ) }
 					</Button>
 				) }
 			</div>
@@ -288,7 +288,7 @@ function StaticSetPicker( { label, options, values, operator, maxValues, busy, o
 	return (
 		<div className="nowcrm-recipients__set">
 			{ entries.length > 8 && (
-				<SearchControl label={ sprintf( __( '搜尋%s', 'now-crm' ), label ) } hideLabelFromVision value={ search } onChange={ setSearch } placeholder={ __( '輸入關鍵字篩選…', 'now-crm' ) } __nextHasNoMarginBottom />
+				<SearchControl label={ sprintf( __( '搜尋%s', 'now-mailer' ), label ) } hideLabelFromVision value={ search } onChange={ setSearch } placeholder={ __( '輸入關鍵字篩選…', 'now-mailer' ) } __nextHasNoMarginBottom />
 			) }
 			{ multi ? (
 				<div className="nowcrm-recipients__checks" role="group" aria-label={ label }>
@@ -302,13 +302,13 @@ function StaticSetPicker( { label, options, values, operator, maxValues, busy, o
 							__nextHasNoMarginBottom
 						/>
 					) ) }
-					{ visible.length === 0 && <p className="description">{ __( '沒有符合的選項。', 'now-crm' ) }</p> }
+					{ visible.length === 0 && <p className="description">{ __( '沒有符合的選項。', 'now-mailer' ) }</p> }
 				</div>
 			) : (
 				<SelectControl
 					label={ label }
 					value={ values[ 0 ] ?? '' }
-					options={ [ { value: '', label: __( '請選擇', 'now-crm' ) }, ...entries.map( ( [ value, optionLabel ] ) => ( { value, label: optionLabel } ) ) ] }
+					options={ [ { value: '', label: __( '請選擇', 'now-mailer' ) }, ...entries.map( ( [ value, optionLabel ] ) => ( { value, label: optionLabel } ) ) ] }
 					disabled={ busy }
 					onChange={ ( next ) => onChange( next ? [ next ] : [] ) }
 					__nextHasNoMarginBottom
@@ -318,7 +318,7 @@ function StaticSetPicker( { label, options, values, operator, maxValues, busy, o
 				<p className="nowcrm-recipients__warning" role="note">
 					{ sprintf(
 						/* translators: %d: maximum number of values. */
-						__( '已選 %1$d 個值，一個條件最多接受 %2$d 個值。', 'now-crm' ),
+						__( '已選 %1$d 個值，一個條件最多接受 %2$d 個值。', 'now-mailer' ),
 						values.length,
 						maxValues
 					) }
@@ -419,26 +419,26 @@ function RemoteSetPicker( { label, fieldKey, values, maxValues, busy, staticLabe
 	return (
 		<div className="nowcrm-recipients__set">
 			{ values.length > 0 && (
-				<ul className="nowcrm-recipients__tokens" aria-label={ sprintf( __( '已選%s', 'now-crm' ), label ) }>
+				<ul className="nowcrm-recipients__tokens" aria-label={ sprintf( __( '已選%s', 'now-mailer' ), label ) }>
 					{ values.map( ( value ) => (
 						<li key={ value }>
 							<span>{ labels[ value ] ?? value }</span>
 							<Button variant="link" size="small" disabled={ busy } onClick={ () => toggle( value ) }>
-								{ __( '移除', 'now-crm' ) }
+								{ __( '移除', 'now-mailer' ) }
 							</Button>
 						</li>
 					) ) }
 				</ul>
 			) }
 			<SearchControl
-				label={ sprintf( __( '搜尋%s', 'now-crm' ), label ) }
+				label={ sprintf( __( '搜尋%s', 'now-mailer' ), label ) }
 				value={ search }
 				onChange={ setSearch }
-				placeholder={ __( '輸入關鍵字搜尋…', 'now-crm' ) }
+				placeholder={ __( '輸入關鍵字搜尋…', 'now-mailer' ) }
 				__nextHasNoMarginBottom
 			/>
 			{ loading && (
-				<p className="description" role="status"><Spinner /> { __( '正在搜尋…', 'now-crm' ) }</p>
+				<p className="description" role="status"><Spinner /> { __( '正在搜尋…', 'now-mailer' ) }</p>
 			) }
 			{ ! loading && (
 				<div className="nowcrm-recipients__checks" role="group" aria-label={ label }>
@@ -452,14 +452,14 @@ function RemoteSetPicker( { label, fieldKey, values, maxValues, busy, staticLabe
 							__nextHasNoMarginBottom
 						/>
 					) ) }
-					{ hits.length === 0 && <p className="description">{ __( '沒有符合的選項。換個關鍵字再試。', 'now-crm' ) }</p> }
+					{ hits.length === 0 && <p className="description">{ __( '沒有符合的選項。換個關鍵字再試。', 'now-mailer' ) }</p> }
 				</div>
 			) }
 			{ values.length > maxValues && (
 				<p className="nowcrm-recipients__warning" role="note">
 					{ sprintf(
 						/* translators: %d: maximum number of values. */
-						__( '已選 %1$d 個值，一個條件最多接受 %2$d 個值。', 'now-crm' ),
+						__( '已選 %1$d 個值，一個條件最多接受 %2$d 個值。', 'now-mailer' ),
 						values.length,
 						maxValues
 					) }
@@ -479,10 +479,10 @@ function ConditionValueControl( { condition, definition, catalog, busy, termLabe
 	onChange: ( value: ConditionValue ) => void;
 } ) {
 	if ( ! definition ) {
-		return <p className="nowcrm-recipients__warning" role="note">{ __( '這個欄位已經失效。請選擇其他欄位，或移除此條件。', 'now-crm' ) }</p>;
+		return <p className="nowcrm-recipients__warning" role="note">{ __( '這個欄位已經失效。請選擇其他欄位，或移除此條件。', 'now-mailer' ) }</p>;
 	}
 	if ( VALUELESS_OPERATORS[ condition.operator ] ) {
-		return <p className="description">{ __( '這個運算子不需要填寫值。', 'now-crm' ) }</p>;
+		return <p className="description">{ __( '這個運算子不需要填寫值。', 'now-mailer' ) }</p>;
 	}
 	const raw = condition.value === null || condition.value === undefined
 		? []
@@ -515,7 +515,7 @@ function ConditionValueControl( { condition, definition, catalog, busy, termLabe
 					label={ definition.label }
 					type="number"
 					value={ typeof condition.value === 'string' || typeof condition.value === 'number' ? String( condition.value ) : '' }
-					help={ definition.number_kind === 'integer' ? __( '請輸入正整數。', 'now-crm' ) : __( '最多 14 位整數、6 位小數，可為負數。', 'now-crm' ) }
+					help={ definition.number_kind === 'integer' ? __( '請輸入正整數。', 'now-mailer' ) : __( '最多 14 位整數、6 位小數，可為負數。', 'now-mailer' ) }
 					disabled={ busy }
 					onChange={ ( next ) => onChange( next ) }
 					__nextHasNoMarginBottom
@@ -526,12 +526,12 @@ function ConditionValueControl( { condition, definition, catalog, busy, termLabe
 			if ( condition.operator === 'days_before' || condition.operator === 'days_within' ) {
 				return (
 					<TextControl
-						label={ sprintf( __( '%s（天）', 'now-crm' ), definition.label ) }
+						label={ sprintf( __( '%s（天）', 'now-mailer' ), definition.label ) }
 						type="number"
 						value={ typeof condition.value === 'string' || typeof condition.value === 'number' ? String( condition.value ) : '' }
 						help={ sprintf(
 							/* translators: %d: maximum number of days. */
-							__( '請輸入 0 到 %d 的天數。', 'now-crm' ),
+							__( '請輸入 0 到 %d 的天數。', 'now-mailer' ),
 							catalog.limits.days
 						) }
 						disabled={ busy }
@@ -545,7 +545,7 @@ function ConditionValueControl( { condition, definition, catalog, busy, termLabe
 					label={ definition.label }
 					type="date"
 					value={ typeof condition.value === 'string' ? condition.value : '' }
-					help={ __( '格式：YYYY-MM-DD。', 'now-crm' ) }
+					help={ __( '格式：YYYY-MM-DD。', 'now-mailer' ) }
 					disabled={ busy }
 					onChange={ ( next ) => onChange( next ) }
 					__nextHasNoMarginBottom
@@ -636,20 +636,20 @@ function ConditionRow( { condition, catalog, busy, termLabels, fetchOptions, onC
 	const providerKnown = ! condition.provider || condition.provider in catalog.providers;
 	const providers = Object.entries( catalog.providers );
 	const providerOptions = [
-		{ value: '', label: __( '選擇來源', 'now-crm' ) },
+		{ value: '', label: __( '選擇來源', 'now-mailer' ) },
 		...providers.map( ( [ value, label ] ) => ( { value, label } ) ),
 		...( ! providerKnown ? [ { value: condition.provider, label: condition.provider + STALE_LABEL } ] : [] ),
 	];
 	const fields = Object.entries( catalog.fields ).filter( ( [ , entry ] ) => entry.provider === condition.provider );
 	const fieldOptions = [
-		{ value: '', label: __( '選擇欄位', 'now-crm' ) },
+		{ value: '', label: __( '選擇欄位', 'now-mailer' ) },
 		...fields.map( ( [ entryKey, entry ] ) => ( { value: entry.field, label: entry.label } ) ),
 		...( condition.provider && condition.field && ! definition
 			? [ { value: condition.field, label: condition.field + STALE_LABEL } ]
 			: [] ),
 	];
 	const operatorOptions = [
-		{ value: '', label: __( '選擇運算子', 'now-crm' ) },
+		{ value: '', label: __( '選擇運算子', 'now-mailer' ) },
 		...( definition ? definition.ops : Object.keys( catalog.operators ) ).map( ( operator ) => ( {
 			value: operator,
 			label: catalog.operators[ operator ] ?? operator + STALE_LABEL,
@@ -687,7 +687,7 @@ function ConditionRow( { condition, catalog, busy, termLabels, fetchOptions, onC
 		<div className="nowcrm-recipients__condition">
 			<div className="nowcrm-recipients__condition-fields">
 				<SelectControl
-					label={ __( '來源', 'now-crm' ) }
+					label={ __( '來源', 'now-mailer' ) }
 					value={ condition.provider }
 					options={ providerOptions }
 					disabled={ busy }
@@ -695,7 +695,7 @@ function ConditionRow( { condition, catalog, busy, termLabels, fetchOptions, onC
 					__nextHasNoMarginBottom
 				/>
 				<SelectControl
-					label={ __( '欄位', 'now-crm' ) }
+					label={ __( '欄位', 'now-mailer' ) }
 					value={ condition.field }
 					options={ fieldOptions }
 					disabled={ busy || ! condition.provider }
@@ -703,7 +703,7 @@ function ConditionRow( { condition, catalog, busy, termLabels, fetchOptions, onC
 					__nextHasNoMarginBottom
 				/>
 				<SelectControl
-					label={ __( '運算子', 'now-crm' ) }
+					label={ __( '運算子', 'now-mailer' ) }
 					value={ condition.operator }
 					options={ operatorOptions }
 					disabled={ busy || ! definition }
@@ -724,11 +724,11 @@ function ConditionRow( { condition, catalog, busy, termLabels, fetchOptions, onC
 			</div>
 			{ incomplete && (
 				<p className="nowcrm-recipients__warning" role="note">
-					{ __( '此條件尚未完成。請選滿來源、欄位與運算子，否則預覽與寄送會將其視為錯誤。', 'now-crm' ) }
+					{ __( '此條件尚未完成。請選滿來源、欄位與運算子，否則預覽與寄送會將其視為錯誤。', 'now-mailer' ) }
 				</p>
 			) }
 			<Button variant="secondary" size="small" disabled={ busy } onClick={ onRemove }>
-				{ __( '移除條件', 'now-crm' ) }
+				{ __( '移除條件', 'now-mailer' ) }
 			</Button>
 		</div>
 	);
@@ -768,14 +768,14 @@ function AdvancedBuilder( { filters, catalog, busy, termLabels, fetchOptions, on
 	return (
 		<div className="nowcrm-recipients__advanced">
 			<p className="description">
-				{ __( '同一群組內的條件為「且」；符合任一「或」群組即可入選。按「篩選」計算符合人數。', 'now-crm' ) }
+				{ __( '同一群組內的條件為「且」；符合任一「或」群組即可入選。按「篩選」計算符合人數。', 'now-mailer' ) }
 			</p>
 			{ groups.length === 0 && (
 				<fieldset className="nowcrm-recipients__group nowcrm-recipients__group--virtual">
 					<legend>
 						{ sprintf(
 							/* translators: %d: group number. */
-							__( '條件群組 %d（且）', 'now-crm' ),
+							__( '條件群組 %d（且）', 'now-mailer' ),
 							1
 						) }
 					</legend>
@@ -786,7 +786,7 @@ function AdvancedBuilder( { filters, catalog, busy, termLabels, fetchOptions, on
 							disabled={ busy || groups.length >= limits.groups }
 							onClick={ addGroup }
 						>
-							{ __( '＋ 新增條件', 'now-crm' ) }
+							{ __( '＋ 新增條件', 'now-mailer' ) }
 						</Button>
 					</div>
 				</fieldset>
@@ -795,26 +795,26 @@ function AdvancedBuilder( { filters, catalog, busy, termLabels, fetchOptions, on
 				<Fragment key={ index }>
 					{ index > 0 && (
 						<div className="nowcrm-recipients__or" aria-hidden="true">
-							<span>{ __( '或', 'now-crm' ) }</span>
+							<span>{ __( '或', 'now-mailer' ) }</span>
 						</div>
 					) }
 					<fieldset className="nowcrm-recipients__group">
 						<legend>
 							{ sprintf(
 								/* translators: %d: group number. */
-								__( '條件群組 %d（且）', 'now-crm' ),
+								__( '條件群組 %d（且）', 'now-mailer' ),
 								index + 1
 							) }
 						</legend>
 						{ group.length === 0 && (
 							<p className="nowcrm-recipients__warning" role="note">
-								{ __( '這個群組還沒有條件。請加入條件，或移除這個群組。', 'now-crm' ) }
+								{ __( '這個群組還沒有條件。請加入條件，或移除這個群組。', 'now-mailer' ) }
 							</p>
 						) }
 						{ group.map( ( condition, position ) => (
 							<Fragment key={ position }>
 								{ position > 0 && (
-									<p className="nowcrm-recipients__and" aria-hidden="true">{ __( '且', 'now-crm' ) }</p>
+									<p className="nowcrm-recipients__and" aria-hidden="true">{ __( '且', 'now-mailer' ) }</p>
 								) }
 								<ConditionRow
 									condition={ condition }
@@ -834,7 +834,7 @@ function AdvancedBuilder( { filters, catalog, busy, termLabels, fetchOptions, on
 								disabled={ busy || group.length >= limits.conditions }
 								onClick={ () => setGroup( index, [ ...group, { provider: '', field: '', operator: '', value: '' } ] ) }
 							>
-								{ __( '＋ 新增條件', 'now-crm' ) }
+								{ __( '＋ 新增條件', 'now-mailer' ) }
 							</Button>
 							<Button
 								variant="link"
@@ -843,7 +843,7 @@ function AdvancedBuilder( { filters, catalog, busy, termLabels, fetchOptions, on
 								disabled={ busy }
 								onClick={ () => onChange( { ...filters, groups: groups.filter( ( _, at ) => at !== index ) } ) }
 							>
-								{ __( '移除群組', 'now-crm' ) }
+								{ __( '移除群組', 'now-mailer' ) }
 							</Button>
 						</div>
 					</fieldset>
@@ -857,8 +857,8 @@ function AdvancedBuilder( { filters, catalog, busy, termLabels, fetchOptions, on
 					disabled={ busy || groups.length >= limits.groups }
 					onClick={ addGroup }
 				>
-					{ __( '＋ 或', 'now-crm' ) }
-					<span className="nowcrm-recipients__sr-only">{ __( '（新增條件群組）', 'now-crm' ) }</span>
+					{ __( '＋ 或', 'now-mailer' ) }
+					<span className="nowcrm-recipients__sr-only">{ __( '（新增條件群組）', 'now-mailer' ) }</span>
 				</Button>
 				<span className="nowcrm-recipients__or-rule" aria-hidden="true" />
 			</div>
@@ -870,10 +870,10 @@ function AdvancedBuilder( { filters, catalog, busy, termLabels, fetchOptions, on
 						disabled={ busy || groups.length === 0 }
 						onClick={ () => onChange( { ...filters, groups: [] } ) }
 					>
-						{ __( '清除篩選', 'now-crm' ) }
+						{ __( '清除篩選', 'now-mailer' ) }
 					</Button>
 					<Button variant="primary" size="small" disabled={ busy } onClick={ onApply }>
-						{ __( '篩選', 'now-crm' ) }
+						{ __( '篩選', 'now-mailer' ) }
 					</Button>
 				</div>
 			</div>
@@ -881,7 +881,7 @@ function AdvancedBuilder( { filters, catalog, busy, termLabels, fetchOptions, on
 				<p className="description">
 					{ sprintf(
 						/* translators: 1: group count, 2: group limit, 3: condition limit. */
-						__( '目前 %1$d 組（上限 %2$d 組），每組最多 %3$d 個條件。', 'now-crm' ),
+						__( '目前 %1$d 組（上限 %2$d 組），每組最多 %3$d 個條件。', 'now-mailer' ),
 						groups.length,
 						limits.groups,
 						limits.conditions
@@ -962,7 +962,7 @@ function RecipientEstimate( { audience, busy, applyToken, fetchRecipientCount, f
 				if ( countSeq.current !== run || controller.signal.aborted ) {
 					return;
 				}
-				setEstimate( { phase: 'error', count: null, error: errorMessageOf( reason, __( '無法計算符合人數，請再試一次。', 'now-crm' ) ) } );
+				setEstimate( { phase: 'error', count: null, error: errorMessageOf( reason, __( '無法計算符合人數，請再試一次。', 'now-mailer' ) ) } );
 			} );
 	};
 
@@ -1041,7 +1041,7 @@ function RecipientEstimate( { audience, busy, applyToken, fetchRecipientCount, f
 				if ( listSeq.current !== run || controller.signal.aborted ) {
 					return;
 				}
-				setList( { phase: 'error', error: errorMessageOf( reason, __( '無法載入收件人名單，請再試一次。', 'now-crm' ) ) } );
+				setList( { phase: 'error', error: errorMessageOf( reason, __( '無法載入收件人名單，請再試一次。', 'now-mailer' ) ) } );
 			} );
 	};
 
@@ -1065,10 +1065,10 @@ function RecipientEstimate( { audience, busy, applyToken, fetchRecipientCount, f
 	const localEmpty = snapshot === null && audience.scope !== 'advanced';
 	const pendingManual = audience.scope === 'advanced';
 	const idleNote = pendingManual
-		? __( '按「篩選」計算符合人數；修改條件後需重新篩選。', 'now-crm' )
+		? __( '按「篩選」計算符合人數；修改條件後需重新篩選。', 'now-mailer' )
 		: audience.scope === 'rules'
-			? __( '尚未完成包含條件，目前不會選出任何人。', 'now-crm' )
-			: __( '尚未選擇分眾，目前不會選出任何人。', 'now-crm' );
+			? __( '尚未完成包含條件，目前不會選出任何人。', 'now-mailer' )
+			: __( '尚未選擇分眾，目前不會選出任何人。', 'now-mailer' );
 
 	return (
 		<div className="nowcrm-recipients__estimate">
@@ -1076,36 +1076,36 @@ function RecipientEstimate( { audience, busy, applyToken, fetchRecipientCount, f
 				{ estimate.phase === 'idle' && pendingManual && (
 					<>
 						<span className="nowcrm-recipients__badge nowcrm-recipients__badge--pending" aria-hidden="true">—</span>
-						<span>{ __( '按「篩選」計算符合人數。', 'now-crm' ) }</span>
+						<span>{ __( '按「篩選」計算符合人數。', 'now-mailer' ) }</span>
 					</>
 				) }
 				{ estimate.phase === 'idle' && localEmpty && (
 					<>
-						<span>{ __( '符合', 'now-crm' ) }</span>
+						<span>{ __( '符合', 'now-mailer' ) }</span>
 						<span className="nowcrm-recipients__badge">0</span>
-						<span>{ __( '位收件人', 'now-crm' ) }</span>
+						<span>{ __( '位收件人', 'now-mailer' ) }</span>
 					</>
 				) }
 				{ estimate.phase === 'idle' && ! pendingManual && ! localEmpty && (
 					<>
 						<span className="nowcrm-recipients__badge nowcrm-recipients__badge--pending" aria-hidden="true">—</span>
-						<span>{ __( '正在準備計算符合人數…', 'now-crm' ) }</span>
+						<span>{ __( '正在準備計算符合人數…', 'now-mailer' ) }</span>
 					</>
 				) }
 				{ estimate.phase === 'loading' && (
 					<>
 						<Spinner />
-						<span>{ __( '正在計算符合人數…', 'now-crm' ) }</span>
+						<span>{ __( '正在計算符合人數…', 'now-mailer' ) }</span>
 					</>
 				) }
 				{ estimate.phase === 'ready' && estimate.count !== null && (
 					<>
-						<span>{ __( '符合', 'now-crm' ) }</span>
+						<span>{ __( '符合', 'now-mailer' ) }</span>
 						<strong className="nowcrm-recipients__badge">{ estimate.count.toLocaleString() }</strong>
-						<span>{ __( '位收件人', 'now-crm' ) }</span>
+						<span>{ __( '位收件人', 'now-mailer' ) }</span>
 						{ estimate.count > 0 && (
 							<Button variant="link" disabled={ busy } onClick={ openList }>
-								{ __( '查看收件人', 'now-crm' ) }
+								{ __( '查看收件人', 'now-mailer' ) }
 							</Button>
 						) }
 					</>
@@ -1113,7 +1113,7 @@ function RecipientEstimate( { audience, busy, applyToken, fetchRecipientCount, f
 				{ estimate.phase === 'error' && (
 					<>
 						<span className="nowcrm-recipients__estimate-error" role="alert">{ estimate.error }</span>
-						<Button variant="link" disabled={ busy } onClick={ retryCount }>{ __( '重試', 'now-crm' ) }</Button>
+						<Button variant="link" disabled={ busy } onClick={ retryCount }>{ __( '重試', 'now-mailer' ) }</Button>
 					</>
 				) }
 			</div>
@@ -1121,11 +1121,11 @@ function RecipientEstimate( { audience, busy, applyToken, fetchRecipientCount, f
 				<p className="description nowcrm-recipients__estimate-note">{ idleNote }</p>
 			) }
 			{ estimate.phase === 'ready' && estimate.count === 0 && (
-				<p className="description nowcrm-recipients__estimate-note">{ __( '沒有符合的收件人。請放寬或調整條件。', 'now-crm' ) }</p>
+				<p className="description nowcrm-recipients__estimate-note">{ __( '沒有符合的收件人。請放寬或調整條件。', 'now-mailer' ) }</p>
 			) }
 			{ listOpen && (
 				<Modal
-					title={ __( '符合條件的收件人', 'now-crm' ) }
+					title={ __( '符合條件的收件人', 'now-mailer' ) }
 					className="nowcrm-recipients__modal"
 					onRequestClose={ closeList }
 				>
@@ -1133,26 +1133,26 @@ function RecipientEstimate( { audience, busy, applyToken, fetchRecipientCount, f
 						{ total !== null
 							? sprintf(
 								/* translators: %d: recipient count. */
-								__( '共 %d 位符合的收件人，只顯示姓名與 Email。', 'now-crm' ),
+								__( '共 %d 位符合的收件人，只顯示姓名與 Email。', 'now-mailer' ),
 								total
 							)
-							: __( '正在確認符合人數…', 'now-crm' ) }
+							: __( '正在確認符合人數…', 'now-mailer' ) }
 					</p>
-					{ list.phase === 'loading' && <p role="status"><Spinner /> { __( '正在載入名單…', 'now-crm' ) }</p> }
+					{ list.phase === 'loading' && <p role="status"><Spinner /> { __( '正在載入名單…', 'now-mailer' ) }</p> }
 					{ list.phase === 'error' && (
 						<p className="nowcrm-recipients__warning" role="alert">
 							{ list.error }
-							<Button variant="link" disabled={ busy } onClick={ () => goToPage( page ) }>{ __( '重試', 'now-crm' ) }</Button>
+							<Button variant="link" disabled={ busy } onClick={ () => goToPage( page ) }>{ __( '重試', 'now-mailer' ) }</Button>
 						</p>
 					) }
 					{ list.phase === 'ready' && rows.length === 0 && (
-						<p className="description">{ __( '這一頁沒有收件人。', 'now-crm' ) }</p>
+						<p className="description">{ __( '這一頁沒有收件人。', 'now-mailer' ) }</p>
 					) }
 					{ list.phase === 'ready' && rows.length > 0 && (
 						<table className="widefat striped">
 							<thead>
 								<tr>
-									<th scope="col">{ __( '姓名', 'now-crm' ) }</th>
+									<th scope="col">{ __( '姓名', 'now-mailer' ) }</th>
 									<th scope="col">Email</th>
 								</tr>
 							</thead>
@@ -1168,12 +1168,12 @@ function RecipientEstimate( { audience, busy, applyToken, fetchRecipientCount, f
 					) }
 					<div className="nowcrm-recipients__pager">
 						<Button variant="secondary" size="small" disabled={ list.phase === 'loading' || page <= 1 } onClick={ () => goToPage( page - 1 ) }>
-							{ __( '上一頁', 'now-crm' ) }
+							{ __( '上一頁', 'now-mailer' ) }
 						</Button>
 						<span role="status">
 							{ sprintf(
 								/* translators: 1: page, 2: page size. */
-								__( '第 %1$d 頁（每頁 %2$d 筆）', 'now-crm' ),
+								__( '第 %1$d 頁（每頁 %2$d 筆）', 'now-mailer' ),
 								page,
 								perPage
 							) }
@@ -1184,7 +1184,7 @@ function RecipientEstimate( { audience, busy, applyToken, fetchRecipientCount, f
 							disabled={ list.phase === 'loading' || ( total !== null && page * perPage >= total ) }
 							onClick={ () => goToPage( page + 1 ) }
 						>
-							{ __( '下一頁', 'now-crm' ) }
+							{ __( '下一頁', 'now-mailer' ) }
 						</Button>
 					</div>
 				</Modal>
@@ -1232,18 +1232,18 @@ export function RecipientStep( { audience, lists, tags, segments, catalog, busy,
 	const showSegment = segmentUsed || segmentVisible;
 
 	const scopeOptions = [
-		{ label: __( '依名單與標籤', 'now-crm' ), value: 'rules' as Scope },
-		{ label: __( '依分眾', 'now-crm' ), value: 'segments' as Scope },
-		{ label: __( '進階篩選', 'now-crm' ), value: 'advanced' as Scope },
-		{ label: __( '所有已訂閱', 'now-crm' ), value: 'all' as Scope },
+		{ label: __( '依名單與標籤', 'now-mailer' ), value: 'rules' as Scope },
+		{ label: __( '依分眾', 'now-mailer' ), value: 'segments' as Scope },
+		{ label: __( '進階篩選', 'now-mailer' ), value: 'advanced' as Scope },
+		{ label: __( '所有已訂閱', 'now-mailer' ), value: 'all' as Scope },
 	];
 	const advancedReady = catalog !== null;
 
 	return (
 		<section className="nowcrm-workspace__panel nowcrm-recipients" aria-labelledby="nowcrm-recipients">
-			<h2 id="nowcrm-recipients" tabIndex={ -1 }>{ __( '選擇收件人', 'now-crm' ) }</h2>
+			<h2 id="nowcrm-recipients" tabIndex={ -1 }>{ __( '選擇收件人', 'now-mailer' ) }</h2>
 			<fieldset className="nowcrm-recipients__modes">
-				<legend className="nowcrm-recipients__sr-only">{ __( '寄送範圍', 'now-crm' ) }</legend>
+				<legend className="nowcrm-recipients__sr-only">{ __( '寄送範圍', 'now-mailer' ) }</legend>
 				{ scopeOptions.map( ( option ) => {
 					const disabled = busy || ( option.value === 'advanced' && ! advancedReady );
 					return (
@@ -1264,8 +1264,8 @@ export function RecipientStep( { audience, lists, tags, segments, catalog, busy,
 
 			{ audience.scope === 'rules' && (
 				<div className="nowcrm-recipients__audience-block">
-					<h3>{ __( '包含的聯絡人', 'now-crm' ) }</h3>
-					<p className="description">{ __( '同一列的名單、標籤與分眾須同時符合；符合任一包含列即可入選。', 'now-crm' ) }</p>
+					<h3>{ __( '包含的聯絡人', 'now-mailer' ) }</h3>
+					<p className="description">{ __( '同一列的名單、標籤與分眾須同時符合；符合任一包含列即可入選。', 'now-mailer' ) }</p>
 					<RuleTable
 						rows={ audience.include }
 						lists={ lists }
@@ -1282,23 +1282,23 @@ export function RecipientStep( { audience, lists, tags, segments, catalog, busy,
 
 			{ audience.scope === 'segments' && (
 				<fieldset className="nowcrm-recipients__rules">
-					<legend>{ __( '已儲存的分眾', 'now-crm' ) }</legend>
-					<p className="description">{ __( '使用一個已儲存的分眾（系統或自訂），再扣除下方的排除列。', 'now-crm' ) }</p>
+					<legend>{ __( '已儲存的分眾', 'now-mailer' ) }</legend>
+					<p className="description">{ __( '使用一個已儲存的分眾（系統或自訂），再扣除下方的排除列。', 'now-mailer' ) }</p>
 					<TermChoice
-						label={ __( '分眾', 'now-crm' ) }
+						label={ __( '分眾', 'now-mailer' ) }
 						value={ audience.segment === undefined || audience.segment === 0 || audience.segment === '' ? '' : String( audience.segment ) }
-						options={ segments.flatMap( ( segment ) => segment.is_system ? [] : [ { value: String( segment.ref ), label: __( '自訂分眾：', 'now-crm' ) + segment.name } ] ).concat(
-							segments.flatMap( ( segment ) => segment.is_system ? [ { value: String( segment.ref ), label: __( '系統分眾：', 'now-crm' ) + segment.name } ] : [] )
+						options={ segments.flatMap( ( segment ) => segment.is_system ? [] : [ { value: String( segment.ref ), label: __( '自訂分眾：', 'now-mailer' ) + segment.name } ] ).concat(
+							segments.flatMap( ( segment ) => segment.is_system ? [ { value: String( segment.ref ), label: __( '系統分眾：', 'now-mailer' ) + segment.name } ] : [] )
 						) }
-						placeholder={ __( '搜尋或選擇分眾…', 'now-crm' ) }
+						placeholder={ __( '搜尋或選擇分眾…', 'now-mailer' ) }
 						busy={ busy }
 						onChange={ ( next ) => onChange( { ...audience, segment: next === '' ? '' : ( /^\d+$/.test( next ) ? Number( next ) : next ) } ) }
 					/>
 					{ ( audience.segment === undefined || audience.segment === 0 || audience.segment === '' ) && (
-						<p className="nowcrm-recipients__warning" role="note">{ __( '尚未選擇分眾，不會選出任何人。', 'now-crm' ) }</p>
+						<p className="nowcrm-recipients__warning" role="note">{ __( '尚未選擇分眾，不會選出任何人。', 'now-mailer' ) }</p>
 					) }
 					{ typeof audience.segment !== 'undefined' && audience.segment !== 0 && audience.segment !== '' && segmentLabel === null && (
-						<p className="nowcrm-recipients__warning" role="note">{ __( '這個分眾已經封存或刪除。請選擇其他分眾。', 'now-crm' ) }</p>
+						<p className="nowcrm-recipients__warning" role="note">{ __( '這個分眾已經封存或刪除。請選擇其他分眾。', 'now-mailer' ) }</p>
 					) }
 				</fieldset>
 			) }
@@ -1306,7 +1306,7 @@ export function RecipientStep( { audience, lists, tags, segments, catalog, busy,
 			{ audience.scope === 'advanced' && (
 				catalog ? (
 					<fieldset className="nowcrm-recipients__rules">
-						<legend>{ __( '進階條件', 'now-crm' ) }</legend>
+						<legend>{ __( '進階條件', 'now-mailer' ) }</legend>
 						<AdvancedBuilder
 							filters={ filters }
 							catalog={ catalog }
@@ -1318,14 +1318,14 @@ export function RecipientStep( { audience, lists, tags, segments, catalog, busy,
 						/>
 					</fieldset>
 				) : (
-					<p className="nowcrm-recipients__warning" role="note">{ __( '進階篩選目錄尚未載入，請重新整理後再試。', 'now-crm' ) }</p>
+					<p className="nowcrm-recipients__warning" role="note">{ __( '進階篩選目錄尚未載入，請重新整理後再試。', 'now-mailer' ) }</p>
 				)
 			) }
 
 			{ audience.scope === 'rules' ? (
 				<div className="nowcrm-recipients__audience-block">
-					<h3>{ __( '排除的聯絡人', 'now-crm' ) }</h3>
-					<p className="description">{ __( '符合任一列即從結果移除。', 'now-crm' ) }</p>
+					<h3>{ __( '排除的聯絡人', 'now-mailer' ) }</h3>
+					<p className="description">{ __( '符合任一列即從結果移除。', 'now-mailer' ) }</p>
 					<RuleTable
 						rows={ audience.exclude }
 						lists={ lists }
@@ -1344,8 +1344,8 @@ export function RecipientStep( { audience, lists, tags, segments, catalog, busy,
 					open={ excludeOpen }
 					onToggle={ ( event ) => setExcludeOpen( event.currentTarget.open ) }
 				>
-					<summary>{ __( '排除的聯絡人', 'now-crm' ) }</summary>
-					<p className="description">{ __( '符合任一列即從結果移除；沒有排除列時不影響結果。', 'now-crm' ) }</p>
+					<summary>{ __( '排除的聯絡人', 'now-mailer' ) }</summary>
+					<p className="description">{ __( '符合任一列即從結果移除；沒有排除列時不影響結果。', 'now-mailer' ) }</p>
 					<RuleTable
 						rows={ audience.exclude }
 						lists={ lists }

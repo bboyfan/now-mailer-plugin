@@ -120,7 +120,7 @@ final class WorkflowCatalogActions {
 			|| ! Campaigns::get( $id )
 			|| ! current_user_can( $post_type->cap->delete_post, $id )
 		) {
-			return new WP_Error( 'nowcrm_campaign_not_found', __( '找不到電子報，或您沒有刪除權限。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_campaign_not_found', __( '找不到電子報，或您沒有刪除權限。', 'now-mailer' ) );
 		}
 
 		return Campaigns::transaction(
@@ -129,16 +129,16 @@ final class WorkflowCatalogActions {
 				unset( $post );
 
 				if ( ! current_user_can( $post_type->cap->delete_post, $id ) ) {
-					return new WP_Error( 'nowcrm_campaign_forbidden', __( '您沒有刪除這封電子報的權限。', 'now-crm' ) );
+					return new WP_Error( 'nowcrm_campaign_forbidden', __( '您沒有刪除這封電子報的權限。', 'now-mailer' ) );
 				}
 
 				if ( ! in_array( Campaigns::state( $id ), WorkflowCatalogActions::CAMPAIGN_BULK_STATES, true ) ) {
-					return new WP_Error( 'nowcrm_campaign_state', __( '寄送中、已排程或已暫停的電子報不能移至回收桶。', 'now-crm' ) );
+					return new WP_Error( 'nowcrm_campaign_state', __( '寄送中、已排程或已暫停的電子報不能移至回收桶。', 'now-mailer' ) );
 				}
 
 				return wp_trash_post( $id )
 					? true
-					: new WP_Error( 'nowcrm_campaign_delete', __( '無法將電子報移至回收桶。', 'now-crm' ) );
+					: new WP_Error( 'nowcrm_campaign_delete', __( '無法將電子報移至回收桶。', 'now-mailer' ) );
 			}
 		);
 	}
@@ -379,7 +379,7 @@ final class WorkflowCatalogActions {
 	 */
 	private static function guard( string $action ): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '您沒有執行此操作的權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '您沒有執行此操作的權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		check_admin_referer( $action );

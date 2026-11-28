@@ -1,6 +1,6 @@
 <?php
 /**
- * WordPress personal data exporter for NOW CRM stores.
+ * WordPress personal data exporter for NOW Mailer stores.
  *
  * Scope contract:
  * - Only the exact normalized request address is matched. A contact is found
@@ -29,7 +29,7 @@ defined( 'ABSPATH' ) || exit;
 
 final class PersonalDataExporter {
 
-	public const EXPORTER_KEY = 'now-crm';
+	public const EXPORTER_KEY = 'now-mailer';
 
 	/**
 	 * Bounded rows per store per page. Each page issues fixed-size queries.
@@ -51,7 +51,7 @@ final class PersonalDataExporter {
 	 */
 	public static function exporters( array $exporters ): array {
 		$exporters[ self::EXPORTER_KEY ] = array(
-			'exporter_friendly_name' => __( 'NOW CRM', 'now-crm' ),
+			'exporter_friendly_name' => __( 'NOW Mailer', 'now-mailer' ),
 			'callback'               => array( __CLASS__, 'export' ),
 		);
 
@@ -131,29 +131,29 @@ final class PersonalDataExporter {
 		}
 
 		$data = array(
-			__( '電子郵件', 'now-crm' )          => (string) $contact['email'],
-			__( '名字', 'now-crm' )              => (string) $contact['first_name'],
-			__( '姓氏', 'now-crm' )              => (string) $contact['last_name'],
-			__( '稱謂', 'now-crm' )              => (string) $contact['prefix'],
-			__( '電話', 'now-crm' )              => (string) $contact['phone'],
-			__( '聯絡人類型', 'now-crm' )        => (string) $contact['contact_type'],
-			__( '生日', 'now-crm' )              => (string) ( $contact['date_of_birth'] ?? '' ),
-			__( '時區', 'now-crm' )              => (string) $contact['timezone'],
-			__( '地址第一行', 'now-crm' )        => (string) $contact['address_line_1'],
-			__( '地址第二行', 'now-crm' )        => (string) $contact['address_line_2'],
-			__( '城市', 'now-crm' )              => (string) $contact['city'],
-			__( '州／省', 'now-crm' )            => (string) $contact['state'],
-			__( '郵遞區號', 'now-crm' )          => (string) $contact['postal_code'],
-			__( '國家', 'now-crm' )              => (string) $contact['country'],
-			__( '訂閱狀態', 'now-crm' )          => Status::label( (string) $contact['status'] ),
-			__( '狀態變更時間（UTC）', 'now-crm' ) => (string) ( $contact['status_changed_at'] ?? '' ),
-			__( '建立時間（UTC）', 'now-crm' )   => (string) $contact['created_at'],
-			__( '更新時間（UTC）', 'now-crm' )   => (string) $contact['updated_at'],
+			__( '電子郵件', 'now-mailer' )          => (string) $contact['email'],
+			__( '名字', 'now-mailer' )              => (string) $contact['first_name'],
+			__( '姓氏', 'now-mailer' )              => (string) $contact['last_name'],
+			__( '稱謂', 'now-mailer' )              => (string) $contact['prefix'],
+			__( '電話', 'now-mailer' )              => (string) $contact['phone'],
+			__( '聯絡人類型', 'now-mailer' )        => (string) $contact['contact_type'],
+			__( '生日', 'now-mailer' )              => (string) ( $contact['date_of_birth'] ?? '' ),
+			__( '時區', 'now-mailer' )              => (string) $contact['timezone'],
+			__( '地址第一行', 'now-mailer' )        => (string) $contact['address_line_1'],
+			__( '地址第二行', 'now-mailer' )        => (string) $contact['address_line_2'],
+			__( '城市', 'now-mailer' )              => (string) $contact['city'],
+			__( '州／省', 'now-mailer' )            => (string) $contact['state'],
+			__( '郵遞區號', 'now-mailer' )          => (string) $contact['postal_code'],
+			__( '國家', 'now-mailer' )              => (string) $contact['country'],
+			__( '訂閱狀態', 'now-mailer' )          => Status::label( (string) $contact['status'] ),
+			__( '狀態變更時間（UTC）', 'now-mailer' ) => (string) ( $contact['status_changed_at'] ?? '' ),
+			__( '建立時間（UTC）', 'now-mailer' )   => (string) $contact['created_at'],
+			__( '更新時間（UTC）', 'now-mailer' )   => (string) $contact['updated_at'],
 		);
 
 		return array(
 			'items' => array(
-				self::item( 'nowcrm-profile', __( 'NOW CRM 聯絡人資料', 'now-crm' ), 'profile:' . (int) $contact['id'], $data ),
+				self::item( 'nowcrm-profile', __( 'NOW Mailer 聯絡人資料', 'now-mailer' ), 'profile:' . (int) $contact['id'], $data ),
 			),
 			'more'  => false,
 		);
@@ -196,7 +196,7 @@ final class PersonalDataExporter {
 
 			$items[] = self::item(
 				'nowcrm-custom-fields',
-				__( 'NOW CRM 自訂欄位', 'now-crm' ),
+				__( 'NOW Mailer 自訂欄位', 'now-mailer' ),
 				'field:' . (int) $row['id'],
 				array( $label => self::decode_value( (string) $row['value'] ) )
 			);
@@ -238,12 +238,12 @@ final class PersonalDataExporter {
 		foreach ( $page_rows['rows'] as $row ) {
 			$items[] = self::item(
 				'nowcrm-memberships',
-				__( 'NOW CRM 名單與標籤', 'now-crm' ),
+				__( 'NOW Mailer 名單與標籤', 'now-mailer' ),
 				'membership:' . (int) $row['id'],
 				array(
-					__( '類型', 'now-crm' )           => (string) $row['type'],
-					__( '名稱', 'now-crm' )           => (string) $row['name'],
-					__( '加入時間（UTC）', 'now-crm' ) => (string) $row['created_at'],
+					__( '類型', 'now-mailer' )           => (string) $row['type'],
+					__( '名稱', 'now-mailer' )           => (string) $row['name'],
+					__( '加入時間（UTC）', 'now-mailer' ) => (string) $row['created_at'],
 				)
 			);
 		}
@@ -285,13 +285,13 @@ final class PersonalDataExporter {
 
 			$items[] = self::item(
 				'nowcrm-status-history',
-				__( 'NOW CRM 訂閱狀態紀錄', 'now-crm' ),
+				__( 'NOW Mailer 訂閱狀態紀錄', 'now-mailer' ),
 				'status:' . (int) $row['id'],
 				array(
-					__( '原狀態', 'now-crm' )           => $old,
-					__( '新狀態', 'now-crm' )           => Status::label( (string) $row['new_status'] ),
-					__( '來源', 'now-crm' )             => (string) $row['source'],
-					__( '發生時間（UTC）', 'now-crm' )   => (string) $row['occurred_at'],
+					__( '原狀態', 'now-mailer' )           => $old,
+					__( '新狀態', 'now-mailer' )           => Status::label( (string) $row['new_status'] ),
+					__( '來源', 'now-mailer' )             => (string) $row['source'],
+					__( '發生時間（UTC）', 'now-mailer' )   => (string) $row['occurred_at'],
 				)
 			);
 		}
@@ -342,18 +342,18 @@ final class PersonalDataExporter {
 		foreach ( $page_rows['rows'] as $row ) {
 			$items[] = self::item(
 				'nowcrm-orders',
-				__( 'NOW CRM 訂單紀錄', 'now-crm' ),
+				__( 'NOW Mailer 訂單紀錄', 'now-mailer' ),
 				'order:' . (int) $row['order_id'],
 				array(
-					__( '訂單編號', 'now-crm' )            => (string) $row['order_id'],
-					__( '狀態', 'now-crm' )                => (string) $row['status'],
-					__( '總額', 'now-crm' )                => (string) $row['total'],
-					__( '淨額', 'now-crm' )                => (string) $row['net_total'],
-					__( '幣別', 'now-crm' )                => (string) $row['currency'],
-					__( '行銷同意', 'now-crm' )            => self::yes_no( $row['marketing_optin'] ),
-					__( '建立時間（UTC）', 'now-crm' )      => (string) ( $row['date_created'] ?? '' ),
-					__( '付款時間（UTC）', 'now-crm' )      => (string) ( $row['date_paid'] ?? '' ),
-					__( '完成時間（UTC）', 'now-crm' )      => (string) ( $row['date_completed'] ?? '' ),
+					__( '訂單編號', 'now-mailer' )            => (string) $row['order_id'],
+					__( '狀態', 'now-mailer' )                => (string) $row['status'],
+					__( '總額', 'now-mailer' )                => (string) $row['total'],
+					__( '淨額', 'now-mailer' )                => (string) $row['net_total'],
+					__( '幣別', 'now-mailer' )                => (string) $row['currency'],
+					__( '行銷同意', 'now-mailer' )            => self::yes_no( $row['marketing_optin'] ),
+					__( '建立時間（UTC）', 'now-mailer' )      => (string) ( $row['date_created'] ?? '' ),
+					__( '付款時間（UTC）', 'now-mailer' )      => (string) ( $row['date_paid'] ?? '' ),
+					__( '完成時間（UTC）', 'now-mailer' )      => (string) ( $row['date_completed'] ?? '' ),
 				)
 			);
 		}
@@ -404,17 +404,17 @@ final class PersonalDataExporter {
 		foreach ( $page_rows['rows'] as $row ) {
 			$items[] = self::item(
 				'nowcrm-email',
-				__( 'NOW CRM 電子郵件紀錄', 'now-crm' ),
+				__( 'NOW Mailer 電子郵件紀錄', 'now-mailer' ),
 				'job:' . (int) $row['id'],
 				array(
-					__( '主旨', 'now-crm' )                    => (string) $row['subject'],
-					__( '類型', 'now-crm' )                    => (string) $row['kind'],
-					__( '佇列狀態', 'now-crm' )                => (string) $row['status'],
-					__( '嘗試次數', 'now-crm' )                => (string) $row['attempts'] . ' / ' . (string) $row['max_attempts'],
-					__( '建立時間（UTC）', 'now-crm' )          => (string) $row['created_at'],
-					__( '送出時間（UTC）', 'now-crm' )          => (string) ( $row['accepted_at'] ?? '' ),
-					__( '送達狀態', 'now-crm' )                => (string) $row['delivery_status'],
-					__( '送達時間（UTC）', 'now-crm' )          => (string) ( $row['delivery_at'] ?? '' ),
+					__( '主旨', 'now-mailer' )                    => (string) $row['subject'],
+					__( '類型', 'now-mailer' )                    => (string) $row['kind'],
+					__( '佇列狀態', 'now-mailer' )                => (string) $row['status'],
+					__( '嘗試次數', 'now-mailer' )                => (string) $row['attempts'] . ' / ' . (string) $row['max_attempts'],
+					__( '建立時間（UTC）', 'now-mailer' )          => (string) $row['created_at'],
+					__( '送出時間（UTC）', 'now-mailer' )          => (string) ( $row['accepted_at'] ?? '' ),
+					__( '送達狀態', 'now-mailer' )                => (string) $row['delivery_status'],
+					__( '送達時間（UTC）', 'now-mailer' )          => (string) ( $row['delivery_at'] ?? '' ),
 				)
 			);
 		}
@@ -469,13 +469,13 @@ final class PersonalDataExporter {
 		foreach ( $page_rows['rows'] as $row ) {
 			$items[] = self::item(
 				'nowcrm-email',
-				__( 'NOW CRM 電子郵件紀錄', 'now-crm' ),
+				__( 'NOW Mailer 電子郵件紀錄', 'now-mailer' ),
 				'event:' . (int) $row['id'],
 				array(
-					__( '事件類型', 'now-crm' )          => (string) $row['type'],
-					__( '電子報 ID', 'now-crm' )         => (string) ( $row['campaign_id'] ?? '' ),
-					__( '郵件 Job ID', 'now-crm' )       => (string) ( $row['job_id'] ?? '' ),
-					__( '發生時間（UTC）', 'now-crm' )    => (string) $row['occurred_at'],
+					__( '事件類型', 'now-mailer' )          => (string) $row['type'],
+					__( '電子報 ID', 'now-mailer' )         => (string) ( $row['campaign_id'] ?? '' ),
+					__( '郵件 Job ID', 'now-mailer' )       => (string) ( $row['job_id'] ?? '' ),
+					__( '發生時間（UTC）', 'now-mailer' )    => (string) $row['occurred_at'],
 				)
 			);
 		}
@@ -516,17 +516,17 @@ final class PersonalDataExporter {
 		foreach ( $page_rows['rows'] as $row ) {
 			$items[] = self::item(
 				'nowcrm-carts',
-				__( 'NOW CRM 購物車紀錄', 'now-crm' ),
+				__( 'NOW Mailer 購物車紀錄', 'now-mailer' ),
 				'cart:' . (int) $row['id'],
 				array(
-					__( '狀態', 'now-crm' )              => (string) $row['status'],
-					__( '商品數量', 'now-crm' )          => (string) $row['item_count'],
-					__( '總額', 'now-crm' )              => (string) $row['total'],
-					__( '幣別', 'now-crm' )              => (string) $row['currency'],
-					__( '建立時間（UTC）', 'now-crm' )    => (string) $row['created_at'],
-					__( '最後活動（UTC）', 'now-crm' )    => (string) $row['last_activity_at'],
-					__( '放棄時間（UTC）', 'now-crm' )    => (string) ( $row['abandoned_at'] ?? '' ),
-					__( '恢復訂單編號', 'now-crm' )       => (string) ( $row['recovered_order_id'] ?? '' ),
+					__( '狀態', 'now-mailer' )              => (string) $row['status'],
+					__( '商品數量', 'now-mailer' )          => (string) $row['item_count'],
+					__( '總額', 'now-mailer' )              => (string) $row['total'],
+					__( '幣別', 'now-mailer' )              => (string) $row['currency'],
+					__( '建立時間（UTC）', 'now-mailer' )    => (string) $row['created_at'],
+					__( '最後活動（UTC）', 'now-mailer' )    => (string) $row['last_activity_at'],
+					__( '放棄時間（UTC）', 'now-mailer' )    => (string) ( $row['abandoned_at'] ?? '' ),
+					__( '恢復訂單編號', 'now-mailer' )       => (string) ( $row['recovered_order_id'] ?? '' ),
 				)
 			);
 		}
@@ -602,8 +602,8 @@ final class PersonalDataExporter {
 			$payload = json_decode( (string) get_post_meta( (int) $post->ID, EntryRepository::META_DATA, true ), true );
 			$payload = is_array( $payload ) ? $payload : array();
 			$data    = array(
-				__( '表單', 'now-crm' )              => (string) get_the_title( (int) $post->post_parent ),
-				__( '送出時間（UTC）', 'now-crm' )    => (string) $post->post_date_gmt,
+				__( '表單', 'now-mailer' )              => (string) get_the_title( (int) $post->post_parent ),
+				__( '送出時間（UTC）', 'now-mailer' )    => (string) $post->post_date_gmt,
 			);
 
 			foreach ( (array) ( $payload['fields'] ?? array() ) as $field ) {
@@ -620,7 +620,7 @@ final class PersonalDataExporter {
 
 			$items[] = self::item(
 				'nowcrm-forms',
-				__( 'NOW CRM 表單送出紀錄', 'now-crm' ),
+				__( 'NOW Mailer 表單送出紀錄', 'now-mailer' ),
 				'form-entry:' . (int) $post->ID,
 				$data
 			);
@@ -661,12 +661,12 @@ final class PersonalDataExporter {
 		foreach ( $page_rows['rows'] as $row ) {
 			$items[] = self::item(
 				'nowcrm-ses',
-				__( 'NOW CRM 寄送事件', 'now-crm' ),
+				__( 'NOW Mailer 寄送事件', 'now-mailer' ),
 				'ses:' . (int) $row['id'],
 				array(
-					__( '事件類型', 'now-crm' )          => (string) $row['event_type'],
-					__( '已處理', 'now-crm' )            => self::yes_no( $row['processed'] ),
-					__( '收到時間（UTC）', 'now-crm' )    => (string) $row['received_at'],
+					__( '事件類型', 'now-mailer' )          => (string) $row['event_type'],
+					__( '已處理', 'now-mailer' )            => self::yes_no( $row['processed'] ),
+					__( '收到時間（UTC）', 'now-mailer' )    => (string) $row['received_at'],
 				)
 			);
 		}
@@ -706,12 +706,12 @@ final class PersonalDataExporter {
 		foreach ( $page_rows['rows'] as $row ) {
 			$items[] = self::item(
 				'nowcrm-suppression',
-				__( 'NOW CRM 抑制名單', 'now-crm' ),
+				__( 'NOW Mailer 抑制名單', 'now-mailer' ),
 				'suppression:' . (int) $row['id'],
 				array(
-					__( '原因', 'now-crm' )              => (string) $row['reason'],
-					__( '建立時間（UTC）', 'now-crm' )    => (string) $row['created_at'],
-					__( '更新時間（UTC）', 'now-crm' )    => (string) $row['updated_at'],
+					__( '原因', 'now-mailer' )              => (string) $row['reason'],
+					__( '建立時間（UTC）', 'now-mailer' )    => (string) $row['created_at'],
+					__( '更新時間（UTC）', 'now-mailer' )    => (string) $row['updated_at'],
 				)
 			);
 		}

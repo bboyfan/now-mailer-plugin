@@ -35,7 +35,7 @@ final class FormRepository {
 		register_post_type(
 			self::POST_TYPE,
 			array(
-				'label'        => __( '表單', 'now-crm' ),
+				'label'        => __( '表單', 'now-mailer' ),
 				'public'       => false,
 				'show_ui'      => false,
 				'show_in_rest' => false,
@@ -49,7 +49,7 @@ final class FormRepository {
 		register_post_type(
 			self::ENTRY_TYPE,
 			array(
-				'label'              => __( '表單送出紀錄', 'now-crm' ),
+				'label'              => __( '表單送出紀錄', 'now-mailer' ),
 				'public'             => false,
 				'show_ui'            => false,
 				'show_in_rest'       => false,
@@ -134,7 +134,7 @@ final class FormRepository {
 		$title = sanitize_text_field( (string) ( $data['title'] ?? '' ) );
 
 		if ( '' === $title ) {
-			return new WP_Error( 'nowcrm_form_title', __( '請輸入表單名稱。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_form_title', __( '請輸入表單名稱。', 'now-mailer' ) );
 		}
 
 		$config = self::prepare_config( $data );
@@ -172,7 +172,7 @@ final class FormRepository {
 		$existing = self::get( $id );
 
 		if ( ! $existing ) {
-			return new WP_Error( 'nowcrm_form_not_found', __( '找不到表單。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_form_not_found', __( '找不到表單。', 'now-mailer' ) );
 		}
 
 		$title = array_key_exists( 'title', $data )
@@ -180,7 +180,7 @@ final class FormRepository {
 			: (string) $existing['title'];
 
 		if ( '' === $title ) {
-			return new WP_Error( 'nowcrm_form_title', __( '請輸入表單名稱。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_form_title', __( '請輸入表單名稱。', 'now-mailer' ) );
 		}
 
 		$merged = array(
@@ -250,15 +250,15 @@ final class FormRepository {
 		$fields = Fields::normalize_definitions( (array) ( $data['fields'] ?? array() ) );
 
 		if ( array() === $fields ) {
-			return new WP_Error( 'nowcrm_form_no_fields', __( '請至少新增一個欄位。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_form_no_fields', __( '請至少新增一個欄位。', 'now-mailer' ) );
 		}
 
 		if ( 0 === Fields::email_count( $fields ) ) {
-			return new WP_Error( 'nowcrm_form_needs_email', __( '表單必須包含一個 Email 欄位。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_form_needs_email', __( '表單必須包含一個 Email 欄位。', 'now-mailer' ) );
 		}
 
 		if ( Fields::email_count( $fields ) > 1 ) {
-			return new WP_Error( 'nowcrm_form_needs_email', __( '表單只能有一個 Email 欄位。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_form_needs_email', __( '表單只能有一個 Email 欄位。', 'now-mailer' ) );
 		}
 
 		foreach ( $fields as $index => $field ) {
@@ -272,7 +272,7 @@ final class FormRepository {
 					'nowcrm_form_options',
 					sprintf(
 						/* translators: %s: field label. */
-						__( '欄位「%s」至少需要一個選項。', 'now-crm' ),
+						__( '欄位「%s」至少需要一個選項。', 'now-mailer' ),
 						$field['label']
 					)
 				);

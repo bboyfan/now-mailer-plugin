@@ -49,7 +49,7 @@ final class ContactDetailPage {
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
 			wp_die(
-				esc_html__( '您沒有權限檢視聯絡人。', 'now-crm' ),
+				esc_html__( '您沒有權限檢視聯絡人。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -65,9 +65,9 @@ final class ContactDetailPage {
 		<div class="wrap nowcrm-wrap nowcrm-contact-detail">
 			<?php ContactsPage::render_nav( 'all' ); ?>
 
-			<nav class="nowcrm-contact-detail__crumbs" aria-label="<?php esc_attr_e( '聯絡人位置', 'now-crm' ); ?>">
+			<nav class="nowcrm-contact-detail__crumbs" aria-label="<?php esc_attr_e( '聯絡人位置', 'now-mailer' ); ?>">
 				<a href="<?php echo esc_url( Menu::page_url( Menu::SLUG ) ); ?>">
-					<?php esc_html_e( '所有聯絡人', 'now-crm' ); ?>
+					<?php esc_html_e( '所有聯絡人', 'now-mailer' ); ?>
 				</a>
 
 				<?php if ( $contact ) : ?>
@@ -82,15 +82,15 @@ final class ContactDetailPage {
 						<?php if ( $adjacent['previous'] > 0 ) : ?>
 							<a class="nowcrm-contact-detail__pager-link"
 								href="<?php echo esc_url( self::tab_url( $adjacent['previous'], $tab ) ); ?>"
-								aria-label="<?php echo esc_attr( sprintf( /* translators: %d: contact ID. */ __( '上一位聯絡人（#%d）', 'now-crm' ), $adjacent['previous'] ) ); ?>">
-								<?php esc_html_e( '← 上一位', 'now-crm' ); ?>
+								aria-label="<?php echo esc_attr( sprintf( /* translators: %d: contact ID. */ __( '上一位聯絡人（#%d）', 'now-mailer' ), $adjacent['previous'] ) ); ?>">
+								<?php esc_html_e( '← 上一位', 'now-mailer' ); ?>
 							</a>
 						<?php endif; ?>
 						<?php if ( $adjacent['next'] > 0 ) : ?>
 							<a class="nowcrm-contact-detail__pager-link"
 								href="<?php echo esc_url( self::tab_url( $adjacent['next'], $tab ) ); ?>"
-								aria-label="<?php echo esc_attr( sprintf( /* translators: %d: contact ID. */ __( '下一位聯絡人（#%d）', 'now-crm' ), $adjacent['next'] ) ); ?>">
-								<?php esc_html_e( '下一位 →', 'now-crm' ); ?>
+								aria-label="<?php echo esc_attr( sprintf( /* translators: %d: contact ID. */ __( '下一位聯絡人（#%d）', 'now-mailer' ), $adjacent['next'] ) ); ?>">
+								<?php esc_html_e( '下一位 →', 'now-mailer' ); ?>
 							</a>
 						<?php endif; ?>
 					</span>
@@ -101,13 +101,13 @@ final class ContactDetailPage {
 
 			<?php if ( ! $contact ) : ?>
 				<div class="nowcrm-contact-detail__section">
-					<h1 class="nowcrm-contact-detail__name"><?php esc_html_e( '找不到聯絡人', 'now-crm' ); ?></h1>
+					<h1 class="nowcrm-contact-detail__name"><?php esc_html_e( '找不到聯絡人', 'now-mailer' ); ?></h1>
 					<p class="description">
-						<?php esc_html_e( '此聯絡人可能已被刪除，或連結中的 ID 不正確。請回到聯絡人列表重新選擇。', 'now-crm' ); ?>
+						<?php esc_html_e( '此聯絡人可能已被刪除，或連結中的 ID 不正確。請回到聯絡人列表重新選擇。', 'now-mailer' ); ?>
 					</p>
 					<p>
 						<a class="button" href="<?php echo esc_url( Menu::page_url( Menu::SLUG ) ); ?>">
-							<?php esc_html_e( '返回聯絡人列表', 'now-crm' ); ?>
+							<?php esc_html_e( '返回聯絡人列表', 'now-mailer' ); ?>
 						</a>
 					</p>
 				</div>
@@ -149,7 +149,7 @@ final class ContactDetailPage {
 							<?php
 							printf(
 								/* translators: 1: contact ID, 2: created date. */
-								esc_html__( '#%1$s · 聯絡人自 %2$s', 'now-crm' ),
+								esc_html__( '#%1$s · 聯絡人自 %2$s', 'now-mailer' ),
 								esc_html( (string) $contact_id ),
 								esc_html( Menu::format_datetime( (string) $contact['created_at'] ) )
 							);
@@ -160,25 +160,25 @@ final class ContactDetailPage {
 
 				<div class="nowcrm-contact-detail__actions">
 					<a class="button" href="<?php echo esc_url( self::tab_url( $contact_id, 'emails' ) ); ?>">
-						<?php esc_html_e( 'Email', 'now-crm' ); ?>
+						<?php esc_html_e( 'Email', 'now-mailer' ); ?>
 					</a>
 					<form method="post" action="<?php echo esc_url( $form_url ); ?>" class="nowcrm-contact-detail__delete-form">
 						<input type="hidden" name="action" value="nowcrm_delete_contact" />
 						<input type="hidden" name="contact_id" value="<?php echo esc_attr( (string) $contact_id ); ?>" />
 						<?php wp_nonce_field( 'nowcrm_delete_contact' ); ?>
 						<button type="submit" class="button nowcrm-contact-detail__danger"
-							onclick="return confirm('<?php echo esc_js( __( '確定要刪除此聯絡人嗎？此操作無法復原。', 'now-crm' ) ); ?>');">
-							<?php esc_html_e( '刪除', 'now-crm' ); ?>
+							onclick="return confirm('<?php echo esc_js( __( '確定要刪除此聯絡人嗎？此操作無法復原。', 'now-mailer' ) ); ?>');">
+							<?php esc_html_e( '刪除', 'now-mailer' ); ?>
 						</button>
 					</form>
 				</div>
 
 				<div class="nowcrm-contact-detail__meta">
-					<span class="nowcrm-contact-detail__meta-label"><?php esc_html_e( '類型', 'now-crm' ); ?></span>
+					<span class="nowcrm-contact-detail__meta-label"><?php esc_html_e( '類型', 'now-mailer' ); ?></span>
 					<span class="nowcrm-chip">
 						<?php echo esc_html( \NowCRM\Contacts\ProfileFields::display_value( $contact, 'contact_type' ) ); ?>
 					</span>
-					<span class="nowcrm-contact-detail__meta-label"><?php esc_html_e( '狀態', 'now-crm' ); ?></span>
+					<span class="nowcrm-contact-detail__meta-label"><?php esc_html_e( '狀態', 'now-mailer' ); ?></span>
 					<span class="nowcrm-status-badge nowcrm-status-badge--<?php echo esc_attr( (string) $contact['status'] ); ?>">
 						<span class="nowcrm-status-dot" aria-hidden="true"></span>
 						<?php echo esc_html( Status::label( (string) $contact['status'] ) ); ?>
@@ -188,13 +188,13 @@ final class ContactDetailPage {
 
 			<div class="nowcrm-contact-detail__body">
 				<div class="nowcrm-contact-detail__main">
-					<nav class="nowcrm-contact-detail__tabs" aria-label="<?php esc_attr_e( '聯絡人詳細資料分頁', 'now-crm' ); ?>">
+					<nav class="nowcrm-contact-detail__tabs" aria-label="<?php esc_attr_e( '聯絡人詳細資料分頁', 'now-mailer' ); ?>">
 						<?php
 						$tabs = array(
-							'overview'  => __( '概覽', 'now-crm' ),
-							'emails'    => __( 'Email', 'now-crm' ),
-							'purchases' => __( '訂單', 'now-crm' ),
-							'notes'     => __( '筆記與動態', 'now-crm' ),
+							'overview'  => __( '概覽', 'now-mailer' ),
+							'emails'    => __( 'Email', 'now-mailer' ),
+							'purchases' => __( '訂單', 'now-mailer' ),
+							'notes'     => __( '筆記與動態', 'now-mailer' ),
 						);
 						?>
 						<?php foreach ( $tabs as $key => $label ) : ?>
@@ -222,8 +222,8 @@ final class ContactDetailPage {
 					self::render_membership_group(
 						$contact_id,
 						TermRepository::TYPE_LIST,
-						__( '名單', 'now-crm' ),
-						__( '尚未加入任何名單。', 'now-crm' ),
+						__( '名單', 'now-mailer' ),
+						__( '尚未加入任何名單。', 'now-mailer' ),
 						$lists,
 						$attached_ids,
 						$tab,
@@ -232,8 +232,8 @@ final class ContactDetailPage {
 					self::render_membership_group(
 						$contact_id,
 						TermRepository::TYPE_TAG,
-						__( '標籤', 'now-crm' ),
-						__( '尚未加入任何標籤。', 'now-crm' ),
+						__( '標籤', 'now-mailer' ),
+						__( '尚未加入任何標籤。', 'now-mailer' ),
 						$tags,
 						$attached_ids,
 						$tab,
@@ -256,7 +256,7 @@ final class ContactDetailPage {
 		?>
 		<form method="post" action="<?php echo esc_url( $form_url ); ?>" class="nowcrm-contact-detail__form"
 			data-nowcrm-profile-form
-			data-error-text="<?php esc_attr_e( '儲存失敗，請檢查欄位後再試一次。', 'now-crm' ); ?>">
+			data-error-text="<?php esc_attr_e( '儲存失敗，請檢查欄位後再試一次。', 'now-mailer' ); ?>">
 			<input type="hidden" name="action" value="nowcrm_save_contact" />
 			<input type="hidden" name="contact_id" value="<?php echo esc_attr( (string) $contact_id ); ?>" />
 			<?php wp_nonce_field( 'nowcrm_save_contact' ); ?>
@@ -264,42 +264,42 @@ final class ContactDetailPage {
 			<p class="nowcrm-contact-detail__inline-notice" data-nowcrm-profile-error role="alert" tabindex="-1" hidden></p>
 
 			<section class="nowcrm-contact-detail__section" aria-labelledby="nowcrm-section-basic">
-				<h2 id="nowcrm-section-basic"><?php esc_html_e( '基本資料', 'now-crm' ); ?></h2>
+				<h2 id="nowcrm-section-basic"><?php esc_html_e( '基本資料', 'now-mailer' ); ?></h2>
 				<?php ContactProfileFields::render_basic( $contact ); ?>
 			</section>
 
 			<section class="nowcrm-contact-detail__section" aria-labelledby="nowcrm-section-address">
-				<h2 id="nowcrm-section-address"><?php esc_html_e( '地址資料', 'now-crm' ); ?></h2>
+				<h2 id="nowcrm-section-address"><?php esc_html_e( '地址資料', 'now-mailer' ); ?></h2>
 				<?php ContactProfileFields::render_address( $contact ); ?>
 			</section>
 
 			<?php if ( array() !== CustomFieldDefinitions::all() ) : ?>
 				<section class="nowcrm-contact-detail__section" aria-labelledby="nowcrm-section-custom">
-					<h2 id="nowcrm-section-custom"><?php esc_html_e( '自訂資料', 'now-crm' ); ?></h2>
+					<h2 id="nowcrm-section-custom"><?php esc_html_e( '自訂資料', 'now-mailer' ); ?></h2>
 					<?php CustomFields::render_contact_fields( $contact_id ); ?>
 				</section>
 			<?php endif; ?>
 
 			<div class="nowcrm-contact-detail__form-actions">
-				<button type="submit" class="button button-primary"><?php esc_html_e( '儲存聯絡人', 'now-crm' ); ?></button>
-				<button type="reset" class="button"><?php esc_html_e( '重設', 'now-crm' ); ?></button>
-				<span class="description"><?php esc_html_e( '重設會還原為上次儲存的值。狀態與名單／標籤請使用右側操作。', 'now-crm' ); ?></span>
+				<button type="submit" class="button button-primary"><?php esc_html_e( '儲存聯絡人', 'now-mailer' ); ?></button>
+				<button type="reset" class="button"><?php esc_html_e( '重設', 'now-mailer' ); ?></button>
+				<span class="description"><?php esc_html_e( '重設會還原為上次儲存的值。狀態與名單／標籤請使用右側操作。', 'now-mailer' ); ?></span>
 			</div>
 		</form>
 
 		<section class="nowcrm-contact-detail__section" aria-labelledby="nowcrm-section-additional">
-			<h2 id="nowcrm-section-additional"><?php esc_html_e( '其他資訊', 'now-crm' ); ?></h2>
+			<h2 id="nowcrm-section-additional"><?php esc_html_e( '其他資訊', 'now-mailer' ); ?></h2>
 			<ul class="nowcrm-meta">
 				<li>
-					<span><?php esc_html_e( '建立時間', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '建立時間', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( Menu::format_datetime( (string) $contact['created_at'] ) ); ?></strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '最後更新', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '最後更新', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( Menu::format_datetime( (string) $contact['updated_at'] ) ); ?></strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '來源', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '來源', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( (string) $contact['source'] ); ?></strong>
 				</li>
 				<?php self::render_wp_user( $contact ); ?>
@@ -317,14 +317,14 @@ final class ContactDetailPage {
 		$order_count = (int) $aggregate['order_count'];
 		?>
 		<section class="nowcrm-contact-detail__section" aria-labelledby="nowcrm-section-purchase-summary">
-			<h2 id="nowcrm-section-purchase-summary"><?php esc_html_e( '購買統計', 'now-crm' ); ?></h2>
+			<h2 id="nowcrm-section-purchase-summary"><?php esc_html_e( '購買統計', 'now-mailer' ); ?></h2>
 			<ul class="nowcrm-meta">
 				<li>
-					<span><?php esc_html_e( '計入訂單數', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '計入訂單數', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( (string) $order_count ); ?></strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '累計消費', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '累計消費', 'now-mailer' ); ?></span>
 					<strong>
 						<?php
 						echo esc_html(
@@ -337,7 +337,7 @@ final class ContactDetailPage {
 					</strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '平均客單價', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '平均客單價', 'now-mailer' ); ?></span>
 					<strong>
 						<?php
 						echo esc_html(
@@ -350,33 +350,33 @@ final class ContactDetailPage {
 					</strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '首筆訂單', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '首筆訂單', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( Menu::format_datetime( $aggregate['first_order_at'] ) ); ?></strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '最近訂單', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '最近訂單', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( Menu::format_datetime( $aggregate['last_order_at'] ) ); ?></strong>
 				</li>
 			</ul>
 		</section>
 
 		<section class="nowcrm-contact-detail__section" aria-labelledby="nowcrm-section-orders">
-			<h2 id="nowcrm-section-orders"><?php esc_html_e( '訂單連結', 'now-crm' ); ?></h2>
+			<h2 id="nowcrm-section-orders"><?php esc_html_e( '訂單連結', 'now-mailer' ); ?></h2>
 			<table class="wp-list-table widefat striped nowcrm-table">
 				<thead>
 					<tr>
-						<th><?php esc_html_e( '訂單', 'now-crm' ); ?></th>
-						<th><?php esc_html_e( '狀態', 'now-crm' ); ?></th>
-						<th><?php esc_html_e( '商品明細', 'now-crm' ); ?></th>
-						<th class="nowcrm-col-number"><?php esc_html_e( '總額', 'now-crm' ); ?></th>
-						<th><?php esc_html_e( '計入統計', 'now-crm' ); ?></th>
-						<th><?php esc_html_e( '建立時間', 'now-crm' ); ?></th>
+						<th><?php esc_html_e( '訂單', 'now-mailer' ); ?></th>
+						<th><?php esc_html_e( '狀態', 'now-mailer' ); ?></th>
+						<th><?php esc_html_e( '商品明細', 'now-mailer' ); ?></th>
+						<th class="nowcrm-col-number"><?php esc_html_e( '總額', 'now-mailer' ); ?></th>
+						<th><?php esc_html_e( '計入統計', 'now-mailer' ); ?></th>
+						<th><?php esc_html_e( '建立時間', 'now-mailer' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php if ( array() === $orders ) : ?>
 						<tr>
-							<td colspan="6"><?php esc_html_e( '尚未連結任何訂單。', 'now-crm' ); ?></td>
+							<td colspan="6"><?php esc_html_e( '尚未連結任何訂單。', 'now-mailer' ); ?></td>
 						</tr>
 					<?php else : ?>
 						<?php foreach ( $orders as $purchase ) : ?>
@@ -405,7 +405,7 @@ final class ContactDetailPage {
 													<?php
 													printf(
 														/* translators: 1: item quantity, 2: formatted line total. */
-														esc_html__( '× %1$s，%2$s', 'now-crm' ),
+														esc_html__( '× %1$s，%2$s', 'now-mailer' ),
 														esc_html( (string) $item['quantity'] ),
 														esc_html( Menu::format_amount( (float) $item['total'], (string) $purchase['currency'] ) )
 													);
@@ -426,7 +426,7 @@ final class ContactDetailPage {
 									?>
 								</td>
 								<td>
-									<?php echo ! empty( $purchase['is_counted'] ) ? esc_html__( '是', 'now-crm' ) : esc_html__( '否', 'now-crm' ); ?>
+									<?php echo ! empty( $purchase['is_counted'] ) ? esc_html__( '是', 'now-mailer' ) : esc_html__( '否', 'now-mailer' ); ?>
 								</td>
 								<td><?php echo esc_html( Menu::format_datetime( (string) $purchase['date_created'] ) ); ?></td>
 							</tr>
@@ -445,21 +445,21 @@ final class ContactDetailPage {
 		$events = ( new ContactRepository() )->history()->for_contact( $contact_id, 20 );
 		?>
 		<section class="nowcrm-contact-detail__section" aria-labelledby="nowcrm-section-activity">
-			<h2 id="nowcrm-section-activity"><?php esc_html_e( '狀態動態', 'now-crm' ); ?></h2>
+			<h2 id="nowcrm-section-activity"><?php esc_html_e( '狀態動態', 'now-mailer' ); ?></h2>
 			<table class="wp-list-table widefat striped nowcrm-table">
 				<thead>
 					<tr>
-						<th><?php esc_html_e( '時間', 'now-crm' ); ?></th>
-						<th><?php esc_html_e( '狀態變化', 'now-crm' ); ?></th>
-						<th><?php esc_html_e( '來源', 'now-crm' ); ?></th>
-						<th><?php esc_html_e( '備註', 'now-crm' ); ?></th>
-						<th><?php esc_html_e( '操作者', 'now-crm' ); ?></th>
+						<th><?php esc_html_e( '時間', 'now-mailer' ); ?></th>
+						<th><?php esc_html_e( '狀態變化', 'now-mailer' ); ?></th>
+						<th><?php esc_html_e( '來源', 'now-mailer' ); ?></th>
+						<th><?php esc_html_e( '備註', 'now-mailer' ); ?></th>
+						<th><?php esc_html_e( '操作者', 'now-mailer' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php if ( array() === $events ) : ?>
 						<tr>
-							<td colspan="5"><?php esc_html_e( '尚無狀態歷程。', 'now-crm' ); ?></td>
+							<td colspan="5"><?php esc_html_e( '尚無狀態歷程。', 'now-mailer' ); ?></td>
 						</tr>
 					<?php else : ?>
 						<?php foreach ( $events as $event ) : ?>
@@ -500,7 +500,7 @@ final class ContactDetailPage {
 		$note_id    = 'nowcrm-status-note';
 		?>
 		<section class="nowcrm-contact-detail__section" aria-labelledby="nowcrm-section-status">
-			<h2 id="nowcrm-section-status"><?php esc_html_e( '狀態', 'now-crm' ); ?></h2>
+			<h2 id="nowcrm-section-status"><?php esc_html_e( '狀態', 'now-mailer' ); ?></h2>
 			<p class="nowcrm-contact-detail__status-current">
 				<span class="nowcrm-status-badge nowcrm-status-badge--<?php echo esc_attr( (string) $contact['status'] ); ?>">
 					<span class="nowcrm-status-dot" aria-hidden="true"></span>
@@ -514,7 +514,7 @@ final class ContactDetailPage {
 				<input type="hidden" name="tab" value="<?php echo esc_attr( $tab ); ?>" />
 				<?php wp_nonce_field( 'nowcrm_change_contact_status_' . $contact_id ); ?>
 
-				<label for="nowcrm-status"><?php esc_html_e( '變更狀態', 'now-crm' ); ?></label>
+				<label for="nowcrm-status"><?php esc_html_e( '變更狀態', 'now-mailer' ); ?></label>
 				<select id="nowcrm-status" name="status">
 					<?php foreach ( Status::all() as $option ) : ?>
 						<option value="<?php echo esc_attr( $option ); ?>" <?php selected( (string) $contact['status'], $option ); ?>>
@@ -523,14 +523,14 @@ final class ContactDetailPage {
 					<?php endforeach; ?>
 				</select>
 
-				<label for="<?php echo esc_attr( $note_id ); ?>"><?php esc_html_e( '狀態備註（選填）', 'now-crm' ); ?></label>
+				<label for="<?php echo esc_attr( $note_id ); ?>"><?php esc_html_e( '狀態備註（選填）', 'now-mailer' ); ?></label>
 				<textarea id="<?php echo esc_attr( $note_id ); ?>" name="note" rows="2"></textarea>
 
 				<p class="description">
-					<?php esc_html_e( '只在狀態實際變更時寫入歷程，來源記錄為 admin。此操作不會寄送 Email。', 'now-crm' ); ?>
+					<?php esc_html_e( '只在狀態實際變更時寫入歷程，來源記錄為 admin。此操作不會寄送 Email。', 'now-mailer' ); ?>
 				</p>
 
-				<button type="submit" class="button button-primary"><?php esc_html_e( '更新狀態', 'now-crm' ); ?></button>
+				<button type="submit" class="button button-primary"><?php esc_html_e( '更新狀態', 'now-mailer' ); ?></button>
 			</form>
 		</section>
 		<?php
@@ -583,8 +583,8 @@ final class ContactDetailPage {
 								<input type="hidden" name="tab" value="<?php echo esc_attr( $tab ); ?>" />
 								<?php wp_nonce_field( $nonce_action ); ?>
 								<button type="submit" class="nowcrm-contact-detail__chip-remove"
-									aria-label="<?php echo esc_attr( sprintf( /* translators: 1: term name, 2: term type. */ __( '從%2$s移除「%1$s」', 'now-crm' ), (string) $term['name'], $title ) ); ?>"
-									onclick="return confirm('<?php echo esc_js( sprintf( /* translators: 1: term name, 2: term type. */ __( '確定要從%2$s移除「%1$s」嗎？', 'now-crm' ), (string) $term['name'], $title ) ); ?>');">
+									aria-label="<?php echo esc_attr( sprintf( /* translators: 1: term name, 2: term type. */ __( '從%2$s移除「%1$s」', 'now-mailer' ), (string) $term['name'], $title ) ); ?>"
+									onclick="return confirm('<?php echo esc_js( sprintf( /* translators: 1: term name, 2: term type. */ __( '確定要從%2$s移除「%1$s」嗎？', 'now-mailer' ), (string) $term['name'], $title ) ); ?>');">
 									<span aria-hidden="true">×</span>
 								</button>
 							</form>
@@ -595,7 +595,7 @@ final class ContactDetailPage {
 
 			<?php if ( array() !== $available ) : ?>
 				<details class="nowcrm-contact-detail__picker" data-nowcrm-term-picker>
-					<summary><?php echo esc_html( sprintf( /* translators: %s: term type. */ __( '新增%s', 'now-crm' ), $title ) ); ?></summary>
+					<summary><?php echo esc_html( sprintf( /* translators: %s: term type. */ __( '新增%s', 'now-mailer' ), $title ) ); ?></summary>
 					<form method="post" action="<?php echo esc_url( $form_url ); ?>" class="nowcrm-contact-detail__picker-form">
 						<input type="hidden" name="action" value="nowcrm_change_contact_term" />
 						<input type="hidden" name="operation" value="attach" />
@@ -605,10 +605,10 @@ final class ContactDetailPage {
 						<?php wp_nonce_field( $nonce_action ); ?>
 
 						<label class="screen-reader-text" for="<?php echo esc_attr( $field_id ); ?>">
-							<?php echo esc_html( sprintf( /* translators: %s: term type. */ __( '搜尋%s', 'now-crm' ), $title ) ); ?>
+							<?php echo esc_html( sprintf( /* translators: %s: term type. */ __( '搜尋%s', 'now-mailer' ), $title ) ); ?>
 						</label>
 						<input type="search" id="<?php echo esc_attr( $field_id ); ?>" data-nowcrm-term-search
-							placeholder="<?php echo esc_attr( sprintf( /* translators: %s: term type. */ __( '搜尋%s', 'now-crm' ), $title ) ); ?>" />
+							placeholder="<?php echo esc_attr( sprintf( /* translators: %s: term type. */ __( '搜尋%s', 'now-mailer' ), $title ) ); ?>" />
 
 						<div class="nowcrm-contact-detail__options">
 							<?php foreach ( $available as $term ) : ?>
@@ -619,7 +619,7 @@ final class ContactDetailPage {
 							<?php endforeach; ?>
 						</div>
 						<p class="nowcrm-contact-detail__empty" data-nowcrm-term-empty hidden>
-							<?php esc_html_e( '沒有符合的名稱。', 'now-crm' ); ?>
+							<?php esc_html_e( '沒有符合的名稱。', 'now-mailer' ); ?>
 						</p>
 					</form>
 				</details>
@@ -639,10 +639,10 @@ final class ContactDetailPage {
 			: null;
 		?>
 		<li>
-			<span><?php esc_html_e( 'WordPress 使用者', 'now-crm' ); ?></span>
+			<span><?php esc_html_e( 'WordPress 使用者', 'now-mailer' ); ?></span>
 			<strong>
 				<?php if ( ! $wp_user ) : ?>
-					<?php esc_html_e( '未連結', 'now-crm' ); ?>
+					<?php esc_html_e( '未連結', 'now-mailer' ); ?>
 				<?php elseif ( current_user_can( 'edit_user', (int) $wp_user->ID ) ) : ?>
 					<a href="<?php echo esc_url( (string) get_edit_user_link( (int) $wp_user->ID ) ); ?>">
 						<?php echo esc_html( (string) $wp_user->display_name ); ?>
@@ -653,11 +653,11 @@ final class ContactDetailPage {
 			</strong>
 		</li>
 		<li>
-			<span><?php esc_html_e( '使用者 ID', 'now-crm' ); ?></span>
+			<span><?php esc_html_e( '使用者 ID', 'now-mailer' ); ?></span>
 			<strong><?php echo esc_html( $wp_user ? (string) (int) $wp_user->ID : '—' ); ?></strong>
 		</li>
 		<li>
-			<span><?php esc_html_e( '使用者 Email', 'now-crm' ); ?></span>
+			<span><?php esc_html_e( '使用者 Email', 'now-mailer' ); ?></span>
 			<strong><?php echo esc_html( $wp_user ? (string) $wp_user->user_email : '—' ); ?></strong>
 		</li>
 		<?php

@@ -78,13 +78,13 @@ final class EmailLogPage {
 	 */
 	public static function kind_label( string $kind ): string {
 		$labels = array(
-			'campaign'   => __( '電子報', 'now-crm' ),
-			'cart'       => __( '購物車提醒', 'now-crm' ),
-			'test'       => __( '測試寄送', 'now-crm' ),
-			'custom'     => __( '一次性 Email', 'now-crm' ),
-			'automation' => __( '自動化', 'now-crm' ),
-			'sequence'   => __( '序列', 'now-crm' ),
-			'consent'    => __( '訂閱確認', 'now-crm' ),
+			'campaign'   => __( '電子報', 'now-mailer' ),
+			'cart'       => __( '購物車提醒', 'now-mailer' ),
+			'test'       => __( '測試寄送', 'now-mailer' ),
+			'custom'     => __( '一次性 Email', 'now-mailer' ),
+			'automation' => __( '自動化', 'now-mailer' ),
+			'sequence'   => __( '序列', 'now-mailer' ),
+			'consent'    => __( '訂閱確認', 'now-mailer' ),
 		);
 
 		return $labels[ $kind ] ?? $kind;
@@ -222,14 +222,14 @@ final class EmailLogPage {
 	 */
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '沒有權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '沒有權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$can_settings = Capabilities::can_manage_settings();
 		$tab          = self::tab_from_query( Menu::query( 'tab' ), $can_settings );
 		?>
 		<div class="wrap nowcrm-wrap">
-			<h1><?php esc_html_e( '寄送紀錄', 'now-crm' ); ?></h1>
+			<h1><?php esc_html_e( '寄送紀錄', 'now-mailer' ); ?></h1>
 			<?php self::render_tabs( $tab, $can_settings ); ?>
 			<?php Actions::render_notice(); ?>
 			<?php
@@ -250,18 +250,18 @@ final class EmailLogPage {
 	 */
 	private static function render_tabs( string $current, bool $can_settings ): void {
 		$tabs = array(
-			self::TAB_LOG         => array( __( '寄送紀錄', 'now-crm' ), Menu::page_url( Menu::EMAIL_SLUG ) ),
-			self::TAB_SUPPRESSION => array( __( '抑制名單', 'now-crm' ), Menu::page_url( Menu::EMAIL_SLUG, array( 'tab' => self::TAB_SUPPRESSION ) ) ),
+			self::TAB_LOG         => array( __( '寄送紀錄', 'now-mailer' ), Menu::page_url( Menu::EMAIL_SLUG ) ),
+			self::TAB_SUPPRESSION => array( __( '抑制名單', 'now-mailer' ), Menu::page_url( Menu::EMAIL_SLUG, array( 'tab' => self::TAB_SUPPRESSION ) ) ),
 		);
 
 		if ( $can_settings ) {
 			$tabs[ self::TAB_DIAGNOSTICS ] = array(
-				__( '診斷', 'now-crm' ),
+				__( '診斷', 'now-mailer' ),
 				Menu::page_url( Menu::EMAIL_SLUG, array( 'tab' => self::TAB_DIAGNOSTICS ) ),
 			);
 		}
 		?>
-		<nav class="nowcrm-contact-tabs" aria-label="<?php esc_attr_e( '寄送紀錄分頁', 'now-crm' ); ?>">
+		<nav class="nowcrm-contact-tabs" aria-label="<?php esc_attr_e( '寄送紀錄分頁', 'now-mailer' ); ?>">
 			<?php foreach ( $tabs as $key => $tab ) : ?>
 				<a class="nowcrm-contact-tabs__item" href="<?php echo esc_url( $tab[1] ); ?>"
 					<?php echo $key === $current ? 'aria-current="page"' : ''; ?>>
@@ -294,9 +294,9 @@ final class EmailLogPage {
 
 			?>
 			<div class="nowcrm-panel">
-				<h2><?php esc_html_e( '找不到這筆寄送紀錄', 'now-crm' ); ?></h2>
-				<p><?php esc_html_e( 'Job 可能已不存在或編號不正確。不會顯示替代資料。', 'now-crm' ); ?></p>
-				<p><a class="button" href="<?php echo esc_url( self::list_url( $filters, $paged ) ); ?>"><?php esc_html_e( '返回寄送紀錄', 'now-crm' ); ?></a></p>
+				<h2><?php esc_html_e( '找不到這筆寄送紀錄', 'now-mailer' ); ?></h2>
+				<p><?php esc_html_e( 'Job 可能已不存在或編號不正確。不會顯示替代資料。', 'now-mailer' ); ?></p>
+				<p><a class="button" href="<?php echo esc_url( self::list_url( $filters, $paged ) ); ?>"><?php esc_html_e( '返回寄送紀錄', 'now-mailer' ); ?></a></p>
 			</div>
 			<?php
 			return;
@@ -351,14 +351,14 @@ final class EmailLogPage {
 		<div class="nowcrm-panel">
 			<table class="widefat striped nowcrm-table">
 				<thead><tr>
-					<th><?php esc_html_e( '建立時間', 'now-crm' ); ?></th>
-					<th><?php esc_html_e( '類型', 'now-crm' ); ?></th>
-					<th><?php esc_html_e( '狀態', 'now-crm' ); ?></th>
-					<th><?php esc_html_e( '收件者', 'now-crm' ); ?></th>
-					<th><?php esc_html_e( '主旨', 'now-crm' ); ?></th>
-					<th><?php esc_html_e( '嘗試', 'now-crm' ); ?></th>
-					<th><?php esc_html_e( '來源', 'now-crm' ); ?></th>
-					<th><?php esc_html_e( '操作', 'now-crm' ); ?></th>
+					<th><?php esc_html_e( '建立時間', 'now-mailer' ); ?></th>
+					<th><?php esc_html_e( '類型', 'now-mailer' ); ?></th>
+					<th><?php esc_html_e( '狀態', 'now-mailer' ); ?></th>
+					<th><?php esc_html_e( '收件者', 'now-mailer' ); ?></th>
+					<th><?php esc_html_e( '主旨', 'now-mailer' ); ?></th>
+					<th><?php esc_html_e( '嘗試', 'now-mailer' ); ?></th>
+					<th><?php esc_html_e( '來源', 'now-mailer' ); ?></th>
+					<th><?php esc_html_e( '操作', 'now-mailer' ); ?></th>
 				</tr></thead>
 				<tbody>
 				<?php if ( ! $result['items'] ) : ?>
@@ -368,12 +368,12 @@ final class EmailLogPage {
 								<p>
 									<?php
 									echo $has_filters
-										? esc_html__( '沒有符合目前篩選條件的寄送紀錄。', 'now-crm' )
-										: esc_html__( '目前還沒有寄送紀錄。', 'now-crm' );
+										? esc_html__( '沒有符合目前篩選條件的寄送紀錄。', 'now-mailer' )
+										: esc_html__( '目前還沒有寄送紀錄。', 'now-mailer' );
 									?>
 								</p>
 								<?php if ( $has_filters ) : ?>
-									<p><a class="button" href="<?php echo esc_url( self::list_url( array() ) ); ?>"><?php esc_html_e( '清除篩選', 'now-crm' ); ?></a></p>
+									<p><a class="button" href="<?php echo esc_url( self::list_url( array() ) ); ?>"><?php esc_html_e( '清除篩選', 'now-mailer' ); ?></a></p>
 								<?php endif; ?>
 							</div>
 						</td>
@@ -397,7 +397,7 @@ final class EmailLogPage {
 										<?php
 										printf(
 											/* translators: %s: queue status label. */
-											esc_html__( '佇列：%s', 'now-crm' ),
+											esc_html__( '佇列：%s', 'now-mailer' ),
 											esc_html( ContactHistory::status_label( (string) $job['status'] ) )
 										);
 										?>
@@ -413,7 +413,7 @@ final class EmailLogPage {
 							<td><?php echo esc_html( self::source_label( $job ) ); ?></td>
 							<td>
 								<a class="button button-small" href="<?php echo esc_url( self::detail_url( (int) $job['id'], $filters, $paged ) ); ?>">
-									<?php esc_html_e( '查看', 'now-crm' ); ?>
+									<?php esc_html_e( '查看', 'now-mailer' ); ?>
 								</a>
 								<?php self::render_retry_form( $job, self::return_args( $filters, $paged ) ); ?>
 							</td>
@@ -429,7 +429,7 @@ final class EmailLogPage {
 						<?php
 						printf(
 							/* translators: 1: first row number, 2: last row number, 3: total rows. */
-							esc_html__( '顯示 %1$d–%2$d，共 %3$s 筆', 'now-crm' ),
+							esc_html__( '顯示 %1$d–%2$d，共 %3$s 筆', 'now-mailer' ),
 							(int) ( ( $paged - 1 ) * $limit + 1 ),
 							(int) min( $paged * $limit, $total ),
 							esc_html( number_format_i18n( $total ) )
@@ -438,7 +438,7 @@ final class EmailLogPage {
 					</p>
 
 					<?php if ( $pages > 1 ) : ?>
-						<nav class="nowcrm-pagination" aria-label="<?php esc_attr_e( '寄送紀錄分頁', 'now-crm' ); ?>">
+						<nav class="nowcrm-pagination" aria-label="<?php esc_attr_e( '寄送紀錄分頁', 'now-mailer' ); ?>">
 							<?php if ( $paged > 1 ) : ?>
 								<a class="nowcrm-page-link" href="<?php echo esc_url( self::paged_url( $paged - 1, $filters ) ); ?>">‹</a>
 							<?php endif; ?>
@@ -481,7 +481,7 @@ final class EmailLogPage {
 		<div class="nowcrm-panel">
 			<ul class="nowcrm-meta">
 				<li>
-					<span><?php esc_html_e( '全部', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '全部', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( number_format_i18n( (int) $stats['total'] ) ); ?></strong>
 				</li>
 				<?php foreach ( self::statuses() as $key ) : ?>
@@ -492,7 +492,7 @@ final class EmailLogPage {
 				<?php endforeach; ?>
 			</ul>
 			<p class="description">
-				<?php esc_html_e( '以上是佇列狀態：全部是全站 Job 數，「已送出」表示 transport 已接受，還不代表已送達信箱。這些計數不受下方篩選影響。', 'now-crm' ); ?>
+				<?php esc_html_e( '以上是佇列狀態：全部是全站 Job 數，「已送出」表示 transport 已接受，還不代表已送達信箱。這些計數不受下方篩選影響。', 'now-mailer' ); ?>
 			</p>
 			<ul class="nowcrm-meta">
 				<?php foreach ( $order as $key ) : ?>
@@ -503,7 +503,7 @@ final class EmailLogPage {
 				<?php endforeach; ?>
 			</ul>
 			<p class="description">
-				<?php esc_html_e( '送達狀態計數包含所有已記錄結果的 Job，不限佇列狀態；「尚未回條」只計算已送出但沒有結果的 Job。結果來自 SES SNS 的 Delivery／Bounce／Complaint 通知；沒有通知不代表已送達。', 'now-crm' ); ?>
+				<?php esc_html_e( '送達狀態計數包含所有已記錄結果的 Job，不限佇列狀態；「尚未回條」只計算已送出但沒有結果的 Job。結果來自 SES SNS 的 Delivery／Bounce／Complaint 通知；沒有通知不代表已送達。', 'now-mailer' ); ?>
 			</p>
 		</div>
 		<?php
@@ -525,9 +525,9 @@ final class EmailLogPage {
 			<?php endif; ?>
 
 			<label>
-				<span><?php esc_html_e( '狀態', 'now-crm' ); ?></span>
+				<span><?php esc_html_e( '狀態', 'now-mailer' ); ?></span>
 				<select name="status">
-					<option value=""><?php esc_html_e( '全部狀態', 'now-crm' ); ?></option>
+					<option value=""><?php esc_html_e( '全部狀態', 'now-mailer' ); ?></option>
 					<?php foreach ( self::statuses() as $state ) : ?>
 						<option value="<?php echo esc_attr( $state ); ?>" <?php selected( (string) ( $filters['status'] ?? '' ), $state ); ?>>
 							<?php echo esc_html( ContactHistory::status_label( $state ) ); ?>
@@ -537,9 +537,9 @@ final class EmailLogPage {
 			</label>
 
 			<label>
-				<span><?php esc_html_e( '送達狀態', 'now-crm' ); ?></span>
+				<span><?php esc_html_e( '送達狀態', 'now-mailer' ); ?></span>
 				<select name="delivery_status">
-					<option value=""><?php esc_html_e( '全部送達狀態', 'now-crm' ); ?></option>
+					<option value=""><?php esc_html_e( '全部送達狀態', 'now-mailer' ); ?></option>
 					<?php foreach ( self::delivery_statuses() as $delivery ) : ?>
 						<option value="<?php echo esc_attr( $delivery ); ?>" <?php selected( (string) ( $filters['delivery_status'] ?? '' ), $delivery ); ?>>
 							<?php echo esc_html( ContactHistory::delivery_label( 'none' === $delivery ? '' : $delivery ) ); ?>
@@ -549,9 +549,9 @@ final class EmailLogPage {
 			</label>
 
 			<label>
-				<span><?php esc_html_e( '類型', 'now-crm' ); ?></span>
+				<span><?php esc_html_e( '類型', 'now-mailer' ); ?></span>
 				<select name="kind">
-					<option value=""><?php esc_html_e( '全部類型', 'now-crm' ); ?></option>
+					<option value=""><?php esc_html_e( '全部類型', 'now-mailer' ); ?></option>
 					<?php foreach ( self::kinds() as $type ) : ?>
 						<option value="<?php echo esc_attr( $type ); ?>" <?php selected( (string) ( $filters['kind'] ?? '' ), $type ); ?>>
 							<?php echo esc_html( self::kind_label( $type ) ); ?>
@@ -561,17 +561,17 @@ final class EmailLogPage {
 			</label>
 
 			<label>
-				<span><?php esc_html_e( 'Email', 'now-crm' ); ?></span>
+				<span><?php esc_html_e( 'Email', 'now-mailer' ); ?></span>
 				<input type="email" name="email" value="<?php echo esc_attr( (string) ( $filters['email'] ?? '' ) ); ?>" />
 			</label>
 
 			<label>
-				<span><?php esc_html_e( '購物車 ID', 'now-crm' ); ?></span>
+				<span><?php esc_html_e( '購物車 ID', 'now-mailer' ); ?></span>
 				<input type="number" min="1" step="1" name="cart_id" value="<?php echo esc_attr( (string) ( $filters['cart_id'] ?? '' ) ); ?>" />
 			</label>
 
-			<button type="submit" class="button"><?php esc_html_e( '篩選', 'now-crm' ); ?></button>
-			<a class="button" href="<?php echo esc_url( self::list_url( array() ) ); ?>"><?php esc_html_e( '清除篩選', 'now-crm' ); ?></a>
+			<button type="submit" class="button"><?php esc_html_e( '篩選', 'now-mailer' ); ?></button>
+			<a class="button" href="<?php echo esc_url( self::list_url( array() ) ); ?>"><?php esc_html_e( '清除篩選', 'now-mailer' ); ?></a>
 		</form>
 		<?php
 
@@ -582,15 +582,15 @@ final class EmailLogPage {
 					<?php
 					printf(
 						/* translators: %d: campaign ID. */
-						esc_html__( '目前只顯示電子報 #%d 的寄送紀錄。', 'now-crm' ),
+						esc_html__( '目前只顯示電子報 #%d 的寄送紀錄。', 'now-mailer' ),
 						(int) $campaign_id
 					);
 					?>
 					<?php if ( Campaigns::can_edit( $campaign_id ) ) : ?>
-						<a href="<?php echo esc_url( CampaignPage::url( $campaign_id ) ); ?>"><?php esc_html_e( '返回電子報', 'now-crm' ); ?></a>
+						<a href="<?php echo esc_url( CampaignPage::url( $campaign_id ) ); ?>"><?php esc_html_e( '返回電子報', 'now-mailer' ); ?></a>
 					<?php endif; ?>
 					<a href="<?php echo esc_url( self::list_url( array_diff_key( $filters, array( 'campaign_id' => true ) ) ) ); ?>">
-						<?php esc_html_e( '移除電子報篩選', 'now-crm' ); ?>
+						<?php esc_html_e( '移除電子報篩選', 'now-mailer' ); ?>
 					</a>
 				</p>
 			</div>
@@ -603,17 +603,17 @@ final class EmailLogPage {
 	 */
 	private static function render_filter_error( string $key ): void {
 		$messages = array(
-			'status'      => __( '狀態篩選值不正確，未顯示任何紀錄。請從清單重新選擇。', 'now-crm' ),
-			'kind'        => __( '類型篩選值不正確，未顯示任何紀錄。請從清單重新選擇。', 'now-crm' ),
-			'delivery_status' => __( '送達狀態篩選值不正確，未顯示任何紀錄。請從清單重新選擇。', 'now-crm' ),
-			'campaign_id' => __( '電子報編號必須是正整數，未顯示任何紀錄。', 'now-crm' ),
-			'cart_id'     => __( '購物車編號必須是正整數，未顯示任何紀錄。', 'now-crm' ),
-			'email'       => __( 'Email 格式不正確，未顯示任何紀錄。請輸入完整地址。', 'now-crm' ),
+			'status'      => __( '狀態篩選值不正確，未顯示任何紀錄。請從清單重新選擇。', 'now-mailer' ),
+			'kind'        => __( '類型篩選值不正確，未顯示任何紀錄。請從清單重新選擇。', 'now-mailer' ),
+			'delivery_status' => __( '送達狀態篩選值不正確，未顯示任何紀錄。請從清單重新選擇。', 'now-mailer' ),
+			'campaign_id' => __( '電子報編號必須是正整數，未顯示任何紀錄。', 'now-mailer' ),
+			'cart_id'     => __( '購物車編號必須是正整數，未顯示任何紀錄。', 'now-mailer' ),
+			'email'       => __( 'Email 格式不正確，未顯示任何紀錄。請輸入完整地址。', 'now-mailer' ),
 		);
 		?>
 		<div class="notice notice-error inline" role="alert">
-			<p><?php echo esc_html( $messages[ $key ] ?? __( '篩選條件不正確，未顯示任何紀錄。', 'now-crm' ) ); ?></p>
-			<p><a href="<?php echo esc_url( self::list_url( array() ) ); ?>"><?php esc_html_e( '清除篩選', 'now-crm' ); ?></a></p>
+			<p><?php echo esc_html( $messages[ $key ] ?? __( '篩選條件不正確，未顯示任何紀錄。', 'now-mailer' ) ); ?></p>
+			<p><a href="<?php echo esc_url( self::list_url( array() ) ); ?>"><?php esc_html_e( '清除篩選', 'now-mailer' ); ?></a></p>
 		</div>
 		<?php
 	}
@@ -672,14 +672,14 @@ final class EmailLogPage {
 		?>
 		<div class="nowcrm-panel">
 			<p>
-				<a href="<?php echo esc_url( self::list_url( $filters, $paged ) ); ?>"><?php esc_html_e( '← 返回寄送紀錄', 'now-crm' ); ?></a>
+				<a href="<?php echo esc_url( self::list_url( $filters, $paged ) ); ?>"><?php esc_html_e( '← 返回寄送紀錄', 'now-mailer' ); ?></a>
 			</p>
 			<h2>
 				<?php
 				echo esc_html(
 					sprintf(
 						/* translators: %d: job ID. */
-						__( '寄送紀錄 #%d', 'now-crm' ),
+						__( '寄送紀錄 #%d', 'now-mailer' ),
 						$job_id
 					)
 				);
@@ -696,7 +696,7 @@ final class EmailLogPage {
 						<?php
 						printf(
 							/* translators: %s: queue status label. */
-							esc_html__( '佇列：%s', 'now-crm' ),
+							esc_html__( '佇列：%s', 'now-mailer' ),
 							esc_html( ContactHistory::status_label( (string) $job['status'] ) )
 						);
 						?>
@@ -709,7 +709,7 @@ final class EmailLogPage {
 			<table class="widefat striped">
 				<tbody>
 					<tr>
-						<th scope="row"><?php esc_html_e( '收件者', 'now-crm' ); ?></th>
+						<th scope="row"><?php esc_html_e( '收件者', 'now-mailer' ); ?></th>
 						<td>
 							<?php echo esc_html( (string) $job['recipient'] ); ?>
 							<?php if ( '' !== (string) $job['recipient_name'] ) : ?>
@@ -718,7 +718,7 @@ final class EmailLogPage {
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( '聯絡人', 'now-crm' ); ?></th>
+						<th scope="row"><?php esc_html_e( '聯絡人', 'now-mailer' ); ?></th>
 						<td>
 							<?php if ( $contact_id > 0 && $contact ) : ?>
 								<a href="<?php echo esc_url( Menu::page_url( Menu::CONTACT_SLUG, array( 'id' => $contact_id, 'tab' => 'emails' ) ) ); ?>">
@@ -729,19 +729,19 @@ final class EmailLogPage {
 								echo esc_html(
 									sprintf(
 										/* translators: %d: contact ID. */
-										__( '聯絡人 #%d（目前找不到）', 'now-crm' ),
+										__( '聯絡人 #%d（目前找不到）', 'now-mailer' ),
 										$contact_id
 									)
 								);
 								?>
 							<?php else : ?>
-								<?php esc_html_e( '未綁定聯絡人', 'now-crm' ); ?>
+								<?php esc_html_e( '未綁定聯絡人', 'now-mailer' ); ?>
 							<?php endif; ?>
 						</td>
 					</tr>
 					<?php if ( $automation_id > 0 || $run_id > 0 ) : ?>
 						<tr>
-							<th scope="row"><?php esc_html_e( '自動化執行', 'now-crm' ); ?></th>
+							<th scope="row"><?php esc_html_e( '自動化執行', 'now-mailer' ); ?></th>
 							<td>
 								<?php if ( $automation_id > 0 ) : ?>
 									<a href="<?php echo esc_url( Menu::page_url( Menu::AUTOMATION_SLUG, array( 'id' => $automation_id ) ) ); ?>">
@@ -749,7 +749,7 @@ final class EmailLogPage {
 										echo esc_html(
 											sprintf(
 												/* translators: %d: automation ID. */
-												__( '自動化 #%d', 'now-crm' ),
+												__( '自動化 #%d', 'now-mailer' ),
 												$automation_id
 											)
 										);
@@ -763,7 +763,7 @@ final class EmailLogPage {
 											echo esc_html(
 												sprintf(
 													/* translators: %d: run ID. */
-													__( '執行 #%d', 'now-crm' ),
+													__( '執行 #%d', 'now-mailer' ),
 													$run_id
 												)
 											);
@@ -775,7 +775,7 @@ final class EmailLogPage {
 											echo esc_html(
 												sprintf(
 													/* translators: %d: run ID. */
-													__( '執行 #%d（找不到或不屬於此自動化）', 'now-crm' ),
+													__( '執行 #%d（找不到或不屬於此自動化）', 'now-mailer' ),
 													$run_id
 												)
 											);
@@ -787,15 +787,15 @@ final class EmailLogPage {
 						</tr>
 					<?php endif; ?>
 					<tr>
-						<th scope="row"><?php esc_html_e( '主旨', 'now-crm' ); ?></th>
+						<th scope="row"><?php esc_html_e( '主旨', 'now-mailer' ); ?></th>
 						<td><?php echo esc_html( (string) $job['subject'] ); ?></td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( '嘗試次數', 'now-crm' ); ?></th>
+						<th scope="row"><?php esc_html_e( '嘗試次數', 'now-mailer' ); ?></th>
 						<td><?php echo esc_html( $job['attempts'] . ' / ' . $job['max_attempts'] ); ?></td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( '來源', 'now-crm' ); ?></th>
+						<th scope="row"><?php esc_html_e( '來源', 'now-mailer' ); ?></th>
 						<td>
 							<?php if ( $campaign_id > 0 ) : ?>
 								<?php if ( Campaigns::can_edit( $campaign_id ) ) : ?>
@@ -804,7 +804,7 @@ final class EmailLogPage {
 										echo esc_html(
 											sprintf(
 												/* translators: %d: campaign ID. */
-												__( '電子報 #%d', 'now-crm' ),
+												__( '電子報 #%d', 'now-mailer' ),
 												$campaign_id
 											)
 										);
@@ -815,7 +815,7 @@ final class EmailLogPage {
 									echo esc_html(
 										sprintf(
 											/* translators: %d: campaign ID. */
-											__( '電子報 #%d（沒有檢視權限）', 'now-crm' ),
+											__( '電子報 #%d（沒有檢視權限）', 'now-mailer' ),
 											$campaign_id
 										)
 									);
@@ -825,7 +825,7 @@ final class EmailLogPage {
 									echo esc_html(
 										sprintf(
 											/* translators: %d: campaign ID. */
-											__( '電子報 #%d（找不到）', 'now-crm' ),
+											__( '電子報 #%d（找不到）', 'now-mailer' ),
 											$campaign_id
 										)
 									);
@@ -837,21 +837,21 @@ final class EmailLogPage {
 									echo esc_html(
 										sprintf(
 											/* translators: %d: cart ID. */
-											__( '購物車 #%d', 'now-crm' ),
+											__( '購物車 #%d', 'now-mailer' ),
 											$cart_id
 										)
 									);
 									?>
 								</a>
 								<a href="<?php echo esc_url( Menu::page_url( Menu::EMAIL_SLUG, array( 'tab' => self::TAB_LOG, 'cart_id' => $cart_id ) ) ); ?>">
-									<?php esc_html_e( '查看同購物車寄送紀錄', 'now-crm' ); ?>
+									<?php esc_html_e( '查看同購物車寄送紀錄', 'now-mailer' ); ?>
 								</a>
 							<?php elseif ( (int) ( $payload['automation_id'] ?? 0 ) > 0 ) : ?>
 								<a href="<?php echo esc_url( Menu::page_url( Menu::AUTOMATION_SLUG, array( 'id' => (int) $payload['automation_id'] ) ) ); ?>">
 									<?php
 									printf(
 										/* translators: %d: automation ID. */
-										esc_html__( '自動化 #%d', 'now-crm' ),
+										esc_html__( '自動化 #%d', 'now-mailer' ),
 										(int) $payload['automation_id']
 									);
 									?>
@@ -861,7 +861,7 @@ final class EmailLogPage {
 									<?php
 									printf(
 										/* translators: %d: sequence ID. */
-										esc_html__( '序列 #%d', 'now-crm' ),
+										esc_html__( '序列 #%d', 'now-mailer' ),
 										(int) $payload['sequence_id']
 									);
 									?>
@@ -872,31 +872,31 @@ final class EmailLogPage {
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( '建立時間', 'now-crm' ); ?></th>
+						<th scope="row"><?php esc_html_e( '建立時間', 'now-mailer' ); ?></th>
 						<td><?php echo esc_html( Menu::format_datetime( (string) $job['created_at'] ) ); ?></td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( '更新時間', 'now-crm' ); ?></th>
+						<th scope="row"><?php esc_html_e( '更新時間', 'now-mailer' ); ?></th>
 						<td><?php echo esc_html( Menu::format_datetime( (string) $job['updated_at'] ) ); ?></td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( '排定寄送', 'now-crm' ); ?></th>
+						<th scope="row"><?php esc_html_e( '排定寄送', 'now-mailer' ); ?></th>
 						<td><?php echo esc_html( Menu::format_datetime( (string) $job['available_at'] ) ); ?></td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( '領取時間', 'now-crm' ); ?></th>
+						<th scope="row"><?php esc_html_e( '領取時間', 'now-mailer' ); ?></th>
 						<td><?php echo esc_html( Menu::format_datetime( (string) ( $job['claimed_at'] ?? '' ) ) ); ?></td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( '佇列狀態', 'now-crm' ); ?></th>
+						<th scope="row"><?php esc_html_e( '佇列狀態', 'now-mailer' ); ?></th>
 						<td><?php echo esc_html( ContactHistory::status_label( (string) $job['status'] ) ); ?></td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( '送出時間（transport 接受）', 'now-crm' ); ?></th>
+						<th scope="row"><?php esc_html_e( '送出時間（transport 接受）', 'now-mailer' ); ?></th>
 						<td><?php echo esc_html( Menu::format_datetime( (string) ( $job['accepted_at'] ?? '' ) ) ); ?></td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( '送達狀態', 'now-crm' ); ?></th>
+						<th scope="row"><?php esc_html_e( '送達狀態', 'now-mailer' ); ?></th>
 						<td>
 							<?php
 							echo esc_html(
@@ -908,15 +908,15 @@ final class EmailLogPage {
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( '送達時間', 'now-crm' ); ?></th>
+						<th scope="row"><?php esc_html_e( '送達時間', 'now-mailer' ); ?></th>
 						<td><?php echo esc_html( Menu::format_datetime( (string) ( $job['delivery_at'] ?? '' ) ) ); ?></td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( '退信／客訴原因', 'now-crm' ); ?></th>
+						<th scope="row"><?php esc_html_e( '退信／客訴原因', 'now-mailer' ); ?></th>
 						<td><?php echo esc_html( (string) ( $job['delivery_error'] ?? '' ) ?: '—' ); ?></td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Message ID', 'now-crm' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Message ID', 'now-mailer' ); ?></th>
 						<td><?php echo esc_html( (string) ( $job['message_id'] ?? '' ) ?: '—' ); ?></td>
 					</tr>
 				</tbody>
@@ -925,20 +925,20 @@ final class EmailLogPage {
 
 		<?php if ( '' !== $error ) : ?>
 			<div class="nowcrm-panel nowcrm-panel--hint">
-				<h2><?php esc_html_e( '技術錯誤', 'now-crm' ); ?></h2>
+				<h2><?php esc_html_e( '技術錯誤', 'now-mailer' ); ?></h2>
 				<pre><?php echo esc_html( $error ); ?></pre>
-				<p class="description"><?php esc_html_e( '這是佇列或 transport 回報的原始文字，僅供排查；不代表已再次嘗試。', 'now-crm' ); ?></p>
+				<p class="description"><?php esc_html_e( '這是佇列或 transport 回報的原始文字，僅供排查；不代表已再次嘗試。', 'now-mailer' ); ?></p>
 			</div>
 		<?php endif; ?>
 
 		<div class="nowcrm-panel">
-			<h2><?php esc_html_e( '內容預覽', 'now-crm' ); ?></h2>
+			<h2><?php esc_html_e( '內容預覽', 'now-mailer' ); ?></h2>
 			<?php if ( $preview ) : ?>
 				<p class="description">
-					<?php esc_html_e( '唯讀範本預覽：連結與 srcset 已移除，並以 CSP 限制為僅載入 data: 圖片，不注入開信像素、退訂或復原權杖。', 'now-crm' ); ?>
+					<?php esc_html_e( '唯讀範本預覽：連結與 srcset 已移除，並以 CSP 限制為僅載入 data: 圖片，不注入開信像素、退訂或復原權杖。', 'now-mailer' ); ?>
 				</p>
 				<iframe sandbox srcdoc="<?php echo esc_attr( $preview['html'] ); ?>"
-					width="100%" height="480" title="<?php esc_attr_e( 'Email 內容預覽', 'now-crm' ); ?>"></iframe>
+					width="100%" height="480" title="<?php esc_attr_e( 'Email 內容預覽', 'now-mailer' ); ?>"></iframe>
 			<?php else : ?>
 				<div class="notice notice-warning inline">
 					<p><?php echo esc_html( self::preview_reason( $job ) ); ?></p>
@@ -948,9 +948,9 @@ final class EmailLogPage {
 
 		<?php if ( self::can_retry( $job ) ) : ?>
 			<div class="nowcrm-panel">
-				<h2><?php esc_html_e( '重新排入佇列', 'now-crm' ); ?></h2>
+				<h2><?php esc_html_e( '重新排入佇列', 'now-mailer' ); ?></h2>
 				<p class="description">
-					<?php esc_html_e( '只會把這筆失敗、結果不明或已阻擋的 Job 重設為待寄；寄送當下仍會重新檢查寄送開關、聯絡人狀態與抑制名單。', 'now-crm' ); ?>
+					<?php esc_html_e( '只會把這筆失敗、結果不明或已阻擋的 Job 重設為待寄；寄送當下仍會重新檢查寄送開關、聯絡人狀態與抑制名單。', 'now-mailer' ); ?>
 				</p>
 				<?php
 				self::render_retry_form( $job, self::return_args( $filters, $paged, true ) );
@@ -1014,14 +1014,14 @@ final class EmailLogPage {
 		$kind = (string) ( $job['kind'] ?? '' );
 
 		if ( 'cart' === $kind ) {
-			return __( '購物車提醒的快照包含已簽署的復原連結，因此不顯示內容預覽。', 'now-crm' );
+			return __( '購物車提醒的快照包含已簽署的復原連結，因此不顯示內容預覽。', 'now-mailer' );
 		}
 
 		if ( 'consent' === $kind ) {
-			return __( '訂閱確認信的範本包含已簽署的確認連結，因此不顯示內容預覽。', 'now-crm' );
+			return __( '訂閱確認信的範本包含已簽署的確認連結，因此不顯示內容預覽。', 'now-mailer' );
 		}
 
-		return __( '找不到這封 Email 的範本快照（例如電子報或範本已刪除）。不會以目前草稿或替代內容顯示預覽。', 'now-crm' );
+		return __( '找不到這封 Email 的範本快照（例如電子報或範本已刪除）。不會以目前草稿或替代內容顯示預覽。', 'now-mailer' );
 	}
 
 	/**
@@ -1067,7 +1067,7 @@ final class EmailLogPage {
 				<input type="hidden" name="<?php echo esc_attr( (string) $name ); ?>" value="<?php echo esc_attr( (string) $value ); ?>" />
 			<?php endforeach; ?>
 			<?php wp_nonce_field( 'nowcrm_retry_job_' . $job_id ); ?>
-			<button type="submit" class="button button-small"><?php esc_html_e( '重試', 'now-crm' ); ?></button>
+			<button type="submit" class="button button-small"><?php esc_html_e( '重試', 'now-mailer' ); ?></button>
 		</form>
 		<?php
 	}
@@ -1083,25 +1083,25 @@ final class EmailLogPage {
 
 		if ( (int) ( $job['campaign_id'] ?? 0 ) > 0 ) {
 			/* translators: %d: campaign ID. */
-			return sprintf( __( '電子報 #%d', 'now-crm' ), (int) $job['campaign_id'] );
+			return sprintf( __( '電子報 #%d', 'now-mailer' ), (int) $job['campaign_id'] );
 		}
 
 		if ( (int) ( $job['cart_id'] ?? 0 ) > 0 ) {
 			/* translators: %d: cart ID. */
-			return sprintf( __( '購物車 #%d', 'now-crm' ), (int) $job['cart_id'] );
+			return sprintf( __( '購物車 #%d', 'now-mailer' ), (int) $job['cart_id'] );
 		}
 
 		if ( (int) ( $payload['automation_id'] ?? 0 ) > 0 ) {
 			/* translators: %d: automation ID. */
-			return sprintf( __( '自動化 #%d', 'now-crm' ), (int) $payload['automation_id'] );
+			return sprintf( __( '自動化 #%d', 'now-mailer' ), (int) $payload['automation_id'] );
 		}
 
 		if ( (int) ( $payload['sequence_id'] ?? 0 ) > 0 ) {
 			/* translators: %d: sequence ID. */
-			return sprintf( __( '序列 #%d', 'now-crm' ), (int) $payload['sequence_id'] );
+			return sprintf( __( '序列 #%d', 'now-mailer' ), (int) $payload['sequence_id'] );
 		}
 
-		return 'consent' === $kind ? __( '訂閱確認', 'now-crm' ) : '—';
+		return 'consent' === $kind ? __( '訂閱確認', 'now-mailer' ) : '—';
 	}
 
 	/**
@@ -1110,14 +1110,14 @@ final class EmailLogPage {
 	private static function render_suppression(): void {
 		$counts = ( new SuppressionRepository() )->counts();
 		$reasons = array(
-			'unsubscribed' => __( '已退訂', 'now-crm' ),
-			'bounced'      => __( '硬退信', 'now-crm' ),
-			'complained'   => __( '投訴', 'now-crm' ),
-			'manual'       => __( '手動加入', 'now-crm' ),
+			'unsubscribed' => __( '已退訂', 'now-mailer' ),
+			'bounced'      => __( '硬退信', 'now-mailer' ),
+			'complained'   => __( '投訴', 'now-mailer' ),
+			'manual'       => __( '手動加入', 'now-mailer' ),
 		);
 		?>
 		<div class="nowcrm-panel">
-			<h2><?php esc_html_e( '抑制名單', 'now-crm' ); ?></h2>
+			<h2><?php esc_html_e( '抑制名單', 'now-mailer' ); ?></h2>
 			<ul class="nowcrm-meta">
 				<?php foreach ( $reasons as $reason => $label ) : ?>
 					<li>
@@ -1127,7 +1127,7 @@ final class EmailLogPage {
 				<?php endforeach; ?>
 			</ul>
 			<p class="description">
-				<?php esc_html_e( '退訂、硬退信與投訴會立即阻擋佇列中的行銷郵件；transient bounce 不會永久封鎖。這裡只顯示計數，不提供刪除或修改。', 'now-crm' ); ?>
+				<?php esc_html_e( '退訂、硬退信與投訴會立即阻擋佇列中的行銷郵件；transient bounce 不會永久封鎖。這裡只顯示計數，不提供刪除或修改。', 'now-mailer' ); ?>
 			</p>
 		</div>
 		<?php
@@ -1146,18 +1146,18 @@ final class EmailLogPage {
 
 		$sending   = Settings::bool( 'email_sending_enabled' );
 		$scheduler = array(
-			'action-scheduler' => __( 'Action Scheduler', 'now-crm' ),
-			'wp-cron'          => __( 'WP-Cron', 'now-crm' ),
-			'none'             => __( '找不到排程', 'now-crm' ),
+			'action-scheduler' => __( 'Action Scheduler', 'now-mailer' ),
+			'wp-cron'          => __( 'WP-Cron', 'now-mailer' ),
+			'none'             => __( '找不到排程', 'now-mailer' ),
 		);
 		$scheduler_label = $scheduler[ $health['scheduler'] ] ?? $scheduler['none'];
 
 		if ( null === $health['next_scheduled_at'] ) {
-			$schedule_state = __( '未排程', 'now-crm' );
+			$schedule_state = __( '未排程', 'now-mailer' );
 		} elseif ( $health['overdue'] ) {
-			$schedule_state = __( '已逾時', 'now-crm' );
+			$schedule_state = __( '已逾時', 'now-mailer' );
 		} else {
-			$schedule_state = __( '已排程', 'now-crm' );
+			$schedule_state = __( '已排程', 'now-mailer' );
 		}
 
 		$last_received = '';
@@ -1172,156 +1172,156 @@ final class EmailLogPage {
 		$ses_configured = '' !== trim( Settings::string( 'ses_topic_arn' ) );
 		?>
 		<div class="nowcrm-panel">
-			<h2><?php esc_html_e( '佇列與 worker 狀態', 'now-crm' ); ?></h2>
+			<h2><?php esc_html_e( '佇列與 worker 狀態', 'now-mailer' ); ?></h2>
 			<ul class="nowcrm-meta">
 				<li>
-					<span><?php esc_html_e( '實際寄送開關', 'now-crm' ); ?></span>
-					<strong><?php echo $sending ? esc_html__( '開啟', 'now-crm' ) : esc_html__( '關閉', 'now-crm' ); ?></strong>
+					<span><?php esc_html_e( '實際寄送開關', 'now-mailer' ); ?></span>
+					<strong><?php echo $sending ? esc_html__( '開啟', 'now-mailer' ) : esc_html__( '關閉', 'now-mailer' ); ?></strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '上次成功執行', 'now-crm' ); ?></span>
-					<strong><?php echo esc_html( null === $health['last_success_at'] ? __( '尚未記錄', 'now-crm' ) : self::format_time( (int) $health['last_success_at'] ) ); ?></strong>
+					<span><?php esc_html_e( '上次成功執行', 'now-mailer' ); ?></span>
+					<strong><?php echo esc_html( null === $health['last_success_at'] ? __( '尚未記錄', 'now-mailer' ) : self::format_time( (int) $health['last_success_at'] ) ); ?></strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '下次排程', 'now-crm' ); ?></span>
-					<strong><?php echo esc_html( null === $health['next_scheduled_at'] ? __( '未排程', 'now-crm' ) : self::format_time( (int) $health['next_scheduled_at'] ) ); ?></strong>
+					<span><?php esc_html_e( '下次排程', 'now-mailer' ); ?></span>
+					<strong><?php echo esc_html( null === $health['next_scheduled_at'] ? __( '未排程', 'now-mailer' ) : self::format_time( (int) $health['next_scheduled_at'] ) ); ?></strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '排程來源', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '排程來源', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( $scheduler_label ); ?></strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '排程狀態', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '排程狀態', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( $schedule_state ); ?></strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '待寄送', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '待寄送', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( number_format_i18n( (int) ( $stats[ EmailJobRepository::STATUS_QUEUED ] ?? 0 ) ) ); ?></strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '到期可處理', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '到期可處理', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( number_format_i18n( $health['due'] ) ); ?></strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '待人工查核（失敗／未知／抑制）', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '待人工查核（失敗／未知／抑制）', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( number_format_i18n( $health['needs_review'] ) ); ?></strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '佇列總數', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '佇列總數', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( number_format_i18n( $health['total'] ) ); ?></strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '每批筆數', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '每批筆數', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( (string) Settings::int( 'email_batch_size' ) ); ?></strong>
 				</li>
 			</ul>
 
 			<?php if ( ! $sending ) : ?>
-				<p class="description"><?php esc_html_e( '實際寄送關閉時，worker 不處理佇列，也不會更新上次成功時間；排程本身仍可能繼續觸發。', 'now-crm' ); ?></p>
+				<p class="description"><?php esc_html_e( '實際寄送關閉時，worker 不處理佇列，也不會更新上次成功時間；排程本身仍可能繼續觸發。', 'now-mailer' ); ?></p>
 			<?php endif; ?>
 
 			<?php if ( null === $health['next_scheduled_at'] ) : ?>
 				<p class="description">
-					<strong><?php esc_html_e( '找不到已排程的 worker。', 'now-crm' ); ?></strong>
-					<?php esc_html_e( '重新載入任一 NOW 頁面會嘗試排程；若仍沒有排程，請檢查 Action Scheduler 或 WP-Cron 的設定與失敗紀錄。本頁不會自動補排程。', 'now-crm' ); ?>
+					<strong><?php esc_html_e( '找不到已排程的 worker。', 'now-mailer' ); ?></strong>
+					<?php esc_html_e( '重新載入任一 NOW 頁面會嘗試排程；若仍沒有排程，請檢查 Action Scheduler 或 WP-Cron 的設定與失敗紀錄。本頁不會自動補排程。', 'now-mailer' ); ?>
 				</p>
 			<?php elseif ( $health['overdue'] ) : ?>
 				<p class="description">
-					<strong><?php esc_html_e( '下次排程已逾時超過 5 分鐘。', 'now-crm' ); ?></strong>
-					<?php esc_html_e( 'worker 可能沒有執行；請檢查 Action Scheduler、WP-Cron 或伺服器排程與失敗紀錄。手動處理只執行一批，不會修正排程。', 'now-crm' ); ?>
+					<strong><?php esc_html_e( '下次排程已逾時超過 5 分鐘。', 'now-mailer' ); ?></strong>
+					<?php esc_html_e( 'worker 可能沒有執行；請檢查 Action Scheduler、WP-Cron 或伺服器排程與失敗紀錄。手動處理只執行一批，不會修正排程。', 'now-mailer' ); ?>
 				</p>
 			<?php endif; ?>
 
 			<?php if ( $health['wp_cron_disabled'] && 'wp-cron' === $health['scheduler'] ) : ?>
 				<p class="description">
-					<strong><?php esc_html_e( 'DISABLE_WP_CRON 已定義。', 'now-crm' ); ?></strong>
-					<?php esc_html_e( 'WP-Cron 不會由頁面請求觸發，必須由伺服器排程呼叫 wp-cron.php。本頁無法確認伺服器排程是否存在，也不代表作業系統排程已設定。', 'now-crm' ); ?>
+					<strong><?php esc_html_e( 'DISABLE_WP_CRON 已定義。', 'now-mailer' ); ?></strong>
+					<?php esc_html_e( 'WP-Cron 不會由頁面請求觸發，必須由伺服器排程呼叫 wp-cron.php。本頁無法確認伺服器排程是否存在，也不代表作業系統排程已設定。', 'now-mailer' ); ?>
 				</p>
 			<?php endif; ?>
 
 			<?php if ( $sending && null === $health['last_success_at'] ) : ?>
 				<p class="description">
-					<strong><?php esc_html_e( '寄送已開啟，但尚未記錄成功執行。', 'now-crm' ); ?></strong>
-					<?php esc_html_e( '若寄送期間沒有成功執行，佇列不會前進；請確認排程來源正在呼叫 worker。', 'now-crm' ); ?>
+					<strong><?php esc_html_e( '寄送已開啟，但尚未記錄成功執行。', 'now-mailer' ); ?></strong>
+					<?php esc_html_e( '若寄送期間沒有成功執行，佇列不會前進；請確認排程來源正在呼叫 worker。', 'now-mailer' ); ?>
 				</p>
 			<?php endif; ?>
 
 			<p class="description">
-				<?php esc_html_e( '此頁需要設定權限。手動執行只處理一批佇列，仍受寄送開關、聯絡人狀態與抑制名單限制；待人工查核為失敗、未知與已抑制的總數，只供查核，不代表每筆都能重試（有回條或購物車 unknown 會阻擋重試）。', 'now-crm' ); ?>
+				<?php esc_html_e( '此頁需要設定權限。手動執行只處理一批佇列，仍受寄送開關、聯絡人狀態與抑制名單限制；待人工查核為失敗、未知與已抑制的總數，只供查核，不代表每筆都能重試（有回條或購物車 unknown 會阻擋重試）。', 'now-mailer' ); ?>
 			</p>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="nowcrm_run_queue" />
 				<?php wp_nonce_field( 'nowcrm_run_queue' ); ?>
-				<button type="submit" class="button button-primary"><?php esc_html_e( '處理一批佇列', 'now-crm' ); ?></button>
-				<a class="button" href="<?php echo esc_url( Menu::page_url( Menu::SETTINGS_SLUG, array( 'tab' => 'email' ) ) ); ?>"><?php esc_html_e( '前往寄送設定', 'now-crm' ); ?></a>
+				<button type="submit" class="button button-primary"><?php esc_html_e( '處理一批佇列', 'now-mailer' ); ?></button>
+				<a class="button" href="<?php echo esc_url( Menu::page_url( Menu::SETTINGS_SLUG, array( 'tab' => 'email' ) ) ); ?>"><?php esc_html_e( '前往寄送設定', 'now-mailer' ); ?></a>
 			</form>
 		</div>
 
 		<div class="nowcrm-panel">
-			<h2><?php esc_html_e( 'SES 通知', 'now-crm' ); ?></h2>
+			<h2><?php esc_html_e( 'SES 通知', 'now-mailer' ); ?></h2>
 			<ul class="nowcrm-meta">
 				<li>
-					<span><?php esc_html_e( '已收到', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '已收到', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( number_format_i18n( (int) $ses['received'] ) ); ?></strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '已對應 NOW 寄送', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '已對應 NOW 寄送', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( number_format_i18n( (int) $ses['matched'] ) ); ?></strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '未對應', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '未對應', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( number_format_i18n( (int) $ses['unmatched'] ) ); ?></strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '處理失敗', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '處理失敗', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( number_format_i18n( (int) $ses['failed'] ) ); ?></strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '已忽略', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '已忽略', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( number_format_i18n( (int) $ses['ignored'] ) ); ?></strong>
 				</li>
 				<li>
-					<span><?php esc_html_e( '最後收到', 'now-crm' ); ?></span>
-					<strong><?php echo esc_html( '' !== $last_received ? $last_received : __( '尚未收到', 'now-crm' ) ); ?></strong>
+					<span><?php esc_html_e( '最後收到', 'now-mailer' ); ?></span>
+					<strong><?php echo esc_html( '' !== $last_received ? $last_received : __( '尚未收到', 'now-mailer' ) ); ?></strong>
 				</li>
 			</ul>
 
 			<?php if ( ! $ses_configured ) : ?>
 				<p class="description">
-					<strong><?php esc_html_e( '尚未設定允許的 Topic ARN。', 'now-crm' ); ?></strong>
-					<?php esc_html_e( 'SNS 端點會拒絕所有通知；設定 Topic ARN 後才可能收到回條。', 'now-crm' ); ?>
-					<a href="<?php echo esc_url( Menu::page_url( Menu::SETTINGS_SLUG, array( 'tab' => 'email' ) ) ); ?>"><?php esc_html_e( '前往寄送設定', 'now-crm' ); ?></a>
+					<strong><?php esc_html_e( '尚未設定允許的 Topic ARN。', 'now-mailer' ); ?></strong>
+					<?php esc_html_e( 'SNS 端點會拒絕所有通知；設定 Topic ARN 後才可能收到回條。', 'now-mailer' ); ?>
+					<a href="<?php echo esc_url( Menu::page_url( Menu::SETTINGS_SLUG, array( 'tab' => 'email' ) ) ); ?>"><?php esc_html_e( '前往寄送設定', 'now-mailer' ); ?></a>
 				</p>
 			<?php elseif ( 0 === (int) $ses['received'] ) : ?>
 				<p class="description">
-					<strong><?php esc_html_e( '已設定 Topic ARN，但尚未收到事件。', 'now-crm' ); ?></strong>
-					<?php esc_html_e( '請確認 SNS 訂閱已確認、Configuration Set 掛有 Delivery／Bounce／Complaint 事件目的地，且實際寄送使用該 Configuration Set。', 'now-crm' ); ?>
+					<strong><?php esc_html_e( '已設定 Topic ARN，但尚未收到事件。', 'now-mailer' ); ?></strong>
+					<?php esc_html_e( '請確認 SNS 訂閱已確認、Configuration Set 掛有 Delivery／Bounce／Complaint 事件目的地，且實際寄送使用該 Configuration Set。', 'now-mailer' ); ?>
 				</p>
 			<?php endif; ?>
 
 			<?php if ( (int) $ses['received'] > 0 && 0 === (int) $ses['matched'] ) : ?>
 				<p class="description">
-					<strong><?php esc_html_e( '已收到事件，但沒有對應到 NOW 的寄送 Job。', 'now-crm' ); ?></strong>
-					<?php esc_html_e( '未對應的通知不會更新送達狀態或抑制名單；請確認事件來自這個站台的寄送，且收件者與寄送紀錄相符。', 'now-crm' ); ?>
+					<strong><?php esc_html_e( '已收到事件，但沒有對應到 NOW 的寄送 Job。', 'now-mailer' ); ?></strong>
+					<?php esc_html_e( '未對應的通知不會更新送達狀態或抑制名單；請確認事件來自這個站台的寄送，且收件者與寄送紀錄相符。', 'now-mailer' ); ?>
 				</p>
 			<?php endif; ?>
 
 			<?php if ( (int) $ses['failed'] > 0 ) : ?>
 				<p class="description">
-					<strong><?php esc_html_e( '有事件處理失敗。', 'now-crm' ); ?></strong>
-					<?php esc_html_e( '請檢查伺服器錯誤記錄；本頁不顯示原始錯誤、payload 或收件者資料。', 'now-crm' ); ?>
+					<strong><?php esc_html_e( '有事件處理失敗。', 'now-mailer' ); ?></strong>
+					<?php esc_html_e( '請檢查伺服器錯誤記錄；本頁不顯示原始錯誤、payload 或收件者資料。', 'now-mailer' ); ?>
 				</p>
 			<?php endif; ?>
 
 			<?php if ( 'capture' === Settings::string( 'email_transport' ) ) : ?>
 				<p class="description">
-					<strong><?php esc_html_e( '目前 Local transport 是 Capture。', 'now-crm' ); ?></strong>
-					<?php esc_html_e( 'Capture 不寄出，因此不會有真實 SES 回條；這裡的計數只反映曾收到的通知。', 'now-crm' ); ?>
+					<strong><?php esc_html_e( '目前 Local transport 是 Capture。', 'now-mailer' ); ?></strong>
+					<?php esc_html_e( 'Capture 不寄出，因此不會有真實 SES 回條；這裡的計數只反映曾收到的通知。', 'now-mailer' ); ?>
 				</p>
 			<?php endif; ?>
 
 			<p class="description">
-				<?php esc_html_e( '只有簽章通過、Topic 在允許清單內，且能對應到 NOW 寄送 Job 的通知，才會更新該筆送達狀態；抑制名單只由其中已對應的硬退信與投訴更新。沒有回條不代表已送達，「已送出」只代表交給站台寄信程式。', 'now-crm' ); ?>
+				<?php esc_html_e( '只有簽章通過、Topic 在允許清單內，且能對應到 NOW 寄送 Job 的通知，才會更新該筆送達狀態；抑制名單只由其中已對應的硬退信與投訴更新。沒有回條不代表已送達，「已送出」只代表交給站台寄信程式。', 'now-mailer' ); ?>
 			</p>
 		</div>
 		<?php

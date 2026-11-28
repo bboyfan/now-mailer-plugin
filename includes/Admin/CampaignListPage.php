@@ -30,7 +30,7 @@ final class CampaignListPage {
 	 */
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '沒有權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '沒有權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$id = absint( Menu::query( 'campaign' ) );
@@ -42,7 +42,7 @@ final class CampaignListPage {
 		$post_type = get_post_type_object( Campaigns::POST_TYPE );
 
 		if ( ! $post_type || ! current_user_can( $post_type->cap->edit_posts ) ) {
-			wp_die( esc_html__( '沒有權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '沒有權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$search   = sanitize_text_field( Menu::query( 's' ) );
@@ -122,7 +122,7 @@ final class CampaignListPage {
 							<input type="hidden" name="action" value="nowcrm_duplicate_campaign">
 							<input type="hidden" name="campaign_id" value="<?php echo esc_attr( (string) $post->ID ); ?>">
 							<?php wp_nonce_field( 'nowcrm_duplicate_campaign' ); ?>
-							<button type="submit" class="nowcrm-catalog__row-action"><?php esc_html_e( '複製', 'now-crm' ); ?></button>
+							<button type="submit" class="nowcrm-catalog__row-action"><?php esc_html_e( '複製', 'now-mailer' ); ?></button>
 						</form>
 					<?php endif; ?>
 					<?php if ( $eligible ) : ?>
@@ -130,10 +130,10 @@ final class CampaignListPage {
 							<input type="hidden" name="action" value="nowcrm_delete_campaign">
 							<input type="hidden" name="campaign_id" value="<?php echo esc_attr( (string) $post->ID ); ?>">
 							<?php wp_nonce_field( 'nowcrm_delete_campaign' ); ?>
-							<button type="submit" class="nowcrm-catalog__row-action nowcrm-catalog__row-action--danger" onclick="return window.confirm('<?php echo esc_js( __( '確定刪除這封電子報？', 'now-crm' ) ); ?>');"><?php esc_html_e( '刪除', 'now-crm' ); ?></button>
+							<button type="submit" class="nowcrm-catalog__row-action nowcrm-catalog__row-action--danger" onclick="return window.confirm('<?php echo esc_js( __( '確定刪除這封電子報？', 'now-mailer' ) ); ?>');"><?php esc_html_e( '刪除', 'now-mailer' ); ?></button>
 						</form>
 					<?php elseif ( $can_delete ) : ?>
-						<span class="nowcrm-catalog__muted" title="<?php esc_attr_e( '寄送中、已排程或已暫停的電子報不能刪除。', 'now-crm' ); ?>"><?php esc_html_e( '此狀態不可刪除', 'now-crm' ); ?></span>
+						<span class="nowcrm-catalog__muted" title="<?php esc_attr_e( '寄送中、已排程或已暫停的電子報不能刪除。', 'now-mailer' ); ?>"><?php esc_html_e( '此狀態不可刪除', 'now-mailer' ); ?></span>
 					<?php endif; ?>
 				</div>
 			<?php endif; ?>
@@ -154,7 +154,7 @@ final class CampaignListPage {
 					echo esc_html(
 						sprintf(
 							/* translators: %s: scheduled send time */
-							__( '排程 %s', 'now-crm' ),
+							__( '排程 %s', 'now-mailer' ),
 							get_date_from_gmt( $schedule, 'm-d H:i' )
 						)
 					);
@@ -169,8 +169,8 @@ final class CampaignListPage {
 				'label'    => get_the_title( $post ),
 				'eligible' => $eligible,
 				'reason'   => $can_delete
-					? __( '寄送中、已排程或已暫停的電子報不能批次移至回收桶。', 'now-crm' )
-					: __( '您沒有刪除這封電子報的權限。', 'now-crm' ),
+					? __( '寄送中、已排程或已暫停的電子報不能批次移至回收桶。', 'now-mailer' )
+					: __( '您沒有刪除這封電子報的權限。', 'now-mailer' ),
 				'cells'    => array(
 					$title_cell,
 					$status_cell,
@@ -188,13 +188,13 @@ final class CampaignListPage {
 		}
 		?>
 		<?php Actions::render_notice(); ?>
-		<?php WorkflowCatalog::render_notice( __( '電子報', 'now-crm' ) ); ?>
+		<?php WorkflowCatalog::render_notice( __( '電子報', 'now-mailer' ) ); ?>
 		<?php
 		WorkflowCatalog::render(
 			array(
 				'slug'              => Menu::CAMPAIGNS_SLUG,
-				'title'             => __( '電子報', 'now-crm' ),
-				'noun'              => __( '電子報', 'now-crm' ),
+				'title'             => __( '電子報', 'now-mailer' ),
+				'noun'              => __( '電子報', 'now-mailer' ),
 				'search'            => $search,
 				'status'            => $status,
 				'statuses'          => $tabs,
@@ -203,34 +203,34 @@ final class CampaignListPage {
 				'total'             => $total,
 				'page'              => $paged,
 				'pages'             => $pages,
-				'search_placeholder' => __( '搜尋標題', 'now-crm' ),
+				'search_placeholder' => __( '搜尋標題', 'now-mailer' ),
 				'create'            => $can_create ? array(
 					'url'   => $create_url,
-					'label' => __( '新增電子報', 'now-crm' ),
+					'label' => __( '新增電子報', 'now-mailer' ),
 				) : null,
 				'columns'           => array(
-					array( 'label' => __( '標題', 'now-crm' ), 'class' => 'nowcrm-catalog__col-main' ),
-					array( 'label' => __( '狀態', 'now-crm' ), 'class' => 'nowcrm-catalog__col-status' ),
-					array( 'label' => __( '收件人', 'now-crm' ), 'class' => 'num' ),
-					array( 'label' => __( '開信率', 'now-crm' ), 'class' => 'num' ),
-					array( 'label' => __( '點擊率', 'now-crm' ), 'class' => 'num' ),
-					array( 'label' => __( '更新時間', 'now-crm' ), 'class' => 'nowcrm-catalog__col-time' ),
+					array( 'label' => __( '標題', 'now-mailer' ), 'class' => 'nowcrm-catalog__col-main' ),
+					array( 'label' => __( '狀態', 'now-mailer' ), 'class' => 'nowcrm-catalog__col-status' ),
+					array( 'label' => __( '收件人', 'now-mailer' ), 'class' => 'num' ),
+					array( 'label' => __( '開信率', 'now-mailer' ), 'class' => 'num' ),
+					array( 'label' => __( '點擊率', 'now-mailer' ), 'class' => 'num' ),
+					array( 'label' => __( '更新時間', 'now-mailer' ), 'class' => 'nowcrm-catalog__col-time' ),
 				),
 				'rows'              => $rows,
 				'bulk'              => $can_bulk ? array(
 					'action'  => WorkflowCatalogActions::CAMPAIGN_ACTION,
 					'nonce'   => WorkflowCatalogActions::CAMPAIGN_ACTION,
 					'field'   => 'campaign_ids',
-					'options' => array( 'trash' => __( '刪除', 'now-crm' ) ),
+					'options' => array( 'trash' => __( '刪除', 'now-mailer' ) ),
 					'confirm' => array(
-						'trash' => __( '確定將選取的電子報移至回收桶？寄送中、已排程或已暫停的電子報不會被處理。', 'now-crm' ),
+						'trash' => __( '確定將選取的電子報移至回收桶？寄送中、已排程或已暫停的電子報不會被處理。', 'now-mailer' ),
 					),
-					'note'    => __( '只處理草稿、寄送結束與已取消的電子報。', 'now-crm' ),
+					'note'    => __( '只處理草稿、寄送結束與已取消的電子報。', 'now-mailer' ),
 				) : null,
 				'empty'             => array(
-					'filtered' => __( '沒有符合條件的電子報。', 'now-crm' ),
-					'page'     => __( '這一頁沒有電子報。', 'now-crm' ),
-					'library'  => __( '還沒有電子報，先建立第一封。', 'now-crm' ),
+					'filtered' => __( '沒有符合條件的電子報。', 'now-mailer' ),
+					'page'     => __( '這一頁沒有電子報。', 'now-mailer' ),
+					'library'  => __( '還沒有電子報，先建立第一封。', 'now-mailer' ),
 				),
 			)
 		);
@@ -245,7 +245,7 @@ final class CampaignListPage {
 		$post_type = get_post_type_object( Campaigns::POST_TYPE );
 
 		if ( ! Capabilities::can_manage_contacts() || ! $post_type || ! current_user_can( $post_type->cap->create_posts ) ) {
-			wp_die( esc_html__( '您沒有權限執行此操作。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '您沒有權限執行此操作。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		check_admin_referer( 'nowcrm_duplicate_campaign' );
@@ -272,7 +272,7 @@ final class CampaignListPage {
 	 */
 	public static function handle_delete(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '您沒有權限執行此操作。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '您沒有權限執行此操作。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		check_admin_referer( 'nowcrm_delete_campaign' );

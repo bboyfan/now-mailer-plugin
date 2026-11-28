@@ -53,7 +53,7 @@ final class CheckoutOptin {
 		woocommerce_register_additional_checkout_field(
 			array(
 				'id'       => self::FIELD_ID,
-				'label'    => __( '訂閱電子報', 'now-crm' ),
+				'label'    => __( '訂閱電子報', 'now-mailer' ),
 				'location' => 'order',
 				'type'     => 'checkbox',
 				'required' => false,
@@ -78,7 +78,7 @@ final class CheckoutOptin {
 		printf(
 			'<p class="form-row nowcrm-newsletter-optin"><label class="woocommerce-form__label woocommerce-form__label-for-checkbox checkbox"><input type="checkbox" class="woocommerce-form__input woocommerce-form__input-checkbox input-checkbox" name="%1$s" value="1"%3$s /> <span>%2$s</span></label></p>',
 			esc_attr( self::FIELD_NAME ),
-			esc_html__( '訂閱電子報', 'now-crm' ),
+			esc_html__( '訂閱電子報', 'now-mailer' ),
 			checked( true === $posted, true, false )
 		);
 	}

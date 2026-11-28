@@ -53,7 +53,7 @@ final class TemplateRepository {
 		register_post_type(
 			self::POST_TYPE,
 			array(
-				'label'        => __( '電子報範本', 'now-crm' ),
+				'label'        => __( '電子報範本', 'now-mailer' ),
 				'public'       => false,
 				'show_ui'      => false,
 				'show_in_rest' => false,
@@ -204,7 +204,7 @@ final class TemplateRepository {
 	 */
 	public function create( array $data ) {
 		if ( ! $this->can_create() ) {
-			return self::error( 'forbidden', __( '您沒有建立電子報範本的權限。', 'now-crm' ), 403 );
+			return self::error( 'forbidden', __( '您沒有建立電子報範本的權限。', 'now-mailer' ), 403 );
 		}
 
 		$fields = $this->sanitize( $data );
@@ -224,7 +224,7 @@ final class TemplateRepository {
 		);
 
 		if ( is_wp_error( $id ) || ! $id ) {
-			return self::error( 'db_error', __( '無法建立電子報範本。請再試一次。', 'now-crm' ), 500 );
+			return self::error( 'db_error', __( '無法建立電子報範本。請再試一次。', 'now-mailer' ), 500 );
 		}
 
 		$this->write_fields( (int) $id, $fields );
@@ -242,11 +242,11 @@ final class TemplateRepository {
 		$template = $this->get( $id );
 
 		if ( ! $template ) {
-			return self::error( 'not_found', __( '找不到電子報範本。', 'now-crm' ), 404 );
+			return self::error( 'not_found', __( '找不到電子報範本。', 'now-mailer' ), 404 );
 		}
 
 		if ( ! $this->can_edit( $id ) ) {
-			return self::error( 'forbidden', __( '您沒有編輯此電子報範本的權限。', 'now-crm' ), 403 );
+			return self::error( 'forbidden', __( '您沒有編輯此電子報範本的權限。', 'now-mailer' ), 403 );
 		}
 
 		$fields = $this->sanitize( $data, $template );
@@ -265,7 +265,7 @@ final class TemplateRepository {
 		);
 
 		if ( is_wp_error( $result ) || ! $result ) {
-			return self::error( 'db_error', __( '無法儲存電子報範本。請再試一次。', 'now-crm' ), 500 );
+			return self::error( 'db_error', __( '無法儲存電子報範本。請再試一次。', 'now-mailer' ), 500 );
 		}
 
 		$this->write_fields( $id, $fields );
@@ -282,18 +282,18 @@ final class TemplateRepository {
 		$template = $this->get( $id );
 
 		if ( ! $template ) {
-			return self::error( 'not_found', __( '找不到電子報範本。', 'now-crm' ), 404 );
+			return self::error( 'not_found', __( '找不到電子報範本。', 'now-mailer' ), 404 );
 		}
 
 		if ( ! $this->can_create() || ! $this->can_edit( $id ) ) {
-			return self::error( 'forbidden', __( '您沒有複製此電子報範本的權限。', 'now-crm' ), 403 );
+			return self::error( 'forbidden', __( '您沒有複製此電子報範本的權限。', 'now-mailer' ), 403 );
 		}
 
 		return $this->create(
 			array(
 				'name'      => sprintf(
 					/* translators: %s: original template name. */
-					__( '[複製] %s', 'now-crm' ),
+					__( '[複製] %s', 'now-mailer' ),
 					$template['name']
 				),
 				'mode'      => $template['mode'],
@@ -313,15 +313,15 @@ final class TemplateRepository {
 	 */
 	public function delete( int $id ) {
 		if ( ! $this->get( $id ) ) {
-			return self::error( 'not_found', __( '找不到電子報範本。', 'now-crm' ), 404 );
+			return self::error( 'not_found', __( '找不到電子報範本。', 'now-mailer' ), 404 );
 		}
 
 		if ( ! $this->can_delete( $id ) ) {
-			return self::error( 'forbidden', __( '您沒有刪除此電子報範本的權限。', 'now-crm' ), 403 );
+			return self::error( 'forbidden', __( '您沒有刪除此電子報範本的權限。', 'now-mailer' ), 403 );
 		}
 
 		if ( ! wp_delete_post( $id, true ) ) {
-			return self::error( 'db_error', __( '無法刪除電子報範本。請再試一次。', 'now-crm' ), 500 );
+			return self::error( 'db_error', __( '無法刪除電子報範本。請再試一次。', 'now-mailer' ), 500 );
 		}
 
 		return true;
@@ -363,13 +363,13 @@ final class TemplateRepository {
 		$mode = isset( $input['mode'] ) ? sanitize_key( (string) $input['mode'] ) : (string) ( $existing['mode'] ?? Campaigns::MODE_BLOCKS );
 
 		if ( ! in_array( $mode, array( Campaigns::MODE_BLOCKS, Campaigns::MODE_HTML ), true ) ) {
-			return self::error( 'invalid_mode', __( '請選擇 Gutenberg 或 Raw HTML 編輯方式。', 'now-crm' ) );
+			return self::error( 'invalid_mode', __( '請選擇 Gutenberg 或 Raw HTML 編輯方式。', 'now-mailer' ) );
 		}
 
 		$name = isset( $input['name'] ) ? sanitize_text_field( (string) $input['name'] ) : (string) ( $existing['name'] ?? '' );
 
 		if ( '' === $name ) {
-			return self::error( 'invalid_name', __( '請輸入範本名稱。', 'now-crm' ) );
+			return self::error( 'invalid_name', __( '請輸入範本名稱。', 'now-mailer' ) );
 		}
 
 		$status = isset( $input['status'] ) ? sanitize_key( (string) $input['status'] ) : (string) ( $existing['status'] ?? self::STATUS_DRAFT );
@@ -389,7 +389,7 @@ final class TemplateRepository {
 		$html     = $renderer->sanitize_raw_html( $html );
 
 		if ( ! self::allowed_blocks( parse_blocks( $blocks ) ) ) {
-			return self::error( 'unsupported_block', __( '正文內含不支援電子報的區塊。', 'now-crm' ) );
+			return self::error( 'unsupported_block', __( '正文內含不支援電子報的區塊。', 'now-mailer' ) );
 		}
 
 		return array(

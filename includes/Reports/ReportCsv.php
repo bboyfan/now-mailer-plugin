@@ -25,20 +25,20 @@ final class ReportCsv {
 	 */
 	public static function header(): array {
 		return array(
-			__( '電子報 ID', 'now-crm' ),
-			__( '名稱', 'now-crm' ),
-			__( '狀態', 'now-crm' ),
-			__( '已交付', 'now-crm' ),
-			__( '開信', 'now-crm' ),
-			__( '點擊', 'now-crm' ),
-			__( '退信', 'now-crm' ),
-			__( '投訴', 'now-crm' ),
-			__( '退訂', 'now-crm' ),
-			__( '開信率 (%)', 'now-crm' ),
-			__( '點擊率 (%)', 'now-crm' ),
-			__( '退信率 (%)', 'now-crm' ),
-			__( '投訴率 (%)', 'now-crm' ),
-			__( '退訂率 (%)', 'now-crm' ),
+			__( '電子報 ID', 'now-mailer' ),
+			__( '名稱', 'now-mailer' ),
+			__( '狀態', 'now-mailer' ),
+			__( '已交付', 'now-mailer' ),
+			__( '開信', 'now-mailer' ),
+			__( '點擊', 'now-mailer' ),
+			__( '退信', 'now-mailer' ),
+			__( '投訴', 'now-mailer' ),
+			__( '退訂', 'now-mailer' ),
+			__( '開信率 (%)', 'now-mailer' ),
+			__( '點擊率 (%)', 'now-mailer' ),
+			__( '退信率 (%)', 'now-mailer' ),
+			__( '投訴率 (%)', 'now-mailer' ),
+			__( '退訂率 (%)', 'now-mailer' ),
 		);
 	}
 

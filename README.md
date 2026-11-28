@@ -1,6 +1,6 @@
-# NOW CRM
+# NOW Mailer – Email Marketing, Newsletter & CRM
 
-NOW CRM 是一款自架式 WordPress CRM 外掛。你可以在同一個後台管理聯絡人、寄送電子報、建立自動化流程與表單。啟用 WooCommerce 後，也能同步訂單、寄送購物車提醒信。
+NOW Mailer 是一款自架式 WordPress 電子報、郵件行銷與 CRM 外掛。你可以在同一個後台管理聯絡人、寄送電子報、建立自動化流程與表單。啟用 WooCommerce 後，也能同步訂單、寄送購物車提醒信。
 
 CRM 資料儲存在自己的 WordPress 資料庫，不必另外申請雲端 CRM 帳號。外掛不會把使用統計或聯絡人資料回傳給開發者。**目前版號為 `1.1`。**
 
@@ -8,6 +8,7 @@ CRM 資料儲存在自己的 WordPress 資料庫，不必另外申請雲端 CRM 
 
 | 功能 | 可以做什麼 |
 | --- | --- |
+| 總覽儀表板 | 可切換聯絡人成長、郵件交付、開信與點擊趨勢圖，整合郵件成效、訂單摘要與啟用中自動化執行數。 |
 | 聯絡人管理 | 用名單、標籤與分眾整理聯絡人。支援 CSV 匯入、自訂欄位、備註與狀態歷程。 |
 | 電子報 | 用 WordPress 區塊編輯器或自訂 HTML 編寫郵件，支援預覽、測試信、排程與定期寄送。 |
 | 範本、序列與自動化 | 重複使用郵件範本、安排多封信的寄送順序，或依事件觸發流程。 |
@@ -32,16 +33,16 @@ CRM 資料儲存在自己的 WordPress 資料庫，不必另外申請雲端 CRM 
 先從原始碼建置安裝 ZIP。請勿直接把 GitHub 的 **Download ZIP** 當成外掛安裝檔。
 
 ```bash
-git clone https://github.com/bboyfan/now-crm-plugin.git
-cd now-crm-plugin
+git clone https://github.com/bboyfan/now-mailer-plugin.git
+cd now-mailer-plugin
 npm ci
 npm run build
 bash bin/build-zip.sh
 ```
 
 1. 在 WordPress 後台開啟 **外掛 → 安裝外掛 → 上傳外掛**。
-2. 上傳建置產生的 `dist/now-crm-1.1.zip`，安裝並啟用。
-3. 開啟 **NOW CRM** 選單。可以先新增一位聯絡人、建立名單，再到 **電子報** 預覽草稿。
+2. 上傳建置產生的 `dist/now-mailer-1.1.zip`，安裝並啟用。
+3. 開啟 **NOW Mailer** 選單。可以先新增一位聯絡人、建立名單，再到 **電子報** 預覽草稿。
 
 啟用時只會建立必要的資料表、預設設定與權限。全新安裝預設不會同步 WooCommerce 訂單、自動將新顧客設為已訂閱、寄送實際郵件、擷取放棄購物車資料或追蹤電子報開信與點擊。
 
@@ -75,12 +76,12 @@ PHP 測試需另外準備 WordPress 測試程式庫、WooCommerce、PHPUnit、Do
 
 ## 問題回報與貢獻
 
-- 一般問題、功能建議請開 [GitHub Issue](https://github.com/bboyfan/now-crm-plugin/issues)。回報問題時，請附上 NOW CRM、WordPress、PHP 與 WooCommerce 版本（如有），以及重現步驟和預期結果。
-- 發現安全問題時，請透過 [GitHub 私密漏洞回報](https://github.com/bboyfan/now-crm-plugin/security/advisories/new)，不要發在公開 Issue。請勿在公開回報中貼出客戶資料、電子郵件地址或金鑰。
+- 一般問題、功能建議請開 [GitHub Issue](https://github.com/bboyfan/now-mailer-plugin/issues)。回報問題時，請附上 NOW Mailer、WordPress、PHP 與 WooCommerce 版本（如有），以及重現步驟和預期結果。
+- 發現安全問題時，請透過 [GitHub 私密漏洞回報](https://github.com/bboyfan/now-mailer-plugin/security/advisories/new)，不要發在公開 Issue。請勿在公開回報中貼出客戶資料、電子郵件地址或金鑰。
 - 歡迎透過 Pull Request 提交修正。請說明修改原因與驗證方式。
 
 ## 授權
 
-NOW CRM 採 **GPL-2.0-or-later** 授權。詳見 [`LICENSE`](LICENSE)。
+NOW Mailer 採 **GPL-2.0-or-later** 授權。詳見 [`LICENSE`](LICENSE)。
 
 Copyright (C) 2026 WENSZU.

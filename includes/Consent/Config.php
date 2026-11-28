@@ -47,7 +47,7 @@ final class Config {
 		return array(
 			'double_optin_enabled' => false,
 			'double_optin'         => array(
-				'email_subject'          => __( '請確認您的訂閱', 'now-crm' ),
+				'email_subject'          => __( '請確認您的訂閱', 'now-mailer' ),
 				'email_preheader'        => '',
 				'email_body'             => self::default_body(),
 				'after_confirm_message'  => self::default_after_message(),
@@ -224,7 +224,7 @@ final class Config {
 	 */
 	public static function set_list_config( int $term_id, array $patch ) {
 		if ( $term_id <= 0 ) {
-			return new WP_Error( 'nowcrm_invalid_term', __( '名單不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_term', __( '名單不正確。', 'now-mailer' ) );
 		}
 
 		$stored = get_option( self::LISTS_OPTION, array() );
@@ -462,14 +462,14 @@ final class Config {
 	}
 
 	private static function default_body(): string {
-		return '<h2>' . esc_html__( '請確認您的訂閱', 'now-crm' ) . '</h2>'
-			. '<p>' . esc_html__( '感謝您的訂閱，請點擊下方按鈕完成確認：', 'now-crm' ) . '</p>'
-			. '<p><a href="{{confirm_url}}">' . esc_html__( '確認訂閱', 'now-crm' ) . '</a></p>'
-			. '<p>' . esc_html__( '如果這不是您本人操作，請忽略此信。', 'now-crm' ) . '</p>';
+		return '<h2>' . esc_html__( '請確認您的訂閱', 'now-mailer' ) . '</h2>'
+			. '<p>' . esc_html__( '感謝您的訂閱，請點擊下方按鈕完成確認：', 'now-mailer' ) . '</p>'
+			. '<p><a href="{{confirm_url}}">' . esc_html__( '確認訂閱', 'now-mailer' ) . '</a></p>'
+			. '<p>' . esc_html__( '如果這不是您本人操作，請忽略此信。', 'now-mailer' ) . '</p>';
 	}
 
 	private static function default_after_message(): string {
-		return '<h2>' . esc_html__( '訂閱已確認', 'now-crm' ) . '</h2>'
-			. '<p>' . esc_html__( '感謝您的確認，歡迎加入。', 'now-crm' ) . '</p>';
+		return '<h2>' . esc_html__( '訂閱已確認', 'now-mailer' ) . '</h2>'
+			. '<p>' . esc_html__( '感謝您的確認，歡迎加入。', 'now-mailer' ) . '</p>';
 	}
 }

@@ -58,15 +58,15 @@ final class Engine {
 		$sequence = $this->sequences->get( $sequence_id );
 
 		if ( ! $sequence ) {
-			return new WP_Error( 'nowcrm_sequence_not_found', __( '找不到這個序列。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_not_found', __( '找不到這個序列。', 'now-mailer' ) );
 		}
 
 		if ( SequenceRepository::STATUS_ACTIVE !== $sequence['status'] ) {
-			return new WP_Error( 'nowcrm_sequence_inactive', __( '只有啟用中的序列可以加入聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_inactive', __( '只有啟用中的序列可以加入聯絡人。', 'now-mailer' ) );
 		}
 
 		if ( array() === $sequence['steps'] ) {
-			return new WP_Error( 'nowcrm_sequence_steps', __( '這個序列沒有步驟。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_steps', __( '這個序列沒有步驟。', 'now-mailer' ) );
 		}
 
 		$audience = $this->audience->normalize( $sequence['audience'] );
@@ -269,7 +269,7 @@ final class Engine {
 		$sequence = $this->sequences->get( $sequence_id );
 
 		if ( ! $sequence ) {
-			return new WP_Error( 'nowcrm_sequence_not_found', __( '找不到這個序列。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_not_found', __( '找不到這個序列。', 'now-mailer' ) );
 		}
 
 		$members = $this->sequences->members( $sequence_id );
@@ -422,7 +422,7 @@ final class Engine {
 		$contact = $this->contacts->get( (int) $tracker['contact_id'] );
 
 		if ( ! $contact ) {
-			return new WP_Error( 'nowcrm_sequence_contact_missing', __( '找不到序列中的聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_contact_missing', __( '找不到序列中的聯絡人。', 'now-mailer' ) );
 		}
 
 		$template = array(

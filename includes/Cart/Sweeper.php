@@ -34,7 +34,7 @@ final class Sweeper {
 	public function cron_schedules( array $schedules ): array {
 		$schedules['nowcrm_minute'] = array(
 			'interval' => MINUTE_IN_SECONDS,
-			'display'  => __( 'NOW CRM 每分鐘', 'now-crm' ),
+			'display'  => __( 'NOW Mailer 每分鐘', 'now-mailer' ),
 		);
 
 		return $schedules;

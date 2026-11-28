@@ -30,13 +30,13 @@ final class EntryRepository {
 		$form_id = absint( $form_id );
 
 		if ( $form_id <= 0 || ! FormRepository::get( $form_id ) ) {
-			return new WP_Error( 'nowcrm_form_not_found', __( '找不到表單。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_form_not_found', __( '找不到表單。', 'now-mailer' ) );
 		}
 
 		$json = wp_json_encode( $payload );
 
 		if ( ! is_string( $json ) ) {
-			return new WP_Error( 'nowcrm_form_entry_encode', __( '無法儲存送出資料。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_form_entry_encode', __( '無法儲存送出資料。', 'now-mailer' ) );
 		}
 
 		$entry_id = wp_insert_post(
@@ -45,7 +45,7 @@ final class EntryRepository {
 				'post_status'  => 'publish',
 				'post_title'   => sprintf(
 					/* translators: %s: UTC submission time. */
-					__( '表單送出 %s', 'now-crm' ),
+					__( '表單送出 %s', 'now-mailer' ),
 					gmdate( 'Y-m-d H:i:s' )
 				),
 				'post_content' => '',

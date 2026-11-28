@@ -637,7 +637,7 @@ final class SegmentsTest extends NowCrmTestCase {
 		$html            = $this->render_segments();
 
 		$this->assertStringNotContainsString( 'id="nowcrm-segment-audience"', $html );
-		$this->assertStringContainsString( '系統分眾由 NOW CRM', $html );
+		$this->assertStringContainsString( '系統分眾由 NOW Mailer', $html );
 	}
 
 	public function test_archived_preview_stays_read_only_and_keeps_members_visible(): void {

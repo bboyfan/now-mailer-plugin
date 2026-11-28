@@ -53,7 +53,7 @@ final class SmartLinkRepository {
 		register_post_type(
 			self::POST_TYPE,
 			array(
-				'label'               => __( '智慧連結', 'now-crm' ),
+				'label'               => __( '智慧連結', 'now-mailer' ),
 				'public'              => false,
 				'show_ui'             => false,
 				'show_in_rest'        => false,
@@ -201,19 +201,19 @@ final class SmartLinkRepository {
 		$title = self::sanitize_title_text( (string) ( $data['title'] ?? '' ) );
 
 		if ( '' === $title ) {
-			return new WP_Error( 'nowcrm_smart_title_required', __( '請輸入智慧連結名稱。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_smart_title_required', __( '請輸入智慧連結名稱。', 'now-mailer' ) );
 		}
 
 		$target = self::sanitize_target( (string) ( $data['target_url'] ?? '' ) );
 
 		if ( null === $target ) {
-			return new WP_Error( 'nowcrm_smart_invalid_target', __( '目標網址必須是完整的 http 或 https 網址。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_smart_invalid_target', __( '目標網址必須是完整的 http 或 https 網址。', 'now-mailer' ) );
 		}
 
 		$status = self::sanitize_status( (string) ( $data['status'] ?? self::STATUS_ACTIVE ) );
 
 		if ( null === $status ) {
-			return new WP_Error( 'nowcrm_smart_invalid_status', __( '連結狀態不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_smart_invalid_status', __( '連結狀態不正確。', 'now-mailer' ) );
 		}
 
 		$requested = trim( (string) ( $data['slug'] ?? '' ) );
@@ -222,11 +222,11 @@ final class SmartLinkRepository {
 			$slug = self::sanitize_slug( $requested );
 
 			if ( null === $slug ) {
-				return new WP_Error( 'nowcrm_smart_invalid_slug', __( 'Slug 只能使用小寫英數字與連字號，長度 3 到 64 個字元。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_smart_invalid_slug', __( 'Slug 只能使用小寫英數字與連字號，長度 3 到 64 個字元。', 'now-mailer' ) );
 			}
 
 			if ( $this->slug_exists( $slug ) ) {
-				return new WP_Error( 'nowcrm_smart_duplicate_slug', __( '這個 Slug 已被其他智慧連結使用。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_smart_duplicate_slug', __( '這個 Slug 已被其他智慧連結使用。', 'now-mailer' ) );
 			}
 		} else {
 			$slug = $this->generate_slug();
@@ -250,7 +250,7 @@ final class SmartLinkRepository {
 		);
 
 		if ( is_wp_error( $post_id ) ) {
-			return new WP_Error( 'nowcrm_smart_db_error', __( '智慧連結建立失敗，請再試一次。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_smart_db_error', __( '智慧連結建立失敗，請再試一次。', 'now-mailer' ) );
 		}
 
 		update_post_meta( $post_id, self::META_TARGET, $target );
@@ -273,7 +273,7 @@ final class SmartLinkRepository {
 		$link = $this->get( $id );
 
 		if ( ! $link ) {
-			return new WP_Error( 'nowcrm_smart_not_found', __( '找不到這個智慧連結。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_smart_not_found', __( '找不到這個智慧連結。', 'now-mailer' ) );
 		}
 
 		$post = array( 'ID' => $id );
@@ -282,7 +282,7 @@ final class SmartLinkRepository {
 			$title = self::sanitize_title_text( (string) $data['title'] );
 
 			if ( '' === $title ) {
-				return new WP_Error( 'nowcrm_smart_title_required', __( '請輸入智慧連結名稱。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_smart_title_required', __( '請輸入智慧連結名稱。', 'now-mailer' ) );
 			}
 
 			$post['post_title'] = $title;
@@ -292,7 +292,7 @@ final class SmartLinkRepository {
 			$target = self::sanitize_target( (string) $data['target_url'] );
 
 			if ( null === $target ) {
-				return new WP_Error( 'nowcrm_smart_invalid_target', __( '目標網址必須是完整的 http 或 https 網址。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_smart_invalid_target', __( '目標網址必須是完整的 http 或 https 網址。', 'now-mailer' ) );
 			}
 
 			$post['meta_input'][ self::META_TARGET ] = $target;
@@ -302,11 +302,11 @@ final class SmartLinkRepository {
 			$slug = self::sanitize_slug( (string) $data['slug'] );
 
 			if ( null === $slug ) {
-				return new WP_Error( 'nowcrm_smart_invalid_slug', __( 'Slug 只能使用小寫英數字與連字號，長度 3 到 64 個字元。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_smart_invalid_slug', __( 'Slug 只能使用小寫英數字與連字號，長度 3 到 64 個字元。', 'now-mailer' ) );
 			}
 
 			if ( $this->slug_exists( $slug, $id ) ) {
-				return new WP_Error( 'nowcrm_smart_duplicate_slug', __( '這個 Slug 已被其他智慧連結使用。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_smart_duplicate_slug', __( '這個 Slug 已被其他智慧連結使用。', 'now-mailer' ) );
 			}
 
 			$post['post_name'] = $slug;
@@ -316,7 +316,7 @@ final class SmartLinkRepository {
 			$status = self::sanitize_status( (string) $data['status'] );
 
 			if ( null === $status ) {
-				return new WP_Error( 'nowcrm_smart_invalid_status', __( '連結狀態不正確。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_smart_invalid_status', __( '連結狀態不正確。', 'now-mailer' ) );
 			}
 
 			$post['meta_input'][ self::META_STATUS ] = $status;
@@ -335,7 +335,7 @@ final class SmartLinkRepository {
 		$updated = wp_update_post( $post, true );
 
 		if ( is_wp_error( $updated ) ) {
-			return new WP_Error( 'nowcrm_smart_db_error', __( '智慧連結儲存失敗，請再試一次。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_smart_db_error', __( '智慧連結儲存失敗，請再試一次。', 'now-mailer' ) );
 		}
 
 		return $this->get( $id );
@@ -348,13 +348,13 @@ final class SmartLinkRepository {
 	 */
 	public function set_status( int $id, string $status ) {
 		if ( ! $this->get( $id ) ) {
-			return new WP_Error( 'nowcrm_smart_not_found', __( '找不到這個智慧連結。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_smart_not_found', __( '找不到這個智慧連結。', 'now-mailer' ) );
 		}
 
 		$status = self::sanitize_status( $status );
 
 		if ( null === $status ) {
-			return new WP_Error( 'nowcrm_smart_invalid_status', __( '連結狀態不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_smart_invalid_status', __( '連結狀態不正確。', 'now-mailer' ) );
 		}
 
 		update_post_meta( $id, self::META_STATUS, $status );
@@ -591,7 +591,7 @@ final class SmartLinkRepository {
 				$term = $repo->get( (int) $term_id );
 
 				if ( ! $term || (string) $term['type'] !== $type ) {
-					return new WP_Error( 'nowcrm_smart_invalid_term', __( '選取的名單或標籤已不存在。', 'now-crm' ) );
+					return new WP_Error( 'nowcrm_smart_invalid_term', __( '選取的名單或標籤已不存在。', 'now-mailer' ) );
 				}
 
 				$kept[] = (int) $term_id;

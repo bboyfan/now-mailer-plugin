@@ -25,9 +25,37 @@ final class AutomationListPage {
 	 */
 	public static function status_labels(): array {
 		return array(
-			AutomationRepository::STATUS_DRAFT  => __( '草稿', 'now-crm' ),
-			AutomationRepository::STATUS_ACTIVE => __( '啟用中', 'now-crm' ),
-			AutomationRepository::STATUS_PAUSED => __( '已暫停', 'now-crm' ),
+			AutomationRepository::STATUS_DRAFT  => __( '草稿', 'now-mailer' ),
+			AutomationRepository::STATUS_ACTIVE => __( '啟用中', 'now-mailer' ),
+			AutomationRepository::STATUS_PAUSED => __( '已暫停', 'now-mailer' ),
+		);
+	}
+
+	/**
+	 * Enqueue the automation list drawer script.
+	 */
+	public static function enqueue(): void {
+		$trigger_descriptions = array();
+
+		foreach ( array_keys( TriggerRegistry::triggers() ) as $trigger_key ) {
+			$trigger_descriptions[ $trigger_key ] = TriggerRegistry::description( $trigger_key );
+		}
+
+		wp_enqueue_script(
+			'nowcrm-automation-list',
+			plugins_url( 'assets/js/automation-list.js', NOWCRM_FILE ),
+			array(),
+			(string) filemtime( NOWCRM_DIR . '/assets/js/automation-list.js' ),
+			true
+		);
+		wp_localize_script(
+			'nowcrm-automation-list',
+			'nowcrmAutomationListConfig',
+			array(
+				'descriptions' => $trigger_descriptions,
+				'pageSlug'     => Menu::AUTOMATIONS_SLUG,
+				'listUrl'      => Menu::page_url( Menu::AUTOMATIONS_SLUG ),
+			)
 		);
 	}
 
@@ -50,7 +78,7 @@ final class AutomationListPage {
 	 */
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '沒有權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '沒有權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$repository = new AutomationRepository();
@@ -125,8 +153,8 @@ final class AutomationListPage {
 			<a class="nowcrm-catalog__link" href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( (string) $item['name'] ); ?></a>
 			<div class="nowcrm-catalog__meta">#<?php echo esc_html( (string) $id ); ?></div>
 			<div class="nowcrm-catalog__row-actions">
-				<a class="nowcrm-catalog__row-action" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( '編輯', 'now-crm' ); ?></a>
-				<a class="nowcrm-catalog__row-action" href="<?php echo esc_url( $runs_url ); ?>"><?php esc_html_e( '執行紀錄', 'now-crm' ); ?></a>
+				<a class="nowcrm-catalog__row-action" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( '編輯', 'now-mailer' ); ?></a>
+				<a class="nowcrm-catalog__row-action" href="<?php echo esc_url( $runs_url ); ?>"><?php esc_html_e( '執行紀錄', 'now-mailer' ); ?></a>
 
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="nowcrm-catalog__row-form">
 					<input type="hidden" name="action" value="nowcrm_set_automation_status" />
@@ -137,10 +165,10 @@ final class AutomationListPage {
 					<input type="hidden" name="filter_paged" value="<?php echo esc_attr( (string) $page ); ?>" />
 					<?php if ( $is_active ) : ?>
 						<input type="hidden" name="status" value="paused" />
-						<button type="submit" class="nowcrm-catalog__row-action"><?php esc_html_e( '暫停', 'now-crm' ); ?></button>
+						<button type="submit" class="nowcrm-catalog__row-action"><?php esc_html_e( '暫停', 'now-mailer' ); ?></button>
 					<?php else : ?>
 						<input type="hidden" name="status" value="active" />
-						<button type="submit" class="nowcrm-catalog__row-action"><?php esc_html_e( '啟用', 'now-crm' ); ?></button>
+						<button type="submit" class="nowcrm-catalog__row-action"><?php esc_html_e( '啟用', 'now-mailer' ); ?></button>
 					<?php endif; ?>
 				</form>
 
@@ -151,18 +179,18 @@ final class AutomationListPage {
 					<input type="hidden" name="filter_search" value="<?php echo esc_attr( $search ); ?>" />
 					<input type="hidden" name="filter_status" value="<?php echo esc_attr( $status ); ?>" />
 					<input type="hidden" name="filter_paged" value="<?php echo esc_attr( (string) $page ); ?>" />
-					<button type="submit" class="nowcrm-catalog__row-action"><?php esc_html_e( '複製', 'now-crm' ); ?></button>
+					<button type="submit" class="nowcrm-catalog__row-action"><?php esc_html_e( '複製', 'now-mailer' ); ?></button>
 				</form>
 
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="nowcrm-catalog__row-form"
-					onsubmit="return confirm('<?php echo esc_js( __( '刪除自動化也會刪除所有執行紀錄。確定要刪除嗎？', 'now-crm' ) ); ?>');">
+					onsubmit="return confirm('<?php echo esc_js( __( '刪除自動化也會刪除所有執行紀錄。確定要刪除嗎？', 'now-mailer' ) ); ?>');">
 					<input type="hidden" name="action" value="nowcrm_delete_automation" />
 					<input type="hidden" name="id" value="<?php echo esc_attr( (string) $id ); ?>" />
 					<?php wp_nonce_field( 'nowcrm_delete_automation' ); ?>
 					<input type="hidden" name="filter_search" value="<?php echo esc_attr( $search ); ?>" />
 					<input type="hidden" name="filter_status" value="<?php echo esc_attr( $status ); ?>" />
 					<input type="hidden" name="filter_paged" value="<?php echo esc_attr( (string) $page ); ?>" />
-					<button type="submit" class="nowcrm-catalog__row-action nowcrm-catalog__row-action--danger"><?php esc_html_e( '刪除', 'now-crm' ); ?></button>
+					<button type="submit" class="nowcrm-catalog__row-action nowcrm-catalog__row-action--danger"><?php esc_html_e( '刪除', 'now-mailer' ); ?></button>
 				</form>
 			</div>
 			<?php
@@ -194,20 +222,15 @@ final class AutomationListPage {
 		}
 
 		Actions::render_notice();
-		WorkflowCatalog::render_notice( __( '自動化', 'now-crm' ) );
+		WorkflowCatalog::render_notice( __( '自動化', 'now-mailer' ) );
 
 		$panel = '';
-
-		$trigger_descriptions = array();
-
-		foreach ( array_keys( $triggers ) as $trigger_key ) {
-			$trigger_descriptions[ $trigger_key ] = TriggerRegistry::description( $trigger_key );
-		}
 
 		ob_start();
 		?>
 			<dialog class="nowcrm-drawer" id="nowcrm-automation-drawer"
 				aria-labelledby="nowcrm-automation-drawer-title"
+				data-nowcrm-list-url="<?php echo esc_url( $list_url ); ?>"
 				<?php echo $show_form ? 'open' : ''; ?>>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
 					class="nowcrm-drawer__form" id="nowcrm-automation-create">
@@ -215,31 +238,31 @@ final class AutomationListPage {
 					<?php wp_nonce_field( 'nowcrm_create_automation' ); ?>
 
 					<div class="nowcrm-drawer__header">
-						<h2 id="nowcrm-automation-drawer-title"><?php esc_html_e( '新增自動化', 'now-crm' ); ?></h2>
+						<h2 id="nowcrm-automation-drawer-title"><?php esc_html_e( '新增自動化', 'now-mailer' ); ?></h2>
 						<a class="nowcrm-drawer__close" href="<?php echo esc_url( $list_url ); ?>"
-							data-nowcrm-close-automation aria-label="<?php esc_attr_e( '關閉', 'now-crm' ); ?>">
+							data-nowcrm-close-automation aria-label="<?php esc_attr_e( '關閉', 'now-mailer' ); ?>">
 							<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
 						</a>
 					</div>
 
 					<div class="nowcrm-drawer__body">
 						<p class="description">
-							<?php esc_html_e( '先選觸發事件。建立後可在編輯器加入動作、等待、Email 與條件分支。', 'now-crm' ); ?>
+							<?php esc_html_e( '先選觸發事件。建立後可在編輯器加入動作、等待、Email 與條件分支。', 'now-mailer' ); ?>
 						</p>
 
 						<label class="nowcrm-field">
-							<span><?php esc_html_e( '名稱', 'now-crm' ); ?></span>
+							<span><?php esc_html_e( '名稱', 'now-mailer' ); ?></span>
 							<input type="text" name="name" class="regular-text" required="required" autofocus="autofocus"
 								autocomplete="off" data-nowcrm-automation-name
 								data-testid="automation-create-name" />
 						</label>
 
 						<label class="nowcrm-field">
-							<span><?php esc_html_e( '觸發事件', 'now-crm' ); ?></span>
+							<span><?php esc_html_e( '觸發事件', 'now-mailer' ); ?></span>
 							<select name="trigger_key" class="regular-text" required="required"
 								aria-describedby="nowcrm-automation-trigger-help"
 								data-nowcrm-automation-trigger data-testid="automation-create-trigger">
-								<option value=""><?php esc_html_e( '請選擇觸發事件', 'now-crm' ); ?></option>
+								<option value=""><?php esc_html_e( '請選擇觸發事件', 'now-mailer' ); ?></option>
 								<?php foreach ( $triggers as $trigger_key => $trigger_label ) : ?>
 									<option value="<?php echo esc_attr( $trigger_key ); ?>"><?php echo esc_html( $trigger_label ); ?></option>
 								<?php endforeach; ?>
@@ -247,156 +270,26 @@ final class AutomationListPage {
 						</label>
 
 						<p class="description" id="nowcrm-automation-trigger-help" data-nowcrm-trigger-help
-							data-empty="<?php esc_attr_e( '選擇觸發事件後，這裡會顯示該事件的說明。', 'now-crm' ); ?>">
-							<?php esc_html_e( '選擇觸發事件後，這裡會顯示該事件的說明。', 'now-crm' ); ?>
+							data-empty="<?php esc_attr_e( '選擇觸發事件後，這裡會顯示該事件的說明。', 'now-mailer' ); ?>">
+							<?php esc_html_e( '選擇觸發事件後，這裡會顯示該事件的說明。', 'now-mailer' ); ?>
 						</p>
 					</div>
 
 					<div class="nowcrm-drawer__footer">
 						<a class="button" href="<?php echo esc_url( $list_url ); ?>"
-							data-nowcrm-close-automation><?php esc_html_e( '取消', 'now-crm' ); ?></a>
-						<button type="submit" class="button button-primary"><?php esc_html_e( '建立草稿', 'now-crm' ); ?></button>
+							data-nowcrm-close-automation><?php esc_html_e( '取消', 'now-mailer' ); ?></a>
+						<button type="submit" class="button button-primary"><?php esc_html_e( '建立草稿', 'now-mailer' ); ?></button>
 					</div>
 				</form>
 			</dialog>
-			<script>
-			( function () {
-				var dialog = document.getElementById( 'nowcrm-automation-drawer' );
-
-				if ( ! dialog ) {
-					return;
-				}
-
-				var nameField    = dialog.querySelector( '[data-nowcrm-automation-name]' );
-				var trigger      = dialog.querySelector( '[data-nowcrm-automation-trigger]' );
-				var help         = dialog.querySelector( '[data-nowcrm-trigger-help]' );
-				var descriptions = <?php echo wp_json_encode( $trigger_descriptions ); ?>;
-				var pageSlug     = <?php echo wp_json_encode( Menu::AUTOMATIONS_SLUG ); ?>;
-				var listUrl      = <?php echo wp_json_encode( $list_url ); ?>;
-				var opener       = null;
-
-				function syncHelp() {
-					if ( ! help ) {
-						return;
-					}
-
-					var key = trigger ? trigger.value : '';
-					help.textContent = key && descriptions[ key ] ? descriptions[ key ] : ( help.getAttribute( 'data-empty' ) || '' );
-				}
-
-				function open( link ) {
-					opener = link || document.activeElement;
-
-					if ( typeof dialog.showModal === 'function' ) {
-						if ( dialog.open ) {
-							dialog.close();
-						}
-
-						dialog.showModal();
-					} else {
-						dialog.setAttribute( 'open', '' );
-					}
-
-					if ( nameField && typeof nameField.focus === 'function' ) {
-						nameField.focus();
-					}
-				}
-
-				function close() {
-					var direct = '1' === new URL( window.location.href ).searchParams.get( 'new' );
-
-					if ( typeof dialog.close === 'function' && dialog.open ) {
-						dialog.close();
-					} else {
-						dialog.removeAttribute( 'open' );
-					}
-
-					if ( direct ) {
-						window.location.assign( listUrl );
-
-						return;
-					}
-
-					if ( opener && typeof opener.focus === 'function' ) {
-						opener.focus();
-					}
-				}
-
-				document.addEventListener( 'click', function ( event ) {
-					if ( event.defaultPrevented || 0 !== event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) {
-						return;
-					}
-
-					var link = event.target && event.target.closest ? event.target.closest( 'a[href]' ) : null;
-
-					if ( ! link || ( link.target && '_self' !== link.target ) ) {
-						return;
-					}
-
-					var url;
-
-					try {
-						url = new URL( link.href, window.location.href );
-					} catch ( error ) {
-						return;
-					}
-
-					if ( pageSlug !== url.searchParams.get( 'page' ) || '1' !== url.searchParams.get( 'new' ) ) {
-						return;
-					}
-
-					event.preventDefault();
-					open( link );
-				} );
-
-				dialog.querySelectorAll( '[data-nowcrm-close-automation]' ).forEach( function ( control ) {
-					control.addEventListener( 'click', function ( event ) {
-						if ( 0 !== event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) {
-							return;
-						}
-
-						event.preventDefault();
-						close();
-					} );
-				} );
-
-				dialog.addEventListener( 'click', function ( event ) {
-					if ( event.target === dialog ) {
-						close();
-					}
-				} );
-
-				dialog.addEventListener( 'cancel', function ( event ) {
-					event.preventDefault();
-					close();
-				} );
-
-				if ( trigger ) {
-					trigger.addEventListener( 'change', syncHelp );
-				}
-
-				syncHelp();
-
-				if ( dialog.hasAttribute( 'open' ) ) {
-					if ( typeof dialog.showModal === 'function' ) {
-						dialog.close();
-						dialog.showModal();
-					}
-
-					if ( nameField && typeof nameField.focus === 'function' ) {
-						nameField.focus();
-					}
-				}
-			} )();
-			</script>
 		<?php
 		$panel = (string) ob_get_clean();
 
 		WorkflowCatalog::render(
 			array(
 				'slug'               => Menu::AUTOMATIONS_SLUG,
-				'title'              => __( '自動化', 'now-crm' ),
-				'noun'               => __( '自動化', 'now-crm' ),
+				'title'              => __( '自動化', 'now-mailer' ),
+				'noun'               => __( '自動化', 'now-mailer' ),
 				'search'             => $search,
 				'status'             => $status,
 				'statuses'           => $statuses,
@@ -406,19 +299,19 @@ final class AutomationListPage {
 				'page'               => $page,
 				'pages'              => $pages,
 				'panel'              => $panel,
-				'search_placeholder' => __( '搜尋名稱', 'now-crm' ),
+				'search_placeholder' => __( '搜尋名稱', 'now-mailer' ),
 				'create'             => array(
 					'url'   => $create_url,
-					'label' => __( '新增自動化', 'now-crm' ),
+					'label' => __( '新增自動化', 'now-mailer' ),
 				),
 				'columns'            => array(
-					array( 'label' => __( '名稱', 'now-crm' ), 'class' => 'nowcrm-catalog__col-main' ),
-					array( 'label' => __( '觸發事件', 'now-crm' ) ),
-					array( 'label' => __( '狀態', 'now-crm' ), 'class' => 'nowcrm-catalog__col-status' ),
-					array( 'label' => __( '執行中', 'now-crm' ), 'class' => 'num' ),
-					array( 'label' => __( '等待中', 'now-crm' ), 'class' => 'num' ),
-					array( 'label' => __( '完成', 'now-crm' ), 'class' => 'num' ),
-					array( 'label' => __( '更新時間', 'now-crm' ), 'class' => 'nowcrm-catalog__col-time' ),
+					array( 'label' => __( '名稱', 'now-mailer' ), 'class' => 'nowcrm-catalog__col-main' ),
+					array( 'label' => __( '觸發事件', 'now-mailer' ) ),
+					array( 'label' => __( '狀態', 'now-mailer' ), 'class' => 'nowcrm-catalog__col-status' ),
+					array( 'label' => __( '執行中', 'now-mailer' ), 'class' => 'num' ),
+					array( 'label' => __( '等待中', 'now-mailer' ), 'class' => 'num' ),
+					array( 'label' => __( '完成', 'now-mailer' ), 'class' => 'num' ),
+					array( 'label' => __( '更新時間', 'now-mailer' ), 'class' => 'nowcrm-catalog__col-time' ),
 				),
 				'rows'               => $rows,
 				'testid'             => 'automation-list',
@@ -427,20 +320,20 @@ final class AutomationListPage {
 					'nonce'    => WorkflowCatalogActions::AUTOMATION_ACTION,
 					'field'    => 'automation_ids',
 					'options'  => array(
-						'status' => __( '變更狀態', 'now-crm' ),
-						'delete' => __( '刪除', 'now-crm' ),
+						'status' => __( '變更狀態', 'now-mailer' ),
+						'delete' => __( '刪除', 'now-mailer' ),
 					),
 					'statuses' => $statuses,
 					'confirm'  => array(
-						'status' => __( '確定變更選取自動化的狀態？設為「啟用中」會開始執行；「已暫停」只會停止新的執行。', 'now-crm' ),
-						'delete' => __( '確定刪除選取的自動化？所有執行紀錄會一併刪除，且無法復原。', 'now-crm' ),
+						'status' => __( '確定變更選取自動化的狀態？設為「啟用中」會開始執行；「已暫停」只會停止新的執行。', 'now-mailer' ),
+						'delete' => __( '確定刪除選取的自動化？所有執行紀錄會一併刪除，且無法復原。', 'now-mailer' ),
 					),
-					'note'     => __( '狀態變更會保留執行紀錄；刪除會一併移除執行紀錄。', 'now-crm' ),
+					'note'     => __( '狀態變更會保留執行紀錄；刪除會一併移除執行紀錄。', 'now-mailer' ),
 				),
 				'empty'              => array(
-					'filtered' => __( '沒有符合條件的自動化。', 'now-crm' ),
-					'page'     => __( '這一頁沒有自動化。', 'now-crm' ),
-					'library'  => __( '還沒有自動化，先建立第一個。', 'now-crm' ),
+					'filtered' => __( '沒有符合條件的自動化。', 'now-mailer' ),
+					'page'     => __( '這一頁沒有自動化。', 'now-mailer' ),
+					'library'  => __( '還沒有自動化，先建立第一個。', 'now-mailer' ),
 				),
 			)
 		);

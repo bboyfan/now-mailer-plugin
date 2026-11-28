@@ -48,13 +48,13 @@ final class Status {
 	 */
 	public static function label( string $status ): string {
 		$labels = array(
-			self::SUBSCRIBED    => __( '已訂閱', 'now-crm' ),
-			self::PENDING       => __( '待確認', 'now-crm' ),
-			self::UNSUBSCRIBED  => __( '已退訂', 'now-crm' ),
-			self::TRANSACTIONAL => __( '僅交易信', 'now-crm' ),
-			self::BOUNCED       => __( '退信', 'now-crm' ),
-			self::COMPLAINED    => __( '投訴', 'now-crm' ),
-			self::SPAMMED       => __( '垃圾信投訴', 'now-crm' ),
+			self::SUBSCRIBED    => __( '已訂閱', 'now-mailer' ),
+			self::PENDING       => __( '待確認', 'now-mailer' ),
+			self::UNSUBSCRIBED  => __( '已退訂', 'now-mailer' ),
+			self::TRANSACTIONAL => __( '僅交易信', 'now-mailer' ),
+			self::BOUNCED       => __( '退信', 'now-mailer' ),
+			self::COMPLAINED    => __( '投訴', 'now-mailer' ),
+			self::SPAMMED       => __( '垃圾信投訴', 'now-mailer' ),
 		);
 
 		return $labels[ $status ] ?? $status;

@@ -110,23 +110,23 @@ final class AdvancedFilters {
 	 */
 	public static function operator_labels(): array {
 		return array(
-			'='            => __( '等於', 'now-crm' ),
-			'!='           => __( '不等於', 'now-crm' ),
-			'contains'     => __( '包含', 'now-crm' ),
-			'not_contains' => __( '不包含', 'now-crm' ),
-			'>'            => __( '大於', 'now-crm' ),
-			'<'            => __( '小於', 'now-crm' ),
-			'before'       => __( '早於日期', 'now-crm' ),
-			'after'        => __( '晚於日期', 'now-crm' ),
-			'date_equal'   => __( '在當天', 'now-crm' ),
-			'days_before'  => __( '早於（天數）', 'now-crm' ),
-			'days_within'  => __( '最近（天數）內', 'now-crm' ),
-			'in'           => __( '是其中之一', 'now-crm' ),
-			'not_in'       => __( '不是其中之一', 'now-crm' ),
-			'in_all'       => __( '包含全部', 'now-crm' ),
-			'not_in_all'   => __( '未包含全部', 'now-crm' ),
-			'is_null'      => __( '空白', 'now-crm' ),
-			'not_null'     => __( '非空白', 'now-crm' ),
+			'='            => __( '等於', 'now-mailer' ),
+			'!='           => __( '不等於', 'now-mailer' ),
+			'contains'     => __( '包含', 'now-mailer' ),
+			'not_contains' => __( '不包含', 'now-mailer' ),
+			'>'            => __( '大於', 'now-mailer' ),
+			'<'            => __( '小於', 'now-mailer' ),
+			'before'       => __( '早於日期', 'now-mailer' ),
+			'after'        => __( '晚於日期', 'now-mailer' ),
+			'date_equal'   => __( '在當天', 'now-mailer' ),
+			'days_before'  => __( '早於（天數）', 'now-mailer' ),
+			'days_within'  => __( '最近（天數）內', 'now-mailer' ),
+			'in'           => __( '是其中之一', 'now-mailer' ),
+			'not_in'       => __( '不是其中之一', 'now-mailer' ),
+			'in_all'       => __( '包含全部', 'now-mailer' ),
+			'not_in_all'   => __( '未包含全部', 'now-mailer' ),
+			'is_null'      => __( '空白', 'now-mailer' ),
+			'not_null'     => __( '非空白', 'now-mailer' ),
 		);
 	}
 
@@ -137,9 +137,9 @@ final class AdvancedFilters {
 	 */
 	public static function provider_labels(): array {
 		return array(
-			self::PROVIDER_CONTACT => __( '聯絡人欄位', 'now-crm' ),
-			self::PROVIDER_SEGMENT => __( '狀態、名單與標籤', 'now-crm' ),
-			self::PROVIDER_CUSTOM  => __( '自訂欄位', 'now-crm' ),
+			self::PROVIDER_CONTACT => __( '聯絡人欄位', 'now-mailer' ),
+			self::PROVIDER_SEGMENT => __( '狀態、名單與標籤', 'now-mailer' ),
+			self::PROVIDER_CUSTOM  => __( '自訂欄位', 'now-mailer' ),
 		);
 	}
 
@@ -167,7 +167,7 @@ final class AdvancedFilters {
 		if ( ! is_string( $json ) ) {
 			return new WP_Error(
 				'nowcrm_advanced_filter_invalid',
-				__( '進階篩選資料格式不正確。', 'now-crm' )
+				__( '進階篩選資料格式不正確。', 'now-mailer' )
 			);
 		}
 
@@ -182,7 +182,7 @@ final class AdvancedFilters {
 		if ( JSON_ERROR_NONE !== json_last_error() || ! is_array( $decoded ) ) {
 			return new WP_Error(
 				'nowcrm_advanced_filter_invalid',
-				__( '進階篩選資料格式不正確。', 'now-crm' )
+				__( '進階篩選資料格式不正確。', 'now-mailer' )
 			);
 		}
 
@@ -263,16 +263,16 @@ final class AdvancedFilters {
 		$fields = array();
 
 		$text_columns = array(
-			'first_name'     => __( '名字', 'now-crm' ),
-			'last_name'      => __( '姓氏', 'now-crm' ),
-			'email'          => __( 'Email', 'now-crm' ),
-			'phone'          => __( '電話', 'now-crm' ),
-			'address_line_1' => __( '地址第 1 行', 'now-crm' ),
-			'address_line_2' => __( '地址第 2 行', 'now-crm' ),
-			'city'           => __( '城市', 'now-crm' ),
-			'state'          => __( '州／省／地區', 'now-crm' ),
-			'postal_code'    => __( '郵遞區號', 'now-crm' ),
-			'source'         => __( '來源', 'now-crm' ),
+			'first_name'     => __( '名字', 'now-mailer' ),
+			'last_name'      => __( '姓氏', 'now-mailer' ),
+			'email'          => __( 'Email', 'now-mailer' ),
+			'phone'          => __( '電話', 'now-mailer' ),
+			'address_line_1' => __( '地址第 1 行', 'now-mailer' ),
+			'address_line_2' => __( '地址第 2 行', 'now-mailer' ),
+			'city'           => __( '城市', 'now-mailer' ),
+			'state'          => __( '州／省／地區', 'now-mailer' ),
+			'postal_code'    => __( '郵遞區號', 'now-mailer' ),
+			'source'         => __( '來源', 'now-mailer' ),
 		);
 
 		foreach ( $text_columns as $column => $label ) {
@@ -288,19 +288,19 @@ final class AdvancedFilters {
 
 		$select_fields = array(
 			'country' => array(
-				'label'       => __( '國家', 'now-crm' ),
+				'label'       => __( '國家', 'now-mailer' ),
 				'options'     => ProfileFields::countries(),
 				'ops'         => array( 'in', 'not_in', 'is_null', 'not_null' ),
 				'value_check' => 'country',
 			),
 			'prefix'  => array(
-				'label'       => __( '稱謂', 'now-crm' ),
+				'label'       => __( '稱謂', 'now-mailer' ),
 				'options'     => self::label_list( ProfileFields::prefixes() ),
 				'ops'         => array( 'in' ),
 				'value_check' => 'prefix',
 			),
 			'timezone' => array(
-				'label'       => __( '時區', 'now-crm' ),
+				'label'       => __( '時區', 'now-mailer' ),
 				'options'     => self::label_list( ProfileFields::timezones() ),
 				'ops'         => array( 'in', 'not_in' ),
 				'value_check' => 'timezone',
@@ -322,7 +322,7 @@ final class AdvancedFilters {
 		$fields[ self::PROVIDER_CONTACT . '.wp_user_id' ] = array(
 			'provider'    => self::PROVIDER_CONTACT,
 			'field'       => 'wp_user_id',
-			'label'       => __( 'WP 使用者 ID', 'now-crm' ),
+			'label'       => __( 'WP 使用者 ID', 'now-mailer' ),
 			'type'        => 'number',
 			'ops'         => $number,
 			'column'      => 'wp_user_id',
@@ -332,7 +332,7 @@ final class AdvancedFilters {
 		$fields[ self::PROVIDER_CONTACT . '.date_of_birth' ] = array(
 			'provider'    => self::PROVIDER_CONTACT,
 			'field'       => 'date_of_birth',
-			'label'       => __( '出生日期', 'now-crm' ),
+			'label'       => __( '出生日期', 'now-mailer' ),
 			'type'        => 'date',
 			'ops'         => $date,
 			'column'      => 'date_of_birth',
@@ -342,7 +342,7 @@ final class AdvancedFilters {
 		$fields[ self::PROVIDER_CONTACT . '.created_at' ] = array(
 			'provider'    => self::PROVIDER_CONTACT,
 			'field'       => 'created_at',
-			'label'       => __( '建立時間', 'now-crm' ),
+			'label'       => __( '建立時間', 'now-mailer' ),
 			'type'        => 'date',
 			'ops'         => $date,
 			'column'      => 'created_at',
@@ -352,7 +352,7 @@ final class AdvancedFilters {
 		$fields[ self::PROVIDER_SEGMENT . '.status' ] = array(
 			'provider'    => self::PROVIDER_SEGMENT,
 			'field'       => 'status',
-			'label'       => __( '狀態', 'now-crm' ),
+			'label'       => __( '狀態', 'now-mailer' ),
 			'type'        => 'select',
 			'ops'         => array( 'in', 'not_in' ),
 			'column'      => 'status',
@@ -363,7 +363,7 @@ final class AdvancedFilters {
 		$fields[ self::PROVIDER_SEGMENT . '.contact_type' ] = array(
 			'provider'    => self::PROVIDER_SEGMENT,
 			'field'       => 'contact_type',
-			'label'       => __( '聯絡人類型', 'now-crm' ),
+			'label'       => __( '聯絡人類型', 'now-mailer' ),
 			'type'        => 'select',
 			'ops'         => array( 'in', 'not_in' ),
 			'column'      => 'contact_type',
@@ -374,7 +374,7 @@ final class AdvancedFilters {
 		$fields[ self::PROVIDER_SEGMENT . '.tags' ] = array(
 			'provider'  => self::PROVIDER_SEGMENT,
 			'field'     => 'tags',
-			'label'     => __( '標籤', 'now-crm' ),
+			'label'     => __( '標籤', 'now-mailer' ),
 			'type'      => 'terms',
 			'ops'       => $terms,
 			'term_type' => TermRepository::TYPE_TAG,
@@ -383,7 +383,7 @@ final class AdvancedFilters {
 		$fields[ self::PROVIDER_SEGMENT . '.lists' ] = array(
 			'provider'  => self::PROVIDER_SEGMENT,
 			'field'     => 'lists',
-			'label'     => __( '名單', 'now-crm' ),
+			'label'     => __( '名單', 'now-mailer' ),
 			'type'      => 'terms',
 			'ops'       => $terms,
 			'term_type' => TermRepository::TYPE_LIST,
@@ -509,7 +509,7 @@ final class AdvancedFilters {
 			return self::error(
 				sprintf(
 					/* translators: %d: maximum number of filter groups. */
-					__( '最多只能有 %d 個篩選群組。', 'now-crm' ),
+					__( '最多只能有 %d 個篩選群組。', 'now-mailer' ),
 					self::MAX_GROUPS
 				)
 			);
@@ -526,7 +526,7 @@ final class AdvancedFilters {
 				return self::error(
 					sprintf(
 						/* translators: %d: group number. */
-						__( '第 %d 個群組的格式不正確。', 'now-crm' ),
+						__( '第 %d 個群組的格式不正確。', 'now-mailer' ),
 						$groupNo
 					)
 				);
@@ -538,7 +538,7 @@ final class AdvancedFilters {
 				return self::error(
 					sprintf(
 						/* translators: %d: group number. */
-						__( '第 %d 個群組沒有條件。請移除空群組，或加入條件。', 'now-crm' ),
+						__( '第 %d 個群組沒有條件。請移除空群組，或加入條件。', 'now-mailer' ),
 						$groupNo
 					)
 				);
@@ -548,7 +548,7 @@ final class AdvancedFilters {
 				return self::error(
 					sprintf(
 						/* translators: 1: group number, 2: maximum conditions. */
-						__( '第 %1$d 個群組最多只能有 %2$d 個條件。', 'now-crm' ),
+						__( '第 %1$d 個群組最多只能有 %2$d 個條件。', 'now-mailer' ),
 						$groupNo,
 						self::MAX_CONDITIONS
 					)
@@ -618,12 +618,12 @@ final class AdvancedFilters {
 	 */
 	private static function unwrap( $raw ) {
 		if ( ! is_array( $raw ) ) {
-			return self::error( __( '進階篩選的格式不正確。', 'now-crm' ) );
+			return self::error( __( '進階篩選的格式不正確。', 'now-mailer' ) );
 		}
 
 		if ( isset( $raw['groups'] ) ) {
 			if ( ! is_array( $raw['groups'] ) ) {
-				return self::error( __( '進階篩選的群組格式不正確。', 'now-crm' ) );
+				return self::error( __( '進階篩選的群組格式不正確。', 'now-mailer' ) );
 			}
 
 			return array_values( $raw['groups'] );
@@ -660,7 +660,7 @@ final class AdvancedFilters {
 				'unknown_field',
 				sprintf(
 					/* translators: %s: field name from the request. */
-					__( '不支援的篩選欄位：%s。', 'now-crm' ),
+					__( '不支援的篩選欄位：%s。', 'now-mailer' ),
 					$key
 				),
 				$groupNo,
@@ -677,7 +677,7 @@ final class AdvancedFilters {
 				'unknown_operator',
 				sprintf(
 					/* translators: 1: field label, 2: operator from the request. */
-					__( '「%1$s」不支援運算子「%2$s」。', 'now-crm' ),
+					__( '「%1$s」不支援運算子「%2$s」。', 'now-mailer' ),
 					(string) $definition['label'],
 					'' === $operator ? '—' : $operator
 				),
@@ -788,7 +788,7 @@ final class AdvancedFilters {
 				if ( '' === $value ) {
 					return self::row_error(
 						'empty_value',
-						__( '請輸入值。空白欄位請使用「空白」或「非空白」運算子。', 'now-crm' ),
+						__( '請輸入值。空白欄位請使用「空白」或「非空白」運算子。', 'now-mailer' ),
 						$groupNo,
 						$rowNo
 					);
@@ -916,7 +916,7 @@ final class AdvancedFilters {
 				'value_limit',
 				sprintf(
 					/* translators: %d: maximum number of values. */
-					__( '一個條件最多只能有 %d 個值。', 'now-crm' ),
+					__( '一個條件最多只能有 %d 個值。', 'now-mailer' ),
 					self::MAX_VALUES
 				),
 				$groupNo,
@@ -934,7 +934,7 @@ final class AdvancedFilters {
 					'value_unknown',
 					sprintf(
 						/* translators: 1: field label, 2: value from the request. */
-						__( '「%1$s」沒有這個值：%2$s。', 'now-crm' ),
+						__( '「%1$s」沒有這個值：%2$s。', 'now-mailer' ),
 						(string) $definition['label'],
 						(string) $item
 					),
@@ -1022,7 +1022,7 @@ final class AdvancedFilters {
 			'nowcrm_advanced_filter_invalid',
 			sprintf(
 				/* translators: 1: group number, 2: row number, 3: reason. */
-				__( '第 %1$d 組第 %2$d 個條件：%3$s', 'now-crm' ),
+				__( '第 %1$d 組第 %2$d 個條件：%3$s', 'now-mailer' ),
 				$groupNo,
 				$rowNo,
 				$message

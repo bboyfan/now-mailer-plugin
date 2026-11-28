@@ -26,8 +26,8 @@ final class Installer {
 			deactivate_plugins( plugin_basename( NOWCRM_FILE ) );
 
 			wp_die(
-				esc_html__( 'NOW CRM 需要 PHP 8.3 或以上版本。', 'now-crm' ),
-				esc_html__( '外掛無法啟用', 'now-crm' ),
+				esc_html__( 'NOW Mailer 需要 PHP 8.3 或以上版本。', 'now-mailer' ),
+				esc_html__( '外掛無法啟用', 'now-mailer' ),
 				array( 'back_link' => true )
 			);
 		}

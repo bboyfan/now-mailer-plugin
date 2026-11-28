@@ -93,10 +93,10 @@ final class EmailRenderer {
 		}
 
 		$manage = (string) ( $context['manage_url'] ?? '' );
-		$links  = '<a href="' . esc_url( $unsubscribe ) . '" style="color:#6b7280;text-decoration:underline;">' . esc_html__( '取消訂閱', 'now-crm' ) . '</a>';
+		$links  = '<a href="' . esc_url( $unsubscribe ) . '" style="color:#6b7280;text-decoration:underline;">' . esc_html__( '取消訂閱', 'now-mailer' ) . '</a>';
 
 		if ( '' !== $manage ) {
-			$links .= ' · <a href="' . esc_url( $manage ) . '" style="color:#6b7280;text-decoration:underline;">' . esc_html__( '管理訂閱偏好', 'now-crm' ) . '</a>';
+			$links .= ' · <a href="' . esc_url( $manage ) . '" style="color:#6b7280;text-decoration:underline;">' . esc_html__( '管理訂閱偏好', 'now-mailer' ) . '</a>';
 		}
 
 		$footer = '<div style="padding:24px;text-align:center;font-size:12px;line-height:1.6;color:#6b7280;">' . $links . '</div>';
@@ -158,7 +158,7 @@ final class EmailRenderer {
 		$values   = array(
 			'first_name'             => $first,
 			'last_name'              => $last,
-			'full_name'              => $name ?: __( '您好', 'now-crm' ),
+			'full_name'              => $name ?: __( '您好', 'now-mailer' ),
 			'email'                  => (string) ( $context['email'] ?? '' ),
 			'site_name'              => (string) ( $context['site_name'] ?? get_bloginfo( 'name' ) ),
 			'site_url'               => $site_url,
@@ -234,7 +234,7 @@ final class EmailRenderer {
 		}
 
 		if ( '' !== $unsub && ! Compliance::has_required_link( $footer ) ) {
-			$footer_html .= '<p style="margin:0;font-size:12px;line-height:1.5;color:#6b7280;"><a href="' . esc_url( $unsub ) . '" style="color:#6b7280;text-decoration:underline;">' . esc_html__( '取消訂閱', 'now-crm' ) . '</a></p>';
+			$footer_html .= '<p style="margin:0;font-size:12px;line-height:1.5;color:#6b7280;"><a href="' . esc_url( $unsub ) . '" style="color:#6b7280;text-decoration:underline;">' . esc_html__( '取消訂閱', 'now-mailer' ) . '</a></p>';
 		}
 
 		$style = '

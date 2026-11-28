@@ -78,68 +78,68 @@ final class ProfileFields {
 		return array(
 			'prefix'         => array(
 				'type'       => self::TYPE_SELECT,
-				'label'      => __( '稱謂', 'now-crm' ),
+				'label'      => __( '稱謂', 'now-mailer' ),
 				'nullable'   => false,
 				'default'    => '',
 				'options'    => self::prefixes(),
 			),
 			'contact_type'   => array(
 				'type'       => self::TYPE_SELECT,
-				'label'      => __( '聯絡人類型', 'now-crm' ),
+				'label'      => __( '聯絡人類型', 'now-mailer' ),
 				'nullable'   => false,
 				'default'    => self::DEFAULT_CONTACT_TYPE,
 				'options'    => self::contact_types(),
 			),
 			'date_of_birth'  => array(
 				'type'       => self::TYPE_DATE,
-				'label'      => __( '出生日期', 'now-crm' ),
+				'label'      => __( '出生日期', 'now-mailer' ),
 				'nullable'   => true,
 				'default'    => null,
 			),
 			'timezone'       => array(
 				'type'       => self::TYPE_TIMEZONE,
-				'label'      => __( '時區', 'now-crm' ),
+				'label'      => __( '時區', 'now-mailer' ),
 				'nullable'   => false,
 				'default'    => '',
 			),
 			'address_line_1' => array(
 				'type'       => self::TYPE_TEXT,
-				'label'      => __( '地址第 1 行', 'now-crm' ),
+				'label'      => __( '地址第 1 行', 'now-mailer' ),
 				'nullable'   => false,
 				'default'    => '',
 				'max_length' => 191,
 			),
 			'address_line_2' => array(
 				'type'       => self::TYPE_TEXT,
-				'label'      => __( '地址第 2 行', 'now-crm' ),
+				'label'      => __( '地址第 2 行', 'now-mailer' ),
 				'nullable'   => false,
 				'default'    => '',
 				'max_length' => 191,
 			),
 			'city'           => array(
 				'type'       => self::TYPE_TEXT,
-				'label'      => __( '城市', 'now-crm' ),
+				'label'      => __( '城市', 'now-mailer' ),
 				'nullable'   => false,
 				'default'    => '',
 				'max_length' => 100,
 			),
 			'state'          => array(
 				'type'       => self::TYPE_TEXT,
-				'label'      => __( '州／省／地區', 'now-crm' ),
+				'label'      => __( '州／省／地區', 'now-mailer' ),
 				'nullable'   => false,
 				'default'    => '',
 				'max_length' => 100,
 			),
 			'postal_code'    => array(
 				'type'       => self::TYPE_TEXT,
-				'label'      => __( '郵遞區號', 'now-crm' ),
+				'label'      => __( '郵遞區號', 'now-mailer' ),
 				'nullable'   => false,
 				'default'    => '',
 				'max_length' => 20,
 			),
 			'country'        => array(
 				'type'       => self::TYPE_SELECT,
-				'label'      => __( '國家', 'now-crm' ),
+				'label'      => __( '國家', 'now-mailer' ),
 				'nullable'   => false,
 				'default'    => '',
 				'options'    => self::countries(),
@@ -222,7 +222,7 @@ final class ProfileFields {
 		$definition = self::definition( $key );
 
 		if ( null === $definition ) {
-			return new WP_Error( 'nowcrm_unknown_profile_field', __( '未知的聯絡人欄位。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_unknown_profile_field', __( '未知的聯絡人欄位。', 'now-mailer' ) );
 		}
 
 		return self::normalize_value( $key, $definition, $value );
@@ -362,8 +362,8 @@ final class ProfileFields {
 		return (array) apply_filters(
 			'nowcrm_contact_types',
 			array(
-				'lead'     => __( '潛在客戶', 'now-crm' ),
-				'customer' => __( '客戶', 'now-crm' ),
+				'lead'     => __( '潛在客戶', 'now-mailer' ),
+				'customer' => __( '客戶', 'now-mailer' ),
 			)
 		);
 	}
@@ -519,21 +519,21 @@ final class ProfileFields {
 	 */
 	private static function invalid( string $key ): WP_Error {
 		$messages = array(
-			'prefix'         => __( '稱謂不正確。', 'now-crm' ),
-			'contact_type'   => __( '聯絡人類型不正確。', 'now-crm' ),
-			'date_of_birth'  => __( '出生日期格式不正確，請使用 YYYY-MM-DD。', 'now-crm' ),
-			'timezone'       => __( '時區不正確。', 'now-crm' ),
-			'address_line_1' => __( '地址格式不正確。', 'now-crm' ),
-			'address_line_2' => __( '地址格式不正確。', 'now-crm' ),
-			'city'           => __( '城市名稱不正確。', 'now-crm' ),
-			'state'          => __( '州／省／地區名稱不正確。', 'now-crm' ),
-			'postal_code'    => __( '郵遞區號格式不正確。', 'now-crm' ),
-			'country'        => __( '國家代碼不正確。', 'now-crm' ),
+			'prefix'         => __( '稱謂不正確。', 'now-mailer' ),
+			'contact_type'   => __( '聯絡人類型不正確。', 'now-mailer' ),
+			'date_of_birth'  => __( '出生日期格式不正確，請使用 YYYY-MM-DD。', 'now-mailer' ),
+			'timezone'       => __( '時區不正確。', 'now-mailer' ),
+			'address_line_1' => __( '地址格式不正確。', 'now-mailer' ),
+			'address_line_2' => __( '地址格式不正確。', 'now-mailer' ),
+			'city'           => __( '城市名稱不正確。', 'now-mailer' ),
+			'state'          => __( '州／省／地區名稱不正確。', 'now-mailer' ),
+			'postal_code'    => __( '郵遞區號格式不正確。', 'now-mailer' ),
+			'country'        => __( '國家代碼不正確。', 'now-mailer' ),
 		);
 
 		return new WP_Error(
 			'nowcrm_invalid_' . $key,
-			$messages[ $key ] ?? __( '欄位內容不正確。', 'now-crm' )
+			$messages[ $key ] ?? __( '欄位內容不正確。', 'now-mailer' )
 		);
 	}
 }

@@ -61,7 +61,7 @@ final class Preferences {
 	 * Generic reply for the public manage-link request form.
 	 */
 	public static function request_message(): string {
-		return __( '如果此 Email 已存在於系統中，我們已寄出偏好設定連結。', 'now-crm' );
+		return __( '如果此 Email 已存在於系統中，我們已寄出偏好設定連結。', 'now-mailer' );
 	}
 
 	/**
@@ -112,7 +112,7 @@ final class Preferences {
 			$address,
 			(string) $this->contacts->get( $contact_id )['first_name'],
 			(string) $this->contacts->get( $contact_id )['last_name'],
-			__( '您的偏好設定連結', 'now-crm' ),
+			__( '您的偏好設定連結', 'now-mailer' ),
 			$this->link_email_body( Tokens::url( $issued['token'] ) )
 		);
 
@@ -180,7 +180,7 @@ final class Preferences {
 		$contact = $this->contacts->get( $contact_id );
 
 		if ( ! $contact ) {
-			return new WP_Error( 'nowcrm_pref_not_found', __( '找不到聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_pref_not_found', __( '找不到聯絡人。', 'now-mailer' ) );
 		}
 
 		$patch = array();
@@ -213,7 +213,7 @@ final class Preferences {
 
 		return array(
 			'ok'      => true,
-			'message' => __( '已更新您的資料。', 'now-crm' ),
+			'message' => __( '已更新您的資料。', 'now-mailer' ),
 			'contact' => $this->contacts->get( $contact_id ),
 		);
 	}
@@ -233,7 +233,7 @@ final class Preferences {
 				'ok'      => false,
 				'code'    => 404,
 				'already' => false,
-				'message' => __( '找不到對應的聯絡人。', 'now-crm' ),
+				'message' => __( '找不到對應的聯絡人。', 'now-mailer' ),
 			);
 		}
 
@@ -264,8 +264,8 @@ final class Preferences {
 			'code'    => 200,
 			'already' => $already,
 			'message' => $already
-				? __( '這個 Email 已經取消訂閱。', 'now-crm' )
-				: __( '已取消訂閱，之後不會再收到行銷郵件。', 'now-crm' ),
+				? __( '這個 Email 已經取消訂閱。', 'now-mailer' )
+				: __( '已取消訂閱，之後不會再收到行銷郵件。', 'now-mailer' ),
 			'contact' => $this->contacts->get( $contact_id ),
 		);
 	}
@@ -281,13 +281,13 @@ final class Preferences {
 		$contact = $this->contacts->get( $contact_id );
 
 		if ( ! $contact ) {
-			return new WP_Error( 'nowcrm_pref_not_found', __( '找不到聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_pref_not_found', __( '找不到聯絡人。', 'now-mailer' ) );
 		}
 
 		$new = Tokens::normalize_email( $new_email );
 
 		if ( ! is_email( $new ) ) {
-			return new WP_Error( 'nowcrm_pref_invalid_email', __( 'Email 格式不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_pref_invalid_email', __( 'Email 格式不正確。', 'now-mailer' ) );
 		}
 
 		if ( $new === Tokens::normalize_email( (string) $contact['email'] ) ) {
@@ -295,7 +295,7 @@ final class Preferences {
 				'ok'        => true,
 				'sent'      => false,
 				'unchanged' => true,
-				'message'   => __( 'Email 沒有變更。', 'now-crm' ),
+				'message'   => __( 'Email 沒有變更。', 'now-mailer' ),
 			);
 		}
 
@@ -324,7 +324,7 @@ final class Preferences {
 					$new,
 					(string) $contact['first_name'],
 					(string) $contact['last_name'],
-					__( '請確認您的新 Email', 'now-crm' ),
+					__( '請確認您的新 Email', 'now-mailer' ),
 					$this->email_change_body( Tokens::url( $issued['token'] ) )
 				);
 
@@ -336,7 +336,7 @@ final class Preferences {
 			'ok'        => true,
 			'sent'      => $usable,
 			'unchanged' => false,
-			'message'   => __( '如果新地址可以使用，確認信已經寄出，請點擊信中的連結完成變更。', 'now-crm' ),
+			'message'   => __( '如果新地址可以使用，確認信已經寄出，請點擊信中的連結完成變更。', 'now-mailer' ),
 		);
 	}
 
@@ -351,19 +351,19 @@ final class Preferences {
 		$decoded = Tokens::validate( $raw_token, Tokens::PURPOSE_EMAIL_CHANGE );
 
 		if ( null === $decoded ) {
-			return new WP_Error( 'nowcrm_email_change_invalid', __( '這個確認連結無效或已過期。', 'now-crm' ), array( 'status' => 410 ) );
+			return new WP_Error( 'nowcrm_email_change_invalid', __( '這個確認連結無效或已過期。', 'now-mailer' ), array( 'status' => 410 ) );
 		}
 
 		$contact = $this->contacts->get( $decoded['contact_id'] );
 
 		if ( ! $contact ) {
-			return new WP_Error( 'nowcrm_email_change_invalid', __( '這個確認連結無效或已過期。', 'now-crm' ), array( 'status' => 410 ) );
+			return new WP_Error( 'nowcrm_email_change_invalid', __( '這個確認連結無效或已過期。', 'now-mailer' ), array( 'status' => 410 ) );
 		}
 
 		$new = Tokens::normalize_email( (string) ( $decoded['extra']['new'] ?? '' ) );
 
 		if ( ! is_email( $new ) ) {
-			return new WP_Error( 'nowcrm_email_change_invalid', __( '這個確認連結無效或已過期。', 'now-crm' ), array( 'status' => 410 ) );
+			return new WP_Error( 'nowcrm_email_change_invalid', __( '這個確認連結無效或已過期。', 'now-mailer' ), array( 'status' => 410 ) );
 		}
 
 		$current = Tokens::normalize_email( (string) $contact['email'] );
@@ -372,23 +372,23 @@ final class Preferences {
 			return array(
 				'ok'      => true,
 				'already' => true,
-				'message' => __( 'Email 已經更新過了。', 'now-crm' ),
+				'message' => __( 'Email 已經更新過了。', 'now-mailer' ),
 				'contact' => $contact,
 			);
 		}
 
 		if ( $current !== $decoded['email'] ) {
-			return new WP_Error( 'nowcrm_email_change_invalid', __( '這個確認連結無效或已過期。', 'now-crm' ), array( 'status' => 410 ) );
+			return new WP_Error( 'nowcrm_email_change_invalid', __( '這個確認連結無效或已過期。', 'now-mailer' ), array( 'status' => 410 ) );
 		}
 
 		if ( $this->suppressions->is_suppressed( $new ) ) {
-			return new WP_Error( 'nowcrm_email_change_unusable', __( '此地址無法使用。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_email_change_unusable', __( '此地址無法使用。', 'now-mailer' ) );
 		}
 
 		$other = $this->contacts->find_by_email( $new );
 
 		if ( $other && (int) $other['id'] !== (int) $contact['id'] ) {
-			return new WP_Error( 'nowcrm_email_change_unusable', __( '此地址無法使用。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_email_change_unusable', __( '此地址無法使用。', 'now-mailer' ) );
 		}
 
 		$was_subscribed = Status::SUBSCRIBED === (string) $contact['status'];
@@ -410,7 +410,7 @@ final class Preferences {
 			return array(
 				'ok'      => true,
 				'already' => false,
-				'message' => __( 'Email 已更新，確認信已寄到新地址，請再點擊一次完成訂閱確認。', 'now-crm' ),
+				'message' => __( 'Email 已更新，確認信已寄到新地址，請再點擊一次完成訂閱確認。', 'now-mailer' ),
 				'contact' => $this->contacts->get( (int) $contact['id'] ),
 			);
 		}
@@ -418,7 +418,7 @@ final class Preferences {
 		return array(
 			'ok'      => true,
 			'already' => false,
-			'message' => __( 'Email 已更新。', 'now-crm' ),
+			'message' => __( 'Email 已更新。', 'now-mailer' ),
 			'contact' => $this->contacts->get( (int) $contact['id'] ),
 		);
 	}
@@ -537,17 +537,17 @@ final class Preferences {
 	}
 
 	private function link_email_body( string $url ): string {
-		return '<h2>' . esc_html__( '您的偏好設定連結', 'now-crm' ) . '</h2>'
-			. '<p>' . esc_html__( '點擊下方連結即可管理您的訂閱資料，不需要登入：', 'now-crm' ) . '</p>'
-			. '<p><a href="' . esc_url( $url ) . '">' . esc_html__( '管理我的訂閱偏好', 'now-crm' ) . '</a></p>'
-			. '<p>' . esc_html__( '如果這不是您本人操作，請忽略此信。', 'now-crm' ) . '</p>';
+		return '<h2>' . esc_html__( '您的偏好設定連結', 'now-mailer' ) . '</h2>'
+			. '<p>' . esc_html__( '點擊下方連結即可管理您的訂閱資料，不需要登入：', 'now-mailer' ) . '</p>'
+			. '<p><a href="' . esc_url( $url ) . '">' . esc_html__( '管理我的訂閱偏好', 'now-mailer' ) . '</a></p>'
+			. '<p>' . esc_html__( '如果這不是您本人操作，請忽略此信。', 'now-mailer' ) . '</p>';
 	}
 
 	private function email_change_body( string $url ): string {
-		return '<h2>' . esc_html__( '請確認您的新 Email', 'now-crm' ) . '</h2>'
-			. '<p>' . esc_html__( '點擊下方連結即可完成地址變更：', 'now-crm' ) . '</p>'
-			. '<p><a href="' . esc_url( $url ) . '">' . esc_html__( '確認新 Email', 'now-crm' ) . '</a></p>'
-			. '<p>' . esc_html__( '如果這不是您本人操作，請忽略此信。', 'now-crm' ) . '</p>';
+		return '<h2>' . esc_html__( '請確認您的新 Email', 'now-mailer' ) . '</h2>'
+			. '<p>' . esc_html__( '點擊下方連結即可完成地址變更：', 'now-mailer' ) . '</p>'
+			. '<p><a href="' . esc_url( $url ) . '">' . esc_html__( '確認新 Email', 'now-mailer' ) . '</a></p>'
+			. '<p>' . esc_html__( '如果這不是您本人操作，請忽略此信。', 'now-mailer' ) . '</p>';
 	}
 
 	private function reason_note( string $reason ): string {

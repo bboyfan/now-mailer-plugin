@@ -9,7 +9,7 @@ FluentCRM 自動化的情況下直接切換。
 2. 若從原始碼部署，先建置前端資產：`npm ci && npm run build`。`assets/build/` 已進版控，
    直接使用 Release ZIP 時不需要 Node；但 `campaign-editor.asset.php` 或
    `cart-track.asset.php` 缺失時，對應的 Gutenberg 面板／購物車追蹤不會載入。
-3. 上傳 ZIP 或部署 `plugins/now-crm`，啟用外掛。
+3. 上傳 ZIP 或部署 `plugins/now-mailer`，啟用外掛。
 4. 開啟任一後台頁面，`Schema::maybe_upgrade()` 會建立或更新資料表。目標版本由
    `Schema::VERSION` 定義，可在 **NOW CRM → 工具 → 診斷** 核對已安裝版本與目標版本。
 5. 檢查 `NOW CRM → 總覽` 與 `NOW CRM → 設定` 沒有 PHP 錯誤。若懷疑資料表缺失，到

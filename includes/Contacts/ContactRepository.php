@@ -46,17 +46,17 @@ final class ContactRepository {
 		$email = $this->normalize_email( (string) ( $data['email'] ?? '' ) );
 
 		if ( '' === $email || ! is_email( $email ) ) {
-			return new WP_Error( 'nowcrm_invalid_email', __( 'Email 格式不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_email', __( 'Email 格式不正確。', 'now-mailer' ) );
 		}
 
 		$status = isset( $data['status'] ) ? sanitize_key( (string) $data['status'] ) : Status::SUBSCRIBED;
 
 		if ( ! Status::is_valid( $status ) ) {
-			return new WP_Error( 'nowcrm_invalid_status', __( '聯絡人狀態不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_status', __( '聯絡人狀態不正確。', 'now-mailer' ) );
 		}
 
 		if ( $this->find_by_email( $email ) ) {
-			return new WP_Error( 'nowcrm_duplicate_email', __( '此 Email 已存在。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_duplicate_email', __( '此 Email 已存在。', 'now-mailer' ) );
 		}
 
 		$now    = gmdate( 'Y-m-d H:i:s' );
@@ -98,10 +98,10 @@ final class ContactRepository {
 		if ( ! $inserted ) {
 			// A concurrent request may have won the unique key race.
 			if ( $this->find_by_email( $email ) ) {
-				return new WP_Error( 'nowcrm_duplicate_email', __( '此 Email 已存在。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_duplicate_email', __( '此 Email 已存在。', 'now-mailer' ) );
 			}
 
-			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法寫入聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法寫入聯絡人。', 'now-mailer' ) );
 		}
 
 		$id = (int) $wpdb->insert_id;
@@ -220,7 +220,7 @@ final class ContactRepository {
 		$contact = $this->get( $id );
 
 		if ( ! $contact ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到聯絡人。', 'now-mailer' ) );
 		}
 
 		$fields  = array();
@@ -230,13 +230,13 @@ final class ContactRepository {
 			$email = $this->normalize_email( (string) $data['email'] );
 
 			if ( '' === $email || ! is_email( $email ) ) {
-				return new WP_Error( 'nowcrm_invalid_email', __( 'Email 格式不正確。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_invalid_email', __( 'Email 格式不正確。', 'now-mailer' ) );
 			}
 
 			$other = $this->find_by_email( $email );
 
 			if ( $other && (int) $other['id'] !== $id ) {
-				return new WP_Error( 'nowcrm_duplicate_email', __( '此 Email 已存在於其他聯絡人。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_duplicate_email', __( '此 Email 已存在於其他聯絡人。', 'now-mailer' ) );
 			}
 
 			$fields['email']            = $email;
@@ -285,7 +285,7 @@ final class ContactRepository {
 		);
 
 		if ( false === $updated ) {
-			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新聯絡人。', 'now-mailer' ) );
 		}
 
 		if ( $updated > 0 ) {
@@ -319,13 +319,13 @@ final class ContactRepository {
 		$status = sanitize_key( $status );
 
 		if ( ! Status::is_valid( $status ) ) {
-			return new WP_Error( 'nowcrm_invalid_status', __( '聯絡人狀態不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_status', __( '聯絡人狀態不正確。', 'now-mailer' ) );
 		}
 
 		$contact = $this->get( $id );
 
 		if ( ! $contact ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到聯絡人。', 'now-mailer' ) );
 		}
 
 		$now = gmdate( 'Y-m-d H:i:s' );
@@ -355,7 +355,7 @@ final class ContactRepository {
 		);
 
 		if ( false === $updated ) {
-			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新狀態。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新狀態。', 'now-mailer' ) );
 		}
 
 		$this->history()->record( $id, (string) $contact['status'], $status, $source, $note, $actor_id );
@@ -377,7 +377,7 @@ final class ContactRepository {
 		$contact = $this->get( $id );
 
 		if ( ! $contact ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到聯絡人。', 'now-mailer' ) );
 		}
 
 		$links = Schema::table( 'order_links' );
@@ -386,7 +386,7 @@ final class ContactRepository {
 		if ( $count > 0 ) {
 			return new WP_Error(
 				'nowcrm_has_orders',
-				__( '此聯絡人仍連結 WooCommerce 訂單，請先確認訂單歸屬後再刪除。', 'now-crm' )
+				__( '此聯絡人仍連結 WooCommerce 訂單，請先確認訂單歸屬後再刪除。', 'now-mailer' )
 			);
 		}
 

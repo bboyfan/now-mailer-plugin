@@ -50,7 +50,7 @@ final class SegmentRepository {
 		register_post_type(
 			self::POST_TYPE,
 			array(
-				'label'               => __( '分眾', 'now-crm' ),
+				'label'               => __( '分眾', 'now-mailer' ),
 				'public'              => false,
 				'show_ui'             => false,
 				'show_in_rest'        => false,
@@ -199,11 +199,11 @@ final class SegmentRepository {
 		}
 
 		if ( $this->custom_count() >= self::MAX_SEGMENTS ) {
-			return new WP_Error( 'nowcrm_segment_limit', __( '已達分眾數量上限。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_segment_limit', __( '已達分眾數量上限。', 'now-mailer' ) );
 		}
 
 		if ( $this->name_exists( $name ) ) {
-			return new WP_Error( 'nowcrm_segment_name_exists', __( '已有同名分眾，請換一個名稱。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_segment_name_exists', __( '已有同名分眾，請換一個名稱。', 'now-mailer' ) );
 		}
 
 		$key = $this->prepare_key( $data['key'] ?? '', $name );
@@ -241,7 +241,7 @@ final class SegmentRepository {
 		$existing = $this->get( $id );
 
 		if ( null === $existing ) {
-			return new WP_Error( 'nowcrm_segment_not_found', __( '找不到這個分眾。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_segment_not_found', __( '找不到這個分眾。', 'now-mailer' ) );
 		}
 
 		$name = array_key_exists( 'name', $data )
@@ -269,11 +269,11 @@ final class SegmentRepository {
 		}
 
 		if ( ! is_array( $filters ) || array() === (array) ( $filters['groups'] ?? array() ) ) {
-			return new WP_Error( 'nowcrm_segment_invalid', __( '這個分眾缺少有效的篩選條件，請重新儲存。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_segment_invalid', __( '這個分眾缺少有效的篩選條件，請重新儲存。', 'now-mailer' ) );
 		}
 
 		if ( $this->name_exists( $name, $id ) ) {
-			return new WP_Error( 'nowcrm_segment_name_exists', __( '已有同名分眾，請換一個名稱。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_segment_name_exists', __( '已有同名分眾，請換一個名稱。', 'now-mailer' ) );
 		}
 
 		$key = array_key_exists( 'key', $data )
@@ -310,7 +310,7 @@ final class SegmentRepository {
 		$source = $this->get( $id );
 
 		if ( null === $source ) {
-			return new WP_Error( 'nowcrm_segment_not_found', __( '找不到這個分眾。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_segment_not_found', __( '找不到這個分眾。', 'now-mailer' ) );
 		}
 
 		$name = $this->copy_name( (string) $source['name'] );
@@ -335,7 +335,7 @@ final class SegmentRepository {
 		$segment = $this->get( $id );
 
 		if ( null === $segment ) {
-			return new WP_Error( 'nowcrm_segment_not_found', __( '找不到這個分眾。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_segment_not_found', __( '找不到這個分眾。', 'now-mailer' ) );
 		}
 
 		if ( self::STATUS_ARCHIVED === $segment['status'] ) {
@@ -362,7 +362,7 @@ final class SegmentRepository {
 		$segment = $this->get( $id );
 
 		if ( null === $segment ) {
-			return new WP_Error( 'nowcrm_segment_not_found', __( '找不到這個分眾。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_segment_not_found', __( '找不到這個分眾。', 'now-mailer' ) );
 		}
 
 		if ( self::STATUS_ACTIVE === $segment['status'] ) {
@@ -389,7 +389,7 @@ final class SegmentRepository {
 		$segment = $this->get( $id );
 
 		if ( null === $segment ) {
-			return new WP_Error( 'nowcrm_segment_not_found', __( '找不到這個分眾。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_segment_not_found', __( '找不到這個分眾。', 'now-mailer' ) );
 		}
 
 		$usage = $this->usage( $id );
@@ -397,7 +397,7 @@ final class SegmentRepository {
 		if ( array() !== $usage ) {
 			return new WP_Error(
 				'nowcrm_segment_in_use',
-				__( '這個分眾仍被使用，請先移除引用或改為封存。', 'now-crm' ),
+				__( '這個分眾仍被使用，請先移除引用或改為封存。', 'now-mailer' ),
 				array( 'usage' => $usage )
 			);
 		}
@@ -452,7 +452,7 @@ final class SegmentRepository {
 					if ( $segment_id > 0 ) {
 						$map[ $segment_id ][ sprintf(
 							/* translators: 1: campaign ID, 2: campaign title. */
-							__( '電子報 #%1$d「%2$s」的收件規則', 'now-crm' ),
+							__( '電子報 #%1$d「%2$s」的收件規則', 'now-mailer' ),
 							$campaign_id,
 							(string) get_the_title( $campaign_id )
 						) ] = true;
@@ -529,13 +529,13 @@ final class SegmentRepository {
 	 */
 	private function clean_name( $raw ) {
 		if ( ! is_scalar( $raw ) ) {
-			return new WP_Error( 'nowcrm_segment_name', __( '請輸入分眾名稱。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_segment_name', __( '請輸入分眾名稱。', 'now-mailer' ) );
 		}
 
 		$name = trim( sanitize_text_field( (string) $raw ) );
 
 		if ( '' === $name ) {
-			return new WP_Error( 'nowcrm_segment_name', __( '請輸入分眾名稱。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_segment_name', __( '請輸入分眾名稱。', 'now-mailer' ) );
 		}
 
 		if ( $this->length( $name ) > self::MAX_NAME ) {
@@ -543,7 +543,7 @@ final class SegmentRepository {
 				'nowcrm_segment_name',
 				sprintf(
 					/* translators: %d: maximum name length. */
-					__( '分眾名稱最多 %d 個字。', 'now-crm' ),
+					__( '分眾名稱最多 %d 個字。', 'now-mailer' ),
 					self::MAX_NAME
 				)
 			);
@@ -570,7 +570,7 @@ final class SegmentRepository {
 				'nowcrm_segment_description',
 				sprintf(
 					/* translators: %d: maximum description length. */
-					__( '分眾說明最多 %d 個字。', 'now-crm' ),
+					__( '分眾說明最多 %d 個字。', 'now-mailer' ),
 					self::MAX_DESCRIPTION
 				)
 			);
@@ -600,7 +600,7 @@ final class SegmentRepository {
 		}
 
 		if ( null === $plan || array() === (array) ( $plan['groups'] ?? array() ) ) {
-			return new WP_Error( 'nowcrm_segment_empty', __( '請至少加入一個篩選條件。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_segment_empty', __( '請至少加入一個篩選條件。', 'now-mailer' ) );
 		}
 
 		return $plan;
@@ -632,12 +632,12 @@ final class SegmentRepository {
 		}
 
 		if ( SystemSegments::is_key( $key ) ) {
-			return new WP_Error( 'nowcrm_segment_key_reserved', __( '這個識別碼保留給系統分眾。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_segment_key_reserved', __( '這個識別碼保留給系統分眾。', 'now-mailer' ) );
 		}
 
 		if ( $this->find_by_key( $key, $exclude ) > 0 ) {
 			if ( '' !== $explicit ) {
-				return new WP_Error( 'nowcrm_segment_key_exists', __( '這個識別碼已被其他分眾使用。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_segment_key_exists', __( '這個識別碼已被其他分眾使用。', 'now-mailer' ) );
 			}
 
 			for ( $suffix = 2; $suffix <= 99; $suffix++ ) {
@@ -648,7 +648,7 @@ final class SegmentRepository {
 				}
 			}
 
-			return new WP_Error( 'nowcrm_segment_key_exists', __( '無法產生唯一的識別碼，請手動指定。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_segment_key_exists', __( '無法產生唯一的識別碼，請手動指定。', 'now-mailer' ) );
 		}
 
 		return $key;
@@ -658,7 +658,7 @@ final class SegmentRepository {
 	 * Unique copy name.
 	 */
 	private function copy_name( string $name ): string {
-		$suffix = __( '（副本）', 'now-crm' );
+		$suffix = __( '（副本）', 'now-mailer' );
 		$base   = $this->length( $name . $suffix ) <= self::MAX_NAME
 			? $name . $suffix
 			: substr( $name, 0, self::MAX_NAME - $this->length( $suffix ) ) . $suffix;

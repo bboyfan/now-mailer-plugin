@@ -1,0 +1,38 @@
+html.wp-toolbar{padding-top:0!important}
+body.nowcrm-content-editor #wpcontent{padding-top:0!important}
+body.nowcrm-content-editor--embed #wpadminbar,
+body.nowcrm-content-editor--embed #adminmenumain,
+body.nowcrm-content-editor--embed #wpfooter,
+body.nowcrm-content-editor--embed #screen-meta-links,
+body.nowcrm-content-editor--embed #wpbody-content > .notice,
+body.nowcrm-content-editor--embed .editor-post-publish-button__button,
+body.nowcrm-content-editor--embed .editor-post-publish-panel__toggle,
+body.nowcrm-content-editor--embed .editor-post-save-draft,
+body.nowcrm-content-editor--embed .editor-layout__toggle-publish-panel,
+body.nowcrm-content-editor--embed .editor-post-preview{display:none!important}
+body.nowcrm-content-editor--embed #wpcontent{margin:0!important;padding:0!important}
+body.nowcrm-content-editor--embed #wpbody{padding-top:0!important}
+/* The dummy working post has no title, so the document bar must not show an empty one. */
+body.nowcrm-content-editor .editor-document-bar__post-title{display:none!important}
+/* An email canvas is never full width: keep gray margins so the page scrolls outside the iframe. */
+body.nowcrm-content-editor--embed .editor-visual-editor{background:#ddd}
+body.nowcrm-content-editor--embed .editor-visual-editor iframe{width:min(100%,680px)!important;margin-inline:auto;background:#fff}
+/* The fixed Gutenberg shell otherwise reserves space for the hidden WordPress menu and admin bar. */
+body.nowcrm-content-editor--embed .interface-interface-skeleton{inset:0}
+body.nowcrm-content-editor--embed .edit-post-layout__content{min-height:100vh}
+.nowcrm-panel-help{margin:0 0 12px;color:#50575e}
+.nowcrm-import-modal{width:min(760px,94vw)}
+.nowcrm-import-modal__source{box-sizing:border-box;width:100%;min-height:260px;padding:12px;border:1px solid #c3c4c7;border-radius:3px;font-family:"JetBrains Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.55;resize:vertical}
+.nowcrm-import-modal__note{margin:0 0 10px;color:#50575e}
+.nowcrm-import-modal__error{margin:10px 0 0;color:#b32d2e}
+.nowcrm-import-modal__actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.nowcrm-design-field{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;margin:0 0 10px}
+.nowcrm-design-field__control{display:flex;align-items:center;gap:8px}
+.nowcrm-design-field input[type=color]{width:36px;height:28px;padding:0;border:1px solid #c3c4c7;border-radius:3px;background:none}
+.nowcrm-design-field code{font-size:11px;color:#646970}
+.nowcrm-smartcodes__search{width:100%;margin:0 0 10px}
+.nowcrm-smartcodes__group{margin:0 0 12px}
+.nowcrm-smartcodes__group h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#646970}
+.nowcrm-smartcodes__item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0}
+.nowcrm-smartcodes__item code{font-size:11px}
+.nowcrm-smartcodes__status{min-height:1.5em;margin:6px 0 0;color:#1e7b34}

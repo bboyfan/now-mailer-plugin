@@ -121,7 +121,7 @@ final class Tracker {
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 				// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 				error_log(
-					'NOW CRM: assets/build/cart-track.asset.php is missing. Run `npm ci && npm run build`.'
+					'NOW Mailer: assets/build/cart-track.asset.php is missing. Run `npm ci && npm run build`.'
 				);
 			}
 

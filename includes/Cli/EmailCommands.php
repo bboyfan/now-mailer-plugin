@@ -50,7 +50,7 @@ final class EmailCommands {
 	 */
 	public function worker( array $args = array(), array $assoc_args = array() ): void {
 		if ( ! Settings::bool( 'email_sending_enabled' ) && ! isset( $assoc_args['force'] ) ) {
-			\WP_CLI::warning( 'Email sending is disabled. Enable it in NOW CRM → 設定, or use --force for a local test.' );
+			\WP_CLI::warning( 'Email sending is disabled. Enable it in NOW Mailer → 設定, or use --force for a local test.' );
 
 			return;
 		}

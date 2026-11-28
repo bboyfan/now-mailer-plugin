@@ -51,13 +51,13 @@ final class Tokens {
 	 */
 	public static function issue( string $purpose, int $contact_id, string $email, int $ttl_seconds, array $extra = array() ) {
 		if ( ! in_array( $purpose, self::purposes(), true ) ) {
-			return new WP_Error( 'nowcrm_invalid_token_purpose', __( 'Token 用途不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_token_purpose', __( 'Token 用途不正確。', 'now-mailer' ) );
 		}
 
 		$email = self::normalize_email( $email );
 
 		if ( $contact_id <= 0 || ! is_email( $email ) ) {
-			return new WP_Error( 'nowcrm_invalid_token_subject', __( 'Token 對象不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_token_subject', __( 'Token 對象不正確。', 'now-mailer' ) );
 		}
 
 		$now     = time();

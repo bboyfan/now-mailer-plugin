@@ -50,11 +50,11 @@ final class CompanyRepository {
 		}
 
 		if ( '' === $row['name'] ) {
-			return new WP_Error( 'nowcrm_invalid_company_name', __( '請輸入公司名稱。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_company_name', __( '請輸入公司名稱。', 'now-mailer' ) );
 		}
 
 		if ( $this->find_by_name( $row['name'] ) ) {
-			return new WP_Error( 'nowcrm_duplicate_company', __( '此公司名稱已存在。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_duplicate_company', __( '此公司名稱已存在。', 'now-mailer' ) );
 		}
 
 		global $wpdb;
@@ -105,10 +105,10 @@ final class CompanyRepository {
 
 		if ( ! $inserted ) {
 			if ( $this->find_by_name( $row['name'] ) ) {
-				return new WP_Error( 'nowcrm_duplicate_company', __( '此公司名稱已存在。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_duplicate_company', __( '此公司名稱已存在。', 'now-mailer' ) );
 			}
 
-			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法寫入公司。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法寫入公司。', 'now-mailer' ) );
 		}
 
 		$id = (int) $wpdb->insert_id;
@@ -166,7 +166,7 @@ final class CompanyRepository {
 		$company = $this->get( $id );
 
 		if ( ! $company ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到此公司。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到此公司。', 'now-mailer' ) );
 		}
 
 		$name_changed  = array_key_exists( 'name', $data );
@@ -179,14 +179,14 @@ final class CompanyRepository {
 		}
 
 		if ( $name_changed && '' === ( $row['name'] ?? '' ) ) {
-			return new WP_Error( 'nowcrm_invalid_company_name', __( '請輸入公司名稱。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_company_name', __( '請輸入公司名稱。', 'now-mailer' ) );
 		}
 
 		if ( $name_changed && '' !== $row['name'] && $row['name'] !== $company['name'] ) {
 			$other = $this->find_by_name( $row['name'] );
 
 			if ( $other && (int) $other['id'] !== $id ) {
-				return new WP_Error( 'nowcrm_duplicate_company', __( '此公司名稱已存在。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_duplicate_company', __( '此公司名稱已存在。', 'now-mailer' ) );
 			}
 		}
 
@@ -221,7 +221,7 @@ final class CompanyRepository {
 			);
 
 			if ( false === $updated ) {
-				return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新公司。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新公司。', 'now-mailer' ) );
 			}
 		}
 
@@ -232,7 +232,7 @@ final class CompanyRepository {
 			$cleared = $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET owner_id = NULL, updated_at = %s WHERE id = %d", $now, $id ) );
 
 			if ( false === $cleared ) {
-				return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新公司。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新公司。', 'now-mailer' ) );
 			}
 		}
 
@@ -250,7 +250,7 @@ final class CompanyRepository {
 	 */
 	public function delete( int $id ) {
 		if ( ! $this->get( $id ) ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到此公司。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到此公司。', 'now-mailer' ) );
 		}
 
 		global $wpdb;
@@ -392,7 +392,7 @@ final class CompanyRepository {
 		global $wpdb;
 
 		if ( ! $this->get( $company_id ) ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到此公司。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到此公司。', 'now-mailer' ) );
 		}
 
 		$args = array_merge(
@@ -479,7 +479,7 @@ final class CompanyRepository {
 		global $wpdb;
 
 		if ( ! $this->get( $company_id ) ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到此公司。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到此公司。', 'now-mailer' ) );
 		}
 
 		$limit  = max( 1, min( 100, $limit ) );
@@ -538,7 +538,7 @@ final class CompanyRepository {
 		global $wpdb;
 
 		if ( ! $this->contact_exists( $contact_id ) ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到此聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到此聯絡人。', 'now-mailer' ) );
 		}
 
 		$args = array_merge(
@@ -614,7 +614,7 @@ final class CompanyRepository {
 		global $wpdb;
 
 		if ( ! $this->contact_exists( $contact_id ) ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到此聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到此聯絡人。', 'now-mailer' ) );
 		}
 
 		$limit  = max( 1, min( 100, $limit ) );
@@ -671,17 +671,17 @@ final class CompanyRepository {
 	 */
 	public function attach_contacts( int $company_id, array $contact_ids ) {
 		if ( ! $this->get( $company_id ) ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到此公司。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到此公司。', 'now-mailer' ) );
 		}
 
 		$ids = $this->normalize_ids( $contact_ids );
 
 		if ( array() === $ids ) {
-			return new WP_Error( 'nowcrm_invalid_contact', __( '請選擇要連結的聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_contact', __( '請選擇要連結的聯絡人。', 'now-mailer' ) );
 		}
 
 		if ( ! $this->contacts_exist( $ids ) ) {
-			return new WP_Error( 'nowcrm_invalid_contact', __( '部分聯絡人不存在，請重新整理後再試。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_contact', __( '部分聯絡人不存在，請重新整理後再試。', 'now-mailer' ) );
 		}
 
 		global $wpdb;
@@ -703,7 +703,7 @@ final class CompanyRepository {
 		// phpcs:enable
 
 		if ( false === $result ) {
-			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法連結聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法連結聯絡人。', 'now-mailer' ) );
 		}
 
 		return (int) $result;
@@ -720,13 +720,13 @@ final class CompanyRepository {
 		$company = $this->get( $company_id );
 
 		if ( ! $company ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到此公司。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到此公司。', 'now-mailer' ) );
 		}
 
 		$ids = $this->normalize_ids( $contact_ids );
 
 		if ( array() === $ids ) {
-			return new WP_Error( 'nowcrm_invalid_contact', __( '請選擇要移除的聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_contact', __( '請選擇要移除的聯絡人。', 'now-mailer' ) );
 		}
 
 		global $wpdb;
@@ -744,7 +744,7 @@ final class CompanyRepository {
 		// phpcs:enable
 
 		if ( false === $removed ) {
-			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法移除聯絡人連結。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法移除聯絡人連結。', 'now-mailer' ) );
 		}
 
 		if ( null !== $company['owner_id'] && in_array( (int) $company['owner_id'], $ids, true ) ) {
@@ -765,12 +765,12 @@ final class CompanyRepository {
 	 */
 	public function set_owner( int $company_id, ?int $owner_id ) {
 		if ( ! $this->get( $company_id ) ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到此公司。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到此公司。', 'now-mailer' ) );
 		}
 
 		if ( null !== $owner_id ) {
 			if ( $owner_id <= 0 || ! $this->contact_exists( $owner_id ) ) {
-				return new WP_Error( 'nowcrm_invalid_owner', __( '負責人必須是已存在的聯絡人。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_invalid_owner', __( '負責人必須是已存在的聯絡人。', 'now-mailer' ) );
 			}
 		}
 
@@ -797,7 +797,7 @@ final class CompanyRepository {
 		}
 
 		if ( false === $updated ) {
-			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法設定負責人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法設定負責人。', 'now-mailer' ) );
 		}
 
 		if ( null !== $owner_id ) {
@@ -833,7 +833,7 @@ final class CompanyRepository {
 				$owner_id = absint( $raw );
 
 				if ( $owner_id <= 0 || ! $this->contact_exists( $owner_id ) ) {
-					return new WP_Error( 'nowcrm_invalid_owner', __( '負責人必須是已存在的聯絡人。', 'now-crm' ) );
+					return new WP_Error( 'nowcrm_invalid_owner', __( '負責人必須是已存在的聯絡人。', 'now-mailer' ) );
 				}
 
 				$row['owner_id'] = $owner_id;
@@ -847,14 +847,14 @@ final class CompanyRepository {
 		}
 
 		if ( $take( 'type' ) && ! CompanyFields::is_valid_type( (string) $row['type'] ) ) {
-			return new WP_Error( 'nowcrm_invalid_company_type', __( '公司類型不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_company_type', __( '公司類型不正確。', 'now-mailer' ) );
 		}
 
 		if ( $take( 'email' ) ) {
 			$email = sanitize_email( (string) ( $data['email'] ?? '' ) );
 
 			if ( '' !== $email && ! is_email( $email ) ) {
-				return new WP_Error( 'nowcrm_invalid_email', __( 'Email 格式不正確。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_invalid_email', __( 'Email 格式不正確。', 'now-mailer' ) );
 			}
 
 			$row['email'] = $email;
@@ -880,7 +880,7 @@ final class CompanyRepository {
 			$url = CompanyFields::sanitize_url( (string) ( $data[ $key ] ?? '' ) );
 
 			if ( '' === $url && '' !== trim( (string) ( $data[ $key ] ?? '' ) ) ) {
-				return new WP_Error( 'nowcrm_invalid_url', __( '網址格式不正確，請檢查後再試。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_invalid_url', __( '網址格式不正確，請檢查後再試。', 'now-mailer' ) );
 			}
 
 			$row[ $key ] = $url;

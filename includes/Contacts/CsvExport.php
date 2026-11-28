@@ -72,27 +72,27 @@ final class CsvExport {
 	 */
 	public static function columns(): array {
 		$columns = array(
-			'id'             => __( 'ID', 'now-crm' ),
-			'email'          => __( 'Email', 'now-crm' ),
-			'first_name'     => __( '名字', 'now-crm' ),
-			'last_name'      => __( '姓氏', 'now-crm' ),
-			'prefix'         => __( '稱謂', 'now-crm' ),
-			'contact_type'   => __( '聯絡人類型', 'now-crm' ),
-			'date_of_birth'  => __( '出生日期', 'now-crm' ),
-			'timezone'       => __( '時區', 'now-crm' ),
-			'address_line_1' => __( '地址第 1 行', 'now-crm' ),
-			'address_line_2' => __( '地址第 2 行', 'now-crm' ),
-			'city'           => __( '城市', 'now-crm' ),
-			'state'          => __( '州／省／地區', 'now-crm' ),
-			'postal_code'    => __( '郵遞區號', 'now-crm' ),
-			'country'        => __( '國家代碼', 'now-crm' ),
-			'phone'          => __( '電話', 'now-crm' ),
-			'status'         => __( '狀態', 'now-crm' ),
-			'source'         => __( '來源', 'now-crm' ),
-			'created_at'     => __( '建立時間', 'now-crm' ),
-			'updated_at'     => __( '更新時間', 'now-crm' ),
-			'lists'          => __( '名單', 'now-crm' ),
-			'tags'           => __( '標籤', 'now-crm' ),
+			'id'             => __( 'ID', 'now-mailer' ),
+			'email'          => __( 'Email', 'now-mailer' ),
+			'first_name'     => __( '名字', 'now-mailer' ),
+			'last_name'      => __( '姓氏', 'now-mailer' ),
+			'prefix'         => __( '稱謂', 'now-mailer' ),
+			'contact_type'   => __( '聯絡人類型', 'now-mailer' ),
+			'date_of_birth'  => __( '出生日期', 'now-mailer' ),
+			'timezone'       => __( '時區', 'now-mailer' ),
+			'address_line_1' => __( '地址第 1 行', 'now-mailer' ),
+			'address_line_2' => __( '地址第 2 行', 'now-mailer' ),
+			'city'           => __( '城市', 'now-mailer' ),
+			'state'          => __( '州／省／地區', 'now-mailer' ),
+			'postal_code'    => __( '郵遞區號', 'now-mailer' ),
+			'country'        => __( '國家代碼', 'now-mailer' ),
+			'phone'          => __( '電話', 'now-mailer' ),
+			'status'         => __( '狀態', 'now-mailer' ),
+			'source'         => __( '來源', 'now-mailer' ),
+			'created_at'     => __( '建立時間', 'now-mailer' ),
+			'updated_at'     => __( '更新時間', 'now-mailer' ),
+			'lists'          => __( '名單', 'now-mailer' ),
+			'tags'           => __( '標籤', 'now-mailer' ),
 		);
 
 		return (array) apply_filters( 'nowcrm_csv_export_columns', $columns );
@@ -136,11 +136,11 @@ final class CsvExport {
 		}
 
 		if ( array() === $columns ) {
-			return new WP_Error( 'nowcrm_csv_invalid_columns', __( '請至少選擇一個匯出欄位。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_invalid_columns', __( '請至少選擇一個匯出欄位。', 'now-mailer' ) );
 		}
 
 		if ( count( $columns ) > self::MAX_COLUMNS ) {
-			return new WP_Error( 'nowcrm_csv_invalid_columns', __( '匯出欄位過多。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_invalid_columns', __( '匯出欄位過多。', 'now-mailer' ) );
 		}
 
 		$custom = array();
@@ -158,7 +158,7 @@ final class CsvExport {
 		}
 
 		if ( count( $custom ) > self::MAX_CUSTOM ) {
-			return new WP_Error( 'nowcrm_csv_invalid_columns', __( '自訂欄位過多。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_invalid_columns', __( '自訂欄位過多。', 'now-mailer' ) );
 		}
 
 		$scope = 'selected' === ( $args['scope'] ?? '' ) ? 'selected' : 'filtered';
@@ -177,17 +177,17 @@ final class CsvExport {
 			}
 
 			if ( array() === $ids ) {
-				return new WP_Error( 'nowcrm_csv_no_selection', __( '請選擇要匯出的聯絡人。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_csv_no_selection', __( '請選擇要匯出的聯絡人。', 'now-mailer' ) );
 			}
 
 			if ( count( $ids ) > self::MAX_SELECTED ) {
-				return new WP_Error( 'nowcrm_csv_too_many_selected', __( '一次最多匯出 500 位選取的聯絡人；大量匯出請用篩選範圍。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_csv_too_many_selected', __( '一次最多匯出 500 位選取的聯絡人；大量匯出請用篩選範圍。', 'now-mailer' ) );
 			}
 
 			$existing = $this->contacts->existing_ids( array_values( $ids ) );
 
 			if ( array() === $existing ) {
-				return new WP_Error( 'nowcrm_csv_no_contacts', __( '找不到可匯出的聯絡人。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_csv_no_contacts', __( '找不到可匯出的聯絡人。', 'now-mailer' ) );
 			}
 
 			return array(
@@ -210,7 +210,7 @@ final class CsvExport {
 			$segments = new SegmentRepository();
 
 			if ( null === $segments->find( $segment ) ) {
-				return new WP_Error( 'nowcrm_csv_invalid_segment', __( '找不到這個分眾。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_csv_invalid_segment', __( '找不到這個分眾。', 'now-mailer' ) );
 			}
 
 			$total = ( new SegmentResolver( $segments ) )->count( $segment );
@@ -220,11 +220,11 @@ final class CsvExport {
 			}
 
 			if ( $total < 1 ) {
-				return new WP_Error( 'nowcrm_csv_no_contacts', __( '目前篩選沒有可匯出的聯絡人。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_csv_no_contacts', __( '目前篩選沒有可匯出的聯絡人。', 'now-mailer' ) );
 			}
 
 			if ( $total > self::MAX_ROWS ) {
-				return new WP_Error( 'nowcrm_csv_too_many_rows', __( '匯出超過 100,000 筆，請縮小篩選範圍。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_csv_too_many_rows', __( '匯出超過 100,000 筆，請縮小篩選範圍。', 'now-mailer' ) );
 			}
 
 			return array(
@@ -260,11 +260,11 @@ final class CsvExport {
 		$bounds = $this->contacts->search_bounds( $filters );
 
 		if ( (int) $bounds['matching'] < 1 ) {
-			return new WP_Error( 'nowcrm_csv_no_contacts', __( '目前篩選沒有可匯出的聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_no_contacts', __( '目前篩選沒有可匯出的聯絡人。', 'now-mailer' ) );
 		}
 
 		if ( (int) $bounds['matching'] > self::MAX_ROWS ) {
-			return new WP_Error( 'nowcrm_csv_too_many_rows', __( '匯出超過 100,000 筆，請縮小篩選範圍。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_too_many_rows', __( '匯出超過 100,000 筆，請縮小篩選範圍。', 'now-mailer' ) );
 		}
 
 		return array(

@@ -40,12 +40,12 @@ final class CartPage {
 	 */
 	public static function status_labels(): array {
 		return array(
-			CartRepository::STATUS_ACTIVE        => __( '捕捉中', 'now-crm' ),
-			CartRepository::STATUS_ABANDONED     => __( '已放棄', 'now-crm' ),
-			CartRepository::STATUS_ORDER_PENDING => __( '待付款', 'now-crm' ),
-			CartRepository::STATUS_LOST          => __( '已流失', 'now-crm' ),
-			CartRepository::STATUS_COMPLETED     => __( '已完成', 'now-crm' ),
-			CartRepository::STATUS_RECOVERED     => __( '已挽回', 'now-crm' ),
+			CartRepository::STATUS_ACTIVE        => __( '捕捉中', 'now-mailer' ),
+			CartRepository::STATUS_ABANDONED     => __( '已放棄', 'now-mailer' ),
+			CartRepository::STATUS_ORDER_PENDING => __( '待付款', 'now-mailer' ),
+			CartRepository::STATUS_LOST          => __( '已流失', 'now-mailer' ),
+			CartRepository::STATUS_COMPLETED     => __( '已完成', 'now-mailer' ),
+			CartRepository::STATUS_RECOVERED     => __( '已挽回', 'now-mailer' ),
 		);
 	}
 
@@ -63,14 +63,14 @@ final class CartPage {
 	 */
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '沒有權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '沒有權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$tab = self::normalize_tab( Menu::query( 'tab' ) );
 
 		if ( self::TAB_SETTINGS === $tab ) {
 			if ( ! Capabilities::can_manage_settings() ) {
-				wp_die( esc_html__( '您沒有權限變更購物車設定。', 'now-crm' ), '', array( 'response' => 403 ) );
+				wp_die( esc_html__( '您沒有權限變更購物車設定。', 'now-mailer' ), '', array( 'response' => 403 ) );
 			}
 
 			self::render_settings();
@@ -101,7 +101,7 @@ final class CartPage {
 		$errors     = array();
 
 		if ( 'all' !== $status_raw && ! array_key_exists( $status_raw, self::status_labels() ) ) {
-			$errors[] = __( '狀態篩選不正確，因此未顯示資料。', 'now-crm' );
+			$errors[] = __( '狀態篩選不正確，因此未顯示資料。', 'now-mailer' );
 		}
 
 		$email = '';
@@ -110,7 +110,7 @@ final class CartPage {
 			if ( is_email( $email_raw ) ) {
 				$email = $email_raw;
 			} else {
-				$errors[] = __( 'Email 格式不正確，因此未顯示資料。', 'now-crm' );
+				$errors[] = __( 'Email 格式不正確，因此未顯示資料。', 'now-mailer' );
 			}
 		}
 
@@ -166,27 +166,27 @@ final class CartPage {
 			<div class="nowcrm-contacts__head nowcrm-cart__head">
 				<div class="nowcrm-cart__heading">
 					<h1>
-						<?php esc_html_e( '購物車放棄', 'now-crm' ); ?>
+						<?php esc_html_e( '購物車放棄', 'now-mailer' ); ?>
 						<span class="nowcrm-contacts__count">
 							<?php
 							if ( $filtered ) {
-								esc_html_e( '符合篩選：', 'now-crm' );
+								esc_html_e( '符合篩選：', 'now-mailer' );
 							}
 
 							printf(
 								/* translators: %s: number of matching carts. */
-								esc_html__( '共 %s 筆', 'now-crm' ),
+								esc_html__( '共 %s 筆', 'now-mailer' ),
 								esc_html( number_format_i18n( $total ) )
 							);
 							?>
 						</span>
 					</h1>
 					<p class="nowcrm-cart__scope">
-						<?php echo esc_html( $filtered ? __( '符合目前篩選條件', 'now-crm' ) : __( '全部購物車', 'now-crm' ) ); ?>
+						<?php echo esc_html( $filtered ? __( '符合目前篩選條件', 'now-mailer' ) : __( '全部購物車', 'now-mailer' ) ); ?>
 					</p>
 				</div>
 				<span class="nowcrm-chip">
-					<?php echo esc_html( $capture_on ? __( '捕捉已啟用', 'now-crm' ) : __( '捕捉未啟用', 'now-crm' ) ); ?>
+					<?php echo esc_html( $capture_on ? __( '捕捉已啟用', 'now-mailer' ) : __( '捕捉未啟用', 'now-mailer' ) ); ?>
 				</span>
 			</div>
 
@@ -195,27 +195,27 @@ final class CartPage {
 			<?php if ( ! $capture_on ) : ?>
 				<div class="notice notice-warning">
 					<p>
-						<?php esc_html_e( '購物車捕捉目前未啟用，新的結帳活動不會寫入。', 'now-crm' ); ?>
+						<?php esc_html_e( '購物車捕捉目前未啟用，新的結帳活動不會寫入。', 'now-mailer' ); ?>
 						<?php if ( Capabilities::can_manage_settings() ) : ?>
-							<a href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( '前往設定開啟', 'now-crm' ); ?></a>
+							<a href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( '前往設定開啟', 'now-mailer' ); ?></a>
 						<?php endif; ?>
 					</p>
-					<p><?php esc_html_e( '已排入佇列的購物車提醒不會寄出，重新啟用後也不會自動補寄。', 'now-crm' ); ?></p>
+					<p><?php esc_html_e( '已排入佇列的購物車提醒不會寄出，重新啟用後也不會自動補寄。', 'now-mailer' ); ?></p>
 				</div>
 			<?php endif; ?>
 
 			<section class="nowcrm-panel nowcrm-cart-snapshot" aria-labelledby="nowcrm-cart-snapshot-title">
-				<h2 id="nowcrm-cart-snapshot-title"><?php esc_html_e( '目前狀態快照', 'now-crm' ); ?></h2>
+				<h2 id="nowcrm-cart-snapshot-title"><?php esc_html_e( '目前狀態快照', 'now-mailer' ); ?></h2>
 				<p class="description nowcrm-cart-snapshot__note">
-					<?php esc_html_e( '全站累計，不受 Email 篩選影響。點選狀態會保留目前的 Email 篩選，並回到第 1 頁。', 'now-crm' ); ?>
+					<?php esc_html_e( '全站累計，不受 Email 篩選影響。點選狀態會保留目前的 Email 篩選，並回到第 1 頁。', 'now-mailer' ); ?>
 				</p>
 				<ul class="nowcrm-cart-snapshot__grid">
 					<li>
 						<a class="nowcrm-cart-snapshot__cell"
 							href="<?php echo esc_url( self::filter_url( $filters, 'all' ) ); ?>"
 							<?php echo 'all' === $status ? 'aria-current="page"' : ''; ?>
-							aria-label="<?php echo esc_attr( sprintf( /* translators: 1: status label, 2: number of carts. */ __( '%1$s，%2$s 筆', 'now-crm' ), __( '全部', 'now-crm' ), number_format_i18n( (int) ( $stats['total'] ?? 0 ) ) ) ); ?>">
-							<span class="nowcrm-cart-snapshot__label"><?php esc_html_e( '全部', 'now-crm' ); ?></span>
+							aria-label="<?php echo esc_attr( sprintf( /* translators: 1: status label, 2: number of carts. */ __( '%1$s，%2$s 筆', 'now-mailer' ), __( '全部', 'now-mailer' ), number_format_i18n( (int) ( $stats['total'] ?? 0 ) ) ) ); ?>">
+							<span class="nowcrm-cart-snapshot__label"><?php esc_html_e( '全部', 'now-mailer' ); ?></span>
 							<strong class="nowcrm-cart-snapshot__count"><?php echo esc_html( number_format_i18n( (int) ( $stats['total'] ?? 0 ) ) ); ?></strong>
 						</a>
 					</li>
@@ -224,7 +224,7 @@ final class CartPage {
 							<a class="nowcrm-cart-snapshot__cell"
 								href="<?php echo esc_url( self::filter_url( $filters, $key ) ); ?>"
 								<?php echo $key === $status ? 'aria-current="page"' : ''; ?>
-								aria-label="<?php echo esc_attr( sprintf( /* translators: 1: status label, 2: number of carts. */ __( '%1$s，%2$s 筆', 'now-crm' ), $label, number_format_i18n( (int) ( $stats[ $key ] ?? 0 ) ) ) ); ?>">
+								aria-label="<?php echo esc_attr( sprintf( /* translators: 1: status label, 2: number of carts. */ __( '%1$s，%2$s 筆', 'now-mailer' ), $label, number_format_i18n( (int) ( $stats[ $key ] ?? 0 ) ) ) ); ?>">
 								<span class="nowcrm-cart-snapshot__label"><?php echo esc_html( $label ); ?></span>
 								<strong class="nowcrm-cart-snapshot__count"><?php echo esc_html( number_format_i18n( (int) ( $stats[ $key ] ?? 0 ) ) ); ?></strong>
 							</a>
@@ -237,9 +237,9 @@ final class CartPage {
 				<input type="hidden" name="page" value="<?php echo esc_attr( Menu::CART_SLUG ); ?>">
 
 				<div class="nowcrm-cart-field">
-					<label for="nowcrm-cart-status"><?php esc_html_e( '狀態', 'now-crm' ); ?></label>
+					<label for="nowcrm-cart-status"><?php esc_html_e( '狀態', 'now-mailer' ); ?></label>
 					<select id="nowcrm-cart-status" name="status" <?php echo $status_invalid ? 'aria-invalid="true"' : ''; ?>>
-						<option value="all" <?php selected( $status, 'all' ); ?>><?php esc_html_e( '全部狀態', 'now-crm' ); ?></option>
+						<option value="all" <?php selected( $status, 'all' ); ?>><?php esc_html_e( '全部狀態', 'now-mailer' ); ?></option>
 						<?php foreach ( self::status_labels() as $key => $label ) : ?>
 							<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $status, $key ); ?>>
 								<?php echo esc_html( $label ); ?>
@@ -249,21 +249,21 @@ final class CartPage {
 				</div>
 
 				<div class="nowcrm-cart-field">
-					<label for="nowcrm-cart-email"><?php esc_html_e( 'Email（完整比對）', 'now-crm' ); ?></label>
+					<label for="nowcrm-cart-email"><?php esc_html_e( 'Email（完整比對）', 'now-mailer' ); ?></label>
 					<input type="email" id="nowcrm-cart-email" name="email"
 						value="<?php echo esc_attr( $email_raw ); ?>"
-						placeholder="<?php esc_attr_e( '完整 Email', 'now-crm' ); ?>"
+						placeholder="<?php esc_attr_e( '完整 Email', 'now-mailer' ); ?>"
 						aria-describedby="nowcrm-cart-email-hint"
 						<?php echo $email_invalid ? 'aria-invalid="true"' : ''; ?>>
 					<p class="nowcrm-cart-field__hint" id="nowcrm-cart-email-hint">
-						<?php esc_html_e( '只比對完全相同的 Email，不會部分比對。', 'now-crm' ); ?>
+						<?php esc_html_e( '只比對完全相同的 Email，不會部分比對。', 'now-mailer' ); ?>
 					</p>
 				</div>
 
 				<div class="nowcrm-cart-filter-actions">
-					<button type="submit" class="button button-primary"><?php esc_html_e( '篩選', 'now-crm' ); ?></button>
+					<button type="submit" class="button button-primary"><?php esc_html_e( '篩選', 'now-mailer' ); ?></button>
 					<a class="button nowcrm-filter-clear" href="<?php echo esc_url( self::list_url() ); ?>">
-						<?php esc_html_e( '清除', 'now-crm' ); ?>
+						<?php esc_html_e( '清除', 'now-mailer' ); ?>
 					</a>
 				</div>
 			</form>
@@ -275,19 +275,19 @@ final class CartPage {
 			<?php endif; ?>
 
 			<div class="nowcrm-contacts-surface nowcrm-cart__surface">
-				<div class="nowcrm-cart-table-scroll" role="region" tabindex="0" aria-label="<?php esc_attr_e( '購物車資料表，可水平捲動', 'now-crm' ); ?>">
+				<div class="nowcrm-cart-table-scroll" role="region" tabindex="0" aria-label="<?php esc_attr_e( '購物車資料表，可水平捲動', 'now-mailer' ); ?>">
 					<table class="nowcrm-contacts-table nowcrm-table">
 						<thead>
 							<tr>
-								<th scope="col"><?php esc_html_e( '購物車', 'now-crm' ); ?></th>
-								<th scope="col"><?php esc_html_e( '狀態', 'now-crm' ); ?></th>
-								<th scope="col" class="nowcrm-cart-col-email"><?php esc_html_e( 'Email', 'now-crm' ); ?></th>
-								<th scope="col" class="nowcrm-col-number"><?php esc_html_e( '商品', 'now-crm' ); ?></th>
-								<th scope="col" class="nowcrm-col-number"><?php esc_html_e( '金額', 'now-crm' ); ?></th>
-								<th scope="col" class="nowcrm-col-number"><?php esc_html_e( '提醒', 'now-crm' ); ?></th>
-								<th scope="col"><?php esc_html_e( '最後活動', 'now-crm' ); ?></th>
-								<th scope="col"><?php esc_html_e( '結果', 'now-crm' ); ?></th>
-								<th scope="col" class="nowcrm-col-actions"><?php esc_html_e( '操作', 'now-crm' ); ?></th>
+								<th scope="col"><?php esc_html_e( '購物車', 'now-mailer' ); ?></th>
+								<th scope="col"><?php esc_html_e( '狀態', 'now-mailer' ); ?></th>
+								<th scope="col" class="nowcrm-cart-col-email"><?php esc_html_e( 'Email', 'now-mailer' ); ?></th>
+								<th scope="col" class="nowcrm-col-number"><?php esc_html_e( '商品', 'now-mailer' ); ?></th>
+								<th scope="col" class="nowcrm-col-number"><?php esc_html_e( '金額', 'now-mailer' ); ?></th>
+								<th scope="col" class="nowcrm-col-number"><?php esc_html_e( '提醒', 'now-mailer' ); ?></th>
+								<th scope="col"><?php esc_html_e( '最後活動', 'now-mailer' ); ?></th>
+								<th scope="col"><?php esc_html_e( '結果', 'now-mailer' ); ?></th>
+								<th scope="col" class="nowcrm-col-actions"><?php esc_html_e( '操作', 'now-mailer' ); ?></th>
 							</tr>
 						</thead>
 						<tbody>
@@ -299,20 +299,20 @@ final class CartPage {
 										<p class="nowcrm-empty__actions">
 											<?php if ( $paged > 1 && $total > 0 ) : ?>
 												<a class="button" href="<?php echo esc_url( self::list_url( $filters ) ); ?>">
-													<?php esc_html_e( '回到第一頁', 'now-crm' ); ?>
+													<?php esc_html_e( '回到第一頁', 'now-mailer' ); ?>
 												</a>
 												<?php if ( $filtered ) : ?>
 													<a class="button" href="<?php echo esc_url( self::list_url() ); ?>">
-														<?php esc_html_e( '清除篩選', 'now-crm' ); ?>
+														<?php esc_html_e( '清除篩選', 'now-mailer' ); ?>
 													</a>
 												<?php endif; ?>
 											<?php elseif ( $blocked || $filtered ) : ?>
 												<a class="button" href="<?php echo esc_url( self::list_url() ); ?>">
-													<?php esc_html_e( '清除篩選', 'now-crm' ); ?>
+													<?php esc_html_e( '清除篩選', 'now-mailer' ); ?>
 												</a>
 											<?php elseif ( ! $capture_on && Capabilities::can_manage_settings() ) : ?>
 												<a class="button" href="<?php echo esc_url( $settings_url ); ?>">
-													<?php esc_html_e( '前往設定開啟捕捉', 'now-crm' ); ?>
+													<?php esc_html_e( '前往設定開啟捕捉', 'now-mailer' ); ?>
 												</a>
 											<?php endif; ?>
 										</p>
@@ -342,7 +342,7 @@ final class CartPage {
 								if ( $reminders > 0 ) {
 									printf(
 										/* translators: %s: number of reminder emails sent. */
-										esc_html__( '%s 封', 'now-crm' ),
+										esc_html__( '%s 封', 'now-mailer' ),
 										esc_html( number_format_i18n( $reminders ) )
 									);
 								} else {
@@ -354,7 +354,7 @@ final class CartPage {
 							<td><?php echo esc_html( self::result_text( $cart ) ); ?></td>
 							<td class="nowcrm-col-actions">
 								<a class="button button-small" href="<?php echo esc_url( $detail_url ); ?>">
-									<?php esc_html_e( '查看', 'now-crm' ); ?>
+									<?php esc_html_e( '查看', 'now-mailer' ); ?>
 								</a>
 							</td>
 						</tr>
@@ -370,7 +370,7 @@ final class CartPage {
 							if ( $items ) {
 								printf(
 									/* translators: 1: first row number, 2: last row number, 3: total matches. */
-									esc_html__( '顯示 %1$s–%2$s，共 %3$s 筆', 'now-crm' ),
+									esc_html__( '顯示 %1$s–%2$s，共 %3$s 筆', 'now-mailer' ),
 									esc_html( number_format_i18n( $first ) ),
 									esc_html( number_format_i18n( $last ) ),
 									esc_html( number_format_i18n( $total ) )
@@ -378,7 +378,7 @@ final class CartPage {
 							} else {
 								printf(
 									/* translators: 1: current page, 2: total matches. */
-									esc_html__( '第 %1$s 頁沒有資料，共 %2$s 筆', 'now-crm' ),
+									esc_html__( '第 %1$s 頁沒有資料，共 %2$s 筆', 'now-mailer' ),
 									esc_html( number_format_i18n( $paged ) ),
 									esc_html( number_format_i18n( $total ) )
 								);
@@ -387,10 +387,10 @@ final class CartPage {
 						</p>
 
 						<?php if ( $pages > 1 ) : ?>
-							<nav class="nowcrm-pagination" aria-label="<?php esc_attr_e( '購物車分頁', 'now-crm' ); ?>">
+							<nav class="nowcrm-pagination" aria-label="<?php esc_attr_e( '購物車分頁', 'now-mailer' ); ?>">
 								<?php if ( $paged > 1 ) : ?>
 									<a class="nowcrm-page-link" href="<?php echo esc_url( self::page_url( $filters, $paged - 1 ) ); ?>"
-										aria-label="<?php esc_attr_e( '上一頁', 'now-crm' ); ?>">
+										aria-label="<?php esc_attr_e( '上一頁', 'now-mailer' ); ?>">
 										<span aria-hidden="true">‹</span>
 									</a>
 								<?php endif; ?>
@@ -405,7 +405,7 @@ final class CartPage {
 
 								<?php if ( $paged < $pages ) : ?>
 									<a class="nowcrm-page-link" href="<?php echo esc_url( self::page_url( $filters, $paged + 1 ) ); ?>"
-										aria-label="<?php esc_attr_e( '下一頁', 'now-crm' ); ?>">
+										aria-label="<?php esc_attr_e( '下一頁', 'now-mailer' ); ?>">
 										<span aria-hidden="true">›</span>
 									</a>
 								<?php endif; ?>
@@ -429,8 +429,8 @@ final class CartPage {
 		<div class="wrap nowcrm-wrap nowcrm-cart nowcrm-cart--detail">
 			<?php self::render_page_tabs( self::TAB_LIST ); ?>
 
-			<nav class="nowcrm-cart-crumbs" aria-label="<?php esc_attr_e( '購物車位置', 'now-crm' ); ?>">
-				<a href="<?php echo esc_url( self::list_url( $filters ) ); ?>"><?php esc_html_e( '← 所有購物車', 'now-crm' ); ?></a>
+			<nav class="nowcrm-cart-crumbs" aria-label="<?php esc_attr_e( '購物車位置', 'now-mailer' ); ?>">
+				<a href="<?php echo esc_url( self::list_url( $filters ) ); ?>"><?php esc_html_e( '← 所有購物車', 'now-mailer' ); ?></a>
 				<?php if ( $cart ) : ?>
 					<span class="nowcrm-cart-crumbs__sep" aria-hidden="true">/</span>
 					<span aria-current="page">#<?php echo esc_html( (string) $cart_id ); ?></span>
@@ -441,13 +441,13 @@ final class CartPage {
 
 			<?php if ( ! $cart ) : ?>
 				<div class="nowcrm-panel">
-					<h1><?php esc_html_e( '找不到購物車', 'now-crm' ); ?></h1>
+					<h1><?php esc_html_e( '找不到購物車', 'now-mailer' ); ?></h1>
 					<p class="description">
-						<?php esc_html_e( '此購物車可能已被刪除，或連結中的 ID 不正確。請回到列表重新選擇。', 'now-crm' ); ?>
+						<?php esc_html_e( '此購物車可能已被刪除，或連結中的 ID 不正確。請回到列表重新選擇。', 'now-mailer' ); ?>
 					</p>
 					<p>
 						<a class="button" href="<?php echo esc_url( self::list_url( $filters ) ); ?>">
-							<?php esc_html_e( '返回購物車列表', 'now-crm' ); ?>
+							<?php esc_html_e( '返回購物車列表', 'now-mailer' ); ?>
 						</a>
 					</p>
 				</div>
@@ -481,7 +481,7 @@ final class CartPage {
 						<?php
 						printf(
 							/* translators: 1: cart ID, 2: captured time, 3: last activity time. */
-							esc_html__( '#%1$s · 捕捉於 %2$s · 最後活動 %3$s', 'now-crm' ),
+							esc_html__( '#%1$s · 捕捉於 %2$s · 最後活動 %3$s', 'now-mailer' ),
 							esc_html( (string) $cart_id ),
 							esc_html( Menu::format_datetime( (string) $cart['created_at'] ) ),
 							esc_html( Menu::format_datetime( (string) $cart['last_activity_at'] ) )
@@ -498,7 +498,7 @@ final class CartPage {
 						<?php
 						printf(
 							/* translators: %s: number of items in the captured cart. */
-							esc_html__( '%s 件商品', 'now-crm' ),
+							esc_html__( '%s 件商品', 'now-mailer' ),
 							esc_html( number_format_i18n( (int) $cart['item_count'] ) )
 						);
 						?>
@@ -509,14 +509,14 @@ final class CartPage {
 			<div class="nowcrm-grid">
 				<div class="nowcrm-grid__main">
 					<div class="nowcrm-panel">
-						<h2><?php esc_html_e( '訂單歸屬', 'now-crm' ); ?></h2>
+						<h2><?php esc_html_e( '訂單歸屬', 'now-mailer' ); ?></h2>
 						<ul class="nowcrm-meta">
 							<li>
-								<span><?php esc_html_e( '結果', 'now-crm' ); ?></span>
+								<span><?php esc_html_e( '結果', 'now-mailer' ); ?></span>
 								<strong><?php echo esc_html( self::outcome_label( $cart ) ); ?></strong>
 							</li>
 							<li>
-								<span><?php esc_html_e( '訂單', 'now-crm' ); ?></span>
+								<span><?php esc_html_e( '訂單', 'now-mailer' ); ?></span>
 								<strong>
 									<?php if ( $order_id > 0 && '' !== $order_url ) : ?>
 										<a href="<?php echo esc_url( $order_url ); ?>">#<?php echo esc_html( (string) $order_id ); ?></a>
@@ -528,25 +528,25 @@ final class CartPage {
 								</strong>
 							</li>
 							<li>
-								<span><?php esc_html_e( '歸因來源', 'now-crm' ); ?></span>
+								<span><?php esc_html_e( '歸因來源', 'now-mailer' ); ?></span>
 								<strong><?php echo esc_html( self::source_label( (string) ( $cart['recovery_source'] ?? '' ) ) ); ?></strong>
 							</li>
 						</ul>
 						<p class="description">
-							<?php esc_html_e( '自然完成表示顧客沒有透過提醒信連結完成訂單；只有從提醒信連結回到購物車後完成的訂單才計入「郵件連結挽回」。', 'now-crm' ); ?>
+							<?php esc_html_e( '自然完成表示顧客沒有透過提醒信連結完成訂單；只有從提醒信連結回到購物車後完成的訂單才計入「郵件連結挽回」。', 'now-mailer' ); ?>
 						</p>
 					</div>
 
 					<div class="nowcrm-panel">
-						<h2><?php esc_html_e( '商品快照', 'now-crm' ); ?></h2>
+						<h2><?php esc_html_e( '商品快照', 'now-mailer' ); ?></h2>
 						<?php if ( ! $items ) : ?>
-							<p class="description"><?php esc_html_e( '此購物車沒有可安全呈現的商品快照。', 'now-crm' ); ?></p>
+							<p class="description"><?php esc_html_e( '此購物車沒有可安全呈現的商品快照。', 'now-mailer' ); ?></p>
 						<?php else : ?>
 							<table class="nowcrm-contacts-table nowcrm-table nowcrm-cart-items">
 								<thead>
 									<tr>
-										<th scope="col"><?php esc_html_e( '商品', 'now-crm' ); ?></th>
-										<th scope="col" class="nowcrm-col-number"><?php esc_html_e( '數量', 'now-crm' ); ?></th>
+										<th scope="col"><?php esc_html_e( '商品', 'now-mailer' ); ?></th>
+										<th scope="col" class="nowcrm-col-number"><?php esc_html_e( '數量', 'now-mailer' ); ?></th>
 									</tr>
 								</thead>
 								<tbody>
@@ -567,20 +567,20 @@ final class CartPage {
 					</div>
 
 					<div class="nowcrm-panel" data-testid="cart-runs">
-						<h2><?php esc_html_e( '自動化執行', 'now-crm' ); ?></h2>
+						<h2><?php esc_html_e( '自動化執行', 'now-mailer' ); ?></h2>
 						<?php if ( ! $runs ) : ?>
 							<p class="description">
-								<?php esc_html_e( '這台購物車還沒有建立自動化執行。只有以這台購物車為來源的執行會出現在這裡。', 'now-crm' ); ?>
+								<?php esc_html_e( '這台購物車還沒有建立自動化執行。只有以這台購物車為來源的執行會出現在這裡。', 'now-mailer' ); ?>
 							</p>
 						<?php else : ?>
-							<div class="nowcrm-cart-table-scroll" role="region" tabindex="0" aria-label="<?php esc_attr_e( '自動化執行資料表，可水平捲動', 'now-crm' ); ?>">
+							<div class="nowcrm-cart-table-scroll" role="region" tabindex="0" aria-label="<?php esc_attr_e( '自動化執行資料表，可水平捲動', 'now-mailer' ); ?>">
 								<table class="nowcrm-contacts-table nowcrm-table nowcrm-cart-items">
 									<thead>
 										<tr>
-											<th scope="col"><?php esc_html_e( '執行', 'now-crm' ); ?></th>
-											<th scope="col"><?php esc_html_e( '自動化', 'now-crm' ); ?></th>
-											<th scope="col"><?php esc_html_e( '狀態', 'now-crm' ); ?></th>
-											<th scope="col"><?php esc_html_e( '開始', 'now-crm' ); ?></th>
+											<th scope="col"><?php esc_html_e( '執行', 'now-mailer' ); ?></th>
+											<th scope="col"><?php esc_html_e( '自動化', 'now-mailer' ); ?></th>
+											<th scope="col"><?php esc_html_e( '狀態', 'now-mailer' ); ?></th>
+											<th scope="col"><?php esc_html_e( '開始', 'now-mailer' ); ?></th>
 										</tr>
 									</thead>
 									<tbody>
@@ -613,14 +613,14 @@ final class CartPage {
 							</div>
 						<?php endif; ?>
 						<p class="description">
-							<?php esc_html_e( '執行只連回這台購物車；其他購物車的提醒不會互相覆蓋或取消。', 'now-crm' ); ?>
+							<?php esc_html_e( '執行只連回這台購物車；其他購物車的提醒不會互相覆蓋或取消。', 'now-mailer' ); ?>
 						</p>
 					</div>
 
 					<div class="nowcrm-panel">
-						<h2><?php esc_html_e( '活動紀錄', 'now-crm' ); ?></h2>
+						<h2><?php esc_html_e( '活動紀錄', 'now-mailer' ); ?></h2>
 						<?php if ( ! $events ) : ?>
-							<p class="description"><?php esc_html_e( '沒有活動紀錄。', 'now-crm' ); ?></p>
+							<p class="description"><?php esc_html_e( '沒有活動紀錄。', 'now-mailer' ); ?></p>
 						<?php else : ?>
 							<ul class="nowcrm-meta">
 								<?php foreach ( $events as $event ) : ?>
@@ -636,12 +636,12 @@ final class CartPage {
 
 				<aside class="nowcrm-grid__side nowcrm-cart-side">
 					<div class="nowcrm-panel">
-						<h2><?php esc_html_e( '提醒與還原', 'now-crm' ); ?></h2>
+						<h2><?php esc_html_e( '提醒與還原', 'now-mailer' ); ?></h2>
 						<ul class="nowcrm-meta">
-							<li><span><?php esc_html_e( '已寄提醒', 'now-crm' ); ?></span><strong><?php echo esc_html( number_format_i18n( (int) $cart['reminders_sent'] ) ); ?></strong></li>
-							<li><span><?php esc_html_e( '最後提醒', 'now-crm' ); ?></span><strong><?php echo esc_html( Menu::format_datetime( (string) $cart['last_reminder_at'] ) ); ?></strong></li>
+							<li><span><?php esc_html_e( '已寄提醒', 'now-mailer' ); ?></span><strong><?php echo esc_html( number_format_i18n( (int) $cart['reminders_sent'] ) ); ?></strong></li>
+							<li><span><?php esc_html_e( '最後提醒', 'now-mailer' ); ?></span><strong><?php echo esc_html( Menu::format_datetime( (string) $cart['last_reminder_at'] ) ); ?></strong></li>
 							<li>
-								<span><?php esc_html_e( '下次提醒', 'now-crm' ); ?></span>
+								<span><?php esc_html_e( '下次提醒', 'now-mailer' ); ?></span>
 								<strong>
 									<?php
 									echo esc_html(
@@ -652,21 +652,21 @@ final class CartPage {
 									?>
 								</strong>
 							</li>
-							<li><span><?php esc_html_e( '還原連結有效至', 'now-crm' ); ?></span><strong><?php echo esc_html( Menu::format_datetime( (string) $cart['recovery_token_expires'] ) ); ?></strong></li>
+							<li><span><?php esc_html_e( '還原連結有效至', 'now-mailer' ); ?></span><strong><?php echo esc_html( Menu::format_datetime( (string) $cart['recovery_token_expires'] ) ); ?></strong></li>
 						</ul>
 						<?php if ( $ended ) : ?>
-							<p class="description"><?php esc_html_e( '此購物車已結束，佇列中的提醒已取消。', 'now-crm' ); ?></p>
+							<p class="description"><?php esc_html_e( '此購物車已結束，佇列中的提醒已取消。', 'now-mailer' ); ?></p>
 						<?php elseif ( CartRepository::STATUS_ORDER_PENDING === $status ) : ?>
 							<p class="description">
-								<?php esc_html_e( '這台購物車已建立訂單但尚未確認付款，因此不算挽回；未寄出的提醒已暫停。請以 WooCommerce 訂單的付款狀態為準。', 'now-crm' ); ?>
+								<?php esc_html_e( '這台購物車已建立訂單但尚未確認付款，因此不算挽回；未寄出的提醒已暫停。請以 WooCommerce 訂單的付款狀態為準。', 'now-mailer' ); ?>
 							</p>
 						<?php elseif ( CartRepository::STATUS_ABANDONED === $status ) : ?>
 							<p class="description">
 								<?php
 								if ( $max > 0 ) {
-									esc_html_e( '提醒由排程自動寄送；目前引擎每次放棄只排 1 封。此頁不提供手動寄送。', 'now-crm' );
+									esc_html_e( '提醒由排程自動寄送；目前引擎每次放棄只排 1 封。此頁不提供手動寄送。', 'now-mailer' );
 								} else {
-									esc_html_e( '目前設定為不寄送購物車提醒。此頁不提供手動寄送。', 'now-crm' );
+									esc_html_e( '目前設定為不寄送購物車提醒。此頁不提供手動寄送。', 'now-mailer' );
 								}
 								?>
 							</p>
@@ -675,7 +675,7 @@ final class CartPage {
 								<?php
 								printf(
 									/* translators: %d: idle minutes before a cart is abandoned. */
-									esc_html__( '尚未達到放棄條件；閒置 %d 分鐘後才會進入提醒流程。', 'now-crm' ),
+									esc_html__( '尚未達到放棄條件；閒置 %d 分鐘後才會進入提醒流程。', 'now-mailer' ),
 									(int) Settings::int( 'cart_idle_minutes' )
 								);
 								?>
@@ -684,27 +684,27 @@ final class CartPage {
 					</div>
 
 					<div class="nowcrm-panel">
-						<h2><?php esc_html_e( '相關連結', 'now-crm' ); ?></h2>
+						<h2><?php esc_html_e( '相關連結', 'now-mailer' ); ?></h2>
 						<ul class="nowcrm-meta">
 							<li>
-								<span><?php esc_html_e( '聯絡人', 'now-crm' ); ?></span>
+								<span><?php esc_html_e( '聯絡人', 'now-mailer' ); ?></span>
 								<strong>
 									<?php if ( '' !== $contact_url ) : ?>
-										<a href="<?php echo esc_url( $contact_url ); ?>"><?php esc_html_e( '開啟聯絡人', 'now-crm' ); ?></a>
+										<a href="<?php echo esc_url( $contact_url ); ?>"><?php esc_html_e( '開啟聯絡人', 'now-mailer' ); ?></a>
 									<?php else : ?>
 										—
 									<?php endif; ?>
 								</strong>
 							</li>
 							<li>
-								<span><?php esc_html_e( '寄送紀錄', 'now-crm' ); ?></span>
+								<span><?php esc_html_e( '寄送紀錄', 'now-mailer' ); ?></span>
 								<strong>
-									<a href="<?php echo esc_url( $log_url ); ?>"><?php esc_html_e( '此購物車的提醒信', 'now-crm' ); ?></a>
+									<a href="<?php echo esc_url( $log_url ); ?>"><?php esc_html_e( '此購物車的提醒信', 'now-mailer' ); ?></a>
 								</strong>
 							</li>
 						</ul>
 						<p class="description">
-							<?php esc_html_e( '沒有對應聯絡人代表此 Email 尚未建立聯絡人；提醒信只會寄給已訂閱的聯絡人。', 'now-crm' ); ?>
+							<?php esc_html_e( '沒有對應聯絡人代表此 Email 尚未建立聯絡人；提醒信只會寄給已訂閱的聯絡人。', 'now-mailer' ); ?>
 						</p>
 					</div>
 				</aside>
@@ -739,13 +739,13 @@ final class CartPage {
 
 		// A stored selection outside the eligible list stays visible and selected.
 		$selection_stale = $selected_automation > 0 && ! isset( $automation_options[ $selected_automation ] );
-		$owner_label     = __( '受管理預設流程', 'now-crm' );
+		$owner_label     = __( '受管理預設流程', 'now-mailer' );
 
 		if ( $selected_automation > 0 ) {
 			$owner_label = $owned_automation
 				? (string) $owned_automation['name'] . '（#' . $selected_automation . '）'
 				/* translators: %d: automation ID. */
-				: sprintf( __( '找不到 #%d', 'now-crm' ), $selected_automation );
+				: sprintf( __( '找不到 #%d', 'now-mailer' ), $selected_automation );
 		}
 
 		$managed_id = (int) get_option( CartAutomation::MANAGED_OPTION, 0 );
@@ -768,32 +768,32 @@ final class CartPage {
 			<?php self::render_page_tabs( self::TAB_SETTINGS ); ?>
 
 			<header class="nowcrm-cart-settings__head">
-				<h1><?php esc_html_e( '購物車放棄', 'now-crm' ); ?></h1>
-				<p class="description"><?php esc_html_e( '這個頁面管理捕捉、提醒時程與流程擁有者；提醒信內容統一在流程的 Email 步驟編輯。', 'now-crm' ); ?></p>
+				<h1><?php esc_html_e( '購物車放棄', 'now-mailer' ); ?></h1>
+				<p class="description"><?php esc_html_e( '這個頁面管理捕捉、提醒時程與流程擁有者；提醒信內容統一在流程的 Email 步驟編輯。', 'now-mailer' ); ?></p>
 			</header>
 
-			<nav class="nowcrm-cart-jump" aria-label="<?php esc_attr_e( '購物車設定區段', 'now-crm' ); ?>">
-				<a href="#nowcrm-cart-status"><?php esc_html_e( '引擎狀態', 'now-crm' ); ?></a>
-				<a href="#nowcrm-cart-settings"><?php esc_html_e( '購物車設定', 'now-crm' ); ?></a>
-				<a href="#nowcrm-cart-email"><?php esc_html_e( '提醒信內容', 'now-crm' ); ?></a>
+			<nav class="nowcrm-cart-jump" aria-label="<?php esc_attr_e( '購物車設定區段', 'now-mailer' ); ?>">
+				<a href="#nowcrm-cart-status"><?php esc_html_e( '引擎狀態', 'now-mailer' ); ?></a>
+				<a href="#nowcrm-cart-settings"><?php esc_html_e( '購物車設定', 'now-mailer' ); ?></a>
+				<a href="#nowcrm-cart-email"><?php esc_html_e( '提醒信內容', 'now-mailer' ); ?></a>
 			</nav>
 
 			<?php Actions::render_notice(); ?>
 
 			<section class="nowcrm-panel nowcrm-cart-status" id="nowcrm-cart-status" aria-labelledby="nowcrm-cart-status-title">
-				<h2 id="nowcrm-cart-status-title"><?php esc_html_e( '引擎狀態', 'now-crm' ); ?></h2>
+				<h2 id="nowcrm-cart-status-title"><?php esc_html_e( '引擎狀態', 'now-mailer' ); ?></h2>
 				<ul class="nowcrm-meta">
 					<li>
-						<span><?php esc_html_e( '捕捉狀態', 'now-crm' ); ?></span>
-						<strong><?php echo esc_html( Settings::bool( 'abandoned_cart_enabled' ) ? __( '已啟用', 'now-crm' ) : __( '未啟用', 'now-crm' ) ); ?></strong>
+						<span><?php esc_html_e( '捕捉狀態', 'now-mailer' ); ?></span>
+						<strong><?php echo esc_html( Settings::bool( 'abandoned_cart_enabled' ) ? __( '已啟用', 'now-mailer' ) : __( '未啟用', 'now-mailer' ) ); ?></strong>
 					</li>
 					<li>
-						<span><?php esc_html_e( '寄送狀態', 'now-crm' ); ?></span>
-						<strong><?php echo esc_html( Settings::bool( 'email_sending_enabled' ) ? __( '已開啟', 'now-crm' ) : __( '未開啟', 'now-crm' ) ); ?></strong>
+						<span><?php esc_html_e( '寄送狀態', 'now-mailer' ); ?></span>
+						<strong><?php echo esc_html( Settings::bool( 'email_sending_enabled' ) ? __( '已開啟', 'now-mailer' ) : __( '未開啟', 'now-mailer' ) ); ?></strong>
 					</li>
 				</ul>
 				<p class="description">
-					<?php esc_html_e( '捕捉與寄送是兩個獨立開關。捕捉未啟用時不會寫入新的結帳活動；寄送未開啟時，提醒仍會排入佇列，但不會送出。提醒由每分鐘的排程與寄送佇列執行；引擎每次放棄只寄 1 封提醒。', 'now-crm' ); ?>
+					<?php esc_html_e( '捕捉與寄送是兩個獨立開關。捕捉未啟用時不會寫入新的結帳活動；寄送未開啟時，提醒仍會排入佇列，但不會送出。提醒由每分鐘的排程與寄送佇列執行；引擎每次放棄只寄 1 封提醒。', 'now-mailer' ); ?>
 				</p>
 			</section>
 
@@ -803,81 +803,81 @@ final class CartPage {
 				<input type="hidden" name="redirect_tab" value="settings">
 				<input type="hidden" name="settings_scope" value="cart">
 				<?php wp_nonce_field( 'nowcrm_save_settings' ); ?>
-				<h2><?php esc_html_e( '購物車設定', 'now-crm' ); ?></h2>
+				<h2><?php esc_html_e( '購物車設定', 'now-mailer' ); ?></h2>
 
 				<fieldset class="nowcrm-cart-group">
-					<legend><?php esc_html_e( '捕捉與狀態', 'now-crm' ); ?></legend>
+					<legend><?php esc_html_e( '捕捉與狀態', 'now-mailer' ); ?></legend>
 					<table class="form-table" role="presentation"><tbody>
 						<tr>
-							<th scope="row"><label for="cart-enabled"><?php esc_html_e( '啟用購物車捕捉與提醒', 'now-crm' ); ?></label></th>
+							<th scope="row"><label for="cart-enabled"><?php esc_html_e( '啟用購物車捕捉與提醒', 'now-mailer' ); ?></label></th>
 							<td>
 								<label class="nowcrm-cart-check">
 									<input type="checkbox" id="cart-enabled" name="abandoned_cart_enabled" value="1" <?php checked( (bool) $settings['abandoned_cart_enabled'] ); ?>>
-									<span><?php esc_html_e( '寫入新的結帳活動，並依下方時程寄送提醒', 'now-crm' ); ?></span>
+									<span><?php esc_html_e( '寫入新的結帳活動，並依下方時程寄送提醒', 'now-mailer' ); ?></span>
 								</label>
-								<p class="description"><?php esc_html_e( '取消勾選後不會寫入新的購物車；已排入佇列的提醒不會送出。', 'now-crm' ); ?></p>
+								<p class="description"><?php esc_html_e( '取消勾選後不會寫入新的購物車；已排入佇列的提醒不會送出。', 'now-mailer' ); ?></p>
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><label for="cart-idle"><?php esc_html_e( '閒置幾分鐘後視為放棄', 'now-crm' ); ?></label></th>
+							<th scope="row"><label for="cart-idle"><?php esc_html_e( '閒置幾分鐘後視為放棄', 'now-mailer' ); ?></label></th>
 							<td>
 								<input type="number" id="cart-idle" name="cart_idle_minutes" min="1" max="1440" value="<?php echo esc_attr( (string) $settings['cart_idle_minutes'] ); ?>">
-								<p class="description"><?php esc_html_e( '1–1440 分鐘。未達此閒置時間的購物車不會標記放棄。', 'now-crm' ); ?></p>
+								<p class="description"><?php esc_html_e( '1–1440 分鐘。未達此閒置時間的購物車不會標記放棄。', 'now-mailer' ); ?></p>
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><label for="cart-lost"><?php esc_html_e( '幾天後標記流失', 'now-crm' ); ?></label></th>
+							<th scope="row"><label for="cart-lost"><?php esc_html_e( '幾天後標記流失', 'now-mailer' ); ?></label></th>
 							<td>
 								<input type="number" id="cart-lost" name="cart_lost_days" min="1" max="60" value="<?php echo esc_attr( (string) $settings['cart_lost_days'] ); ?>">
-								<p class="description"><?php esc_html_e( '1–60 天。到期後狀態改為已流失，並取消佇列中的提醒。', 'now-crm' ); ?></p>
+								<p class="description"><?php esc_html_e( '1–60 天。到期後狀態改為已流失，並取消佇列中的提醒。', 'now-mailer' ); ?></p>
 							</td>
 						</tr>
 					</tbody></table>
 				</fieldset>
 
 				<fieldset class="nowcrm-cart-group">
-					<legend><?php esc_html_e( '提醒時程與還原', 'now-crm' ); ?></legend>
+					<legend><?php esc_html_e( '提醒時程與還原', 'now-mailer' ); ?></legend>
 					<table class="form-table" role="presentation"><tbody>
 						<tr>
-							<th scope="row"><label for="cart-delay"><?php esc_html_e( '放棄後延遲幾分鐘寄送', 'now-crm' ); ?></label></th>
+							<th scope="row"><label for="cart-delay"><?php esc_html_e( '放棄後延遲幾分鐘寄送', 'now-mailer' ); ?></label></th>
 							<td>
 								<input type="number" id="cart-delay" name="cart_reminder_delay_minutes" min="0" max="1440" value="<?php echo esc_attr( (string) $settings['cart_reminder_delay_minutes'] ); ?>">
-								<p class="description"><?php esc_html_e( '0–1440 分鐘。0 表示標記放棄後立即排入佇列。', 'now-crm' ); ?></p>
+								<p class="description"><?php esc_html_e( '0–1440 分鐘。0 表示標記放棄後立即排入佇列。', 'now-mailer' ); ?></p>
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><label for="cart-cooldown"><?php esc_html_e( '同 Email 冷卻天數', 'now-crm' ); ?></label></th>
+							<th scope="row"><label for="cart-cooldown"><?php esc_html_e( '同 Email 冷卻天數', 'now-mailer' ); ?></label></th>
 							<td>
 								<input type="number" id="cart-cooldown" name="cart_cooldown_days" min="0" max="60" value="<?php echo esc_attr( (string) $settings['cart_cooldown_days'] ); ?>">
-								<p class="description"><?php esc_html_e( '0–60 天。冷卻期內，同一 Email 的提醒不會寄出；0 表示不冷卻。', 'now-crm' ); ?></p>
+								<p class="description"><?php esc_html_e( '0–60 天。冷卻期內，同一 Email 的提醒不會寄出；0 表示不冷卻。', 'now-mailer' ); ?></p>
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><label for="cart-max"><?php esc_html_e( '提醒封數上限', 'now-crm' ); ?></label></th>
+							<th scope="row"><label for="cart-max"><?php esc_html_e( '提醒封數上限', 'now-mailer' ); ?></label></th>
 							<td>
 								<input type="number" id="cart-max" name="cart_max_reminders" min="0" max="3" value="<?php echo esc_attr( (string) $settings['cart_max_reminders'] ); ?>">
-								<p class="description"><?php esc_html_e( '0–3 封。0 表示不寄送。目前引擎每次放棄只排 1 封，上限大於 1 不會產生多步提醒。', 'now-crm' ); ?></p>
+								<p class="description"><?php esc_html_e( '0–3 封。0 表示不寄送。目前引擎每次放棄只排 1 封，上限大於 1 不會產生多步提醒。', 'now-mailer' ); ?></p>
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><label for="cart-recovery"><?php esc_html_e( '還原連結有效天數', 'now-crm' ); ?></label></th>
+							<th scope="row"><label for="cart-recovery"><?php esc_html_e( '還原連結有效天數', 'now-mailer' ); ?></label></th>
 							<td>
 								<input type="number" id="cart-recovery" name="cart_recovery_days" min="1" max="30" value="<?php echo esc_attr( (string) $settings['cart_recovery_days'] ); ?>">
-								<p class="description"><?php esc_html_e( '1–30 天。提醒信中的還原連結在此期間內有效。', 'now-crm' ); ?></p>
+								<p class="description"><?php esc_html_e( '1–30 天。提醒信中的還原連結在此期間內有效。', 'now-mailer' ); ?></p>
 							</td>
 						</tr>
 					</tbody></table>
 				</fieldset>
 
 				<fieldset class="nowcrm-cart-group">
-					<legend><?php esc_html_e( '流程擁有者', 'now-crm' ); ?></legend>
+					<legend><?php esc_html_e( '流程擁有者', 'now-mailer' ); ?></legend>
 					<table class="form-table" role="presentation"><tbody>
 						<tr>
-							<th scope="row"><label for="cart-automation"><?php esc_html_e( '選用購物車自動化', 'now-crm' ); ?></label></th>
+							<th scope="row"><label for="cart-automation"><?php esc_html_e( '選用購物車自動化', 'now-mailer' ); ?></label></th>
 							<td>
 								<select id="cart-automation" name="cart_automation_id" data-testid="cart-automation-select">
 									<option value="0" <?php selected( $selected_automation, 0 ); ?>>
-										<?php esc_html_e( '受管理預設流程（預設）', 'now-crm' ); ?>
+										<?php esc_html_e( '受管理預設流程（預設）', 'now-mailer' ); ?>
 									</option>
 									<?php foreach ( $automation_options as $option_id => $option ) : ?>
 										<option value="<?php echo esc_attr( (string) $option_id ); ?>" <?php selected( $selected_automation, $option_id ); ?>>
@@ -887,10 +887,10 @@ final class CartPage {
 									<?php if ( $selection_stale ) : ?>
 										<?php
 										$stale_state = null === $owned_automation
-											? __( '已不存在', 'now-crm' )
+											? __( '已不存在', 'now-mailer' )
 											: ( AutomationRepository::STATUS_ACTIVE !== (string) $owned_automation['status']
-												? __( '已暫停', 'now-crm' )
-												: __( '目前無法選用', 'now-crm' ) );
+												? __( '已暫停', 'now-mailer' )
+												: __( '目前無法選用', 'now-mailer' ) );
 										?>
 										<option value="<?php echo esc_attr( (string) $selected_automation ); ?>" selected="selected">
 											<?php echo esc_html( $owner_label . '（' . $stale_state . '）' ); ?>
@@ -898,12 +898,12 @@ final class CartPage {
 									<?php endif; ?>
 								</select>
 								<p class="description">
-									<?php esc_html_e( '留空使用受管理預設流程；選取自訂流程時，只會列出啟用中且有 Email 步驟的購物車放棄流程。目前擁有者：', 'now-crm' ); ?>
+									<?php esc_html_e( '留空使用受管理預設流程；選取自訂流程時，只會列出啟用中且有 Email 步驟的購物車放棄流程。目前擁有者：', 'now-mailer' ); ?>
 									<strong><?php echo esc_html( $owner_label ); ?></strong>
 								</p>
 								<?php if ( $selection_stale ) : ?>
 									<div class="notice notice-warning inline" role="alert">
-										<p><?php esc_html_e( '目前選取的流程已暫停、不存在或無法選用。在你儲存新的選擇前，系統不會自動改回預設流程。', 'now-crm' ); ?></p>
+										<p><?php esc_html_e( '目前選取的流程已暫停、不存在或無法選用。在你儲存新的選擇前，系統不會自動改回預設流程。', 'now-mailer' ); ?></p>
 									</div>
 								<?php endif; ?>
 							</td>
@@ -912,32 +912,32 @@ final class CartPage {
 				</fieldset>
 
 				<p class="submit">
-					<button type="submit" class="button button-primary"><?php esc_html_e( '儲存設定', 'now-crm' ); ?></button>
+					<button type="submit" class="button button-primary"><?php esc_html_e( '儲存設定', 'now-mailer' ); ?></button>
 				</p>
 			</form>
 
 			<section class="nowcrm-panel nowcrm-cart-template" id="nowcrm-cart-email">
-				<h2><?php esc_html_e( '提醒信內容', 'now-crm' ); ?></h2>
+				<h2><?php esc_html_e( '提醒信內容', 'now-mailer' ); ?></h2>
 				<p class="description">
-					<?php esc_html_e( '提醒信的主旨、Preheader 與正文統一在自動化的 Email 步驟編輯；這個頁面只管理寄送時程與由哪個流程負責。', 'now-crm' ); ?>
+					<?php esc_html_e( '提醒信的主旨、Preheader 與正文統一在自動化的 Email 步驟編輯；這個頁面只管理寄送時程與由哪個流程負責。', 'now-mailer' ); ?>
 				</p>
 
 				<?php if ( $owner_row && $owner_url ) : ?>
 					<p>
-						<?php esc_html_e( '目前擁有者：', 'now-crm' ); ?>
+						<?php esc_html_e( '目前擁有者：', 'now-mailer' ); ?>
 						<strong><?php echo esc_html( (string) $owner_row['name'] . '（#' . $owner_id . '）' ); ?></strong>
 					</p>
 					<p>
-						<a class="button" href="<?php echo esc_url( $owner_url ); ?>"><?php esc_html_e( '在自動化編輯 Email', 'now-crm' ); ?></a>
+						<a class="button" href="<?php echo esc_url( $owner_url ); ?>"><?php esc_html_e( '在自動化編輯 Email', 'now-mailer' ); ?></a>
 					</p>
 				<?php else : ?>
 					<div class="notice notice-warning inline" role="alert">
-						<p><?php esc_html_e( '目前沒有可用的購物車放棄流程。請先建立或選用一個包含 Email 步驟的流程。', 'now-crm' ); ?></p>
+						<p><?php esc_html_e( '目前沒有可用的購物車放棄流程。請先建立或選用一個包含 Email 步驟的流程。', 'now-mailer' ); ?></p>
 					</div>
 				<?php endif; ?>
 
 				<p class="description">
-					<?php esc_html_e( '寄送時系統會替換 {{cart_items}} 與 {{recovery_url}}；Email 步驟請保留這兩個 token，商品表格與還原連結才會出現。', 'now-crm' ); ?>
+					<?php esc_html_e( '寄送時系統會替換 {{cart_items}} 與 {{recovery_url}}；Email 步驟請保留這兩個 token，商品表格與還原連結才會出現。', 'now-mailer' ); ?>
 				</p>
 			</section>
 		</div>
@@ -953,11 +953,11 @@ final class CartPage {
 		}
 
 		$tabs = array(
-			self::TAB_LIST     => array( __( '購物車', 'now-crm' ), self::list_url() ),
-			self::TAB_SETTINGS => array( __( '設定與提醒', 'now-crm' ), Menu::page_url( Menu::CART_SLUG, array( 'tab' => self::TAB_SETTINGS ) ) ),
+			self::TAB_LIST     => array( __( '購物車', 'now-mailer' ), self::list_url() ),
+			self::TAB_SETTINGS => array( __( '設定與提醒', 'now-mailer' ), Menu::page_url( Menu::CART_SLUG, array( 'tab' => self::TAB_SETTINGS ) ) ),
 		);
 		?>
-		<nav class="nowcrm-contact-tabs" aria-label="<?php esc_attr_e( '購物車頁面', 'now-crm' ); ?>">
+		<nav class="nowcrm-contact-tabs" aria-label="<?php esc_attr_e( '購物車頁面', 'now-mailer' ); ?>">
 			<?php foreach ( $tabs as $key => $tab ) : ?>
 				<a class="nowcrm-contact-tabs__item" href="<?php echo esc_url( $tab[1] ); ?>"
 					<?php echo $key === $current ? 'aria-current="page"' : ''; ?>>
@@ -1104,18 +1104,18 @@ final class CartPage {
 	 */
 	private static function empty_message( bool $blocked, bool $filtered, int $paged, int $total ): string {
 		if ( $blocked ) {
-			return __( '篩選條件不正確，因此未顯示任何購物車。', 'now-crm' );
+			return __( '篩選條件不正確，因此未顯示任何購物車。', 'now-mailer' );
 		}
 
 		if ( $paged > 1 && $total > 0 ) {
-			return __( '這一頁沒有購物車。', 'now-crm' );
+			return __( '這一頁沒有購物車。', 'now-mailer' );
 		}
 
 		if ( $filtered ) {
-			return __( '沒有符合篩選條件的購物車。', 'now-crm' );
+			return __( '沒有符合篩選條件的購物車。', 'now-mailer' );
 		}
 
-		return __( '還沒有捕捉到購物車。結帳頁送出 Email 並停留後，才會寫入第一筆。', 'now-crm' );
+		return __( '還沒有捕捉到購物車。結帳頁送出 Email 並停留後，才會寫入第一筆。', 'now-mailer' );
 	}
 
 	/**
@@ -1136,11 +1136,11 @@ final class CartPage {
 	 */
 	private static function attribution_label( array $cart ): string {
 		if ( CartRepository::STATUS_RECOVERED === (string) $cart['status'] || 'email_click' === (string) ( $cart['recovery_source'] ?? '' ) ) {
-			return __( '郵件連結挽回', 'now-crm' );
+			return __( '郵件連結挽回', 'now-mailer' );
 		}
 
 		if ( CartRepository::STATUS_COMPLETED === (string) $cart['status'] || 'natural' === (string) ( $cart['recovery_source'] ?? '' ) ) {
-			return __( '自然完成', 'now-crm' );
+			return __( '自然完成', 'now-mailer' );
 		}
 
 		return self::source_label( (string) ( $cart['recovery_source'] ?? '' ) );
@@ -1157,11 +1157,11 @@ final class CartPage {
 		}
 
 		return match ( (string) $cart['status'] ) {
-			CartRepository::STATUS_ACTIVE        => __( '尚未完成，仍在捕捉', 'now-crm' ),
-			CartRepository::STATUS_ABANDONED     => __( '已放棄，尚未完成訂單', 'now-crm' ),
-			CartRepository::STATUS_ORDER_PENDING => __( '已建立訂單，等待付款確認', 'now-crm' ),
-			CartRepository::STATUS_LOST          => __( '已流失，未完成訂單', 'now-crm' ),
-			default                              => __( '尚未完成訂單', 'now-crm' ),
+			CartRepository::STATUS_ACTIVE        => __( '尚未完成，仍在捕捉', 'now-mailer' ),
+			CartRepository::STATUS_ABANDONED     => __( '已放棄，尚未完成訂單', 'now-mailer' ),
+			CartRepository::STATUS_ORDER_PENDING => __( '已建立訂單，等待付款確認', 'now-mailer' ),
+			CartRepository::STATUS_LOST          => __( '已流失，未完成訂單', 'now-mailer' ),
+			default                              => __( '尚未完成訂單', 'now-mailer' ),
 		};
 	}
 
@@ -1177,7 +1177,7 @@ final class CartPage {
 
 		return sprintf(
 			/* translators: 1: order ID, 2: attribution label. */
-			__( '訂單 #%1$s · %2$s', 'now-crm' ),
+			__( '訂單 #%1$s · %2$s', 'now-mailer' ),
 			(string) (int) $cart['recovered_order_id'],
 			self::attribution_label( $cart )
 		);
@@ -1188,8 +1188,8 @@ final class CartPage {
 	 */
 	private static function source_label( string $source ): string {
 		return match ( $source ) {
-			'natural'     => __( '自然完成', 'now-crm' ),
-			'email_click' => __( '郵件連結點擊', 'now-crm' ),
+			'natural'     => __( '自然完成', 'now-mailer' ),
+			'email_click' => __( '郵件連結點擊', 'now-mailer' ),
 			default       => '' === $source ? '—' : $source,
 		};
 	}
@@ -1199,17 +1199,17 @@ final class CartPage {
 	 */
 	private static function event_label( string $type ): string {
 		$labels = array(
-			'captured'           => __( '捕捉購物車', 'now-crm' ),
-			'abandoned'          => __( '標記放棄', 'now-crm' ),
-			'reminder_queued'    => __( '提醒排入佇列', 'now-crm' ),
-			'reminder_sent'      => __( '提醒已交付寄送', 'now-crm' ),
-			'lost'               => __( '標記流失', 'now-crm' ),
-			'recovery_click'     => __( '還原連結點擊', 'now-crm' ),
-			'cart_restored'      => __( '購物車已還原', 'now-crm' ),
-			'order_placed'       => __( '已建立訂單（待付款）', 'now-crm' ),
-			'order_paid'         => __( '訂單已付款', 'now-crm' ),
-			'order_natural'      => __( '自然完成訂單', 'now-crm' ),
-			'order_email_click'  => __( '郵件連結挽回訂單', 'now-crm' ),
+			'captured'           => __( '捕捉購物車', 'now-mailer' ),
+			'abandoned'          => __( '標記放棄', 'now-mailer' ),
+			'reminder_queued'    => __( '提醒排入佇列', 'now-mailer' ),
+			'reminder_sent'      => __( '提醒已交付寄送', 'now-mailer' ),
+			'lost'               => __( '標記流失', 'now-mailer' ),
+			'recovery_click'     => __( '還原連結點擊', 'now-mailer' ),
+			'cart_restored'      => __( '購物車已還原', 'now-mailer' ),
+			'order_placed'       => __( '已建立訂單（待付款）', 'now-mailer' ),
+			'order_paid'         => __( '訂單已付款', 'now-mailer' ),
+			'order_natural'      => __( '自然完成訂單', 'now-mailer' ),
+			'order_email_click'  => __( '郵件連結挽回訂單', 'now-mailer' ),
 		);
 
 		return $labels[ $type ] ?? $type;
@@ -1241,13 +1241,13 @@ final class CartPage {
 			$lookup = $variation_id > 0 ? $variation_id : $product_id;
 			$name   = sprintf(
 				/* translators: %d: product ID. */
-				__( '商品 #%d', 'now-crm' ),
+				__( '商品 #%d', 'now-mailer' ),
 				$lookup
 			);
 			$meta   = $variation_id > 0
 				? sprintf(
 					/* translators: %d: variation ID. */
-					__( '規格 #%d', 'now-crm' ),
+					__( '規格 #%d', 'now-mailer' ),
 					$variation_id
 				)
 				: '';

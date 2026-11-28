@@ -28,12 +28,12 @@ final class CampaignCreatePage {
 
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '沒有權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '沒有權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$post_type = get_post_type_object( Campaigns::POST_TYPE );
 		if ( ! $post_type || ! current_user_can( $post_type->cap->create_posts ) ) {
-			wp_die( esc_html__( '沒有權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '沒有權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$key    = self::NOTICE_KEY . get_current_user_id();
@@ -53,9 +53,9 @@ final class CampaignCreatePage {
 		<div class="wrap nowcrm-wrap nowcrm-create-page">
 			<header class="nowcrm-workspace__header">
 				<div class="nowcrm-workspace__title">
-					<h1><?php esc_html_e( '建立電子報', 'now-crm' ); ?></h1>
+					<h1><?php esc_html_e( '建立電子報', 'now-mailer' ); ?></h1>
 				</div>
-				<a class="button" href="<?php echo esc_url( Menu::page_url( Menu::CAMPAIGNS_SLUG ) ); ?>"><?php esc_html_e( '返回電子報列表', 'now-crm' ); ?></a>
+				<a class="button" href="<?php echo esc_url( Menu::page_url( Menu::CAMPAIGNS_SLUG ) ); ?>"><?php esc_html_e( '返回電子報列表', 'now-mailer' ); ?></a>
 			</header>
 
 			<?php if ( '' !== $error ) : ?>
@@ -68,14 +68,14 @@ final class CampaignCreatePage {
 
 				<div class="nowcrm-workspace__fields">
 					<label class="nowcrm-workspace__field nowcrm-field-head" for="nowcrm-create-title">
-						<span><?php esc_html_e( '內部標題', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( '內部標題', 'now-mailer' ); ?></span>
 						<input
 							type="text"
 							id="nowcrm-create-title"
 							name="title"
 							value="<?php echo esc_attr( (string) $values['title'] ); ?>"
 							maxlength="160"
-							placeholder="<?php esc_attr_e( '未命名電子報會自動產生標題', 'now-crm' ); ?>"
+							placeholder="<?php esc_attr_e( '未命名電子報會自動產生標題', 'now-mailer' ); ?>"
 							data-nowcrm-create-title
 						>
 						<span class="nowcrm-campaigns__counter" data-nowcrm-create-counter>0 / 160</span>
@@ -83,7 +83,7 @@ final class CampaignCreatePage {
 				</div>
 
 				<fieldset class="nowcrm-mode-fieldset">
-					<legend><?php esc_html_e( '編輯方式', 'now-crm' ); ?></legend>
+					<legend><?php esc_html_e( '編輯方式', 'now-mailer' ); ?></legend>
 					<div class="nowcrm-mode-cards">
 						<label class="nowcrm-mode-card">
 							<input type="radio" name="mode" value="<?php echo esc_attr( Campaigns::MODE_BLOCKS ); ?>" <?php checked( $values['mode'], Campaigns::MODE_BLOCKS ); ?>>
@@ -91,8 +91,8 @@ final class CampaignCreatePage {
 								<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h7M7 16h10"/></svg>
 							</span>
 							<span class="nowcrm-mode-card__text">
-								<span class="nowcrm-mode-card__label"><?php esc_html_e( 'Gutenberg', 'now-crm' ); ?></span>
-								<span class="nowcrm-mode-card__hint"><?php esc_html_e( 'WordPress 原生編輯器', 'now-crm' ); ?></span>
+								<span class="nowcrm-mode-card__label"><?php esc_html_e( 'Gutenberg', 'now-mailer' ); ?></span>
+								<span class="nowcrm-mode-card__hint"><?php esc_html_e( 'WordPress 原生編輯器', 'now-mailer' ); ?></span>
 							</span>
 						</label>
 						<label class="nowcrm-mode-card">
@@ -101,19 +101,19 @@ final class CampaignCreatePage {
 								<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 5l-2 14"/></svg>
 							</span>
 							<span class="nowcrm-mode-card__text">
-								<span class="nowcrm-mode-card__label"><?php esc_html_e( 'Raw HTML', 'now-crm' ); ?></span>
-								<span class="nowcrm-mode-card__hint"><?php esc_html_e( '完整 HTML 控制', 'now-crm' ); ?></span>
+								<span class="nowcrm-mode-card__label"><?php esc_html_e( 'Raw HTML', 'now-mailer' ); ?></span>
+								<span class="nowcrm-mode-card__hint"><?php esc_html_e( '完整 HTML 控制', 'now-mailer' ); ?></span>
 							</span>
 						</label>
 					</div>
 					<p class="nowcrm-create__tip" id="nowcrm-create-tip" hidden>
 						<span class="dashicons dashicons-info-outline" aria-hidden="true"></span>
-						<span><?php esc_html_e( 'Gutenberg 是預設且建議的選項，相容性與長期支援最佳。', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( 'Gutenberg 是預設且建議的選項，相容性與長期支援最佳。', 'now-mailer' ); ?></span>
 					</p>
 				</fieldset>
 
 				<p class="nowcrm-workspace__footer">
-					<button type="submit" class="button button-primary"><?php esc_html_e( '建立並繼續', 'now-crm' ); ?></button>
+					<button type="submit" class="button button-primary"><?php esc_html_e( '建立並繼續', 'now-mailer' ); ?></button>
 				</p>
 			</form>
 		</div>
@@ -146,14 +146,14 @@ JS
 
 	public static function handle_create(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '您沒有權限執行此操作。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '您沒有權限執行此操作。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		check_admin_referer( 'nowcrm_create_campaign' );
 
 		$post_type = get_post_type_object( Campaigns::POST_TYPE );
 		if ( ! $post_type || ! current_user_can( $post_type->cap->create_posts ) ) {
-			wp_die( esc_html__( '您沒有權限執行此操作。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '您沒有權限執行此操作。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$values = array(
@@ -176,7 +176,7 @@ JS
 				self::NOTICE_KEY . get_current_user_id(),
 				array(
 					'values' => $values,
-					'error'  => is_wp_error( $post_id ) ? $post_id->get_error_message() : __( '無法建立電子報，請再試一次。', 'now-crm' ),
+					'error'  => is_wp_error( $post_id ) ? $post_id->get_error_message() : __( '無法建立電子報，請再試一次。', 'now-mailer' ),
 				),
 				MINUTE_IN_SECONDS
 			);
@@ -195,7 +195,7 @@ JS
 	private static function default_title(): string {
 		$base = sprintf(
 			/* translators: %s: current date and time */
-			__( '未命名電子報 %s', 'now-crm' ),
+			__( '未命名電子報 %s', 'now-mailer' ),
 			wp_date( 'Y-m-d H:i' )
 		);
 

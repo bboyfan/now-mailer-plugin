@@ -48,11 +48,11 @@ function options( values: Record< string, string > ): Array< { value: string; la
 
 function fieldLabel( field: string ): string {
 	return ( {
-		contact_type: __( '聯絡人類型', 'now-crm' ),
-		status: __( '訂閱狀態', 'now-crm' ),
-		country: __( '國家', 'now-crm' ),
-		list: __( '名單', 'now-crm' ),
-		tag: __( '標籤', 'now-crm' ),
+		contact_type: __( '聯絡人類型', 'now-mailer' ),
+		status: __( '訂閱狀態', 'now-mailer' ),
+		country: __( '國家', 'now-mailer' ),
+		list: __( '名單', 'now-mailer' ),
+		tag: __( '標籤', 'now-mailer' ),
 	} as Record< string, string > )[ field ] ?? field;
 }
 
@@ -80,19 +80,19 @@ function Edit( { attributes, setAttributes }: {
 	const { field, operator, value } = attributes;
 	const values = valueOptions( field );
 	const membership = 'list' === field || 'tag' === field;
-	const summary = __( '條件內容', 'now-crm' ) + '：' + fieldLabel( field ) + ' ' +
-		( 'is_not' === operator ? __( '不是', 'now-crm' ) : membership ? __( '包含', 'now-crm' ) : __( '是', 'now-crm' ) ) +
+	const summary = __( '條件內容', 'now-mailer' ) + '：' + fieldLabel( field ) + ' ' +
+		( 'is_not' === operator ? __( '不是', 'now-mailer' ) : membership ? __( '包含', 'now-mailer' ) : __( '是', 'now-mailer' ) ) +
 		' 「' + ( valueOptions( field ).find( ( option ) => option.value === value )?.label ?? value ) + '」';
 	const fieldOptions: Array< { value: string; label: string } > = [
-		{ value: 'contact_type', label: __( '聯絡人類型', 'now-crm' ) },
-		{ value: 'status', label: __( '訂閱狀態', 'now-crm' ) },
-		{ value: 'country', label: __( '國家', 'now-crm' ) },
-		{ value: 'list', label: __( '名單', 'now-crm' ) },
-		{ value: 'tag', label: __( '標籤', 'now-crm' ) },
+		{ value: 'contact_type', label: __( '聯絡人類型', 'now-mailer' ) },
+		{ value: 'status', label: __( '訂閱狀態', 'now-mailer' ) },
+		{ value: 'country', label: __( '國家', 'now-mailer' ) },
+		{ value: 'list', label: __( '名單', 'now-mailer' ) },
+		{ value: 'tag', label: __( '標籤', 'now-mailer' ) },
 	];
 	const operatorOptions: Array< { value: string; label: string } > = [
-		{ value: 'is', label: membership ? __( '包含', 'now-crm' ) : __( '是', 'now-crm' ) },
-		{ value: 'is_not', label: membership ? __( '不包含', 'now-crm' ) : __( '不是', 'now-crm' ) },
+		{ value: 'is', label: membership ? __( '包含', 'now-mailer' ) : __( '是', 'now-mailer' ) },
+		{ value: 'is_not', label: membership ? __( '不包含', 'now-mailer' ) : __( '不是', 'now-mailer' ) },
 	];
 
 	useEffect( () => {
@@ -104,22 +104,22 @@ function Edit( { attributes, setAttributes }: {
 	return (
 		<div { ...useBlockProps( { className: 'nowcrm-conditional' } ) }>
 			<InspectorControls>
-				<PanelBody title={ __( '顯示條件', 'now-crm' ) }>
+				<PanelBody title={ __( '顯示條件', 'now-mailer' ) }>
 					<SelectControl
-						label={ __( '欄位', 'now-crm' ) }
+						label={ __( '欄位', 'now-mailer' ) }
 						value={ field }
 						options={ fieldOptions }
 						onChange={ ( next ) => setAttributes( { field: next, operator: 'is', value: valueOptions( next )[ 0 ]?.value ?? '' } ) }
 					/>
 					<SelectControl
-						label={ __( '運算子', 'now-crm' ) }
+						label={ __( '運算子', 'now-mailer' ) }
 						value={ operator }
 						options={ operatorOptions }
 						onChange={ ( next ) => setAttributes( { operator: next } ) }
 					/>
 					{ 'country' === field && values.length === 0
 						? <TextControl
-							label={ __( '國家代碼', 'now-crm' ) }
+							label={ __( '國家代碼', 'now-mailer' ) }
 							value={ value }
 							placeholder="TW"
 							onChange={ ( next ) => setAttributes( { value: next.toUpperCase() } ) }
@@ -127,10 +127,10 @@ function Edit( { attributes, setAttributes }: {
 						: <SelectControl
 							label={ fieldLabel( field ) }
 							value={ value }
-							options={ values.length > 0 ? values : [ { value: '', label: __( '尚無選項', 'now-crm' ) } ] }
+							options={ values.length > 0 ? values : [ { value: '', label: __( '尚無選項', 'now-mailer' ) } ] }
 							onChange={ ( next ) => setAttributes( { value: next } ) }
 						/> }
-					<p>{ __( '收件人符合條件時才會看到此區塊的內容。條件由伺服器依實際聯絡人判斷。', 'now-crm' ) }</p>
+					<p>{ __( '收件人符合條件時才會看到此區塊的內容。條件由伺服器依實際聯絡人判斷。', 'now-mailer' ) }</p>
 				</PanelBody>
 			</InspectorControls>
 			<p style={ { margin: '0 0 8px', fontSize: '12px', fontWeight: 600, color: '#50575e' } }>{ summary }</p>
@@ -142,8 +142,8 @@ function Edit( { attributes, setAttributes }: {
 export function registerConditionalBlock(): void {
 	registerBlockType( 'nowcrm/conditional', {
 		apiVersion: 3,
-		title: __( '條件內容', 'now-crm' ),
-		description: __( '只有在收件人符合條件時，才顯示區塊內的內容。', 'now-crm' ),
+		title: __( '條件內容', 'now-mailer' ),
+		description: __( '只有在收件人符合條件時，才顯示區塊內的內容。', 'now-mailer' ),
 		category: 'design',
 		icon: 'filter',
 		attributes: {

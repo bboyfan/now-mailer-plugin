@@ -65,7 +65,7 @@ final class ContactAdvancedFilters {
 		if ( null !== $raw && ! is_array( $raw ) ) {
 			return new WP_Error(
 				'nowcrm_advanced_filter_invalid',
-				__( '進階篩選的格式不正確。', 'now-crm' )
+				__( '進階篩選的格式不正確。', 'now-mailer' )
 			);
 		}
 
@@ -276,12 +276,43 @@ final class ContactAdvancedFilters {
 	}
 
 	/**
+	 * Enqueue the advanced filter builder script and configuration.
+	 */
+	public static function enqueue(): void {
+		if ( wp_script_is( 'nowcrm-advanced-filters', 'enqueued' ) ) {
+			return;
+		}
+
+		wp_enqueue_script(
+			'nowcrm-advanced-filters',
+			plugins_url( 'assets/js/contact-advanced-filters.js', NOWCRM_FILE ),
+			array(),
+			(string) filemtime( NOWCRM_DIR . '/assets/js/contact-advanced-filters.js' ),
+			true
+		);
+		wp_localize_script(
+			'nowcrm-advanced-filters',
+			'nowcrmAdvancedFiltersConfig',
+			array(
+				'orLabel'          => __( '或 (OR)', 'now-mailer' ),
+				'valuePlaceholder' => __( 'YYYY-MM-DD，或天數', 'now-mailer' ),
+				/* translators: %d: group number. */
+				'groupLabel'       => __( '群組 %d（條件之間：AND）', 'now-mailer' ),
+				'maxConditions'    => (int) AdvancedFilters::MAX_CONDITIONS,
+				'maxGroups'        => (int) AdvancedFilters::MAX_GROUPS,
+			)
+		);
+	}
+
+	/**
 	 * Render the filter controls.
 	 *
 	 * @param array<string, mixed>|WP_Error|null $plan  Validated plan, or an error.
 	 * @param WP_Error|null                      $error Parse error, when it was passed separately.
 	 */
 	public static function render( $plan = null, $error = null ): void {
+		self::enqueue();
+
 		if ( is_wp_error( $plan ) ) {
 			$error = $plan;
 			$plan  = null;
@@ -341,9 +372,9 @@ final class ContactAdvancedFilters {
 			data-nowcrm-ops="<?php echo esc_attr( (string) wp_json_encode( $ops_map ) ); ?>"
 			data-nowcrm-ops-all="<?php echo esc_attr( (string) wp_json_encode( $ops_pairs ) ); ?>"
 			data-nowcrm-schema="<?php echo esc_attr( (string) wp_json_encode( $schema ) ); ?>">
-			<legend><?php esc_html_e( '進階篩選', 'now-crm' ); ?></legend>
+			<legend><?php esc_html_e( '進階篩選', 'now-mailer' ); ?></legend>
 			<p class="description">
-				<?php esc_html_e( '同一個群組內的條件必須全部符合；群組之間只要符合一個即可（OR）。', 'now-crm' ); ?>
+				<?php esc_html_e( '同一個群組內的條件必須全部符合；群組之間只要符合一個即可（OR）。', 'now-mailer' ); ?>
 			</p>
 
 			<?php if ( $error instanceof WP_Error ) : ?>
@@ -354,7 +385,7 @@ final class ContactAdvancedFilters {
 
 			<?php foreach ( $groups as $group_index => $rows ) : ?>
 				<?php if ( $group_index > 0 ) : ?>
-					<div class="nowcrm-advanced-or" aria-hidden="true"><?php esc_html_e( '或 (OR)', 'now-crm' ); ?></div>
+					<div class="nowcrm-advanced-or" aria-hidden="true"><?php esc_html_e( '或 (OR)', 'now-mailer' ); ?></div>
 				<?php endif; ?>
 
 				<?php
@@ -367,7 +398,7 @@ final class ContactAdvancedFilters {
 						<?php
 						printf(
 							/* translators: %d: group number. */
-							esc_html__( '群組 %d（條件之間：AND）', 'now-crm' ),
+							esc_html__( '群組 %d（條件之間：AND）', 'now-mailer' ),
 							(int) $group_index + 1
 						);
 						?>
@@ -379,250 +410,16 @@ final class ContactAdvancedFilters {
 
 					<button type="button" class="button-link nowcrm-adv-add-row"
 						data-group="<?php echo esc_attr( (string) $group_index ); ?>">
-						<?php esc_html_e( '＋ 新增條件', 'now-crm' ); ?>
+						<?php esc_html_e( '＋ 新增條件', 'now-mailer' ); ?>
 					</button>
 				</fieldset>
 			<?php endforeach; ?>
 
 			<?php if ( count( $groups ) < AdvancedFilters::MAX_GROUPS ) : ?>
 				<button type="button" class="button nowcrm-adv-add-group">
-					<?php esc_html_e( '＋ 新增群組', 'now-crm' ); ?>
+					<?php esc_html_e( '＋ 新增群組', 'now-mailer' ); ?>
 				</button>
 			<?php endif; ?>
-
-			<script>
-			( function () {
-				var root = document.getElementById( 'nowcrm-adv-filters' );
-
-				if ( ! root ) {
-					return;
-				}
-
-				var fieldOps = {};
-				var allOps   = [];
-				var schema   = {};
-
-				try {
-					fieldOps = JSON.parse( root.getAttribute( 'data-nowcrm-ops' ) || '{}' );
-					allOps   = JSON.parse( root.getAttribute( 'data-nowcrm-ops-all' ) || '[]' );
-					schema   = JSON.parse( root.getAttribute( 'data-nowcrm-schema' ) || '{}' );
-				} catch ( e ) {
-					fieldOps = {};
-					allOps   = [];
-					schema   = {};
-				}
-
-				var orLabel = <?php echo wp_json_encode( __( '或 (OR)', 'now-crm' ) ); ?>;
-				var valuePlaceholder = <?php echo wp_json_encode( __( 'YYYY-MM-DD，或天數', 'now-crm' ) ); ?>;
-
-				function reindex() {
-					root.querySelectorAll( '[data-nowcrm-group]' ).forEach( function ( group, g ) {
-						group.setAttribute( 'data-nowcrm-group', String( g ) );
-						var legend = group.querySelector( 'legend' );
-
-						if ( legend ) {
-							legend.textContent = <?php
-								/* translators: %d: group number. */
-								echo wp_json_encode( __( '群組 %d（條件之間：AND）', 'now-crm' ) );
-							?>.replace( '%d', String( g + 1 ) );
-						}
-
-						var addRow = group.querySelector( '.nowcrm-adv-add-row' );
-
-						if ( addRow ) {
-							addRow.setAttribute( 'data-group', String( g ) );
-						}
-
-						group.querySelectorAll( '[data-nowcrm-row]' ).forEach( function ( row, r ) {
-							row.setAttribute( 'data-nowcrm-row', String( r ) );
-							row.querySelectorAll( '[name]' ).forEach( function ( el ) {
-								el.name = el.name.replace( /^nowcrm_adv\[\d+\]\[\d+\]/, 'nowcrm_adv[' + g + '][' + r + ']' );
-							} );
-							var remove = row.querySelector( 'button[name="nowcrm_adv_remove"]' );
-
-							if ( remove ) {
-								remove.value = g + ':' + r;
-							}
-						} );
-					} );
-				}
-
-				function clear( node ) {
-					node.querySelectorAll( 'input' ).forEach( function ( input ) {
-						if ( 'button' !== input.type && 'submit' !== input.type ) {
-							input.value = '';
-							if ( 'checkbox' === input.type || 'radio' === input.type ) {
-								input.checked = false;
-							}
-						}
-					} );
-					node.querySelectorAll( 'select' ).forEach( function ( select ) {
-						if ( select.multiple ) {
-							Array.prototype.forEach.call( select.options, function ( option ) {
-								option.selected = false;
-							} );
-						} else {
-							select.selectedIndex = 0;
-						}
-					} );
-				}
-
-				function valueName( row, multiple ) {
-					var property = row.querySelector( 'select[name$="[property]"]' );
-					var base = property && property.name
-						? property.name.replace( /\[property\]$/, '' )
-						: 'nowcrm_adv[0][0]';
-
-					return base + ( multiple ? '[value][]' : '[value]' );
-				}
-
-				function buildValue( row, key ) {
-					var holder = row.querySelector( '.nowcrm-advanced-value' );
-
-					if ( ! holder ) {
-						return;
-					}
-
-					var definition = key && schema[ key ] ? schema[ key ] : null;
-					var type = definition ? definition.type : 'text';
-					var control;
-
-					if ( 'number' === type || 'custom_number' === type ) {
-						control = document.createElement( 'input' );
-						control.type = 'number';
-						control.step = 'any';
-						control.name = valueName( row, false );
-					} else if ( 'date' === type || 'custom_date' === type ) {
-						control = document.createElement( 'input' );
-						control.type = 'text';
-						control.name = valueName( row, false );
-						control.placeholder = valuePlaceholder;
-					} else if ( ! definition || 'text' === type || 'custom_text' === type ) {
-						control = document.createElement( 'input' );
-						control.type = 'text';
-						control.name = valueName( row, false );
-					} else {
-						control = document.createElement( 'select' );
-						control.multiple = true;
-						control.size = 6;
-						control.name = valueName( row, true );
-
-						var options = definition.options || {};
-
-						Object.keys( options ).forEach( function ( value ) {
-							var option = document.createElement( 'option' );
-							option.value = value;
-							option.textContent = options[ value ];
-							control.appendChild( option );
-						} );
-					}
-
-					holder.innerHTML = '';
-					holder.appendChild( control );
-					row.setAttribute( 'data-nowcrm-value-key', key || '' );
-				}
-
-				function syncValue( row ) {
-					var property = row.querySelector( 'select[name$="[property]"]' );
-					var operator = row.querySelector( 'select[name$="[operator]"]' );
-					var key = property ? property.value : '';
-
-					if ( row.getAttribute( 'data-nowcrm-value-key' ) !== key ) {
-						buildValue( row, key );
-					}
-
-					var valueless = operator && ( 'is_null' === operator.value || 'not_null' === operator.value );
-
-					row.querySelectorAll( '[name*="[value]"]' ).forEach( function ( control ) {
-						control.disabled = !! valueless;
-					} );
-				}
-
-				function syncRow( row ) {
-					var property = row.querySelector( 'select[name$="[property]"]' );
-					var operator = row.querySelector( 'select[name$="[operator]"]' );
-					var allowed  = property && property.value ? fieldOps[ property.value ] : null;
-
-					if ( operator && allowed ) {
-						var current = operator.value;
-						operator.innerHTML = '<option value=""></option>';
-
-						allOps.forEach( function ( pair ) {
-							if ( -1 === allowed.indexOf( pair[0] ) ) {
-								return;
-							}
-
-							var option = document.createElement( 'option' );
-							option.value = pair[0];
-							option.textContent = pair[1];
-							operator.appendChild( option );
-						} );
-
-						if ( allowed.indexOf( current ) !== -1 ) {
-							operator.value = current;
-						}
-					} else if ( operator && ! allowed ) {
-						operator.innerHTML = '<option value=""></option>';
-					}
-
-					syncValue( row );
-				}
-
-				root.addEventListener( 'change', function ( event ) {
-					var row = event.target.closest( '[data-nowcrm-row]' );
-
-					if ( row ) {
-						syncRow( row );
-					}
-				} );
-
-				root.addEventListener( 'click', function ( event ) {
-					var addRow = event.target.closest( '.nowcrm-adv-add-row' );
-
-					if ( addRow ) {
-						var group = addRow.closest( '[data-nowcrm-group]' );
-						var rows  = group.querySelectorAll( '[data-nowcrm-row]' );
-
-						if ( rows.length >= <?php echo (int) AdvancedFilters::MAX_CONDITIONS; ?> ) {
-							return;
-						}
-
-						var clone = rows[ rows.length - 1 ].cloneNode( true );
-						clear( clone );
-						group.insertBefore( clone, addRow );
-						reindex();
-						syncRow( clone );
-
-						return;
-					}
-
-					var addGroup = event.target.closest( '.nowcrm-adv-add-group' );
-
-					if ( addGroup ) {
-						var groups = root.querySelectorAll( '[data-nowcrm-group]' );
-
-						if ( groups.length >= <?php echo (int) AdvancedFilters::MAX_GROUPS; ?> ) {
-							return;
-						}
-
-						var copy = groups[ groups.length - 1 ].cloneNode( true );
-						clear( copy );
-
-						var or = document.createElement( 'div' );
-						or.className = 'nowcrm-advanced-or';
-						or.setAttribute( 'aria-hidden', 'true' );
-						or.textContent = orLabel;
-						root.insertBefore( or, addGroup );
-						root.insertBefore( copy, addGroup );
-						reindex();
-
-						copy.querySelectorAll( '[data-nowcrm-row]' ).forEach( syncRow );
-					}
-				} );
-
-				root.querySelectorAll( '[data-nowcrm-row]' ).forEach( syncRow );
-			} )();
-			</script>
 		</fieldset>
 		<?php
 	}
@@ -729,9 +526,9 @@ final class ContactAdvancedFilters {
 		<div class="nowcrm-advanced-row" data-nowcrm-row="<?php echo esc_attr( (string) $row_index ); ?>"
 			data-nowcrm-value-key="<?php echo esc_attr( $key ); ?>">
 			<label>
-				<span><?php esc_html_e( '欄位', 'now-crm' ); ?></span>
+				<span><?php esc_html_e( '欄位', 'now-mailer' ); ?></span>
 				<select name="<?php echo esc_attr( $name . '[property]' ); ?>">
-					<option value=""><?php esc_html_e( '選擇欄位', 'now-crm' ); ?></option>
+					<option value=""><?php esc_html_e( '選擇欄位', 'now-mailer' ); ?></option>
 					<?php foreach ( AdvancedFilters::provider_labels() as $provider => $provider_label ) : ?>
 						<?php
 						$provider_fields = array_filter(
@@ -756,9 +553,9 @@ final class ContactAdvancedFilters {
 			</label>
 
 			<label>
-				<span><?php esc_html_e( '運算子', 'now-crm' ); ?></span>
+				<span><?php esc_html_e( '運算子', 'now-mailer' ); ?></span>
 				<select name="<?php echo esc_attr( $name . '[operator]' ); ?>">
-					<option value=""><?php esc_html_e( '選擇運算子', 'now-crm' ); ?></option>
+					<option value=""><?php esc_html_e( '選擇運算子', 'now-mailer' ); ?></option>
 					<?php foreach ( $labels as $operator => $label ) : ?>
 						<option value="<?php echo esc_attr( $operator ); ?>" <?php selected( $row['operator'], $operator ); ?>>
 							<?php echo esc_html( $label ); ?>
@@ -773,7 +570,7 @@ final class ContactAdvancedFilters {
 
 			<button type="submit" class="button-link nowcrm-advanced-remove" name="<?php echo esc_attr( self::REMOVE ); ?>"
 				value="<?php echo esc_attr( $group_index . ':' . $row_index ); ?>">
-				<?php esc_html_e( '移除', 'now-crm' ); ?>
+				<?php esc_html_e( '移除', 'now-mailer' ); ?>
 			</button>
 		</div>
 		<?php
@@ -818,7 +615,7 @@ final class ContactAdvancedFilters {
 			?>
 			<input type="text" name="<?php echo esc_attr( $name . '[value]' ); ?>"
 				value="<?php echo esc_attr( (string) ( $selected[0] ?? '' ) ); ?>"
-				placeholder="<?php esc_attr_e( 'YYYY-MM-DD，或天數', 'now-crm' ); ?>" />
+				placeholder="<?php esc_attr_e( 'YYYY-MM-DD，或天數', 'now-mailer' ); ?>" />
 			<?php
 			return;
 		}
@@ -827,7 +624,7 @@ final class ContactAdvancedFilters {
 
 		if ( 'terms' === $type ) {
 			$term_type = (string) ( $definition['term_type'] ?? '' );
-			$label     = TermRepository::TYPE_TAG === $term_type ? __( '標籤', 'now-crm' ) : __( '名單', 'now-crm' );
+			$label     = TermRepository::TYPE_TAG === $term_type ? __( '標籤', 'now-mailer' ) : __( '名單', 'now-mailer' );
 
 			$options[ $label ] = array();
 

@@ -4,7 +4,7 @@
  *
  * The signed message is `{timestamp}.{raw body}`. Receivers must reject a
  * timestamp outside the replay window and compare the signature in constant
- * time. Header names are NOW CRM specific so they never collide with another
+ * time. Header names are NOW Mailer specific so they never collide with another
  * webhook producer.
  *
  * @package NowCRM

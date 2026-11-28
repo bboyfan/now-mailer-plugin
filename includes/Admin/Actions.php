@@ -138,60 +138,60 @@ final class Actions {
 	 */
 	private static function messages(): array {
 		return array(
-			'saved'          => __( '已儲存。', 'now-crm' ),
-			'created'        => __( '已建立。', 'now-crm' ),
-			'campaign_title_required' => __( '請輸入電子報的內部標題。', 'now-crm' ),
-			'campaign_create_failed'  => __( '電子報建立失敗，請再試一次。', 'now-crm' ),
-			'automation_created' => __( '自動化已建立，請設定步驟後啟用。', 'now-crm' ),
-			'automation_saved'   => __( '自動化已儲存。', 'now-crm' ),
-			'automation_status_saved' => __( '自動化狀態已更新。', 'now-crm' ),
-			'automation_duplicated' => __( '已建立自動化副本。', 'now-crm' ),
-			'automation_invalid_steps' => __( '步驟格式不正確，未儲存。請檢查步驟與條件。', 'now-crm' ),
-			'automation_invalid_trigger' => __( '觸發事件不正確。', 'now-crm' ),
-			'automation_save_failed' => __( '自動化儲存失敗，請檢查欄位後再試。', 'now-crm' ),
-			'sequence_created'   => __( '序列已建立。請設定步驟與受眾後再啟用。', 'now-crm' ),
-			'sequence_saved'     => __( '序列已儲存。', 'now-crm' ),
-			'sequence_status_saved' => __( '序列狀態已更新。', 'now-crm' ),
-			'sequence_duplicated' => __( '已建立序列副本。', 'now-crm' ),
-			'sequence_deleted'   => __( '序列與追蹤紀錄已刪除。', 'now-crm' ),
-			'sequence_enrolled'  => __( '已處理一批受眾。', 'now-crm' ),
-			'sequence_enrollment_cancelled' => __( '已取消這位聯絡人的序列追蹤。', 'now-crm' ),
-			'sequence_invalid_steps' => __( '序列步驟不正確，未儲存。請檢查主旨、內容、格式與延遲秒數。', 'now-crm' ),
-			'sequence_audience'  => __( '序列受眾不正確，請重新選擇名單、標籤、分眾或篩選條件。', 'now-crm' ),
-			'sequence_save_failed' => __( '序列儲存失敗，請檢查欄位後再試。', 'now-crm' ),
-			'sequence_enroll_failed' => __( '加入受眾失敗，請確認序列已啟用且有有效受眾。', 'now-crm' ),
-			'contact_saved'  => __( '聯絡人資料已儲存。', 'now-crm' ),
-			'status_saved'   => __( '狀態已更新。', 'now-crm' ),
-			'membership_added'   => __( '已加入名單或標籤。', 'now-crm' ),
-			'membership_removed' => __( '已移除名單或標籤。', 'now-crm' ),
-			'deleted'        => __( '已刪除。', 'now-crm' ),
-			'settings_saved' => __( '設定已儲存。', 'now-crm' ),
-			'cart_automation_invalid' => __( '購物車自動化未儲存。請選擇啟用中、觸發事件為「購物車放棄」且有 Email 步驟的流程，或改用受管理預設流程。', 'now-crm' ),
-			'job_retried'    => __( '郵件已重新排入佇列。', 'now-crm' ),
-			'job_retry_failed' => __( '找不到這筆郵件，或目前狀態不可重試。', 'now-crm' ),
-			'queue_processed' => __( '已處理一批佇列。', 'now-crm' ),
-			'queue_disabled'  => __( '實際寄送未開啟，佇列不會執行。', 'now-crm' ),
-			'settings_invalid_ses_configuration_set' => __( 'SES Configuration Set 名稱不正確，未儲存。請使用 1–64 個英文字母、數字、連字號或底線；空白表示使用身分預設。原有設定未變更。', 'now-crm' ),
-			'invalid_email'  => __( 'Email 格式不正確，請重新輸入。', 'now-crm' ),
-			'duplicate_email' => __( '此 Email 已存在於其他聯絡人。', 'now-crm' ),
-			'invalid_status' => __( '聯絡人狀態不正確。', 'now-crm' ),
-			'invalid_prefix' => __( '稱謂不正確。', 'now-crm' ),
-			'invalid_contact_type' => __( '聯絡人類型不正確。', 'now-crm' ),
-			'invalid_country' => __( '國家代碼不正確，請使用兩個字母的 ISO 代碼。', 'now-crm' ),
-			'invalid_timezone' => __( '時區不正確。', 'now-crm' ),
-			'invalid_date_of_birth' => __( '出生日期格式不正確，請使用 YYYY-MM-DD。', 'now-crm' ),
-			'invalid_custom_values' => __( '自訂欄位值不正確，尚未儲存。', 'now-crm' ),
-			'invalid_term'   => __( '名單／標籤資料不正確。', 'now-crm' ),
-			'invalid_operation' => __( '操作不正確，未變更任何名單或標籤。', 'now-crm' ),
-			'duplicate_term' => __( '同名或同 slug 的名單／標籤已存在。', 'now-crm' ),
-			'imported'       => __( '已匯入或更新。相同 slug 只更新名稱，原有說明與聯絡人關聯會保留。', 'now-crm' ),
-			'import_skipped' => __( '沒有可匯入的資料。請確認 CSV 第一列包含 name（或 title）欄位。', 'now-crm' ),
-			'has_orders'     => __( '此聯絡人仍連結 WooCommerce 訂單，請先確認訂單歸屬後再刪除。', 'now-crm' ),
-			'not_found'      => __( '找不到資料，可能已被刪除。', 'now-crm' ),
-			'db_error'       => __( '資料庫寫入失敗，請再試一次。', 'now-crm' ),
-			'custom_failed'  => __( '聯絡人已建立，但自訂欄位未能儲存。請到聯絡人詳細資料重新輸入。', 'now-crm' ),
-			'optin_failed'   => __( '聯絡人已建立，但訂閱確認信未能排入佇列。請到聯絡人詳細資料重新寄送。', 'now-crm' ),
-			'error'          => __( '操作失敗，請再試一次。', 'now-crm' ),
+			'saved'          => __( '已儲存。', 'now-mailer' ),
+			'created'        => __( '已建立。', 'now-mailer' ),
+			'campaign_title_required' => __( '請輸入電子報的內部標題。', 'now-mailer' ),
+			'campaign_create_failed'  => __( '電子報建立失敗，請再試一次。', 'now-mailer' ),
+			'automation_created' => __( '自動化已建立，請設定步驟後啟用。', 'now-mailer' ),
+			'automation_saved'   => __( '自動化已儲存。', 'now-mailer' ),
+			'automation_status_saved' => __( '自動化狀態已更新。', 'now-mailer' ),
+			'automation_duplicated' => __( '已建立自動化副本。', 'now-mailer' ),
+			'automation_invalid_steps' => __( '步驟格式不正確，未儲存。請檢查步驟與條件。', 'now-mailer' ),
+			'automation_invalid_trigger' => __( '觸發事件不正確。', 'now-mailer' ),
+			'automation_save_failed' => __( '自動化儲存失敗，請檢查欄位後再試。', 'now-mailer' ),
+			'sequence_created'   => __( '序列已建立。請設定步驟與受眾後再啟用。', 'now-mailer' ),
+			'sequence_saved'     => __( '序列已儲存。', 'now-mailer' ),
+			'sequence_status_saved' => __( '序列狀態已更新。', 'now-mailer' ),
+			'sequence_duplicated' => __( '已建立序列副本。', 'now-mailer' ),
+			'sequence_deleted'   => __( '序列與追蹤紀錄已刪除。', 'now-mailer' ),
+			'sequence_enrolled'  => __( '已處理一批受眾。', 'now-mailer' ),
+			'sequence_enrollment_cancelled' => __( '已取消這位聯絡人的序列追蹤。', 'now-mailer' ),
+			'sequence_invalid_steps' => __( '序列步驟不正確，未儲存。請檢查主旨、內容、格式與延遲秒數。', 'now-mailer' ),
+			'sequence_audience'  => __( '序列受眾不正確，請重新選擇名單、標籤、分眾或篩選條件。', 'now-mailer' ),
+			'sequence_save_failed' => __( '序列儲存失敗，請檢查欄位後再試。', 'now-mailer' ),
+			'sequence_enroll_failed' => __( '加入受眾失敗，請確認序列已啟用且有有效受眾。', 'now-mailer' ),
+			'contact_saved'  => __( '聯絡人資料已儲存。', 'now-mailer' ),
+			'status_saved'   => __( '狀態已更新。', 'now-mailer' ),
+			'membership_added'   => __( '已加入名單或標籤。', 'now-mailer' ),
+			'membership_removed' => __( '已移除名單或標籤。', 'now-mailer' ),
+			'deleted'        => __( '已刪除。', 'now-mailer' ),
+			'settings_saved' => __( '設定已儲存。', 'now-mailer' ),
+			'cart_automation_invalid' => __( '購物車自動化未儲存。請選擇啟用中、觸發事件為「購物車放棄」且有 Email 步驟的流程，或改用受管理預設流程。', 'now-mailer' ),
+			'job_retried'    => __( '郵件已重新排入佇列。', 'now-mailer' ),
+			'job_retry_failed' => __( '找不到這筆郵件，或目前狀態不可重試。', 'now-mailer' ),
+			'queue_processed' => __( '已處理一批佇列。', 'now-mailer' ),
+			'queue_disabled'  => __( '實際寄送未開啟，佇列不會執行。', 'now-mailer' ),
+			'settings_invalid_ses_configuration_set' => __( 'SES Configuration Set 名稱不正確，未儲存。請使用 1–64 個英文字母、數字、連字號或底線；空白表示使用身分預設。原有設定未變更。', 'now-mailer' ),
+			'invalid_email'  => __( 'Email 格式不正確，請重新輸入。', 'now-mailer' ),
+			'duplicate_email' => __( '此 Email 已存在於其他聯絡人。', 'now-mailer' ),
+			'invalid_status' => __( '聯絡人狀態不正確。', 'now-mailer' ),
+			'invalid_prefix' => __( '稱謂不正確。', 'now-mailer' ),
+			'invalid_contact_type' => __( '聯絡人類型不正確。', 'now-mailer' ),
+			'invalid_country' => __( '國家代碼不正確，請使用兩個字母的 ISO 代碼。', 'now-mailer' ),
+			'invalid_timezone' => __( '時區不正確。', 'now-mailer' ),
+			'invalid_date_of_birth' => __( '出生日期格式不正確，請使用 YYYY-MM-DD。', 'now-mailer' ),
+			'invalid_custom_values' => __( '自訂欄位值不正確，尚未儲存。', 'now-mailer' ),
+			'invalid_term'   => __( '名單／標籤資料不正確。', 'now-mailer' ),
+			'invalid_operation' => __( '操作不正確，未變更任何名單或標籤。', 'now-mailer' ),
+			'duplicate_term' => __( '同名或同 slug 的名單／標籤已存在。', 'now-mailer' ),
+			'imported'       => __( '已匯入或更新。相同 slug 只更新名稱，原有說明與聯絡人關聯會保留。', 'now-mailer' ),
+			'import_skipped' => __( '沒有可匯入的資料。請確認 CSV 第一列包含 name（或 title）欄位。', 'now-mailer' ),
+			'has_orders'     => __( '此聯絡人仍連結 WooCommerce 訂單，請先確認訂單歸屬後再刪除。', 'now-mailer' ),
+			'not_found'      => __( '找不到資料，可能已被刪除。', 'now-mailer' ),
+			'db_error'       => __( '資料庫寫入失敗，請再試一次。', 'now-mailer' ),
+			'custom_failed'  => __( '聯絡人已建立，但自訂欄位未能儲存。請到聯絡人詳細資料重新輸入。', 'now-mailer' ),
+			'optin_failed'   => __( '聯絡人已建立，但訂閱確認信未能排入佇列。請到聯絡人詳細資料重新寄送。', 'now-mailer' ),
+			'error'          => __( '操作失敗，請再試一次。', 'now-mailer' ),
 		);
 	}
 
@@ -711,7 +711,7 @@ final class Actions {
 		$contact    = $contact_id > 0 ? $repository->get( $contact_id ) : null;
 
 		if ( ! $contact ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到聯絡人。', 'now-mailer' ) );
 		}
 
 		$custom      = null;
@@ -819,7 +819,7 @@ final class Actions {
 		$status = sanitize_key( $status );
 
 		if ( ! Status::is_valid( $status ) ) {
-			return new WP_Error( 'nowcrm_invalid_status', __( '聯絡人狀態不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_status', __( '聯絡人狀態不正確。', 'now-mailer' ) );
 		}
 
 		return ( new ContactRepository() )->set_status(
@@ -880,24 +880,24 @@ final class Actions {
 	 */
 	public static function update_contact_term( int $contact_id, string $type, int $term_id, string $operation ) {
 		if ( ! in_array( $operation, array( 'attach', 'remove' ), true ) ) {
-			return new WP_Error( 'nowcrm_invalid_operation', __( '操作不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_operation', __( '操作不正確。', 'now-mailer' ) );
 		}
 
 		$type = sanitize_key( $type );
 
 		if ( ! in_array( $type, TermRepository::types(), true ) ) {
-			return new WP_Error( 'nowcrm_invalid_term', __( '名單／標籤類型不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_term', __( '名單／標籤類型不正確。', 'now-mailer' ) );
 		}
 
 		if ( $contact_id <= 0 || ! ( new ContactRepository() )->get( $contact_id ) ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到聯絡人。', 'now-mailer' ) );
 		}
 
 		$terms = new TermRepository();
 		$term  = $terms->get( $term_id );
 
 		if ( ! $term || (string) $term['type'] !== $type ) {
-			return new WP_Error( 'nowcrm_invalid_term', __( '名單／標籤不存在或類型不符。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_term', __( '名單／標籤不存在或類型不符。', 'now-mailer' ) );
 		}
 
 		if ( 'attach' === $operation ) {
@@ -1214,7 +1214,7 @@ final class Actions {
 		$labels = TriggerRegistry::triggers();
 
 		if ( '' === $name ) {
-			$name = (string) ( $labels[ $trigger ] ?? __( '自動化', 'now-crm' ) );
+			$name = (string) ( $labels[ $trigger ] ?? __( '自動化', 'now-mailer' ) );
 		}
 
 		$id = ( new AutomationRepository() )->save(
@@ -1249,25 +1249,25 @@ final class Actions {
 		$existing   = $repository->get( $id );
 
 		if ( ! $existing ) {
-			self::fail_automation_save( __( '找不到自動化。', 'now-crm' ), 'not_found', Menu::AUTOMATIONS_SLUG, array() );
+			self::fail_automation_save( __( '找不到自動化。', 'now-mailer' ), 'not_found', Menu::AUTOMATIONS_SLUG, array() );
 		}
 
 		$trigger = sanitize_key( self::post_raw( 'trigger_key' ) );
 
 		if ( ! TriggerRegistry::is_registered( $trigger ) ) {
-			self::fail_automation_save( __( '觸發事件不正確。', 'now-crm' ), 'automation_invalid_trigger', Menu::AUTOMATION_SLUG, array( 'id' => $id ) );
+			self::fail_automation_save( __( '觸發事件不正確。', 'now-mailer' ), 'automation_invalid_trigger', Menu::AUTOMATION_SLUG, array( 'id' => $id ) );
 		}
 
 		$raw_steps = self::post_raw( 'steps_json' );
 
 		if ( '' === $raw_steps || strlen( $raw_steps ) > 524288 ) {
-			self::fail_automation_save( __( '步驟格式不正確，未儲存。請檢查步驟與條件。', 'now-crm' ), 'automation_invalid_steps', Menu::AUTOMATION_SLUG, array( 'id' => $id ) );
+			self::fail_automation_save( __( '步驟格式不正確，未儲存。請檢查步驟與條件。', 'now-mailer' ), 'automation_invalid_steps', Menu::AUTOMATION_SLUG, array( 'id' => $id ) );
 		}
 
 		$steps = json_decode( $raw_steps, true );
 
 		if ( ! is_array( $steps ) ) {
-			self::fail_automation_save( __( '步驟格式不正確，未儲存。請檢查步驟與條件。', 'now-crm' ), 'automation_invalid_steps', Menu::AUTOMATION_SLUG, array( 'id' => $id ) );
+			self::fail_automation_save( __( '步驟格式不正確，未儲存。請檢查步驟與條件。', 'now-mailer' ), 'automation_invalid_steps', Menu::AUTOMATION_SLUG, array( 'id' => $id ) );
 		}
 
 		// An ordinary save must not write the status. Pausing and draft
@@ -1467,7 +1467,7 @@ final class Actions {
 		$name = self::post_text( 'name' );
 
 		if ( '' === $name ) {
-			$name = __( '未命名序列', 'now-crm' );
+			$name = __( '未命名序列', 'now-mailer' );
 		}
 
 		$id = ( new SequenceRepository() )->create(
@@ -1477,11 +1477,11 @@ final class Actions {
 				'audience' => array( 'type' => 'all' ),
 				'steps'    => array(
 					array(
-						'name'          => __( '步驟 1', 'now-crm' ),
-						'subject'       => __( '新步驟 1', 'now-crm' ),
+						'name'          => __( '步驟 1', 'now-mailer' ),
+						'subject'       => __( '新步驟 1', 'now-mailer' ),
 						'preheader'     => '',
 						'mode'          => 'blocks',
-						'content'       => '<!-- wp:paragraph --><p>' . esc_html__( '請編輯這一步的內容。', 'now-crm' ) . '</p><!-- /wp:paragraph -->',
+						'content'       => '<!-- wp:paragraph --><p>' . esc_html__( '請編輯這一步的內容。', 'now-mailer' ) . '</p><!-- /wp:paragraph -->',
 						'delay_seconds' => 0,
 					),
 				),
@@ -1677,7 +1677,7 @@ final class Actions {
 			}
 
 			if ( null === $plan ) {
-				return new WP_Error( 'nowcrm_sequence_audience', __( '請至少加入一個篩選條件。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_sequence_audience', __( '請至少加入一個篩選條件。', 'now-mailer' ) );
 			}
 
 			return array(
@@ -1686,7 +1686,7 @@ final class Actions {
 			);
 		}
 
-		return new WP_Error( 'nowcrm_sequence_audience', __( '序列受眾類型不正確。', 'now-crm' ) );
+		return new WP_Error( 'nowcrm_sequence_audience', __( '序列受眾類型不正確。', 'now-mailer' ) );
 	}
 
 	/**
@@ -1767,7 +1767,7 @@ final class Actions {
 	private static function guard( string $action, string $capability ): void {
 		if ( ! current_user_can( $capability ) ) {
 			wp_die(
-				esc_html__( '您沒有權限執行此操作。', 'now-crm' ),
+				esc_html__( '您沒有權限執行此操作。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);

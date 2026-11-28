@@ -27,9 +27,9 @@ final class SequenceRunsPage {
 	 */
 	public static function status_labels(): array {
 		return array(
-			TrackerRepository::STATUS_ACTIVE    => __( '進行中', 'now-crm' ),
-			TrackerRepository::STATUS_COMPLETED => __( '已完成', 'now-crm' ),
-			TrackerRepository::STATUS_CANCELLED => __( '已取消', 'now-crm' ),
+			TrackerRepository::STATUS_ACTIVE    => __( '進行中', 'now-mailer' ),
+			TrackerRepository::STATUS_COMPLETED => __( '已完成', 'now-mailer' ),
+			TrackerRepository::STATUS_CANCELLED => __( '已取消', 'now-mailer' ),
 		);
 	}
 
@@ -38,7 +38,7 @@ final class SequenceRunsPage {
 	 */
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '沒有權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '沒有權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$id       = absint( Menu::query( 'id' ) );
@@ -47,9 +47,9 @@ final class SequenceRunsPage {
 		if ( ! $sequence ) {
 			printf(
 				'<div class="wrap nowcrm-wrap"><div class="notice notice-error"><p>%s</p> <a href="%s">%s</a></div></div>',
-				esc_html__( '找不到序列。', 'now-crm' ),
+				esc_html__( '找不到序列。', 'now-mailer' ),
 				esc_url( Menu::page_url( Menu::SEQUENCES_SLUG ) ),
-				esc_html__( '返回列表', 'now-crm' )
+				esc_html__( '返回列表', 'now-mailer' )
 			);
 
 			return;
@@ -69,7 +69,7 @@ final class SequenceRunsPage {
 		<div class="wrap nowcrm-wrap nowcrm-form-workspace nowcrm-form-workspace--wide">
 			<div class="nowcrm-form-workspace__header">
 				<div class="nowcrm-form-workspace__heading">
-					<h1><?php esc_html_e( '序列追蹤', 'now-crm' ); ?></h1>
+					<h1><?php esc_html_e( '序列追蹤', 'now-mailer' ); ?></h1>
 					<p class="nowcrm-form-workspace__meta">
 						<?php echo esc_html( (string) $sequence['name'] ); ?>
 						· <?php echo esc_html( SequenceListPage::audience_label( (array) $sequence['audience'] ) ); ?>
@@ -77,15 +77,15 @@ final class SequenceRunsPage {
 					</p>
 				</div>
 				<div class="nowcrm-form-workspace__actions">
-					<a class="button" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( '返回編輯器', 'now-crm' ); ?></a>
-					<a class="button" href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( '序列列表', 'now-crm' ); ?></a>
+					<a class="button" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( '返回編輯器', 'now-mailer' ); ?></a>
+					<a class="button" href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( '序列列表', 'now-mailer' ); ?></a>
 				</div>
 			</div>
 
 			<?php Actions::render_notice(); ?>
 
 			<?php if ( ! Settings::bool( 'email_sending_enabled' ) ) : ?>
-				<div class="notice notice-warning"><p><?php esc_html_e( '實際寄送未開啟：佇列中的序列信件不會寄出。', 'now-crm' ); ?></p></div>
+				<div class="notice notice-warning"><p><?php esc_html_e( '實際寄送未開啟：佇列中的序列信件不會寄出。', 'now-mailer' ); ?></p></div>
 			<?php endif; ?>
 
 			<div class="nowcrm-panel">
@@ -104,19 +104,19 @@ final class SequenceRunsPage {
 						<strong><?php echo esc_html( (string) (int) $stats['trackers']['cancelled'] ); ?></strong>
 					</div>
 					<div class="nowcrm-form-workspace__stat">
-						<span><?php esc_html_e( '待寄', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( '待寄', 'now-mailer' ); ?></span>
 						<strong><?php echo esc_html( (string) (int) $stats['jobs']['queued'] ); ?></strong>
 					</div>
 					<div class="nowcrm-form-workspace__stat">
-						<span><?php esc_html_e( '已接受', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( '已接受', 'now-mailer' ); ?></span>
 						<strong><?php echo esc_html( (string) (int) $stats['jobs']['accepted'] ); ?></strong>
 					</div>
 					<div class="nowcrm-form-workspace__stat">
-						<span><?php esc_html_e( '抑制', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( '抑制', 'now-mailer' ); ?></span>
 						<strong><?php echo esc_html( (string) (int) $stats['jobs']['suppressed'] ); ?></strong>
 					</div>
 					<div class="nowcrm-form-workspace__stat">
-						<span><?php esc_html_e( '失敗', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( '失敗', 'now-mailer' ); ?></span>
 						<strong><?php echo esc_html( (string) (int) $stats['jobs']['failed'] ); ?></strong>
 					</div>
 				</div>
@@ -127,19 +127,19 @@ final class SequenceRunsPage {
 				<table class="wp-list-table widefat fixed striped nowcrm-table" data-testid="sequence-runs">
 					<thead>
 						<tr>
-							<th class="nowcrm-col-id"><?php esc_html_e( '追蹤', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '聯絡人', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '狀態', 'now-crm' ); ?></th>
-							<th class="nowcrm-col-number"><?php esc_html_e( '輪次', 'now-crm' ); ?></th>
-							<th class="nowcrm-col-number"><?php esc_html_e( '下一步', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '下次處理', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '開始／結束', 'now-crm' ); ?></th>
-							<th class="nowcrm-col-actions"><?php esc_html_e( '操作', 'now-crm' ); ?></th>
+							<th class="nowcrm-col-id"><?php esc_html_e( '追蹤', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '聯絡人', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '狀態', 'now-mailer' ); ?></th>
+							<th class="nowcrm-col-number"><?php esc_html_e( '輪次', 'now-mailer' ); ?></th>
+							<th class="nowcrm-col-number"><?php esc_html_e( '下一步', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '下次處理', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '開始／結束', 'now-mailer' ); ?></th>
+							<th class="nowcrm-col-actions"><?php esc_html_e( '操作', 'now-mailer' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
 						<?php if ( array() === $result['items'] ) : ?>
-							<tr><td colspan="8"><?php esc_html_e( '目前沒有追蹤紀錄。請先在列表頁加入受眾。', 'now-crm' ); ?></td></tr>
+							<tr><td colspan="8"><?php esc_html_e( '目前沒有追蹤紀錄。請先在列表頁加入受眾。', 'now-mailer' ); ?></td></tr>
 						<?php else : ?>
 							<?php foreach ( $result['items'] as $tracker ) : ?>
 								<?php
@@ -159,7 +159,7 @@ final class SequenceRunsPage {
 											<a href="<?php echo esc_url( $contact_url ); ?>"><?php echo esc_html( Menu::contact_name( $contact ) ); ?></a>
 											<div class="description"><?php echo esc_html( (string) $contact['email'] ); ?></div>
 										<?php else : ?>
-											<span class="description"><?php esc_html_e( '聯絡人已刪除', 'now-crm' ); ?></span>
+											<span class="description"><?php esc_html_e( '聯絡人已刪除', 'now-mailer' ); ?></span>
 										<?php endif; ?>
 									</td>
 									<td><?php echo esc_html( self::status_labels()[ $tracker['status'] ] ?? (string) $tracker['status'] ); ?></td>
@@ -169,7 +169,7 @@ final class SequenceRunsPage {
 											<?php echo esc_html( (string) $next_step['name'] ); ?>
 											<div class="description"><?php echo esc_html( (string) $next_step['subject'] ); ?></div>
 										<?php else : ?>
-											<span class="description"><?php esc_html_e( '等待佇列結束', 'now-crm' ); ?></span>
+											<span class="description"><?php esc_html_e( '等待佇列結束', 'now-mailer' ); ?></span>
 										<?php endif; ?>
 									</td>
 									<td><?php echo esc_html( Menu::format_datetime( $tracker['next_run_at'] ) ); ?></td>
@@ -184,13 +184,13 @@ final class SequenceRunsPage {
 									<td>
 										<?php if ( ! $closed ) : ?>
 											<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
-												onsubmit="return confirm('<?php echo esc_js( __( '取消後不會再排入這個序列的後續步驟，並會取消尚未寄出的佇列。確定嗎？', 'now-crm' ) ); ?>');">
+												onsubmit="return confirm('<?php echo esc_js( __( '取消後不會再排入這個序列的後續步驟，並會取消尚未寄出的佇列。確定嗎？', 'now-mailer' ) ); ?>');">
 												<input type="hidden" name="action" value="nowcrm_cancel_sequence_enrollment" />
 												<input type="hidden" name="id" value="<?php echo esc_attr( (string) $id ); ?>" />
 												<input type="hidden" name="contact_id" value="<?php echo esc_attr( (string) $tracker['contact_id'] ); ?>" />
 												<input type="hidden" name="return" value="runs" />
 												<?php wp_nonce_field( 'nowcrm_cancel_sequence_enrollment' ); ?>
-												<button type="submit" class="button button-small button-link-delete"><?php esc_html_e( '取消追蹤', 'now-crm' ); ?></button>
+												<button type="submit" class="button button-small button-link-delete"><?php esc_html_e( '取消追蹤', 'now-mailer' ); ?></button>
 											</form>
 										<?php else : ?>
 											<span class="description">—</span>
@@ -206,20 +206,20 @@ final class SequenceRunsPage {
 				<?php if ( $pages > 1 ) : ?>
 					<p class="nowcrm-pagination">
 						<?php if ( $page > 1 ) : ?>
-							<a class="button" href="<?php echo esc_url( Menu::page_url( Menu::SEQUENCE_RUNS_SLUG, array( 'id' => $id, 'paged' => $page - 1 ) ) ); ?>"><?php esc_html_e( '上一頁', 'now-crm' ); ?></a>
+							<a class="button" href="<?php echo esc_url( Menu::page_url( Menu::SEQUENCE_RUNS_SLUG, array( 'id' => $id, 'paged' => $page - 1 ) ) ); ?>"><?php esc_html_e( '上一頁', 'now-mailer' ); ?></a>
 						<?php endif; ?>
 						<span class="description">
 							<?php
 							printf(
 								/* translators: 1: current page, 2: total pages. */
-								esc_html__( '第 %1$d / %2$d 頁', 'now-crm' ),
+								esc_html__( '第 %1$d / %2$d 頁', 'now-mailer' ),
 								(int) $page,
 								(int) $pages
 							);
 							?>
 						</span>
 						<?php if ( $page < $pages ) : ?>
-							<a class="button" href="<?php echo esc_url( Menu::page_url( Menu::SEQUENCE_RUNS_SLUG, array( 'id' => $id, 'paged' => $page + 1 ) ) ); ?>"><?php esc_html_e( '下一頁', 'now-crm' ); ?></a>
+							<a class="button" href="<?php echo esc_url( Menu::page_url( Menu::SEQUENCE_RUNS_SLUG, array( 'id' => $id, 'paged' => $page + 1 ) ) ); ?>"><?php esc_html_e( '下一頁', 'now-mailer' ); ?></a>
 						<?php endif; ?>
 					</p>
 				<?php endif; ?>
@@ -240,30 +240,30 @@ final class SequenceRunsPage {
 		$totals    = (array) ( $stats['totals'] ?? array() );
 		$has_rows  = array() !== $rows || array() !== $legacy || array() !== $steps;
 		?>
-		<h3><?php esc_html_e( '步驟成效', 'now-crm' ); ?></h3>
+		<h3><?php esc_html_e( '步驟成效', 'now-mailer' ); ?></h3>
 		<p class="description">
-			<?php esc_html_e( '只統計序列佇列，不含測試寄送。開啟與點擊以傳輸已接受的郵件數為分母；同一封郵件重複開啟或點擊只計一次。新佇列項目以步驟 UUID 歸戶；沒有 UUID 的舊資料依歷史位置另行列出，不代表目前步驟名稱。開啟訊號可能來自郵件用戶端預取。', 'now-crm' ); ?>
+			<?php esc_html_e( '只統計序列佇列，不含測試寄送。開啟與點擊以傳輸已接受的郵件數為分母；同一封郵件重複開啟或點擊只計一次。新佇列項目以步驟 UUID 歸戶；沒有 UUID 的舊資料依歷史位置另行列出，不代表目前步驟名稱。開啟訊號可能來自郵件用戶端預取。', 'now-mailer' ); ?>
 		</p>
 		<div class="nowcrm-form-workspace__table-scroll">
 		<table class="wp-list-table widefat fixed striped nowcrm-table" data-testid="sequence-step-stats">
 			<thead>
 				<tr>
-					<th><?php esc_html_e( '步驟', 'now-crm' ); ?></th>
-					<th><?php esc_html_e( '加入後', 'now-crm' ); ?></th>
-					<th class="nowcrm-col-number"><?php esc_html_e( '已接受', 'now-crm' ); ?></th>
-					<th class="nowcrm-col-number"><?php esc_html_e( '開啟', 'now-crm' ); ?></th>
-					<th class="nowcrm-col-number"><?php esc_html_e( '點擊', 'now-crm' ); ?></th>
-					<th class="nowcrm-col-number"><?php esc_html_e( '開啟率', 'now-crm' ); ?></th>
-					<th class="nowcrm-col-number"><?php esc_html_e( '點擊率', 'now-crm' ); ?></th>
-					<th class="nowcrm-col-number"><?php esc_html_e( '待寄', 'now-crm' ); ?></th>
-					<th class="nowcrm-col-number"><?php esc_html_e( '失敗', 'now-crm' ); ?></th>
-					<th class="nowcrm-col-number"><?php esc_html_e( '抑制', 'now-crm' ); ?></th>
-					<th class="nowcrm-col-number"><?php esc_html_e( '取消', 'now-crm' ); ?></th>
+					<th><?php esc_html_e( '步驟', 'now-mailer' ); ?></th>
+					<th><?php esc_html_e( '加入後', 'now-mailer' ); ?></th>
+					<th class="nowcrm-col-number"><?php esc_html_e( '已接受', 'now-mailer' ); ?></th>
+					<th class="nowcrm-col-number"><?php esc_html_e( '開啟', 'now-mailer' ); ?></th>
+					<th class="nowcrm-col-number"><?php esc_html_e( '點擊', 'now-mailer' ); ?></th>
+					<th class="nowcrm-col-number"><?php esc_html_e( '開啟率', 'now-mailer' ); ?></th>
+					<th class="nowcrm-col-number"><?php esc_html_e( '點擊率', 'now-mailer' ); ?></th>
+					<th class="nowcrm-col-number"><?php esc_html_e( '待寄', 'now-mailer' ); ?></th>
+					<th class="nowcrm-col-number"><?php esc_html_e( '失敗', 'now-mailer' ); ?></th>
+					<th class="nowcrm-col-number"><?php esc_html_e( '抑制', 'now-mailer' ); ?></th>
+					<th class="nowcrm-col-number"><?php esc_html_e( '取消', 'now-mailer' ); ?></th>
 				</tr>
 			</thead>
 			<tbody>
 				<?php if ( ! $has_rows ) : ?>
-					<tr><td colspan="11"><?php esc_html_e( '還沒有步驟佇列紀錄。', 'now-crm' ); ?></td></tr>
+					<tr><td colspan="11"><?php esc_html_e( '還沒有步驟佇列紀錄。', 'now-mailer' ); ?></td></tr>
 				<?php else : ?>
 					<?php foreach ( $steps as $index => $step ) : ?>
 						<?php
@@ -276,7 +276,7 @@ final class SequenceRunsPage {
 						<?php self::render_legacy_stat_row( (int) $position, (array) $counts ); ?>
 					<?php endforeach; ?>
 					<tr data-step-stat="total">
-						<td><strong><?php esc_html_e( '合計', 'now-crm' ); ?></strong></td>
+						<td><strong><?php esc_html_e( '合計', 'now-mailer' ); ?></strong></td>
 						<td>—</td>
 						<?php foreach ( array( 'accepted', 'opens', 'clicks' ) as $metric ) : ?>
 							<td class="nowcrm-col-number"><strong><?php echo esc_html( number_format_i18n( (int) ( $totals[ $metric ] ?? 0 ) ) ); ?></strong></td>
@@ -328,7 +328,7 @@ final class SequenceRunsPage {
 		?>
 		<tr data-step-stat="legacy-<?php echo esc_attr( (string) $position ); ?>">
 			<td>
-				<strong><?php echo esc_html( sprintf( /* translators: %d: historical zero-based position. */ __( '歷史位置 %d（舊資料，未綁定目前步驟）', 'now-crm' ), $position ) ); ?></strong>
+				<strong><?php echo esc_html( sprintf( /* translators: %d: historical zero-based position. */ __( '歷史位置 %d（舊資料，未綁定目前步驟）', 'now-mailer' ), $position ) ); ?></strong>
 			</td>
 			<td>—</td>
 			<?php self::render_stat_numbers( $counts ); ?>

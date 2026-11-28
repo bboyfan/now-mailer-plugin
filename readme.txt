@@ -1,6 +1,6 @@
-=== NOW CRM ===
+=== NOW Mailer – Email Marketing, Newsletter & CRM ===
 Contributors: bboyfan
-Tags: crm, contacts, email marketing, marketing automation, customer data
+Tags: email marketing, newsletter, crm, marketing automation, contacts
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.3
@@ -8,11 +8,11 @@ Stable tag: 1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Self-hosted CRM for WordPress and WooCommerce: contacts, lists, tags, campaigns, automation, forms, and abandoned-cart email.
+Self-hosted email marketing, newsletter, and CRM for WordPress and WooCommerce: contacts, campaigns, automation, forms, and cart recovery.
 
 == Description ==
 
-NOW CRM is a self-hosted contact relationship manager. It uses WordPress and WooCommerce APIs. It does not call a hosted CRM at runtime.
+NOW Mailer is a self-hosted email marketing, newsletter, and CRM plugin for WordPress and WooCommerce. It uses WordPress and WooCommerce APIs. It does not call a hosted CRM at runtime.
 
 = Contacts and lists =
 
@@ -36,6 +36,7 @@ NOW CRM is a self-hosted contact relationship manager. It uses WordPress and Woo
 * Recurring campaigns, templates, sequences, and automations.
 * Signed unsubscribe links with single use and one-click POST support.
 * Optional open and click tracking. The site and each campaign start with tracking off. If you turn off site tracking, links already sent still work but stop recording events.
+* Overview dashboard with switchable trend charts (contacts, delivered, opens, clicks), email performance summary, order totals, and active automation runs.
 
 = Forms and cart recovery =
 
@@ -78,7 +79,7 @@ Before you enable sending, configure a mail transport for WordPress. The plugin 
 
 = Build and source =
 
-Source code and build tools: https://github.com/bboyfan/now-crm-plugin
+Source code and build tools: https://github.com/bboyfan/now-mailer-plugin
 
 Build the browser assets and the installable ZIP from a clean checkout:
 
@@ -86,15 +87,15 @@ Build the browser assets and the installable ZIP from a clean checkout:
 2. Run `npm run build`.
 3. Run `bash bin/build-zip.sh`.
 
-The build writes `dist/now-crm-1.1.zip`. The ZIP has one top-level folder named `now-crm/`. It contains runtime files only: the plugin PHP file, readme, license, PHP includes, in-use CSS and JavaScript, and the built browser assets.
+The build writes `dist/now-mailer-1.1.zip`. The ZIP has one top-level folder named `now-mailer/`. It contains runtime files only: the plugin PHP file, readme, license, PHP includes, in-use CSS and JavaScript, and the built browser assets.
 
 Tests and local fixtures are not part of the plugin ZIP. The repository documents their preparation.
 
 == Installation ==
 
 1. In WordPress, open Plugins, then Add New Plugin, then Upload Plugin. Select the ZIP file.
-2. Activate NOW CRM.
-3. Open the NOW CRM menu. Enable the features you need in Settings.
+2. Activate NOW Mailer.
+3. Open the NOW Mailer menu. Enable the features you need in Settings.
 
 You can also extract the ZIP into `wp-content/plugins/` and activate the plugin from the Plugins screen.
 
@@ -142,7 +143,7 @@ No. Deactivation and uninstall keep the plugin tables and options. Delete data s
 
 == Privacy ==
 
-NOW CRM stores contact and activity data in your WordPress database. This can include email addresses, names, phone numbers, order links, list and tag membership, email events, cart snapshots, form entries, and SES event receipts.
+NOW Mailer stores contact and activity data in your WordPress database. This can include email addresses, names, phone numbers, order links, list and tag membership, email events, cart snapshots, form entries, and SES event receipts.
 
 The plugin sends no data to the plugin author. It does not include a hosted service, telemetry, or a remote CRM.
 
@@ -197,6 +198,9 @@ This plugin uses an external service only when the site operator enables or conf
 == Changelog ==
 
 = 1.1 =
+* Rename the plugin to NOW Mailer – Email Marketing, Newsletter & CRM (slug: `now-mailer`).
+* Enqueue all admin CSS and JavaScript through WordPress asset APIs instead of inline script and style tags.
+* Redesign the overview dashboard with switchable trend charts, email performance summary, and full active automation run totals aligned with reports.
 * Prepare the public release package: public README, complete GPLv2 license, and explicit external services disclosure.
 * Use the neutral customer list name "Customers" for new installs. Reuse an existing customer list on upgrade without rename or duplicate.
 * Ship runtime files only in the plugin ZIP. The build fails when a required browser asset is missing.

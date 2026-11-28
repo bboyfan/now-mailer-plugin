@@ -73,7 +73,7 @@ final class PreferencePage {
 			$this->request_result = $this->prefs->request_link( $email, $ip );
 
 			if ( isset( $_GET[ self::QUERY_VAR ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- token is the capability.
-				$this->render_document( __( '偏好設定', 'now-crm' ), $this->request_fragment( $this->request_result['message'] ) );
+				$this->render_document( __( '偏好設定', 'now-mailer' ), $this->request_fragment( $this->request_result['message'] ) );
 				exit;
 			}
 
@@ -150,7 +150,7 @@ final class PreferencePage {
 
 			$result = $this->prefs->request_link( $email, $ip );
 
-			$this->render_document( __( '偏好設定', 'now-crm' ), $this->request_fragment( $result['message'] ) );
+			$this->render_document( __( '偏好設定', 'now-mailer' ), $this->request_fragment( $result['message'] ) );
 			return;
 		}
 
@@ -170,7 +170,7 @@ final class PreferencePage {
 			$result = $this->prefs->confirm_email_change( $token );
 
 			if ( is_wp_error( $result ) ) {
-				$this->render_document( __( '確認 Email', 'now-crm' ), $this->notice( $result->get_error_message(), false ) );
+				$this->render_document( __( '確認 Email', 'now-mailer' ), $this->notice( $result->get_error_message(), false ) );
 				return;
 			}
 
@@ -190,7 +190,7 @@ final class PreferencePage {
 				}
 			}
 
-			$this->render_document( __( '確認 Email', 'now-crm' ), $inner );
+			$this->render_document( __( '確認 Email', 'now-mailer' ), $inner );
 			return;
 		}
 
@@ -208,7 +208,7 @@ final class PreferencePage {
 			$reason = isset( $input['reason'] ) ? sanitize_key( wp_unslash( (string) $input['reason'] ) ) : '';
 			$result = $this->prefs->unsubscribe( $contact_id, $reason );
 
-			$this->render_document( __( '取消訂閱', 'now-crm' ), $this->notice( $result['message'], (bool) $result['ok'] ) );
+			$this->render_document( __( '取消訂閱', 'now-mailer' ), $this->notice( $result['message'], (bool) $result['ok'] ) );
 			return;
 		}
 
@@ -224,7 +224,7 @@ final class PreferencePage {
 				$inner .= $this->center_fragment( $context, $token, '' );
 			}
 
-			$this->render_document( __( '偏好設定', 'now-crm' ), $inner );
+			$this->render_document( __( '偏好設定', 'now-mailer' ), $inner );
 			return;
 		}
 
@@ -237,7 +237,7 @@ final class PreferencePage {
 			$inner .= $this->center_fragment( $context, $token, '' );
 		}
 
-		$this->render_document( __( '偏好設定', 'now-crm' ), $inner );
+		$this->render_document( __( '偏好設定', 'now-mailer' ), $inner );
 	}
 
 	/**
@@ -245,7 +245,7 @@ final class PreferencePage {
 	 */
 	private function handle_get( string $token ): void {
 		if ( '' === $token ) {
-			$this->render_document( __( '偏好設定', 'now-crm' ), $this->request_fragment( '' ) );
+			$this->render_document( __( '偏好設定', 'now-mailer' ), $this->request_fragment( '' ) );
 			return;
 		}
 
@@ -264,7 +264,7 @@ final class PreferencePage {
 				return;
 			}
 
-			$this->render_document( __( '偏好設定', 'now-crm' ), $this->center_fragment( $context, $token, '' ) );
+			$this->render_document( __( '偏好設定', 'now-mailer' ), $this->center_fragment( $context, $token, '' ) );
 			return;
 		}
 
@@ -272,13 +272,13 @@ final class PreferencePage {
 			$result = $this->doi->confirm( $token );
 
 			if ( is_wp_error( $result ) ) {
-				$this->render_document( __( '確認訂閱', 'now-crm' ), $this->notice( $result->get_error_message(), false ) );
+				$this->render_document( __( '確認訂閱', 'now-mailer' ), $this->notice( $result->get_error_message(), false ) );
 				return;
 			}
 
 			$config = $this->doi->config_for_lists( array() );
 
-			$this->render_document( __( '確認訂閱', 'now-crm' ), $result['message'] . $config['after_confirm_message'] );
+			$this->render_document( __( '確認訂閱', 'now-mailer' ), $result['message'] . $config['after_confirm_message'] );
 			return;
 		}
 
@@ -293,15 +293,15 @@ final class PreferencePage {
 			$new   = sanitize_email( (string) ( $decoded['extra']['new'] ?? '' ) );
 			$inner = '<p>' . sprintf(
 				/* translators: %s: new email address. */
-				esc_html__( '確認要把 Email 改為 %s 嗎？', 'now-crm' ),
+				esc_html__( '確認要把 Email 改為 %s 嗎？', 'now-mailer' ),
 				'<strong>' . esc_html( $new ) . '</strong>'
 			) . '</p>'
 				. '<form method="post" action="' . esc_url( self::url( $token ) ) . '">'
 				. '<input type="hidden" name="token" value="' . esc_attr( $token ) . '" />'
 				. '<input type="hidden" name="nowcrm_consent_action" value="confirm_change" />'
-				. '<button type="submit">' . esc_html__( '確認變更', 'now-crm' ) . '</button></form>';
+				. '<button type="submit">' . esc_html__( '確認變更', 'now-mailer' ) . '</button></form>';
 
-			$this->render_document( __( '確認 Email', 'now-crm' ), $inner );
+			$this->render_document( __( '確認 Email', 'now-mailer' ), $inner );
 			return;
 		}
 
@@ -310,8 +310,8 @@ final class PreferencePage {
 
 	private function render_invalid(): void {
 		$this->render_document(
-			__( '偏好設定', 'now-crm' ),
-			$this->notice( __( '這個連結無效或已過期。', 'now-crm' ), false )
+			__( '偏好設定', 'now-mailer' ),
+			$this->notice( __( '這個連結無效或已過期。', 'now-mailer' ), false )
 		);
 	}
 
@@ -322,11 +322,11 @@ final class PreferencePage {
 		$inner = '' !== $notice ? $this->notice( $notice, true ) : '';
 
 		$inner .= '<form method="post" action="' . esc_url( self::url( '' ) ) . '">'
-			. '<p><label>' . esc_html__( 'Email', 'now-crm' ) . '<br />'
+			. '<p><label>' . esc_html__( 'Email', 'now-mailer' ) . '<br />'
 			. '<input type="email" name="email" required="required" autocomplete="email" /></label></p>'
 			. '<input type="hidden" name="nowcrm_pref_request" value="1" />'
 			. '<input type="hidden" name="nowcrm_consent_action" value="request" />'
-			. '<button type="submit">' . esc_html__( '寄送偏好設定連結', 'now-crm' ) . '</button></form>';
+			. '<button type="submit">' . esc_html__( '寄送偏好設定連結', 'now-mailer' ) . '</button></form>';
 
 		return $inner;
 	}
@@ -342,17 +342,17 @@ final class PreferencePage {
 		$inner   = '' !== $notice ? $this->notice( $notice, true ) : '';
 
 		$inner .= '<form method="post" action="' . $action . '">'
-			. '<h2>' . esc_html__( '基本資料', 'now-crm' ) . '</h2>'
+			. '<h2>' . esc_html__( '基本資料', 'now-mailer' ) . '</h2>'
 			. '<input type="hidden" name="token" value="' . esc_attr( $token ) . '" />'
 			. '<input type="hidden" name="nowcrm_consent_action" value="save" />'
-			. $this->text_row( 'first_name', __( '名字', 'now-crm' ), (string) ( $contact['first_name'] ?? '' ) )
-			. $this->text_row( 'last_name', __( '姓氏', 'now-crm' ), (string) ( $contact['last_name'] ?? '' ) )
-			. $this->text_row( 'phone', __( '電話', 'now-crm' ), (string) ( $contact['phone'] ?? '' ) )
+			. $this->text_row( 'first_name', __( '名字', 'now-mailer' ), (string) ( $contact['first_name'] ?? '' ) )
+			. $this->text_row( 'last_name', __( '姓氏', 'now-mailer' ), (string) ( $contact['last_name'] ?? '' ) )
+			. $this->text_row( 'phone', __( '電話', 'now-mailer' ), (string) ( $contact['phone'] ?? '' ) )
 			. $this->profile_rows( $contact )
-			. '<h2>' . esc_html__( '訂閱名單', 'now-crm' ) . '</h2>';
+			. '<h2>' . esc_html__( '訂閱名單', 'now-mailer' ) . '</h2>';
 
 		if ( ! $context['lists'] ) {
-			$inner .= '<p>' . esc_html__( '目前沒有可自行管理的公開名單。', 'now-crm' ) . '</p>';
+			$inner .= '<p>' . esc_html__( '目前沒有可自行管理的公開名單。', 'now-mailer' ) . '</p>';
 		} else {
 			foreach ( $context['lists'] as $list ) {
 				$inner .= '<p><label><input type="checkbox" name="lists[]" value="' . (int) $list['id'] . '"'
@@ -361,29 +361,29 @@ final class PreferencePage {
 			}
 		}
 
-		$inner .= '<button type="submit">' . esc_html__( '儲存', 'now-crm' ) . '</button></form>';
+		$inner .= '<button type="submit">' . esc_html__( '儲存', 'now-mailer' ) . '</button></form>';
 
 		$inner .= '<form method="post" action="' . $action . '">'
-			. '<h2>' . esc_html__( 'Email', 'now-crm' ) . '</h2>'
+			. '<h2>' . esc_html__( 'Email', 'now-mailer' ) . '</h2>'
 			. '<p>' . esc_html( (string) $contact['email'] ) . '</p>'
 			. '<input type="hidden" name="token" value="' . esc_attr( $token ) . '" />'
 			. '<input type="hidden" name="nowcrm_consent_action" value="change_email" />'
-			. '<p><label>' . esc_html__( '新 Email', 'now-crm' ) . '<br />'
+			. '<p><label>' . esc_html__( '新 Email', 'now-mailer' ) . '<br />'
 			. '<input type="email" name="new_email" required="required" autocomplete="email" /></label></p>'
-			. '<button type="submit">' . esc_html__( '更換 Email（需重新確認）', 'now-crm' ) . '</button></form>';
+			. '<button type="submit">' . esc_html__( '更換 Email（需重新確認）', 'now-mailer' ) . '</button></form>';
 
 		$inner .= '<form method="post" action="' . $action . '">'
-			. '<h2>' . esc_html__( '取消訂閱', 'now-crm' ) . '</h2>'
+			. '<h2>' . esc_html__( '取消訂閱', 'now-mailer' ) . '</h2>'
 			. '<input type="hidden" name="token" value="' . esc_attr( $token ) . '" />'
 			. '<input type="hidden" name="nowcrm_consent_action" value="unsubscribe" />'
-			. '<p><label>' . esc_html__( '原因（選填）', 'now-crm' ) . '<br />'
+			. '<p><label>' . esc_html__( '原因（選填）', 'now-mailer' ) . '<br />'
 			. '<select name="reason">'
-			. '<option value="">' . esc_html__( '不想回答', 'now-crm' ) . '</option>'
-			. '<option value="too_many">' . esc_html__( '信件太多', 'now-crm' ) . '</option>'
-			. '<option value="irrelevant">' . esc_html__( '內容不相關', 'now-crm' ) . '</option>'
-			. '<option value="other">' . esc_html__( '其他', 'now-crm' ) . '</option>'
+			. '<option value="">' . esc_html__( '不想回答', 'now-mailer' ) . '</option>'
+			. '<option value="too_many">' . esc_html__( '信件太多', 'now-mailer' ) . '</option>'
+			. '<option value="irrelevant">' . esc_html__( '內容不相關', 'now-mailer' ) . '</option>'
+			. '<option value="other">' . esc_html__( '其他', 'now-mailer' ) . '</option>'
 			. '</select></label></p>'
-			. '<button type="submit">' . esc_html__( '確認取消訂閱', 'now-crm' ) . '</button></form>';
+			. '<button type="submit">' . esc_html__( '確認取消訂閱', 'now-mailer' ) . '</button></form>';
 
 		return $inner;
 	}

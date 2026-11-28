@@ -1,5 +1,5 @@
 /**
- * Checkout capture for NOW CRM abandoned carts.
+ * Checkout capture for NOW Mailer abandoned carts.
  *
  * Runs on Classic and Blocks checkout. The browser sends the checkout billing
  * email with the time it observed the value. The server reads the real cart

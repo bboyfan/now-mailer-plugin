@@ -53,7 +53,7 @@ final class AudienceResolver {
 		}
 
 		if ( ! is_array( $raw ) ) {
-			return $this->error( __( '請選擇序列的受眾。', 'now-crm' ) );
+			return $this->error( __( '請選擇序列的受眾。', 'now-mailer' ) );
 		}
 
 		$type = sanitize_key( (string) ( $raw['type'] ?? '' ) );
@@ -67,7 +67,7 @@ final class AudienceResolver {
 			$term    = $term_id > 0 ? $this->terms->get( $term_id ) : null;
 
 			if ( ! $term || $type !== (string) $term['type'] ) {
-				return $this->error( __( '找不到可用的名單或標籤。', 'now-crm' ) );
+				return $this->error( __( '找不到可用的名單或標籤。', 'now-mailer' ) );
 			}
 
 			return array(
@@ -88,7 +88,7 @@ final class AudienceResolver {
 			}
 
 			if ( ( is_int( $ref ) && $ref < 1 ) || ( is_string( $ref ) && '' === $ref ) ) {
-				return $this->error( __( '請選擇有效的分眾。', 'now-crm' ) );
+				return $this->error( __( '請選擇有效的分眾。', 'now-mailer' ) );
 			}
 
 			$where = $this->segments->where( $ref );
@@ -111,7 +111,7 @@ final class AudienceResolver {
 			}
 
 			if ( null === $plan || array() === (array) ( $plan['groups'] ?? array() ) ) {
-				return $this->error( __( '請至少加入一個篩選條件。', 'now-crm' ) );
+				return $this->error( __( '請至少加入一個篩選條件。', 'now-mailer' ) );
 			}
 
 			return array(
@@ -120,7 +120,7 @@ final class AudienceResolver {
 			);
 		}
 
-		return $this->error( __( '序列受眾類型不正確。', 'now-crm' ) );
+		return $this->error( __( '序列受眾類型不正確。', 'now-mailer' ) );
 	}
 
 	/**
@@ -235,7 +235,7 @@ final class AudienceResolver {
 			}
 
 			if ( array() === (array) ( $plan['groups'] ?? array() ) ) {
-				return $this->error( __( '序列的篩選條件已失效。', 'now-crm' ) );
+				return $this->error( __( '序列的篩選條件已失效。', 'now-mailer' ) );
 			}
 
 			$compiled = AdvancedFilters::compile( $plan );
@@ -245,7 +245,7 @@ final class AudienceResolver {
 				$params[] = $param;
 			}
 		} elseif ( self::TYPE_ALL !== $type ) {
-			return $this->error( __( '序列受眾類型不正確。', 'now-crm' ) );
+			return $this->error( __( '序列受眾類型不正確。', 'now-mailer' ) );
 		}
 
 		if ( $apply_cursor ) {

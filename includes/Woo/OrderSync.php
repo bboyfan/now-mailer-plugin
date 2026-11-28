@@ -148,7 +148,7 @@ final class OrderSync {
 		}
 
 		if ( ! $order instanceof WC_Order ) {
-			return new WP_Error( 'nowcrm_invalid_order', __( '找不到 WooCommerce 訂單。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_order', __( '找不到 WooCommerce 訂單。', 'now-mailer' ) );
 		}
 
 		$order_id = (int) $order->get_id();
@@ -156,11 +156,11 @@ final class OrderSync {
 		$email    = $contacts->normalize_email( (string) $order->get_billing_email() );
 
 		if ( '' === $email || ! is_email( $email ) ) {
-			return new WP_Error( 'nowcrm_no_email', __( '訂單沒有有效的帳單 Email。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_no_email', __( '訂單沒有有效的帳單 Email。', 'now-mailer' ) );
 		}
 
 		if ( 'checkout-draft' === (string) $order->get_status() ) {
-			return new WP_Error( 'nowcrm_draft_order', __( '草稿訂單不列入同步。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_draft_order', __( '草稿訂單不列入同步。', 'now-mailer' ) );
 		}
 
 		self::$running = true;

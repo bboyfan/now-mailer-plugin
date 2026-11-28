@@ -275,7 +275,7 @@ final class Routes {
 		if ( array() === $data ) {
 			return new WP_Error(
 				'nowcrm_invalid_request',
-				__( '沒有可更新的欄位。', 'now-crm' ),
+				__( '沒有可更新的欄位。', 'now-mailer' ),
 				array( 'status' => 400 )
 			);
 		}
@@ -303,7 +303,7 @@ final class Routes {
 		if ( ! $repo->delete( $id, $type ) ) {
 			return new WP_Error(
 				'nowcrm_db_error',
-				__( '無法刪除名單／標籤。', 'now-crm' ),
+				__( '無法刪除名單／標籤。', 'now-mailer' ),
 				array( 'status' => 500 )
 			);
 		}
@@ -322,19 +322,19 @@ final class Routes {
 		$items = $request->get_param( 'items' );
 
 		if ( ! is_array( $items ) || array() === $items || count( $items ) > self::MAX_ITEMS ) {
-			return $this->invalid_payload( __( '批次項目格式不正確。', 'now-crm' ) );
+			return $this->invalid_payload( __( '批次項目格式不正確。', 'now-mailer' ) );
 		}
 
 		$normalized = array();
 
 		foreach ( $items as $item ) {
 			if ( ! is_array( $item ) ) {
-				return $this->invalid_payload( __( '批次項目格式不正確。', 'now-crm' ) );
+				return $this->invalid_payload( __( '批次項目格式不正確。', 'now-mailer' ) );
 			}
 
 			foreach ( array( 'name', 'title', 'slug', 'description' ) as $field ) {
 				if ( isset( $item[ $field ] ) && ! is_scalar( $item[ $field ] ) ) {
-					return $this->invalid_payload( __( '批次項目格式不正確。', 'now-crm' ) );
+					return $this->invalid_payload( __( '批次項目格式不正確。', 'now-mailer' ) );
 				}
 			}
 
@@ -361,7 +361,7 @@ final class Routes {
 		$raw = $request->get_param( 'ids' );
 
 		if ( ! is_array( $raw ) || array() === $raw || count( $raw ) > self::MAX_IDS ) {
-			return $this->invalid_payload( __( '批次刪除格式不正確。', 'now-crm' ) );
+			return $this->invalid_payload( __( '批次刪除格式不正確。', 'now-mailer' ) );
 		}
 
 		$ids = array();
@@ -372,7 +372,7 @@ final class Routes {
 				: false;
 
 			if ( false === $value ) {
-				return $this->invalid_payload( __( '批次刪除格式不正確。', 'now-crm' ) );
+				return $this->invalid_payload( __( '批次刪除格式不正確。', 'now-mailer' ) );
 			}
 
 			$ids[] = (int) $value;
@@ -415,7 +415,7 @@ final class Routes {
 	private function not_found(): WP_Error {
 		return new WP_Error(
 			'nowcrm_not_found',
-			__( '找不到名單／標籤。', 'now-crm' ),
+			__( '找不到名單／標籤。', 'now-mailer' ),
 			array( 'status' => 404 )
 		);
 	}

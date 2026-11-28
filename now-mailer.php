@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name:       NOW CRM
- * Plugin URI:        https://github.com/bboyfan/now-crm-plugin
+ * Plugin Name:       NOW Mailer – Email Marketing, Newsletter & CRM
+ * Plugin URI:        https://github.com/bboyfan/now-mailer-plugin
  * Description:       A self-hosted CRM for WordPress and WooCommerce: contacts, lists, tags, campaigns, automation, and abandoned-cart email. WooCommerce is optional.
  * Version:           1.1
  * Requires at least: 6.7
@@ -9,7 +9,7 @@
  * Author:            WENSZU
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       now-crm
+ * Text Domain:       now-mailer
  *
  * Copyright (C) 2026 WENSZU.
  * SPDX-License-Identifier: GPL-2.0-or-later

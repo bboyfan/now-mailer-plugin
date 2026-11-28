@@ -36,7 +36,7 @@ final class ContactBulkActions {
 	public static function handle(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
 			wp_die(
-				esc_html__( '您沒有權限執行此操作。', 'now-crm' ),
+				esc_html__( '您沒有權限執行此操作。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -169,7 +169,7 @@ final class ContactBulkActions {
 
 		if ( '' !== $token && null === $state ) {
 			self::json_failure(
-				__( '批次工作階段已失效，請重新整理後再試。', 'now-crm' ),
+				__( '批次工作階段已失效，請重新整理後再試。', 'now-mailer' ),
 				409,
 				Menu::page_url(
 					Menu::SLUG,
@@ -312,7 +312,7 @@ final class ContactBulkActions {
 				'matching'  => $totals['matching'],
 				'progress'  => sprintf(
 					/* translators: 1: processed contacts, 2: matching contacts. */
-					__( '已處理 %1$d / %2$d 位聯絡人…', 'now-crm' ),
+					__( '已處理 %1$d / %2$d 位聯絡人…', 'now-mailer' ),
 					$totals['processed'] + $totals['skipped'] + $totals['blocked'] + $totals['errors'],
 					$totals['matching']
 				),
@@ -535,7 +535,7 @@ final class ContactBulkActions {
 				esc_html(
 					sprintf(
 						/* translators: %d: number of contacts that no longer exist. */
-						__( '有 %d 位聯絡人已不存在，已略過。', 'now-crm' ),
+						__( '有 %d 位聯絡人已不存在，已略過。', 'now-mailer' ),
 						$skipped
 					)
 				)
@@ -548,7 +548,7 @@ final class ContactBulkActions {
 				esc_html(
 					sprintf(
 						/* translators: %d: number of contacts that failed to update. */
-						__( '有 %d 位處理失敗，請再試一次。', 'now-crm' ),
+						__( '有 %d 位處理失敗，請再試一次。', 'now-mailer' ),
 						$errors
 					)
 				)
@@ -564,7 +564,7 @@ final class ContactBulkActions {
 				esc_html(
 					sprintf(
 						/* translators: %d: number of contacts still linked to WooCommerce orders. */
-						__( '另有 %d 位聯絡人仍連結 WooCommerce 訂單，未刪除；訂單與會計資料未變更。', 'now-crm' ),
+						__( '另有 %d 位聯絡人仍連結 WooCommerce 訂單，未刪除；訂單與會計資料未變更。', 'now-mailer' ),
 						$blocked
 					)
 				)
@@ -576,7 +576,7 @@ final class ContactBulkActions {
 					esc_html(
 						sprintf(
 							/* translators: %s: comma separated contact IDs. */
-							__( '未刪除的聯絡人 ID：%s。', 'now-crm' ),
+							__( '未刪除的聯絡人 ID：%s。', 'now-mailer' ),
 							implode( ', ', $blocked_ids )
 						)
 					)
@@ -602,69 +602,69 @@ final class ContactBulkActions {
 		if ( 'changed' === $state ) {
 			return sprintf(
 				/* translators: 1: contacts matching now, 2: contacts the user confirmed. */
-				__( '名單已變動：目前有 %1$d 位聯絡人符合篩選，原本確認 %2$d 位。未刪除任何資料，請重新整理後再執行。', 'now-crm' ),
+				__( '名單已變動：目前有 %1$d 位聯絡人符合篩選，原本確認 %2$d 位。未刪除任何資料，請重新整理後再執行。', 'now-mailer' ),
 				$matching,
 				$expected
 			);
 		}
 
 		if ( 'empty' === $state ) {
-			return __( '目前沒有符合條件的聯絡人，未執行任何操作。', 'now-crm' );
+			return __( '目前沒有符合條件的聯絡人，未執行任何操作。', 'now-mailer' );
 		}
 
 		if ( 'invalid' === $state ) {
 			return match ( $reason ) {
-				'selection' => __( '請先勾選要處理的聯絡人。', 'now-crm' ),
-				'term'      => __( '名單／標籤資料不正確。', 'now-crm' ),
-				'status'    => __( '聯絡人狀態不正確。', 'now-crm' ),
-				'filter'    => __( '進階篩選條件不正確，未執行任何操作。請修正條件後再試。', 'now-crm' ),
-				'batch'     => __( '篩選批次操作需要瀏覽器 JavaScript；選取的聯絡人仍可直接執行。', 'now-crm' ),
-				'expired'   => __( '批次工作階段已失效，請重新整理後再試。', 'now-crm' ),
-				default     => __( '批次操作參數不正確，未執行任何操作。', 'now-crm' ),
+				'selection' => __( '請先勾選要處理的聯絡人。', 'now-mailer' ),
+				'term'      => __( '名單／標籤資料不正確。', 'now-mailer' ),
+				'status'    => __( '聯絡人狀態不正確。', 'now-mailer' ),
+				'filter'    => __( '進階篩選條件不正確，未執行任何操作。請修正條件後再試。', 'now-mailer' ),
+				'batch'     => __( '篩選批次操作需要瀏覽器 JavaScript；選取的聯絡人仍可直接執行。', 'now-mailer' ),
+				'expired'   => __( '批次工作階段已失效，請重新整理後再試。', 'now-mailer' ),
+				default     => __( '批次操作參數不正確，未執行任何操作。', 'now-mailer' ),
 			};
 		}
 
 		if ( $done < 1 ) {
 			return BulkContactAction::DELETE === $operation
-				? __( '沒有聯絡人被刪除。', 'now-crm' )
-				: __( '沒有聯絡人需要更新。', 'now-crm' );
+				? __( '沒有聯絡人被刪除。', 'now-mailer' )
+				: __( '沒有聯絡人需要更新。', 'now-mailer' );
 		}
 
 		return match ( $operation ) {
 			BulkContactAction::ATTACH_LIST => sprintf(
 				/* translators: %d: number of contacts. */
-				__( '已將 %d 位聯絡人加入所選名單。', 'now-crm' ),
+				__( '已將 %d 位聯絡人加入所選名單。', 'now-mailer' ),
 				$done
 			),
 			BulkContactAction::DETACH_LIST => sprintf(
 				/* translators: %d: number of contacts. */
-				__( '已將 %d 位聯絡人移出所選名單。', 'now-crm' ),
+				__( '已將 %d 位聯絡人移出所選名單。', 'now-mailer' ),
 				$done
 			),
 			BulkContactAction::ATTACH_TAG => sprintf(
 				/* translators: %d: number of contacts. */
-				__( '已將 %d 位聯絡人加入所選標籤。', 'now-crm' ),
+				__( '已將 %d 位聯絡人加入所選標籤。', 'now-mailer' ),
 				$done
 			),
 			BulkContactAction::DETACH_TAG => sprintf(
 				/* translators: %d: number of contacts. */
-				__( '已將 %d 位聯絡人移出所選標籤。', 'now-crm' ),
+				__( '已將 %d 位聯絡人移出所選標籤。', 'now-mailer' ),
 				$done
 			),
 			BulkContactAction::SET_STATUS => Status::is_valid( $target )
 				? sprintf(
 					/* translators: 1: number of contacts, 2: status label. */
-					__( '已將 %1$d 位聯絡人的狀態設為「%2$s」。', 'now-crm' ),
+					__( '已將 %1$d 位聯絡人的狀態設為「%2$s」。', 'now-mailer' ),
 					$done,
 					Status::label( $target )
 				)
-				: __( '聯絡人狀態已更新。', 'now-crm' ),
+				: __( '聯絡人狀態已更新。', 'now-mailer' ),
 			BulkContactAction::DELETE => sprintf(
 				/* translators: %d: number of deleted contacts. */
-				__( '已永久刪除 %d 位聯絡人。', 'now-crm' ),
+				__( '已永久刪除 %d 位聯絡人。', 'now-mailer' ),
 				$done
 			),
-			default => __( '批次操作已完成。', 'now-crm' ),
+			default => __( '批次操作已完成。', 'now-mailer' ),
 		};
 	}
 

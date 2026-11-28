@@ -40,7 +40,7 @@ final class DummyPost {
 		register_post_type(
 			self::POST_TYPE,
 			array(
-				'label'               => __( 'NOW CRM 編輯器', 'now-crm' ),
+				'label'               => __( 'NOW Mailer 編輯器', 'now-mailer' ),
 				'public'              => false,
 				'publicly_queryable'  => false,
 				'show_ui'             => false,
@@ -159,7 +159,7 @@ final class DummyPost {
 	 */
 	public static function ensure( string $type, int $target_id, ?string $content_override = null ) {
 		if ( ! in_array( $type, self::TARGETS, true ) || $target_id <= 0 ) {
-			return Campaigns::error( 'invalid_editor_target', __( '無效的編輯目標。', 'now-crm' ), 400 );
+			return Campaigns::error( 'invalid_editor_target', __( '無效的編輯目標。', 'now-mailer' ), 400 );
 		}
 
 		$source = self::source( $type, $target_id );
@@ -215,7 +215,7 @@ final class DummyPost {
 		);
 
 		if ( is_wp_error( $id ) || ! $id ) {
-			return Campaigns::error( 'editor_storage', __( '無法建立編輯工作區。', 'now-crm' ), 500 );
+			return Campaigns::error( 'editor_storage', __( '無法建立編輯工作區。', 'now-mailer' ), 500 );
 		}
 
 		self::write( (int) $id, $source['title'], $source['content'], $type, $target_id );
@@ -322,10 +322,10 @@ final class DummyPost {
 		if ( 'campaign' === $type ) {
 			$post = Campaigns::get( $target_id );
 			if ( ! $post ) {
-				return Campaigns::error( 'not_found', __( '找不到電子報。', 'now-crm' ), 404 );
+				return Campaigns::error( 'not_found', __( '找不到電子報。', 'now-mailer' ), 404 );
 			}
 			if ( Campaigns::STATUS_DRAFT !== Campaigns::state( $target_id ) ) {
-				return Campaigns::error( 'campaign_state', __( '只有草稿可以編輯內容。', 'now-crm' ), 409 );
+				return Campaigns::error( 'campaign_state', __( '只有草稿可以編輯內容。', 'now-mailer' ), 409 );
 			}
 
 			return array(
@@ -337,7 +337,7 @@ final class DummyPost {
 		if ( 'sequence' === $type ) {
 			$sequence = ( new SequenceRepository() )->get( $target_id );
 			if ( ! $sequence ) {
-				return Campaigns::error( 'not_found', __( '找不到序列。', 'now-crm' ), 404 );
+				return Campaigns::error( 'not_found', __( '找不到序列。', 'now-mailer' ), 404 );
 			}
 
 			// The canvas is blank; the sequence keeps its own step content.
@@ -350,7 +350,7 @@ final class DummyPost {
 		if ( 'automation' === $type ) {
 			$automation = ( new AutomationRepository() )->get( $target_id );
 			if ( ! $automation ) {
-				return Campaigns::error( 'not_found', __( '找不到自動化。', 'now-crm' ), 404 );
+				return Campaigns::error( 'not_found', __( '找不到自動化。', 'now-mailer' ), 404 );
 			}
 
 			return array(
@@ -362,7 +362,7 @@ final class DummyPost {
 		$repo = new TemplateRepository();
 		$template = $repo->get( $target_id );
 		if ( ! $template ) {
-			return Campaigns::error( 'not_found', __( '找不到電子報範本。', 'now-crm' ), 404 );
+			return Campaigns::error( 'not_found', __( '找不到電子報範本。', 'now-mailer' ), 404 );
 		}
 
 		return array(

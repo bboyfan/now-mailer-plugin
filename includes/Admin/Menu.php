@@ -77,8 +77,8 @@ final class Menu {
 	 */
 	public function add_pages(): void {
 		$this->hooks[] = (string) add_menu_page(
-			__( 'NOW CRM', 'now-crm' ),
-			__( 'NOW CRM', 'now-crm' ),
+			__( 'NOW Mailer', 'now-mailer' ),
+			__( 'NOW Mailer', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::DASHBOARD_SLUG,
 			array( DashboardPage::class, 'render' ),
@@ -88,8 +88,8 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			self::DASHBOARD_SLUG,
-			__( '總覽', 'now-crm' ),
-			__( '總覽', 'now-crm' ),
+			__( '總覽', 'now-mailer' ),
+			__( '總覽', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::DASHBOARD_SLUG,
 			array( DashboardPage::class, 'render' )
@@ -97,8 +97,8 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			self::DASHBOARD_SLUG,
-			__( '聯絡人', 'now-crm' ),
-			__( '聯絡人', 'now-crm' ),
+			__( '聯絡人', 'now-mailer' ),
+			__( '聯絡人', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::SLUG,
 			array( ContactsPage::class, 'render' )
@@ -106,8 +106,8 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			self::DASHBOARD_SLUG,
-			__( '名單', 'now-crm' ),
-			__( '名單', 'now-crm' ),
+			__( '名單', 'now-mailer' ),
+			__( '名單', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::LISTS_SLUG,
 			array( TermsPage::class, 'render_lists' )
@@ -115,8 +115,8 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			self::DASHBOARD_SLUG,
-			__( '標籤', 'now-crm' ),
-			__( '標籤', 'now-crm' ),
+			__( '標籤', 'now-mailer' ),
+			__( '標籤', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::TAGS_SLUG,
 			array( TermsPage::class, 'render_tags' )
@@ -124,8 +124,8 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			'',
-			__( '分眾', 'now-crm' ),
-			__( '分眾', 'now-crm' ),
+			__( '分眾', 'now-mailer' ),
+			__( '分眾', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			SegmentsPage::SLUG,
 			array( SegmentsPage::class, 'render' )
@@ -134,8 +134,8 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			self::DASHBOARD_SLUG,
-			__( '電子報', 'now-crm' ),
-			__( '電子報', 'now-crm' ),
+			__( '電子報', 'now-mailer' ),
+			__( '電子報', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::CAMPAIGNS_SLUG,
 			array( CampaignListPage::class, 'render' )
@@ -143,8 +143,8 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			self::DASHBOARD_SLUG,
-			__( '定期寄送', 'now-crm' ),
-			__( '定期寄送', 'now-crm' ),
+			__( '定期寄送', 'now-mailer' ),
+			__( '定期寄送', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::RECURRING_SLUG,
 			array( RecurringListPage::class, 'render' )
@@ -152,8 +152,8 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			self::DASHBOARD_SLUG,
-			__( '自動化', 'now-crm' ),
-			__( '自動化', 'now-crm' ),
+			__( '自動化', 'now-mailer' ),
+			__( '自動化', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::AUTOMATIONS_SLUG,
 			array( AutomationListPage::class, 'render' )
@@ -161,8 +161,8 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			self::DASHBOARD_SLUG,
-			__( '序列', 'now-crm' ),
-			__( '序列', 'now-crm' ),
+			__( '序列', 'now-mailer' ),
+			__( '序列', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::SEQUENCES_SLUG,
 			array( SequenceListPage::class, 'render' )
@@ -170,8 +170,8 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			self::DASHBOARD_SLUG,
-			__( '電子報範本', 'now-crm' ),
-			__( '電子報範本', 'now-crm' ),
+			__( '電子報範本', 'now-mailer' ),
+			__( '電子報範本', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::TEMPLATES_SLUG,
 			array( TemplateListPage::class, 'render' )
@@ -179,8 +179,8 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			self::DASHBOARD_SLUG,
-			__( '購物車放棄', 'now-crm' ),
-			__( '購物車放棄', 'now-crm' ),
+			__( '購物車放棄', 'now-mailer' ),
+			__( '購物車放棄', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::CART_SLUG,
 			array( CartPage::class, 'render' )
@@ -188,8 +188,8 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			self::DASHBOARD_SLUG,
-			__( '寄送紀錄', 'now-crm' ),
-			__( '寄送紀錄', 'now-crm' ),
+			__( '寄送紀錄', 'now-mailer' ),
+			__( '寄送紀錄', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::EMAIL_SLUG,
 			array( EmailLogPage::class, 'render' )
@@ -197,8 +197,8 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			self::DASHBOARD_SLUG,
-			__( '報表', 'now-crm' ),
-			__( '報表', 'now-crm' ),
+			__( '報表', 'now-mailer' ),
+			__( '報表', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			ReportsPage::SLUG,
 			array( ReportsPage::class, 'render' )
@@ -206,8 +206,8 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			self::DASHBOARD_SLUG,
-			__( 'Webhooks', 'now-crm' ),
-			__( 'Webhooks', 'now-crm' ),
+			__( 'Webhooks', 'now-mailer' ),
+			__( 'Webhooks', 'now-mailer' ),
 			Capabilities::MANAGE_SETTINGS,
 			self::WEBHOOKS_SLUG,
 			array( WebhooksPage::class, 'render' )
@@ -215,8 +215,8 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			self::DASHBOARD_SLUG,
-			__( 'API 金鑰', 'now-crm' ),
-			__( 'API 金鑰', 'now-crm' ),
+			__( 'API 金鑰', 'now-mailer' ),
+			__( 'API 金鑰', 'now-mailer' ),
 			Capabilities::MANAGE_SETTINGS,
 			self::API_KEYS_SLUG,
 			array( ApiKeysPage::class, 'render' )
@@ -224,8 +224,8 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			self::DASHBOARD_SLUG,
-			__( '設定', 'now-crm' ),
-			__( '設定', 'now-crm' ),
+			__( '設定', 'now-mailer' ),
+			__( '設定', 'now-mailer' ),
 			Capabilities::MANAGE_SETTINGS,
 			self::SETTINGS_SLUG,
 			array( SettingsPage::class, 'render' )
@@ -233,8 +233,8 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			self::DASHBOARD_SLUG,
-			__( '工具與上線檢查', 'now-crm' ),
-			__( '工具', 'now-crm' ),
+			__( '工具與上線檢查', 'now-mailer' ),
+			__( '工具', 'now-mailer' ),
 			Capabilities::MANAGE_SETTINGS,
 			self::TOOLS_SLUG,
 			array( ToolsPage::class, 'render' )
@@ -245,8 +245,8 @@ final class Menu {
 		// then remove the empty-parent submenu entry to keep the dashboard current.
 		$contact_hook = (string) add_submenu_page(
 			'',
-			__( '聯絡人詳細資料', 'now-crm' ),
-			__( '聯絡人詳細資料', 'now-crm' ),
+			__( '聯絡人詳細資料', 'now-mailer' ),
+			__( '聯絡人詳細資料', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::CONTACT_SLUG,
 			array( ContactDetailPage::class, 'render' )
@@ -256,8 +256,8 @@ final class Menu {
 
 		$automation_hook = (string) add_submenu_page(
 			'',
-			__( '自動化編輯器', 'now-crm' ),
-			__( '自動化編輯器', 'now-crm' ),
+			__( '自動化編輯器', 'now-mailer' ),
+			__( '自動化編輯器', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::AUTOMATION_SLUG,
 			array( AutomationEditorPage::class, 'render' )
@@ -267,8 +267,8 @@ final class Menu {
 
 		$runs_hook = (string) add_submenu_page(
 			'',
-			__( '自動化執行紀錄', 'now-crm' ),
-			__( '自動化執行紀錄', 'now-crm' ),
+			__( '自動化執行紀錄', 'now-mailer' ),
+			__( '自動化執行紀錄', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::AUTOMATION_RUNS_SLUG,
 			array( AutomationRunsPage::class, 'render' )
@@ -278,8 +278,8 @@ final class Menu {
 
 		$sequence_hook = (string) add_submenu_page(
 			'',
-			__( '序列編輯器', 'now-crm' ),
-			__( '序列編輯器', 'now-crm' ),
+			__( '序列編輯器', 'now-mailer' ),
+			__( '序列編輯器', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::SEQUENCE_SLUG,
 			array( SequenceEditorPage::class, 'render' )
@@ -289,8 +289,8 @@ final class Menu {
 
 		$sequence_runs_hook = (string) add_submenu_page(
 			'',
-			__( '序列追蹤', 'now-crm' ),
-			__( '序列追蹤', 'now-crm' ),
+			__( '序列追蹤', 'now-mailer' ),
+			__( '序列追蹤', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::SEQUENCE_RUNS_SLUG,
 			array( SequenceRunsPage::class, 'render' )
@@ -301,8 +301,8 @@ final class Menu {
 		// Hidden full-screen native editor; reached from the campaign/template UI.
 		$editor_hook = (string) add_submenu_page(
 			'',
-			__( '內容編輯器', 'now-crm' ),
-			__( '內容編輯器', 'now-crm' ),
+			__( '內容編輯器', 'now-mailer' ),
+			__( '內容編輯器', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			ContentEditorPage::SLUG,
 			array( ContentEditorPage::class, 'render' )
@@ -312,8 +312,8 @@ final class Menu {
 
 		$create_hook = (string) add_submenu_page(
 			'',
-			__( '建立電子報', 'now-crm' ),
-			__( '建立電子報', 'now-crm' ),
+			__( '建立電子報', 'now-mailer' ),
+			__( '建立電子報', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			CampaignCreatePage::SLUG,
 			array( CampaignCreatePage::class, 'render' )
@@ -323,7 +323,7 @@ final class Menu {
 	}
 
 	/**
-	 * Keep the NOW CRM submenu in a stable, product-facing order.
+	 * Keep the NOW Mailer submenu in a stable, product-facing order.
 	 */
 	public function order_submenu(): void {
 		global $submenu;
@@ -382,28 +382,28 @@ final class Menu {
 		$page = self::query( 'page' );
 
 		if ( self::CONTACT_SLUG === $page ) {
-			$GLOBALS['title'] = __( '聯絡人詳細資料', 'now-crm' );
+			$GLOBALS['title'] = __( '聯絡人詳細資料', 'now-mailer' );
 		} elseif ( self::AUTOMATION_SLUG === $page ) {
-			$GLOBALS['title'] = __( '自動化編輯器', 'now-crm' );
+			$GLOBALS['title'] = __( '自動化編輯器', 'now-mailer' );
 		} elseif ( self::AUTOMATION_RUNS_SLUG === $page ) {
-			$GLOBALS['title'] = __( '自動化執行紀錄', 'now-crm' );
+			$GLOBALS['title'] = __( '自動化執行紀錄', 'now-mailer' );
 		} elseif ( self::SEQUENCE_SLUG === $page ) {
-			$GLOBALS['title'] = __( '序列編輯器', 'now-crm' );
+			$GLOBALS['title'] = __( '序列編輯器', 'now-mailer' );
 		} elseif ( self::SEQUENCE_RUNS_SLUG === $page ) {
-			$GLOBALS['title'] = __( '序列追蹤', 'now-crm' );
+			$GLOBALS['title'] = __( '序列追蹤', 'now-mailer' );
 		} elseif ( ContentEditorPage::SLUG === $page ) {
-			$GLOBALS['title'] = __( '內容編輯器', 'now-crm' );
+			$GLOBALS['title'] = __( '內容編輯器', 'now-mailer' );
 		} elseif ( CampaignCreatePage::SLUG === $page ) {
-			$GLOBALS['title'] = __( '建立電子報', 'now-crm' );
+			$GLOBALS['title'] = __( '建立電子報', 'now-mailer' );
 		} elseif ( SegmentsPage::SLUG === $page ) {
-			$GLOBALS['title'] = __( '分眾', 'now-crm' );
+			$GLOBALS['title'] = __( '分眾', 'now-mailer' );
 		} elseif ( self::RECURRING_SLUG === $page ) {
-			$GLOBALS['title'] = __( '定期寄送', 'now-crm' );
+			$GLOBALS['title'] = __( '定期寄送', 'now-mailer' );
 		}
 	}
 
 	/**
-	 * Keep the NOW CRM menu open on hidden and campaign screens.
+	 * Keep the NOW Mailer menu open on hidden and campaign screens.
 	 *
 	 * @param string|null $parent_file Current parent file.
 	 */
@@ -462,7 +462,7 @@ final class Menu {
 	}
 
 	/**
-	 * Load the admin stylesheet only on NOW CRM screens.
+	 * Load the admin stylesheet only on NOW Mailer screens.
 	 *
 	 * @param string $hook_suffix Current admin screen hook suffix.
 	 */
@@ -512,6 +512,26 @@ final class Menu {
 				(string) filemtime( NOWCRM_DIR . '/assets/js/contact-list.js' ),
 				true
 			);
+			wp_localize_script(
+				'nowcrm-contact-list',
+				'nowcrmContactsConfig',
+				array(
+					'bulkFailed'    => __( '批次操作失敗，請重新整理後再試。', 'now-mailer' ),
+					'bulkPreparing' => __( '準備處理…', 'now-mailer' ),
+				)
+			);
+		}
+
+		if ( in_array( self::query( 'page' ), array( self::SLUG, self::SEQUENCE_SLUG, SegmentsPage::SLUG ), true ) ) {
+			ContactAdvancedFilters::enqueue();
+		}
+
+		if ( self::AUTOMATIONS_SLUG === self::query( 'page' ) ) {
+			AutomationListPage::enqueue();
+		}
+
+		if ( self::SEQUENCE_SLUG === self::query( 'page' ) ) {
+			SequenceEditorPage::enqueue();
 		}
 
 		$contacts_asset = match ( self::query( 'page' ) ) {
@@ -549,6 +569,8 @@ final class Menu {
 				array( 'nowcrm-admin' ),
 				(string) filemtime( NOWCRM_DIR . '/' . $stylesheet )
 			);
+
+			AutomationEditorPage::enqueue();
 		}
 
 		if ( self::CART_SLUG === self::query( 'page' ) ) {
@@ -581,7 +603,7 @@ final class Menu {
 			CampaignPage::enqueue( absint( self::query( 'campaign' ) ) );
 		}
 		if ( $recurring_id ) {
-			CampaignPage::enqueue( $recurring_id, RecurringPage::list_url(), __( '← 定期寄送', 'now-crm' ), true );
+			CampaignPage::enqueue( $recurring_id, RecurringPage::list_url(), __( '← 定期寄送', 'now-mailer' ), true );
 		}
 		if ( ContentEditorPage::SLUG === self::query( 'page' ) ) {
 			ContentEditorPage::enqueue();
@@ -686,7 +708,7 @@ final class Menu {
 	 */
 	public static function term_type_label( string $type ): string {
 		return TermRepository::TYPE_TAG === $type
-			? __( '標籤', 'now-crm' )
-			: __( '名單', 'now-crm' );
+			? __( '標籤', 'now-mailer' )
+			: __( '名單', 'now-mailer' );
 	}
 }

@@ -37,7 +37,7 @@ final class RecurringListPage {
 	 */
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '沒有權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '沒有權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$id = absint( Menu::query( 'campaign' ) );
@@ -46,7 +46,7 @@ final class RecurringListPage {
 			// The schedule detail and the content view are the same campaign
 			// workspace; the 排程 step holds everything RecurringPage used to.
 			if ( null === RecurringPage::parent( $id ) ) {
-				wp_die( esc_html__( '找不到定期電子報。', 'now-crm' ), '', array( 'response' => 404 ) );
+				wp_die( esc_html__( '找不到定期電子報。', 'now-mailer' ), '', array( 'response' => 404 ) );
 			}
 
 			CampaignPage::render( $id );
@@ -56,7 +56,7 @@ final class RecurringListPage {
 		$post_type = get_post_type_object( Campaigns::POST_TYPE );
 
 		if ( ! $post_type || ! current_user_can( $post_type->cap->edit_posts ) ) {
-			wp_die( esc_html__( '沒有權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '沒有權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$search = sanitize_text_field( Menu::query( 's' ) );
@@ -117,8 +117,8 @@ final class RecurringListPage {
 			</a>
 			<div class="nowcrm-catalog__meta"><?php echo esc_html( RecurringPage::frequency_label( $settings ) ); ?></div>
 			<div class="nowcrm-catalog__row-actions">
-				<a class="nowcrm-catalog__row-action" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( '編輯設定', 'now-crm' ); ?></a>
-				<a class="nowcrm-catalog__row-action" href="<?php echo esc_url( $content_url ); ?>"><?php esc_html_e( '編輯內容', 'now-crm' ); ?></a>
+				<a class="nowcrm-catalog__row-action" href="<?php echo esc_url( $settings_url ); ?>"><?php esc_html_e( '編輯設定', 'now-mailer' ); ?></a>
+				<a class="nowcrm-catalog__row-action" href="<?php echo esc_url( $content_url ); ?>"><?php esc_html_e( '編輯內容', 'now-mailer' ); ?></a>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="nowcrm-catalog__row-form">
 					<input type="hidden" name="action" value="<?php echo esc_attr( RecurringPage::STATUS_ACTION ); ?>">
 					<input type="hidden" name="campaign_id" value="<?php echo esc_attr( (string) $post->ID ); ?>">
@@ -129,10 +129,10 @@ final class RecurringListPage {
 					<?php wp_nonce_field( RecurringPage::STATUS_ACTION ); ?>
 					<?php if ( Recurring::STATUS_ACTIVE === $settings['status'] ) : ?>
 						<input type="hidden" name="op" value="pause">
-						<button type="submit" class="nowcrm-catalog__row-action"><?php esc_html_e( '暫停', 'now-crm' ); ?></button>
+						<button type="submit" class="nowcrm-catalog__row-action"><?php esc_html_e( '暫停', 'now-mailer' ); ?></button>
 					<?php else : ?>
 						<input type="hidden" name="op" value="resume">
-						<button type="submit" class="nowcrm-catalog__row-action"><?php echo esc_html( Recurring::STATUS_PAUSED === $settings['status'] ? __( '恢復', 'now-crm' ) : __( '啟用', 'now-crm' ) ); ?></button>
+						<button type="submit" class="nowcrm-catalog__row-action"><?php echo esc_html( Recurring::STATUS_PAUSED === $settings['status'] ? __( '恢復', 'now-mailer' ) : __( '啟用', 'now-mailer' ) ); ?></button>
 					<?php endif; ?>
 				</form>
 			</div>
@@ -143,7 +143,7 @@ final class RecurringListPage {
 				'id'       => (int) $post->ID,
 				'label'    => get_the_title( $post ),
 				'eligible' => $can_delete,
-				'reason'   => __( '您沒有刪除這封定期電子報的權限。', 'now-crm' ),
+				'reason'   => __( '您沒有刪除這封定期電子報的權限。', 'now-mailer' ),
 				'cells'    => array(
 					$title_cell,
 					'<span class="nowcrm-catalog__muted">' . esc_html( RecurringPage::frequency_text( $settings ) ) . '</span>',
@@ -159,8 +159,8 @@ final class RecurringListPage {
 		?>
 		<?php if ( $show_form ) : ?>
 			<div class="nowcrm-panel" id="nowcrm-recurring-create">
-				<h2><?php esc_html_e( '新增定期寄送', 'now-crm' ); ?></h2>
-				<p class="description"><?php esc_html_e( '先建立未啟用的草稿，再到「編輯內容與受眾」填寫主旨與正文，最後啟用定期寄送。', 'now-crm' ); ?></p>
+				<h2><?php esc_html_e( '新增定期寄送', 'now-mailer' ); ?></h2>
+				<p class="description"><?php esc_html_e( '先建立未啟用的草稿，再到「編輯內容與受眾」填寫主旨與正文，最後啟用定期寄送。', 'now-mailer' ); ?></p>
 
 				<?php if ( '' !== $error ) : ?>
 					<div class="notice notice-error"><p><?php echo esc_html( $error ); ?></p></div>
@@ -171,15 +171,15 @@ final class RecurringListPage {
 					<?php wp_nonce_field( self::CREATE_ACTION ); ?>
 
 					<label>
-						<span><?php esc_html_e( '名稱', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( '名稱', 'now-mailer' ); ?></span>
 						<input type="text" name="title" value="<?php echo esc_attr( (string) $values['title'] ); ?>" maxlength="160" required="required">
 					</label>
 
 					<label>
-						<span><?php esc_html_e( '編輯方式', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( '編輯方式', 'now-mailer' ); ?></span>
 						<select name="mode">
-							<option value="<?php echo esc_attr( Campaigns::MODE_BLOCKS ); ?>" <?php selected( $values['mode'], Campaigns::MODE_BLOCKS ); ?>><?php esc_html_e( 'Gutenberg', 'now-crm' ); ?></option>
-							<option value="<?php echo esc_attr( Campaigns::MODE_HTML ); ?>" <?php selected( $values['mode'], Campaigns::MODE_HTML ); ?>><?php esc_html_e( 'Raw HTML', 'now-crm' ); ?></option>
+							<option value="<?php echo esc_attr( Campaigns::MODE_BLOCKS ); ?>" <?php selected( $values['mode'], Campaigns::MODE_BLOCKS ); ?>><?php esc_html_e( 'Gutenberg', 'now-mailer' ); ?></option>
+							<option value="<?php echo esc_attr( Campaigns::MODE_HTML ); ?>" <?php selected( $values['mode'], Campaigns::MODE_HTML ); ?>><?php esc_html_e( 'Raw HTML', 'now-mailer' ); ?></option>
 						</select>
 					</label>
 
@@ -194,22 +194,22 @@ final class RecurringListPage {
 					);
 					?>
 
-					<button type="submit" class="button button-primary"><?php esc_html_e( '建立草稿', 'now-crm' ); ?></button>
-					<a class="button" href="<?php echo esc_url( RecurringPage::list_url() ); ?>"><?php esc_html_e( '取消', 'now-crm' ); ?></a>
+					<button type="submit" class="button button-primary"><?php esc_html_e( '建立草稿', 'now-mailer' ); ?></button>
+					<a class="button" href="<?php echo esc_url( RecurringPage::list_url() ); ?>"><?php esc_html_e( '取消', 'now-mailer' ); ?></a>
 				</form>
 			</div>
 		<?php endif; ?>
 		<?php
 		$panel = (string) ob_get_clean();
 
-		WorkflowCatalog::render_notice( __( '定期寄送', 'now-crm' ) );
+		WorkflowCatalog::render_notice( __( '定期寄送', 'now-mailer' ) );
 		RecurringPage::render_notice();
 
 		WorkflowCatalog::render(
 			array(
 				'slug'               => Menu::RECURRING_SLUG,
-				'title'              => __( '定期寄送', 'now-crm' ),
-				'noun'               => __( '定期寄送', 'now-crm' ),
+				'title'              => __( '定期寄送', 'now-mailer' ),
+				'noun'               => __( '定期寄送', 'now-mailer' ),
 				'search'             => $search,
 				'status'             => $status,
 				'statuses'           => Recurring::status_labels(),
@@ -219,35 +219,35 @@ final class RecurringListPage {
 				'page'               => $page,
 				'pages'              => $pages,
 				'panel'              => $panel,
-				'search_placeholder' => __( '搜尋名稱', 'now-crm' ),
+				'search_placeholder' => __( '搜尋名稱', 'now-mailer' ),
 				'create'             => $can_create ? array(
 					'url'   => Menu::page_url( Menu::RECURRING_SLUG, array( 'new' => '1' ) ),
-					'label' => __( '新增定期寄送', 'now-crm' ),
+					'label' => __( '新增定期寄送', 'now-mailer' ),
 				) : null,
 				'testid'             => 'recurring-list',
 				'columns'            => array(
-					array( 'label' => __( '名稱', 'now-crm' ), 'class' => 'nowcrm-catalog__col-main' ),
-					array( 'label' => __( '頻率', 'now-crm' ) ),
-					array( 'label' => __( '下次產生', 'now-crm' ), 'class' => 'nowcrm-catalog__col-time' ),
-					array( 'label' => __( '已產生', 'now-crm' ), 'class' => 'num' ),
-					array( 'label' => __( '狀態', 'now-crm' ), 'class' => 'nowcrm-catalog__col-status' ),
-					array( 'label' => __( '更新時間', 'now-crm' ), 'class' => 'nowcrm-catalog__col-time' ),
+					array( 'label' => __( '名稱', 'now-mailer' ), 'class' => 'nowcrm-catalog__col-main' ),
+					array( 'label' => __( '頻率', 'now-mailer' ) ),
+					array( 'label' => __( '下次產生', 'now-mailer' ), 'class' => 'nowcrm-catalog__col-time' ),
+					array( 'label' => __( '已產生', 'now-mailer' ), 'class' => 'num' ),
+					array( 'label' => __( '狀態', 'now-mailer' ), 'class' => 'nowcrm-catalog__col-status' ),
+					array( 'label' => __( '更新時間', 'now-mailer' ), 'class' => 'nowcrm-catalog__col-time' ),
 				),
 				'rows'               => $rows,
 				'bulk'               => $can_bulk ? array(
 					'action'  => self::BULK_ACTION,
 					'nonce'   => self::BULK_ACTION,
 					'field'   => 'recurring_ids',
-					'options' => array( 'trash' => __( '刪除', 'now-crm' ) ),
+					'options' => array( 'trash' => __( '刪除', 'now-mailer' ) ),
 					'confirm' => array(
-						'trash' => __( '確定刪除選取的定期電子報？子電子報會一併移除；有子電子報在排程、寄送或暫停中時，該筆不會刪除。', 'now-crm' ),
+						'trash' => __( '確定刪除選取的定期電子報？子電子報會一併移除；有子電子報在排程、寄送或暫停中時，該筆不會刪除。', 'now-mailer' ),
 					),
-					'note'    => __( '只處理定期寄送的家長電子報，並保留仍在排程、寄送或暫停中的子電子報。', 'now-crm' ),
+					'note'    => __( '只處理定期寄送的家長電子報，並保留仍在排程、寄送或暫停中的子電子報。', 'now-mailer' ),
 				) : null,
 				'empty'              => array(
-					'filtered' => __( '沒有符合條件的定期寄送。', 'now-crm' ),
-					'page'     => __( '這一頁沒有定期寄送。', 'now-crm' ),
-					'library'  => __( '還沒有定期寄送，先建立第一個排程。', 'now-crm' ),
+					'filtered' => __( '沒有符合條件的定期寄送。', 'now-mailer' ),
+					'page'     => __( '這一頁沒有定期寄送。', 'now-mailer' ),
+					'library'  => __( '還沒有定期寄送，先建立第一個排程。', 'now-mailer' ),
 				),
 			)
 		);
@@ -262,7 +262,7 @@ final class RecurringListPage {
 		$post_type = get_post_type_object( Campaigns::POST_TYPE );
 
 		if ( ! $post_type || ! current_user_can( $post_type->cap->create_posts ) ) {
-			wp_die( esc_html__( '您沒有權限執行此操作。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '您沒有權限執行此操作。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$title = trim( sanitize_text_field( self::post_string( 'title' ) ) );
@@ -286,7 +286,7 @@ final class RecurringListPage {
 		);
 
 		if ( '' === $title ) {
-			self::fail( $values, __( '請輸入名稱。', 'now-crm' ) );
+			self::fail( $values, __( '請輸入名稱。', 'now-mailer' ) );
 		}
 
 		$settings = Recurring::validate( $input );
@@ -305,7 +305,7 @@ final class RecurringListPage {
 		if ( is_wp_error( $id ) || ! $id ) {
 			self::fail(
 				$values,
-				is_wp_error( $id ) ? $id->get_error_message() : __( '無法建立電子報，請再試一次。', 'now-crm' )
+				is_wp_error( $id ) ? $id->get_error_message() : __( '無法建立電子報，請再試一次。', 'now-mailer' )
 			);
 		}
 
@@ -390,7 +390,7 @@ final class RecurringListPage {
 	 */
 	private static function guard( string $action ): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '您沒有執行此操作的權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '您沒有執行此操作的權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		check_admin_referer( $action );

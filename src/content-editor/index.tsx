@@ -86,11 +86,11 @@ declare global {
 const EMPTY_DESIGN: EmailDesign = { body: '', content: '', heading: '', text: '', link: '' };
 const DESIGN_DEFAULTS: EmailDesign = { body: '#f4f5f7', content: '#ffffff', heading: '#111827', text: '#1f2937', link: '#1f2937' };
 const DESIGN_FIELDS: Array< { key: keyof EmailDesign; label: string } > = [
-	{ key: 'body', label: __( 'Body background', 'now-crm' ) },
-	{ key: 'content', label: __( 'Content background', 'now-crm' ) },
-	{ key: 'heading', label: __( 'Heading', 'now-crm' ) },
-	{ key: 'text', label: __( 'Text', 'now-crm' ) },
-	{ key: 'link', label: __( 'Link', 'now-crm' ) },
+	{ key: 'body', label: __( 'Body background', 'now-mailer' ) },
+	{ key: 'content', label: __( 'Content background', 'now-mailer' ) },
+	{ key: 'heading', label: __( 'Heading', 'now-mailer' ) },
+	{ key: 'text', label: __( 'Text', 'now-mailer' ) },
+	{ key: 'link', label: __( 'Link', 'now-mailer' ) },
 ];
 
 // wp-admin loads wp before this bundle; the optional type only satisfies TS.
@@ -432,9 +432,9 @@ function DesignPanel() {
 	};
 
 	return (
-		<PluginDocumentSettingPanel name="nowcrm-design" title={ __( '全域設計', 'now-crm' ) }>
+		<PluginDocumentSettingPanel name="nowcrm-design" title={ __( '全域設計', 'now-mailer' ) }>
 			<p className="nowcrm-panel-help">
-				{ __( '只套用到 Gutenberg 正文與寄送郵件；Raw HTML 使用自己的樣式。', 'now-crm' ) }
+				{ __( '只套用到 Gutenberg 正文與寄送郵件；Raw HTML 使用自己的樣式。', 'now-mailer' ) }
 			</p>
 			{ DESIGN_FIELDS.map( ( field ) => (
 				<div className="nowcrm-design-field" key={ field.key }>
@@ -446,20 +446,20 @@ function DesignPanel() {
 							value={ design[ field.key ] || DESIGN_DEFAULTS[ field.key ] }
 							onChange={ ( event ) => update( field.key, event.target.value.toLowerCase() ) }
 						/>
-						<code>{ design[ field.key ] || __( '預設', 'now-crm' ) }</code>
+						<code>{ design[ field.key ] || __( '預設', 'now-mailer' ) }</code>
 						<button
 							type="button"
 							className="button-link"
 							disabled={ ! design[ field.key ] }
 							onClick={ () => update( field.key, '' ) }
 						>
-							{ __( '重設', 'now-crm' ) }
+							{ __( '重設', 'now-mailer' ) }
 						</button>
 					</div>
 				</div>
 			) ) }
 			<button type="button" className="button" disabled={ ! Object.values( design ).some( Boolean ) } onClick={ reset }>
-				{ __( '全部重設', 'now-crm' ) }
+				{ __( '全部重設', 'now-mailer' ) }
 			</button>
 		</PluginDocumentSettingPanel>
 	);
@@ -509,14 +509,14 @@ function SmartcodesPanel() {
 	};
 
 	return (
-		<PluginDocumentSettingPanel name="nowcrm-smartcodes" title={ __( 'Smartcodes', 'now-crm' ) }>
+		<PluginDocumentSettingPanel name="nowcrm-smartcodes" title={ __( 'Smartcodes', 'now-mailer' ) }>
 			<p className="nowcrm-panel-help">
-				{ __( '寄送與預覽時會換成實際內容。點選即可複製。', 'now-crm' ) }
+				{ __( '寄送與預覽時會換成實際內容。點選即可複製。', 'now-mailer' ) }
 			</p>
 			<input
 				type="search"
 				className="nowcrm-smartcodes__search"
-				placeholder={ __( '搜尋 Smartcodes', 'now-crm' ) }
+				placeholder={ __( '搜尋 Smartcodes', 'now-mailer' ) }
 				value={ query }
 				onChange={ ( event ) => setQuery( event.target.value ) }
 			/>
@@ -527,15 +527,15 @@ function SmartcodesPanel() {
 						<div className="nowcrm-smartcodes__item" key={ item.token }>
 							<span>{ item.label } <code>{ item.token }</code></span>
 							<button type="button" className="button-link" onClick={ () => copy( item.token ) }>
-								{ __( '複製', 'now-crm' ) }
+								{ __( '複製', 'now-mailer' ) }
 							</button>
 						</div>
 					) ) }
 				</div>
 			) ) }
-			{ visible.length === 0 && <p className="nowcrm-panel-help">{ __( '沒有符合的 Smartcodes。', 'now-crm' ) }</p> }
+			{ visible.length === 0 && <p className="nowcrm-panel-help">{ __( '沒有符合的 Smartcodes。', 'now-mailer' ) }</p> }
 			<p className="nowcrm-smartcodes__status" role="status" aria-live="polite">
-				{ copied ? `${ __( '已複製', 'now-crm' ) } ${ copied }` : '' }
+				{ copied ? `${ __( '已複製', 'now-mailer' ) } ${ copied }` : '' }
 			</p>
 		</PluginDocumentSettingPanel>
 	);
@@ -543,12 +543,12 @@ function SmartcodesPanel() {
 
 function TemplatePanel() {
 	return (
-		<PluginDocumentSettingPanel name="nowcrm-template" title={ __( '範本', 'now-crm' ) }>
+		<PluginDocumentSettingPanel name="nowcrm-template" title={ __( '範本', 'now-mailer' ) }>
 			<p className="nowcrm-panel-help">
-				{ __( '加入已發佈的電子報範本會取代目前編輯方式的正文、主旨和預覽文字。', 'now-crm' ) }
+				{ __( '加入已發佈的電子報範本會取代目前編輯方式的正文、主旨和預覽文字。', 'now-mailer' ) }
 			</p>
 			<button type="button" className="button" onClick={ () => window.nowcrmEditorBridge?.requestTemplatePicker() }>
-				{ __( '加入範本', 'now-crm' ) }
+				{ __( '加入範本', 'now-mailer' ) }
 			</button>
 		</PluginDocumentSettingPanel>
 	);
@@ -568,12 +568,12 @@ function ImportHtmlPanel() {
 		try {
 			blocks = htmlToBlocks( source );
 		} catch {
-			setError( __( 'HTML 無法解析，請確認內容是否完整。', 'now-crm' ) );
+			setError( __( 'HTML 無法解析，請確認內容是否完整。', 'now-mailer' ) );
 			return;
 		}
 
 		if ( blocks.length === 0 ) {
-			setError( __( '沒有找到可匯入的標題、段落、清單、圖片或按鈕。', 'now-crm' ) );
+			setError( __( '沒有找到可匯入的標題、段落、清單、圖片或按鈕。', 'now-mailer' ) );
 			return;
 		}
 
@@ -592,22 +592,22 @@ function ImportHtmlPanel() {
 
 	return (
 		<>
-			<PluginDocumentSettingPanel name="nowcrm-import-html" title={ __( '匯入 HTML', 'now-crm' ) }>
+			<PluginDocumentSettingPanel name="nowcrm-import-html" title={ __( '匯入 HTML', 'now-mailer' ) }>
 				<p className="nowcrm-panel-help">
-					{ __( '把現有電子報 HTML 的標題、段落、清單、圖片與按鈕轉成可編輯區塊。表格與原本的版面樣式不會保留；需要像素級原樣時請用 Raw HTML。', 'now-crm' ) }
+					{ __( '把現有電子報 HTML 的標題、段落、清單、圖片與按鈕轉成可編輯區塊。表格與原本的版面樣式不會保留；需要像素級原樣時請用 Raw HTML。', 'now-mailer' ) }
 				</p>
 				<Button variant="secondary" onClick={ () => { setError( '' ); setOpen( true ); } }>
-					{ __( '匯入 HTML', 'now-crm' ) }
+					{ __( '匯入 HTML', 'now-mailer' ) }
 				</Button>
 			</PluginDocumentSettingPanel>
 			{ open && (
 				<Modal
-					title={ __( '匯入 HTML 為區塊', 'now-crm' ) }
+					title={ __( '匯入 HTML 為區塊', 'now-mailer' ) }
 					className="nowcrm-import-modal"
 					onRequestClose={ () => setOpen( false ) }
 				>
 					<p className="nowcrm-import-modal__note">
-						{ __( '貼上完整 HTML 或內容片段。匯入後可直接在 Gutenberg 編輯；表格會拆成文字與圖片，不保留格線。', 'now-crm' ) }
+						{ __( '貼上完整 HTML 或內容片段。匯入後可直接在 Gutenberg 編輯；表格會拆成文字與圖片，不保留格線。', 'now-mailer' ) }
 					</p>
 					<textarea
 						className="nowcrm-import-modal__source"
@@ -615,17 +615,17 @@ function ImportHtmlPanel() {
 						onChange={ ( event ) => setSource( event.target.value ) }
 						spellCheck={ false }
 						placeholder="<h2>標題</h2><p>段落…</p>"
-						aria-label={ __( 'HTML 原始碼', 'now-crm' ) }
+						aria-label={ __( 'HTML 原始碼', 'now-mailer' ) }
 					/>
 					<CheckboxControl
 						checked={ replace }
 						onChange={ setReplace }
-						label={ __( '取代目前內容（取消則附加到最後）', 'now-crm' ) }
+						label={ __( '取代目前內容（取消則附加到最後）', 'now-mailer' ) }
 					/>
 					{ error && <p className="nowcrm-import-modal__error" role="alert">{ error }</p> }
 					<div className="nowcrm-import-modal__actions">
-						<Button variant="tertiary" onClick={ () => setOpen( false ) }>{ __( '取消', 'now-crm' ) }</Button>
-						<Button variant="primary" disabled={ '' === source.trim() } onClick={ runImport }>{ __( '匯入', 'now-crm' ) }</Button>
+						<Button variant="tertiary" onClick={ () => setOpen( false ) }>{ __( '取消', 'now-mailer' ) }</Button>
+						<Button variant="primary" disabled={ '' === source.trim() } onClick={ runImport }>{ __( '匯入', 'now-mailer' ) }</Button>
 					</div>
 				</Modal>
 			) }
@@ -689,7 +689,7 @@ if ( config ) {
 			const dispatch = editor.data.dispatch( 'core/editor' );
 			dispatch.removeEditorPanel?.( 'post-status' );
 			// The working post is not the campaign. Disable core autosave/save so
-			// the only write-back path is the NOW CRM save.
+			// the only write-back path is the NOW Mailer save.
 			dispatch.lockPostAutosaving?.( 'nowcrm-working-copy' );
 			dispatch.lockPostSaving?.( 'nowcrm-working-copy' );
 		} catch ( error ) {

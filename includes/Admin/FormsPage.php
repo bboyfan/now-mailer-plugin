@@ -42,13 +42,13 @@ final class FormsPage {
 	}
 
 	/**
-	 * Add the forms screen below the NOW CRM menu.
+	 * Add the forms screen below the NOW Mailer menu.
 	 */
 	public static function add_page(): void {
 		add_submenu_page(
 			Menu::DASHBOARD_SLUG,
-			__( '表單', 'now-crm' ),
-			__( '表單', 'now-crm' ),
+			__( '表單', 'now-mailer' ),
+			__( '表單', 'now-mailer' ),
 			Capabilities::MANAGE_CONTACTS,
 			self::SLUG,
 			array( __CLASS__, 'render' )
@@ -69,6 +69,19 @@ final class FormsPage {
 			array(),
 			NOWCRM_VERSION
 		);
+
+		$form_id = absint( Menu::query( 'form' ) );
+		$view    = sanitize_key( Menu::query( 'view' ) );
+
+		if ( $form_id > 0 && ! in_array( $view, array( 'entries', 'entry' ), true ) ) {
+			wp_enqueue_script(
+				'nowcrm-form-editor',
+				plugins_url( 'assets/js/form-editor.js', NOWCRM_FILE ),
+				array(),
+				(string) filemtime( NOWCRM_DIR . '/assets/js/form-editor.js' ),
+				true
+			);
+		}
 	}
 
 	/**
@@ -76,7 +89,7 @@ final class FormsPage {
 	 */
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '您沒有權限檢視表單。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '您沒有權限檢視表單。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$form_id = absint( Menu::query( 'form' ) );
@@ -252,7 +265,7 @@ final class FormsPage {
 	 */
 	public static function handle_create(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '您沒有權限新增表單。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '您沒有權限新增表單。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		check_admin_referer( 'nowcrm_create_form' );
@@ -266,16 +279,16 @@ final class FormsPage {
 				'title'  => $title,
 				'fields' => array(
 					array(
-						'label' => __( '姓名', 'now-crm' ),
+						'label' => __( '姓名', 'now-mailer' ),
 						'type'  => 'text',
 					),
 					array(
-						'label'    => __( 'Email', 'now-crm' ),
+						'label'    => __( 'Email', 'now-mailer' ),
 						'type'     => 'email',
 						'required' => true,
 					),
 					array(
-						'label' => __( '訊息', 'now-crm' ),
+						'label' => __( '訊息', 'now-mailer' ),
 						'type'  => 'textarea',
 					),
 				),
@@ -310,7 +323,7 @@ final class FormsPage {
 	 */
 	public static function handle_delete(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '您沒有權限刪除表單。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '您沒有權限刪除表單。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		check_admin_referer( 'nowcrm_delete_form' );
@@ -339,10 +352,10 @@ final class FormsPage {
 		<div class="wrap nowcrm-wrap">
 			<div class="nowcrm-contacts__head">
 				<div>
-					<h1 class="wp-heading-inline"><?php esc_html_e( '新增表單', 'now-crm' ); ?></h1>
+					<h1 class="wp-heading-inline"><?php esc_html_e( '新增表單', 'now-mailer' ); ?></h1>
 				</div>
 				<div class="nowcrm-contacts__toolbar">
-					<a class="button" href="<?php echo esc_url( Menu::page_url( self::SLUG, $list_args ) ); ?>"><?php esc_html_e( '回表單列表', 'now-crm' ); ?></a>
+					<a class="button" href="<?php echo esc_url( Menu::page_url( self::SLUG, $list_args ) ); ?>"><?php esc_html_e( '回表單列表', 'now-mailer' ); ?></a>
 				</div>
 			</div>
 			<hr class="wp-header-end" />
@@ -355,16 +368,16 @@ final class FormsPage {
 					<?php wp_nonce_field( 'nowcrm_create_form' ); ?>
 
 					<label>
-						<span><?php esc_html_e( '表單名稱', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( '表單名稱', 'now-mailer' ); ?></span>
 						<input type="text" id="nowcrm-form-create-title" name="title" class="regular-text" required="required" />
 					</label>
 
 					<button type="submit" class="button button-primary">
-						<?php esc_html_e( '建立表單', 'now-crm' ); ?>
+						<?php esc_html_e( '建立表單', 'now-mailer' ); ?>
 					</button>
 				</form>
 				<p class="description">
-					<?php esc_html_e( '新表單會先建立姓名、Email 與訊息三個欄位；建立後再調整欄位、名單、標籤與雙重確認。', 'now-crm' ); ?>
+					<?php esc_html_e( '新表單會先建立姓名、Email 與訊息三個欄位；建立後再調整欄位、名單、標籤與雙重確認。', 'now-mailer' ); ?>
 				</p>
 			</div>
 		</div>
@@ -437,22 +450,22 @@ final class FormsPage {
 		}
 
 		$status_labels = array(
-			'publish' => __( '已發佈', 'now-crm' ),
-			'draft'   => __( '草稿', 'now-crm' ),
-			'pending' => __( '待審', 'now-crm' ),
-			'private' => __( '私人', 'now-crm' ),
+			'publish' => __( '已發佈', 'now-mailer' ),
+			'draft'   => __( '草稿', 'now-mailer' ),
+			'pending' => __( '待審', 'now-mailer' ),
+			'private' => __( '私人', 'now-mailer' ),
 		);
 
 		?>
 		<div class="wrap nowcrm-wrap">
 			<div class="nowcrm-contacts__head">
 				<div>
-					<h1 class="wp-heading-inline"><?php esc_html_e( '表單', 'now-crm' ); ?></h1>
+					<h1 class="wp-heading-inline"><?php esc_html_e( '表單', 'now-mailer' ); ?></h1>
 					<span class="nowcrm-contacts__count">（<?php echo esc_html( (string) $total ); ?>）</span>
 				</div>
 				<div class="nowcrm-contacts__toolbar">
 					<a class="button button-primary" href="<?php echo esc_url( $create_url ); ?>">
-						<?php esc_html_e( '新增表單', 'now-crm' ); ?>
+						<?php esc_html_e( '新增表單', 'now-mailer' ); ?>
 					</a>
 				</div>
 			</div>
@@ -465,15 +478,15 @@ final class FormsPage {
 				<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>" />
 
 				<label>
-					<span><?php esc_html_e( '搜尋表單', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '搜尋表單', 'now-mailer' ); ?></span>
 					<input type="search" name="s" value="<?php echo esc_attr( $search ); ?>"
-						placeholder="<?php esc_attr_e( '搜尋表單名稱', 'now-crm' ); ?>" />
+						placeholder="<?php esc_attr_e( '搜尋表單名稱', 'now-mailer' ); ?>" />
 				</label>
 
 				<label>
-					<span><?php esc_html_e( '狀態', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '狀態', 'now-mailer' ); ?></span>
 					<select name="status">
-						<option value="all" <?php selected( $status, 'all' ); ?>><?php esc_html_e( '全部', 'now-crm' ); ?></option>
+						<option value="all" <?php selected( $status, 'all' ); ?>><?php esc_html_e( '全部', 'now-mailer' ); ?></option>
 						<?php foreach ( $status_labels as $value => $label ) : ?>
 							<?php if ( isset( $status_counts[ $value ] ) || $status === $value ) : ?>
 								<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $status, $value ); ?>>
@@ -484,10 +497,10 @@ final class FormsPage {
 					</select>
 				</label>
 
-				<button type="submit" class="button"><?php esc_html_e( '套用', 'now-crm' ); ?></button>
+				<button type="submit" class="button"><?php esc_html_e( '套用', 'now-mailer' ); ?></button>
 
 				<?php if ( $is_filtered ) : ?>
-					<a class="button button-link" href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( '清除條件', 'now-crm' ); ?></a>
+					<a class="button button-link" href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( '清除條件', 'now-mailer' ); ?></a>
 				<?php endif; ?>
 			</form>
 
@@ -496,13 +509,13 @@ final class FormsPage {
 				if ( $total > 0 ) {
 					printf(
 						/* translators: 1: first row number, 2: last row number, 3: total forms. */
-						esc_html__( '顯示 %1$d–%2$d，共 %3$d 筆', 'now-crm' ),
+						esc_html__( '顯示 %1$d–%2$d，共 %3$d 筆', 'now-mailer' ),
 						(int) $first_row,
 						(int) $last_row,
 						(int) $total
 					);
 				} else {
-					esc_html_e( '共 0 筆', 'now-crm' );
+					esc_html_e( '共 0 筆', 'now-mailer' );
 				}
 				?>
 			</p>
@@ -510,13 +523,13 @@ final class FormsPage {
 			<table class="wp-list-table widefat fixed striped nowcrm-table" id="nowcrm-forms">
 				<thead>
 					<tr>
-						<th scope="col"><?php esc_html_e( '名稱', 'now-crm' ); ?></th>
-						<th scope="col"><?php esc_html_e( '狀態', 'now-crm' ); ?></th>
-						<th scope="col" class="nowcrm-col-number"><?php esc_html_e( '欄位數', 'now-crm' ); ?></th>
-						<th scope="col" class="nowcrm-col-number"><?php esc_html_e( '送出筆數', 'now-crm' ); ?></th>
-						<th scope="col"><?php esc_html_e( '最近送出', 'now-crm' ); ?></th>
-						<th scope="col"><?php esc_html_e( '更新時間', 'now-crm' ); ?></th>
-						<th scope="col" class="nowcrm-col-actions"><?php esc_html_e( '操作', 'now-crm' ); ?></th>
+						<th scope="col"><?php esc_html_e( '名稱', 'now-mailer' ); ?></th>
+						<th scope="col"><?php esc_html_e( '狀態', 'now-mailer' ); ?></th>
+						<th scope="col" class="nowcrm-col-number"><?php esc_html_e( '欄位數', 'now-mailer' ); ?></th>
+						<th scope="col" class="nowcrm-col-number"><?php esc_html_e( '送出筆數', 'now-mailer' ); ?></th>
+						<th scope="col"><?php esc_html_e( '最近送出', 'now-mailer' ); ?></th>
+						<th scope="col"><?php esc_html_e( '更新時間', 'now-mailer' ); ?></th>
+						<th scope="col" class="nowcrm-col-actions"><?php esc_html_e( '操作', 'now-mailer' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -525,14 +538,14 @@ final class FormsPage {
 							<td colspan="7">
 								<div class="nowcrm-empty">
 									<?php if ( $is_filtered ) : ?>
-										<p><?php esc_html_e( '沒有符合目前條件的表單。', 'now-crm' ); ?></p>
+										<p><?php esc_html_e( '沒有符合目前條件的表單。', 'now-mailer' ); ?></p>
 										<p class="nowcrm-empty__actions">
-											<a class="button" href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( '清除條件', 'now-crm' ); ?></a>
+											<a class="button" href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( '清除條件', 'now-mailer' ); ?></a>
 										</p>
 									<?php else : ?>
-										<p><?php esc_html_e( '尚未建立任何表單。', 'now-crm' ); ?></p>
+										<p><?php esc_html_e( '尚未建立任何表單。', 'now-mailer' ); ?></p>
 										<p class="nowcrm-empty__actions">
-											<a class="button button-primary" href="<?php echo esc_url( $create_url ); ?>"><?php esc_html_e( '新增表單', 'now-crm' ); ?></a>
+											<a class="button button-primary" href="<?php echo esc_url( $create_url ); ?>"><?php esc_html_e( '新增表單', 'now-mailer' ); ?></a>
 										</p>
 									<?php endif; ?>
 								</div>
@@ -571,7 +584,7 @@ final class FormsPage {
 											if ( array() !== $list_names ) {
 												$join[] = sprintf(
 													/* translators: %s: list names. */
-													__( '名單：%s', 'now-crm' ),
+													__( '名單：%s', 'now-mailer' ),
 													implode( '、', $list_names )
 												);
 											}
@@ -579,7 +592,7 @@ final class FormsPage {
 											if ( array() !== $tag_names ) {
 												$join[] = sprintf(
 													/* translators: %s: tag names. */
-													__( '標籤：%s', 'now-crm' ),
+													__( '標籤：%s', 'now-mailer' ),
 													implode( '、', $tag_names )
 												);
 											}
@@ -613,18 +626,18 @@ final class FormsPage {
 								<td><?php echo esc_html( Menu::format_datetime( (string) $form['updated_at'] ) ); ?></td>
 								<td class="nowcrm-col-actions">
 									<a class="button button-small" href="<?php echo esc_url( $url ); ?>">
-										<?php esc_html_e( '設定', 'now-crm' ); ?>
+										<?php esc_html_e( '設定', 'now-mailer' ); ?>
 									</a>
 									<a class="button button-small" href="<?php echo esc_url( self::entries_url( $form_id, $list_args ) ); ?>">
-										<?php esc_html_e( '送出紀錄', 'now-crm' ); ?>
+										<?php esc_html_e( '送出紀錄', 'now-mailer' ); ?>
 									</a>
 									<form method="post" action="<?php echo esc_url( $form_url ); ?>" style="display:inline;"
-										onsubmit="return confirm('<?php echo esc_js( __( '確定要刪除此表單與所有送出紀錄嗎？', 'now-crm' ) ); ?>');">
+										onsubmit="return confirm('<?php echo esc_js( __( '確定要刪除此表單與所有送出紀錄嗎？', 'now-mailer' ) ); ?>');">
 										<input type="hidden" name="action" value="nowcrm_delete_form" />
 										<input type="hidden" name="form_id" value="<?php echo esc_attr( (string) $form_id ); ?>" />
 										<?php wp_nonce_field( 'nowcrm_delete_form' ); ?>
 										<button type="submit" class="button button-small button-link-delete">
-											<?php esc_html_e( '刪除', 'now-crm' ); ?>
+											<?php esc_html_e( '刪除', 'now-mailer' ); ?>
 										</button>
 									</form>
 								</td>
@@ -658,7 +671,7 @@ final class FormsPage {
 				</div>
 			<?php endif; ?>
 
-			<p class="description"><?php esc_html_e( '表單以短代碼放置於網站頁面。送出後建立或更新聯絡人，並套用設定的名單與標籤；刪除表單會一併刪除送出紀錄。', 'now-crm' ); ?></p>
+			<p class="description"><?php esc_html_e( '表單以短代碼放置於網站頁面。送出後建立或更新聯絡人，並套用設定的名單與標籤；刪除表單會一併刪除送出紀錄。', 'now-mailer' ); ?></p>
 		</div>
 		<?php
 	}
@@ -670,7 +683,7 @@ final class FormsPage {
 		$form = FormRepository::get( $form_id );
 
 		if ( ! $form ) {
-			wp_die( esc_html__( '找不到表單。', 'now-crm' ), '', array( 'response' => 404 ) );
+			wp_die( esc_html__( '找不到表單。', 'now-mailer' ), '', array( 'response' => 404 ) );
 		}
 
 		$list_args    = self::list_args();
@@ -685,7 +698,7 @@ final class FormsPage {
 				echo esc_html(
 					sprintf(
 						/* translators: %s: form title. */
-						__( '送出紀錄：%s', 'now-crm' ),
+						__( '送出紀錄：%s', 'now-mailer' ),
 						(string) $form['title']
 					)
 				);
@@ -696,25 +709,25 @@ final class FormsPage {
 			<?php self::render_notice(); ?>
 
 			<p>
-				<a class="button" href="<?php echo esc_url( $base ); ?>"><?php esc_html_e( '回表單設定', 'now-crm' ); ?></a>
+				<a class="button" href="<?php echo esc_url( $base ); ?>"><?php esc_html_e( '回表單設定', 'now-mailer' ); ?></a>
 				<a class="button button-link" href="<?php echo esc_url( Menu::page_url( self::SLUG, $list_args ) ); ?>">
-					<?php esc_html_e( '表單列表', 'now-crm' ); ?>
+					<?php esc_html_e( '表單列表', 'now-mailer' ); ?>
 				</a>
 			</p>
 
 			<table class="wp-list-table widefat fixed striped nowcrm-table">
 				<thead>
 					<tr>
-						<th scope="col"><?php esc_html_e( '送出時間', 'now-crm' ); ?></th>
-						<th scope="col"><?php esc_html_e( 'Email', 'now-crm' ); ?></th>
-						<th scope="col"><?php esc_html_e( '聯絡人', 'now-crm' ); ?></th>
-						<th scope="col" class="nowcrm-col-actions"><?php esc_html_e( '內容', 'now-crm' ); ?></th>
+						<th scope="col"><?php esc_html_e( '送出時間', 'now-mailer' ); ?></th>
+						<th scope="col"><?php esc_html_e( 'Email', 'now-mailer' ); ?></th>
+						<th scope="col"><?php esc_html_e( '聯絡人', 'now-mailer' ); ?></th>
+						<th scope="col" class="nowcrm-col-actions"><?php esc_html_e( '內容', 'now-mailer' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php if ( array() === $result['items'] ) : ?>
 						<tr>
-							<td colspan="4"><?php esc_html_e( '這個表單還沒有送出紀錄。', 'now-crm' ); ?></td>
+							<td colspan="4"><?php esc_html_e( '這個表單還沒有送出紀錄。', 'now-mailer' ); ?></td>
 						</tr>
 					<?php else : ?>
 						<?php foreach ( $result['items'] as $item ) : ?>
@@ -737,7 +750,7 @@ final class FormsPage {
 								</td>
 								<td class="nowcrm-col-actions">
 									<a class="button button-small" href="<?php echo esc_url( $entry_url ); ?>">
-										<?php esc_html_e( '檢視', 'now-crm' ); ?>
+										<?php esc_html_e( '檢視', 'now-mailer' ); ?>
 									</a>
 								</td>
 							</tr>
@@ -777,14 +790,14 @@ final class FormsPage {
 		$form = FormRepository::get( $form_id );
 
 		if ( ! $form ) {
-			wp_die( esc_html__( '找不到表單。', 'now-crm' ), '', array( 'response' => 404 ) );
+			wp_die( esc_html__( '找不到表單。', 'now-mailer' ), '', array( 'response' => 404 ) );
 		}
 
 		$entry_id = absint( Menu::query( 'entry' ) );
 		$entry    = ( new EntryRepository() )->get( $entry_id, $form_id );
 
 		if ( ! $entry ) {
-			wp_die( esc_html__( '找不到這筆送出紀錄，或它不屬於這個表單。', 'now-crm' ), '', array( 'response' => 404 ) );
+			wp_die( esc_html__( '找不到這筆送出紀錄，或它不屬於這個表單。', 'now-mailer' ), '', array( 'response' => 404 ) );
 		}
 
 		$data      = (array) $entry['data'];
@@ -800,7 +813,7 @@ final class FormsPage {
 				echo esc_html(
 					sprintf(
 						/* translators: %s: form title. */
-						__( '送出內容：%s', 'now-crm' ),
+						__( '送出內容：%s', 'now-mailer' ),
 						(string) $form['title']
 					)
 				);
@@ -812,10 +825,10 @@ final class FormsPage {
 
 			<p>
 				<a class="button" href="<?php echo esc_url( self::entries_url( $form_id, self::entries_args( $list_args ) ) ); ?>">
-					<?php esc_html_e( '回送出紀錄', 'now-crm' ); ?>
+					<?php esc_html_e( '回送出紀錄', 'now-mailer' ); ?>
 				</a>
 				<a class="button button-link" href="<?php echo esc_url( self::editor_url( $form_id, $list_args ) ); ?>">
-					<?php esc_html_e( '表單設定', 'now-crm' ); ?>
+					<?php esc_html_e( '表單設定', 'now-mailer' ); ?>
 				</a>
 			</p>
 
@@ -823,15 +836,15 @@ final class FormsPage {
 				<table class="form-table" role="presentation">
 					<tbody>
 						<tr>
-							<th scope="row"><?php esc_html_e( '送出時間', 'now-crm' ); ?></th>
+							<th scope="row"><?php esc_html_e( '送出時間', 'now-mailer' ); ?></th>
 							<td><?php echo esc_html( Menu::format_datetime( (string) $entry['created_at'] ) ); ?></td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( 'Email', 'now-crm' ); ?></th>
+							<th scope="row"><?php esc_html_e( 'Email', 'now-mailer' ); ?></th>
 							<td><?php echo esc_html( (string) $entry['email'] ); ?></td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( '聯絡人', 'now-crm' ); ?></th>
+							<th scope="row"><?php esc_html_e( '聯絡人', 'now-mailer' ); ?></th>
 							<td>
 								<?php if ( (int) $entry['contact_id'] > 0 ) : ?>
 									<a href="<?php echo esc_url( Menu::page_url( Menu::CONTACT_SLUG, array( 'id' => (int) $entry['contact_id'] ) ) ); ?>">
@@ -843,17 +856,17 @@ final class FormsPage {
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( '雙重確認', 'now-crm' ); ?></th>
+							<th scope="row"><?php esc_html_e( '雙重確認', 'now-mailer' ); ?></th>
 							<td>
-								<?php echo ! empty( $data['double_opt_in'] ) ? esc_html__( '需要（新聯絡人依全域／名單政策確認，未必立即寄出）', 'now-crm' ) : esc_html__( '不需要', 'now-crm' ); ?>
+								<?php echo ! empty( $data['double_opt_in'] ) ? esc_html__( '需要（新聯絡人依全域／名單政策確認，未必立即寄出）', 'now-mailer' ) : esc_html__( '不需要', 'now-mailer' ); ?>
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( '名單', 'now-crm' ); ?></th>
+							<th scope="row"><?php esc_html_e( '名單', 'now-mailer' ); ?></th>
 							<td><?php echo esc_html( self::term_names( $terms, $list_ids ) ); ?></td>
 						</tr>
 						<tr>
-							<th scope="row"><?php esc_html_e( '標籤', 'now-crm' ); ?></th>
+							<th scope="row"><?php esc_html_e( '標籤', 'now-mailer' ); ?></th>
 							<td><?php echo esc_html( self::term_names( $terms, $tag_ids ) ); ?></td>
 						</tr>
 					</tbody>
@@ -863,14 +876,14 @@ final class FormsPage {
 			<table class="wp-list-table widefat fixed striped nowcrm-table">
 				<thead>
 					<tr>
-						<th scope="col"><?php esc_html_e( '欄位', 'now-crm' ); ?></th>
-						<th scope="col"><?php esc_html_e( '送出值', 'now-crm' ); ?></th>
+						<th scope="col"><?php esc_html_e( '欄位', 'now-mailer' ); ?></th>
+						<th scope="col"><?php esc_html_e( '送出值', 'now-mailer' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php if ( array() === $fields ) : ?>
 						<tr>
-							<td colspan="2"><?php esc_html_e( '此筆紀錄沒有欄位資料。', 'now-crm' ); ?></td>
+							<td colspan="2"><?php esc_html_e( '此筆紀錄沒有欄位資料。', 'now-mailer' ); ?></td>
 						</tr>
 					<?php else : ?>
 						<?php foreach ( $fields as $field ) : ?>
@@ -930,15 +943,15 @@ final class FormsPage {
 	 */
 	private static function notice_messages(): array {
 		return array(
-			'created'          => __( '表單已建立。', 'now-crm' ),
-			'saved'            => __( '表單已儲存。', 'now-crm' ),
-			'deleted'          => __( '表單與送出紀錄已刪除。', 'now-crm' ),
-			'title_required'   => __( '請輸入表單名稱。', 'now-crm' ),
-			'needs_email'      => __( '表單必須包含且只能包含一個 Email 欄位。', 'now-crm' ),
-			'no_fields'        => __( '請至少新增一個欄位。', 'now-crm' ),
-			'invalid_options'  => __( '下拉選單、單選與核取方塊欄位至少需要一個選項。', 'now-crm' ),
-			'not_found'        => __( '找不到表單或紀錄。', 'now-crm' ),
-			'error'            => __( '操作失敗，請檢查輸入後再試一次。', 'now-crm' ),
+			'created'          => __( '表單已建立。', 'now-mailer' ),
+			'saved'            => __( '表單已儲存。', 'now-mailer' ),
+			'deleted'          => __( '表單與送出紀錄已刪除。', 'now-mailer' ),
+			'title_required'   => __( '請輸入表單名稱。', 'now-mailer' ),
+			'needs_email'      => __( '表單必須包含且只能包含一個 Email 欄位。', 'now-mailer' ),
+			'no_fields'        => __( '請至少新增一個欄位。', 'now-mailer' ),
+			'invalid_options'  => __( '下拉選單、單選與核取方塊欄位至少需要一個選項。', 'now-mailer' ),
+			'not_found'        => __( '找不到表單或紀錄。', 'now-mailer' ),
+			'error'            => __( '操作失敗，請檢查輸入後再試一次。', 'now-mailer' ),
 		);
 	}
 }

@@ -44,7 +44,7 @@ final class CustomFields {
 	public static function handle_save_settings(): void {
 		if ( ! Capabilities::can_manage_settings() ) {
 			wp_die(
-				esc_html__( '您沒有權限修改自訂欄位。', 'now-crm' ),
+				esc_html__( '您沒有權限修改自訂欄位。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -244,26 +244,26 @@ final class CustomFields {
 		$group_count = count( $groups ) + self::BLANK_ROWS;
 		?>
 		<div class="nowcrm-panel" id="nowcrm-custom-fields">
-			<h2><?php esc_html_e( '自訂欄位', 'now-crm' ); ?></h2>
+			<h2><?php esc_html_e( '自訂欄位', 'now-mailer' ); ?></h2>
 			<p class="description">
-				<?php esc_html_e( '欄位代稱建立後不可變更；修改名稱或群組不會影響已儲存的聯絡人內容。選項欄位每行一個選項。', 'now-crm' ); ?>
+				<?php esc_html_e( '欄位代稱建立後不可變更；修改名稱或群組不會影響已儲存的聯絡人內容。選項欄位每行一個選項。', 'now-mailer' ); ?>
 			</p>
 
 			<form method="post" action="<?php echo esc_url( $form ); ?>">
 				<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION ); ?>" />
 				<?php wp_nonce_field( self::NONCE ); ?>
 
-				<h3><?php esc_html_e( '欄位定義', 'now-crm' ); ?></h3>
+				<h3><?php esc_html_e( '欄位定義', 'now-mailer' ); ?></h3>
 				<table class="widefat striped nowcrm-custom-fields-table">
 					<thead>
 						<tr>
-							<th scope="col" class="nowcrm-col-order"><?php esc_html_e( '順序', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '名稱', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '類型', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '群組', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '新群組名稱', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '選項（每行一個）', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '刪除', 'now-crm' ); ?></th>
+							<th scope="col" class="nowcrm-col-order"><?php esc_html_e( '順序', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '名稱', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '類型', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '群組', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '新群組名稱', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '選項（每行一個）', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '刪除', 'now-mailer' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -284,11 +284,11 @@ final class CustomFields {
 									<input type="number" class="small-text" min="0" name="fields[<?php echo esc_attr( (string) $i ); ?>][order]" value="<?php echo esc_attr( (string) $i ); ?>" />
 								</td>
 								<td>
-									<label class="screen-reader-text" for="<?php echo esc_attr( $id . '-label' ); ?>"><?php esc_html_e( '名稱', 'now-crm' ); ?></label>
+									<label class="screen-reader-text" for="<?php echo esc_attr( $id . '-label' ); ?>"><?php esc_html_e( '名稱', 'now-mailer' ); ?></label>
 									<input type="text" class="regular-text" id="<?php echo esc_attr( $id . '-label' ); ?>" name="fields[<?php echo esc_attr( (string) $i ); ?>][label]" value="<?php echo esc_attr( $field['label'] ); ?>" />
 								</td>
 								<td>
-									<label class="screen-reader-text" for="<?php echo esc_attr( $id . '-type' ); ?>"><?php esc_html_e( '類型', 'now-crm' ); ?></label>
+									<label class="screen-reader-text" for="<?php echo esc_attr( $id . '-type' ); ?>"><?php esc_html_e( '類型', 'now-mailer' ); ?></label>
 									<select id="<?php echo esc_attr( $id . '-type' ); ?>" name="fields[<?php echo esc_attr( (string) $i ); ?>][type]">
 										<?php foreach ( $kinds as $kind => $meta ) : ?>
 											<option value="<?php echo esc_attr( $kind ); ?>" <?php selected( $field['type'], $kind ); ?>>
@@ -298,23 +298,23 @@ final class CustomFields {
 									</select>
 								</td>
 								<td>
-									<label class="screen-reader-text" for="<?php echo esc_attr( $id . '-group' ); ?>"><?php esc_html_e( '群組', 'now-crm' ); ?></label>
+									<label class="screen-reader-text" for="<?php echo esc_attr( $id . '-group' ); ?>"><?php esc_html_e( '群組', 'now-mailer' ); ?></label>
 									<select id="<?php echo esc_attr( $id . '-group' ); ?>" name="fields[<?php echo esc_attr( (string) $i ); ?>][group]">
-										<option value=""><?php esc_html_e( '預設群組', 'now-crm' ); ?></option>
+										<option value=""><?php esc_html_e( '預設群組', 'now-mailer' ); ?></option>
 										<?php foreach ( $choices as $slug => $title ) : ?>
 											<option value="<?php echo esc_attr( $slug ); ?>" <?php selected( $field['group'], $slug ); ?>>
 												<?php echo esc_html( $title ); ?>
 											</option>
 										<?php endforeach; ?>
-										<option value="__new"><?php esc_html_e( '建立新群組', 'now-crm' ); ?></option>
+										<option value="__new"><?php esc_html_e( '建立新群組', 'now-mailer' ); ?></option>
 									</select>
 								</td>
 								<td>
-									<label class="screen-reader-text" for="<?php echo esc_attr( $id . '-group-new' ); ?>"><?php esc_html_e( '新群組名稱', 'now-crm' ); ?></label>
+									<label class="screen-reader-text" for="<?php echo esc_attr( $id . '-group-new' ); ?>"><?php esc_html_e( '新群組名稱', 'now-mailer' ); ?></label>
 									<input type="text" id="<?php echo esc_attr( $id . '-group-new' ); ?>" name="fields[<?php echo esc_attr( (string) $i ); ?>][group_new]" value="" />
 								</td>
 								<td>
-									<label class="screen-reader-text" for="<?php echo esc_attr( $id . '-options' ); ?>"><?php esc_html_e( '選項', 'now-crm' ); ?></label>
+									<label class="screen-reader-text" for="<?php echo esc_attr( $id . '-options' ); ?>"><?php esc_html_e( '選項', 'now-mailer' ); ?></label>
 									<textarea id="<?php echo esc_attr( $id . '-options' ); ?>" name="fields[<?php echo esc_attr( (string) $i ); ?>][options]" rows="2" cols="20"><?php echo esc_textarea( implode( "\n", $field['options'] ) ); ?></textarea>
 								</td>
 								<td>
@@ -325,14 +325,14 @@ final class CustomFields {
 					</tbody>
 				</table>
 
-				<h3><?php esc_html_e( '欄位群組', 'now-crm' ); ?></h3>
-				<p class="description"><?php esc_html_e( '群組名稱可修改，代稱固定。沒有欄位使用的群組儲存後會移除。', 'now-crm' ); ?></p>
+				<h3><?php esc_html_e( '欄位群組', 'now-mailer' ); ?></h3>
+				<p class="description"><?php esc_html_e( '群組名稱可修改，代稱固定。沒有欄位使用的群組儲存後會移除。', 'now-mailer' ); ?></p>
 				<table class="widefat striped nowcrm-custom-groups-table">
 					<thead>
 						<tr>
-							<th scope="col" class="nowcrm-col-order"><?php esc_html_e( '順序', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '群組名稱', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '刪除', 'now-crm' ); ?></th>
+							<th scope="col" class="nowcrm-col-order"><?php esc_html_e( '順序', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '群組名稱', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '刪除', 'now-mailer' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -350,7 +350,7 @@ final class CustomFields {
 									<input type="number" class="small-text" min="0" name="groups[<?php echo esc_attr( (string) $i ); ?>][order]" value="<?php echo esc_attr( (string) $i ); ?>" />
 								</td>
 								<td>
-									<label class="screen-reader-text" for="<?php echo esc_attr( $id . '-title' ); ?>"><?php esc_html_e( '群組名稱', 'now-crm' ); ?></label>
+									<label class="screen-reader-text" for="<?php echo esc_attr( $id . '-title' ); ?>"><?php esc_html_e( '群組名稱', 'now-mailer' ); ?></label>
 									<input type="text" class="regular-text" id="<?php echo esc_attr( $id . '-title' ); ?>" name="groups[<?php echo esc_attr( (string) $i ); ?>][title]" value="<?php echo esc_attr( $group['title'] ); ?>" />
 								</td>
 								<td>
@@ -362,7 +362,7 @@ final class CustomFields {
 				</table>
 
 				<p class="submit">
-					<button type="submit" class="button button-primary"><?php esc_html_e( '儲存自訂欄位', 'now-crm' ); ?></button>
+					<button type="submit" class="button button-primary"><?php esc_html_e( '儲存自訂欄位', 'now-mailer' ); ?></button>
 				</p>
 			</form>
 		</div>
@@ -452,7 +452,7 @@ final class CustomFields {
 	 */
 	public static function save_contact_fields( int $contact_id, array $post ) {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			return new WP_Error( 'nowcrm_forbidden', __( '您沒有權限修改聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_forbidden', __( '您沒有權限修改聯絡人。', 'now-mailer' ) );
 		}
 
 		return ( new CustomFieldValues() )->save( $contact_id, CustomFieldValues::parse_request( $post ) );
@@ -509,7 +509,7 @@ final class CustomFields {
 				break;
 
 			case 'select-one':
-				printf( '<select id="%1$s" name="%2$s"><option value="">%3$s</option>', esc_attr( $id ), esc_attr( $name ), esc_html__( '—', 'now-crm' ) );
+				printf( '<select id="%1$s" name="%2$s"><option value="">%3$s</option>', esc_attr( $id ), esc_attr( $name ), esc_html__( '—', 'now-mailer' ) );
 
 				foreach ( (array) $field['options'] as $option ) {
 					printf(
@@ -525,7 +525,7 @@ final class CustomFields {
 
 			case 'radio':
 				$current = is_scalar( $value ) ? (string) $value : '';
-				$radio   = array( '' => __( '未選擇', 'now-crm' ) );
+				$radio   = array( '' => __( '未選擇', 'now-mailer' ) );
 
 				foreach ( (array) $field['options'] as $option ) {
 					$radio[ $option ] = $option;

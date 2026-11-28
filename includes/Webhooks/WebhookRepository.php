@@ -88,7 +88,7 @@ final class WebhookRepository {
 		$webhooks = $this->all();
 
 		if ( count( $webhooks ) >= self::MAX_WEBHOOKS ) {
-			return new WP_Error( 'nowcrm_webhook_too_many', __( '已達 Webhook 數量上限。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_webhook_too_many', __( '已達 Webhook 數量上限。', 'now-mailer' ) );
 		}
 
 		$validated = $this->validate( $data );
@@ -131,7 +131,7 @@ final class WebhookRepository {
 		$existing = $webhooks[ $id ] ?? null;
 
 		if ( ! $existing ) {
-			return new WP_Error( 'nowcrm_webhook_not_found', __( '找不到這個 Webhook。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_webhook_not_found', __( '找不到這個 Webhook。', 'now-mailer' ) );
 		}
 
 		$validated = $this->validate( array_merge( $existing, $data ) );
@@ -181,7 +181,7 @@ final class WebhookRepository {
 		$webhooks = $this->all();
 
 		if ( ! isset( $webhooks[ $id ] ) ) {
-			return new WP_Error( 'nowcrm_webhook_not_found', __( '找不到這個 Webhook。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_webhook_not_found', __( '找不到這個 Webhook。', 'now-mailer' ) );
 		}
 
 		$secret = bin2hex( random_bytes( 32 ) );
@@ -206,7 +206,7 @@ final class WebhookRepository {
 			: '';
 
 		if ( '' === $name || mb_strlen( $name, 'UTF-8' ) > self::MAX_NAME ) {
-			return new WP_Error( 'nowcrm_webhook_invalid_name', __( '請輸入 100 字以內的 Webhook 名稱。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_webhook_invalid_name', __( '請輸入 100 字以內的 Webhook 名稱。', 'now-mailer' ) );
 		}
 
 		$url = $this->validate_url( isset( $data['url'] ) && is_scalar( $data['url'] ) ? (string) $data['url'] : '' );
@@ -232,11 +232,11 @@ final class WebhookRepository {
 		$events = array_values( array_unique( $events ) );
 
 		if ( array() === $events ) {
-			return new WP_Error( 'nowcrm_webhook_invalid_events', __( '請至少選擇一個有效事件。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_webhook_invalid_events', __( '請至少選擇一個有效事件。', 'now-mailer' ) );
 		}
 
 		if ( count( $events ) > self::MAX_EVENTS ) {
-			return new WP_Error( 'nowcrm_webhook_invalid_events', __( '選擇的事件太多。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_webhook_invalid_events', __( '選擇的事件太多。', 'now-mailer' ) );
 		}
 
 		return array(
@@ -256,17 +256,17 @@ final class WebhookRepository {
 		$url = trim( $url );
 
 		if ( '' === $url || strlen( $url ) > self::MAX_URL ) {
-			return new WP_Error( 'nowcrm_webhook_invalid_url', __( '請輸入有效的 Webhook 網址。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_webhook_invalid_url', __( '請輸入有效的 Webhook 網址。', 'now-mailer' ) );
 		}
 
 		if ( preg_match( '/[\s<>"\']/', $url ) ) {
-			return new WP_Error( 'nowcrm_webhook_invalid_url', __( 'Webhook 網址含有不允許的字元。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_webhook_invalid_url', __( 'Webhook 網址含有不允許的字元。', 'now-mailer' ) );
 		}
 
 		$parts = wp_parse_url( $url );
 
 		if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
-			return new WP_Error( 'nowcrm_webhook_invalid_url', __( '請輸入完整的 Webhook 網址。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_webhook_invalid_url', __( '請輸入完整的 Webhook 網址。', 'now-mailer' ) );
 		}
 
 		$scheme = strtolower( (string) $parts['scheme'] );
@@ -274,19 +274,19 @@ final class WebhookRepository {
 		$host   = trim( $host, '[]' );
 
 		if ( ! in_array( $scheme, array( 'http', 'https' ), true ) ) {
-			return new WP_Error( 'nowcrm_webhook_invalid_url', __( 'Webhook 只支援 HTTP 或 HTTPS。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_webhook_invalid_url', __( 'Webhook 只支援 HTTP 或 HTTPS。', 'now-mailer' ) );
 		}
 
 		if ( isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
-			return new WP_Error( 'nowcrm_webhook_invalid_url', __( 'Webhook 網址不可包含帳號密碼。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_webhook_invalid_url', __( 'Webhook 網址不可包含帳號密碼。', 'now-mailer' ) );
 		}
 
 		if ( isset( $parts['port'] ) && ( (int) $parts['port'] < 1 || (int) $parts['port'] > 65535 ) ) {
-			return new WP_Error( 'nowcrm_webhook_invalid_url', __( 'Webhook 連接埠不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_webhook_invalid_url', __( 'Webhook 連接埠不正確。', 'now-mailer' ) );
 		}
 
 		if ( 'http' === $scheme && ! $this->is_local_host( $host ) ) {
-			return new WP_Error( 'nowcrm_webhook_https_required', __( '外部 Webhook 必須使用 HTTPS；HTTP 只允許本機或私有網路。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_webhook_https_required', __( '外部 Webhook 必須使用 HTTPS；HTTP 只允許本機或私有網路。', 'now-mailer' ) );
 		}
 
 		return esc_url_raw( $url, array( 'http', 'https' ) );

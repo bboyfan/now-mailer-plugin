@@ -1,5 +1,5 @@
 /**
- * Build configuration for the NOW CRM browser assets.
+ * Build configuration for the NOW Mailer browser assets.
  *
  * Extends the WordPress scripts defaults so WordPress packages are externalized
  * through the DependencyExtractionWebpackPlugin, and writes the compiled files

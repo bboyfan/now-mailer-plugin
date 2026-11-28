@@ -55,10 +55,10 @@ final class TrackerRepository {
 
 		if ( false === $inserted ) {
 			if ( $this->find_active( $sequence_id, $contact_id ) ) {
-				return new WP_Error( 'nowcrm_duplicate_enrollment', __( '這個聯絡人已在序列中。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_duplicate_enrollment', __( '這個聯絡人已在序列中。', 'now-mailer' ) );
 			}
 
-			return new WP_Error( 'nowcrm_sequence_tracker_failed', __( '無法建立序列追蹤記錄。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_sequence_tracker_failed', __( '無法建立序列追蹤記錄。', 'now-mailer' ) );
 		}
 
 		return (int) $wpdb->insert_id;

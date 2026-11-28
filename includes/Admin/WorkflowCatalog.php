@@ -96,39 +96,39 @@ final class WorkflowCatalog {
 		if ( 'bulk_deleted' === $code ) {
 			$message = $deleted > 0
 				/* translators: 1: number of deleted rows, 2: resource name. */
-				? sprintf( __( '已刪除 %1$d 筆%2$s。', 'now-crm' ), $deleted, $noun )
+				? sprintf( __( '已刪除 %1$d 筆%2$s。', 'now-mailer' ), $deleted, $noun )
 				/* translators: %s: resource name. */
-				: sprintf( __( '沒有刪除任何%s。', 'now-crm' ), $noun );
+				: sprintf( __( '沒有刪除任何%s。', 'now-mailer' ), $noun );
 
 			if ( $skipped > 0 ) {
 				/* translators: %d: number of skipped rows. */
-				$message .= ' ' . sprintf( __( '另有 %d 筆未處理（狀態、權限或已不存在）。', 'now-crm' ), $skipped );
+				$message .= ' ' . sprintf( __( '另有 %d 筆未處理（狀態、權限或已不存在）。', 'now-mailer' ), $skipped );
 			}
 		} elseif ( 'bulk_status' === $code ) {
 			/* translators: 1: number of updated rows, 2: resource name. */
-			$message = sprintf( __( '已更新 %1$d 筆%2$s的狀態。', 'now-crm' ), $deleted, $noun );
+			$message = sprintf( __( '已更新 %1$d 筆%2$s的狀態。', 'now-mailer' ), $deleted, $noun );
 
 			if ( $skipped > 0 ) {
 				/* translators: %d: number of skipped rows. */
-				$message .= ' ' . sprintf( __( '另有 %d 筆未處理（權限或設定不完整）。', 'now-crm' ), $skipped );
+				$message .= ' ' . sprintf( __( '另有 %d 筆未處理（權限或設定不完整）。', 'now-mailer' ), $skipped );
 			}
 		} elseif ( 'no_selection' === $code ) {
 			/* translators: %s: resource name. */
-			$message = sprintf( __( '請先選取%s。', 'now-crm' ), $noun );
+			$message = sprintf( __( '請先選取%s。', 'now-mailer' ), $noun );
 		} elseif ( 'invalid_operation' === $code ) {
-			$message = __( '操作不正確，未變更任何資料。', 'now-crm' );
+			$message = __( '操作不正確，未變更任何資料。', 'now-mailer' );
 		} elseif ( 'invalid_filter' === $code ) {
-			$message = __( '篩選條件不正確，未變更任何資料。', 'now-crm' );
+			$message = __( '篩選條件不正確，未變更任何資料。', 'now-mailer' );
 		} elseif ( 'state_blocked' === $code ) {
-			$message = __( '此電子報目前的狀態不能移至回收桶；請先取消或等待寄送結束。', 'now-crm' );
+			$message = __( '此電子報目前的狀態不能移至回收桶；請先取消或等待寄送結束。', 'now-mailer' );
 		} elseif ( 'too_many' === $code ) {
 			/* translators: 1: resource name, 2: maximum rows per request. */
-			$message = sprintf( __( '符合篩選的%1$s超過單次上限 %2$d 筆，未變更任何資料。', 'now-crm' ), $noun, $limit );
+			$message = sprintf( __( '符合篩選的%1$s超過單次上限 %2$d 筆，未變更任何資料。', 'now-mailer' ), $noun, $limit );
 		} elseif ( 'forbidden' === $code ) {
-			$message = __( '您沒有執行此操作的權限。', 'now-crm' );
+			$message = __( '您沒有執行此操作的權限。', 'now-mailer' );
 		} else {
 			/* translators: %s: resource name. */
-			$message = sprintf( __( '找不到可處理的%s。', 'now-crm' ), $noun );
+			$message = sprintf( __( '找不到可處理的%s。', 'now-mailer' ), $noun );
 		}
 
 		printf(
@@ -166,11 +166,11 @@ final class WorkflowCatalog {
 		$empty    = array_merge(
 			array(
 				/* translators: %s: resource name. */
-				'filtered' => sprintf( __( '沒有符合條件的%1$s。', 'now-crm' ), $noun ),
+				'filtered' => sprintf( __( '沒有符合條件的%1$s。', 'now-mailer' ), $noun ),
 				/* translators: %s: resource name. */
-				'page'     => sprintf( __( '這一頁沒有%1$s。', 'now-crm' ), $noun ),
+				'page'     => sprintf( __( '這一頁沒有%1$s。', 'now-mailer' ), $noun ),
 				/* translators: %s: resource name. */
-				'library'  => sprintf( __( '還沒有%1$s，先建立第一筆。', 'now-crm' ), $noun ),
+				'library'  => sprintf( __( '還沒有%1$s，先建立第一筆。', 'now-mailer' ), $noun ),
 			),
 			(array) ( $config['empty'] ?? array() )
 		);
@@ -195,7 +195,7 @@ final class WorkflowCatalog {
 						echo esc_html(
 							sprintf(
 								/* translators: 1: number of stored rows, 2: resource name. */
-								__( '共 %1$s 筆%2$s', 'now-crm' ),
+								__( '共 %1$s 筆%2$s', 'now-mailer' ),
 								number_format_i18n( $library ),
 								$noun
 							)
@@ -205,7 +205,7 @@ final class WorkflowCatalog {
 							echo esc_html(
 								' · ' . sprintf(
 									/* translators: %s: number of rows matching the current filters. */
-									__( '顯示 %s 筆', 'now-crm' ),
+									__( '顯示 %s 筆', 'now-mailer' ),
 									number_format_i18n( $total )
 								)
 							);
@@ -233,13 +233,13 @@ final class WorkflowCatalog {
 				<?php endif; ?>
 				<label class="screen-reader-text" for="nowcrm-catalog-search"><?php
 					/* translators: %s: resource name, for example "自動化". */
-					echo esc_html( sprintf( __( '搜尋%1$s', 'now-crm' ), $noun ) );
+					echo esc_html( sprintf( __( '搜尋%1$s', 'now-mailer' ), $noun ) );
 				?></label>
 				<input type="search" id="nowcrm-catalog-search" name="s" value="<?php echo esc_attr( $search ); ?>"
-					placeholder="<?php echo esc_attr( (string) ( $config['search_placeholder'] ?? __( '搜尋名稱', 'now-crm' ) ) ); ?>">
-				<button type="submit" class="button"><?php esc_html_e( '搜尋', 'now-crm' ); ?></button>
+					placeholder="<?php echo esc_attr( (string) ( $config['search_placeholder'] ?? __( '搜尋名稱', 'now-mailer' ) ) ); ?>">
+				<button type="submit" class="button"><?php esc_html_e( '搜尋', 'now-mailer' ); ?></button>
 				<?php if ( $filtered ) : ?>
-					<a class="nowcrm-catalog__clear" href="<?php echo esc_url( $base_url ); ?>"><?php esc_html_e( '清除篩選', 'now-crm' ); ?></a>
+					<a class="nowcrm-catalog__clear" href="<?php echo esc_url( $base_url ); ?>"><?php esc_html_e( '清除篩選', 'now-mailer' ); ?></a>
 				<?php endif; ?>
 			</form>
 
@@ -258,7 +258,7 @@ final class WorkflowCatalog {
 								<tr>
 									<?php if ( null !== $bulk ) : ?>
 										<th scope="col" class="nowcrm-catalog__col-check">
-											<input type="checkbox" data-nowcrm-check-page aria-label="<?php esc_attr_e( '選取本頁', 'now-crm' ); ?>">
+											<input type="checkbox" data-nowcrm-check-page aria-label="<?php esc_attr_e( '選取本頁', 'now-mailer' ); ?>">
 										</th>
 									<?php endif; ?>
 									<?php foreach ( $columns as $column ) : ?>
@@ -294,7 +294,7 @@ final class WorkflowCatalog {
 								echo esc_html(
 									sprintf(
 										/* translators: 1: first row number, 2: last row number, 3: total rows, 4: resource name. */
-										__( '顯示 %1$d–%2$d，共 %3$d 筆%4$s', 'now-crm' ),
+										__( '顯示 %1$d–%2$d，共 %3$d 筆%4$s', 'now-mailer' ),
 										( ( $page - 1 ) * self::PER_PAGE ) + 1,
 										min( $total, $page * self::PER_PAGE ),
 										$total,
@@ -303,7 +303,7 @@ final class WorkflowCatalog {
 								);
 							} else {
 								/* translators: %s: resource name, for example "自動化". */
-								echo esc_html( sprintf( __( '共 0 筆%1$s', 'now-crm' ), $noun ) );
+								echo esc_html( sprintf( __( '共 0 筆%1$s', 'now-mailer' ), $noun ) );
 							}
 							?>
 						</p>
@@ -330,9 +330,9 @@ final class WorkflowCatalog {
 			return;
 		}
 		?>
-		<nav class="nowcrm-catalog__tabs" aria-label="<?php esc_attr_e( '依狀態篩選', 'now-crm' ); ?>">
+		<nav class="nowcrm-catalog__tabs" aria-label="<?php esc_attr_e( '依狀態篩選', 'now-mailer' ); ?>">
 			<?php
-			foreach ( array_merge( array( 'all' => __( '全部', 'now-crm' ) ), $statuses ) as $key => $label ) :
+			foreach ( array_merge( array( 'all' => __( '全部', 'now-mailer' ) ), $statuses ) as $key => $label ) :
 				$args = array();
 
 				if ( '' !== $search ) {
@@ -372,10 +372,10 @@ final class WorkflowCatalog {
 		<div class="nowcrm-catalog__empty">
 			<?php if ( $filtered ) : ?>
 				<p><?php echo esc_html( (string) $empty['filtered'] ); ?></p>
-				<p><a class="button" href="<?php echo esc_url( $base_url ); ?>"><?php esc_html_e( '清除篩選', 'now-crm' ); ?></a></p>
+				<p><a class="button" href="<?php echo esc_url( $base_url ); ?>"><?php esc_html_e( '清除篩選', 'now-mailer' ); ?></a></p>
 			<?php elseif ( $total > 0 ) : ?>
 				<p><?php echo esc_html( (string) $empty['page'] ); ?></p>
-				<p><a class="button" href="<?php echo esc_url( $base_url ); ?>"><?php esc_html_e( '回到第一頁', 'now-crm' ); ?></a></p>
+				<p><a class="button" href="<?php echo esc_url( $base_url ); ?>"><?php esc_html_e( '回到第一頁', 'now-mailer' ); ?></a></p>
 			<?php else : ?>
 				<p><?php echo esc_html( (string) $empty['library'] ); ?></p>
 				<?php if ( ! empty( $create['url'] ) && ! empty( $create['label'] ) ) : ?>
@@ -403,7 +403,7 @@ final class WorkflowCatalog {
 		if ( false === ( $row['eligible'] ?? true ) ) {
 			printf(
 				'<input type="checkbox" disabled="disabled" aria-disabled="true" title="%1$s" aria-label="%2$s">',
-				esc_attr( (string) ( $row['reason'] ?? __( '此項目不能批次處理。', 'now-crm' ) ) ),
+				esc_attr( (string) ( $row['reason'] ?? __( '此項目不能批次處理。', 'now-mailer' ) ) ),
 				esc_attr( $label )
 			);
 
@@ -436,7 +436,7 @@ final class WorkflowCatalog {
 		$single   = 1 === count( $options ) ? (string) array_key_first( $options ) : null;
 		$submit_label = isset( $bulk['submit'] )
 			? (string) $bulk['submit']
-			: ( null !== $single && isset( $options[ $single ] ) ? (string) $options[ $single ] : __( '套用', 'now-crm' ) );
+			: ( null !== $single && isset( $options[ $single ] ) ? (string) $options[ $single ] : __( '套用', 'now-mailer' ) );
 		$onsubmit = 'var f=this,e=f.elements,map=' . wp_json_encode( $confirm ) . ',n=0,i,box;'
 			. 'for(i=0;i<e.length;i++){box=e[i];if("checkbox"===box.type&&box.checked&&box.name){n++;}}'
 			. 'var scope=e.scope?e.scope.value:"page";'
@@ -450,8 +450,8 @@ final class WorkflowCatalog {
 			method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
 			data-total="<?php echo esc_attr( (string) $total ); ?>"
 			data-page-count="<?php echo esc_attr( (string) $page_count ); ?>"
-			data-message-selection="<?php esc_attr_e( '請先選取要處理的項目。', 'now-crm' ); ?>"
-			data-message-operation="<?php esc_attr_e( '請選擇批次操作。', 'now-crm' ); ?>"
+			data-message-selection="<?php esc_attr_e( '請先選取要處理的項目。', 'now-mailer' ); ?>"
+			data-message-operation="<?php esc_attr_e( '請選擇批次操作。', 'now-mailer' ); ?>"
 			onsubmit="<?php echo esc_attr( $onsubmit ); ?>">
 			<input type="hidden" name="action" value="<?php echo esc_attr( (string) $bulk['action'] ); ?>">
 			<?php wp_nonce_field( (string) $bulk['nonce'] ); ?>
@@ -460,15 +460,15 @@ final class WorkflowCatalog {
 			<input type="hidden" name="filter_paged" value="<?php echo esc_attr( (string) $page ); ?>">
 
 			<div class="nowcrm-catalog__bulk-head">
-				<strong data-nowcrm-count><?php esc_html_e( '0 已選取', 'now-crm' ); ?></strong>
+				<strong data-nowcrm-count><?php esc_html_e( '0 已選取', 'now-mailer' ); ?></strong>
 				<button type="button" class="nowcrm-catalog__bulk-close" data-nowcrm-clear
-					aria-label="<?php esc_attr_e( '清除選取', 'now-crm' ); ?>">×</button>
+					aria-label="<?php esc_attr_e( '清除選取', 'now-mailer' ); ?>">×</button>
 				<button type="button" class="nowcrm-catalog__bulk-link" data-nowcrm-select-all hidden>
 					<?php
 					echo esc_html(
 						sprintf(
 							/* translators: %d: number of matching rows. */
-							__( '選取全部符合篩選的 %d 筆', 'now-crm' ),
+							__( '選取全部符合篩選的 %d 筆', 'now-mailer' ),
 							$total
 						)
 					);
@@ -479,7 +479,7 @@ final class WorkflowCatalog {
 					echo esc_html(
 						sprintf(
 							/* translators: %d: number of rows on this page. */
-							__( '只選本頁（%d）', 'now-crm' ),
+							__( '只選本頁（%d）', 'now-mailer' ),
 							$page_count
 						)
 					);
@@ -497,9 +497,9 @@ final class WorkflowCatalog {
 					<input type="hidden" name="bulk_operation" value="<?php echo esc_attr( $single ); ?>">
 				<?php elseif ( $options ) : ?>
 					<label>
-						<span><?php esc_html_e( '批次操作', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( '批次操作', 'now-mailer' ); ?></span>
 						<select name="bulk_operation">
-							<option value=""><?php esc_html_e( '選擇操作', 'now-crm' ); ?></option>
+							<option value=""><?php esc_html_e( '選擇操作', 'now-mailer' ); ?></option>
 							<?php foreach ( $options as $value => $label ) : ?>
 								<option value="<?php echo esc_attr( (string) $value ); ?>"><?php echo esc_html( (string) $label ); ?></option>
 							<?php endforeach; ?>
@@ -511,7 +511,7 @@ final class WorkflowCatalog {
 
 				<?php if ( $statuses ) : ?>
 					<label>
-						<span><?php esc_html_e( '新狀態', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( '新狀態', 'now-mailer' ); ?></span>
 						<select name="bulk_status">
 							<?php foreach ( $statuses as $value => $label ) : ?>
 								<option value="<?php echo esc_attr( (string) $value ); ?>"><?php echo esc_html( (string) $label ); ?></option>
@@ -562,7 +562,7 @@ final class WorkflowCatalog {
 			return;
 		}
 		?>
-		<nav class="nowcrm-pagination" aria-label="<?php esc_attr_e( '列表分頁', 'now-crm' ); ?>">
+		<nav class="nowcrm-pagination" aria-label="<?php esc_attr_e( '列表分頁', 'now-mailer' ); ?>">
 			<?php if ( $page > 1 ) : ?>
 				<a class="nowcrm-page-link" href="<?php echo esc_url( Menu::page_url( $slug, array_merge( $args, array( 'paged' => $page - 1 ) ) ) ); ?>">‹</a>
 			<?php endif; ?>

@@ -1,6 +1,6 @@
 <?php
 /**
- * Read-only trend charts for the NOW CRM admin.
+ * Read-only trend charts for the NOW Mailer admin.
  *
  * @package NowCRM
  */
@@ -45,7 +45,7 @@ final class AnalyticsTrend {
 		<figure class="nowcrm-analytics__trend">
 			<figcaption><strong><?php echo esc_html( $title ); ?></strong></figcaption>
 			<?php if ( $high <= $low ) : ?>
-				<p class="nowcrm-analytics__subtle"><?php esc_html_e( '這段期間沒有可繪製的活動。', 'now-crm' ); ?></p>
+				<p class="nowcrm-analytics__subtle"><?php esc_html_e( '這段期間沒有可繪製的活動。', 'now-mailer' ); ?></p>
 			<?php else : ?>
 				<?php
 				$span   = $high - $low;
@@ -90,7 +90,7 @@ final class AnalyticsTrend {
 					<?php
 					printf(
 						/* translators: 1: minimum chart scale, 2: maximum chart scale. */
-						esc_html__( '刻度：%1$s 至 %2$s；時間由各期間第一天起算。', 'now-crm' ),
+						esc_html__( '刻度：%1$s 至 %2$s；時間由各期間第一天起算。', 'now-mailer' ),
 						esc_html( self::value( $low ) ),
 						esc_html( self::value( $high ) )
 					);
@@ -125,17 +125,17 @@ final class AnalyticsTrend {
 				</ul>
 				<?php if ( $has_single ) : ?>
 					<p class="nowcrm-analytics__subtle">
-						<?php esc_html_e( '單日系列以標記顯示（圓、方、正三角、菱形、加號、叉號、倒三角、空心圓），形狀對應圖例；確切數值見下方「查看每日數值」。', 'now-crm' ); ?>
+						<?php esc_html_e( '單日系列以標記顯示（圓、方、正三角、菱形、加號、叉號、倒三角、空心圓），形狀對應圖例；確切數值見下方「查看每日數值」。', 'now-mailer' ); ?>
 					</p>
 				<?php endif; ?>
 				<details class="nowcrm-analytics__trend-data">
-					<summary><?php esc_html_e( '查看每日數值', 'now-crm' ); ?></summary>
+					<summary><?php esc_html_e( '查看每日數值', 'now-mailer' ); ?></summary>
 					<?php foreach ( $groups as $period => $labels ) : ?>
 						<div class="nowcrm-contacts-surface" tabindex="0" role="region" aria-label="<?php echo esc_attr( $title . '：' . $period ); ?>">
 							<table class="nowcrm-contacts-table">
 								<caption class="screen-reader-text"><?php echo esc_html( $title . '：' . $period ); ?></caption>
 								<thead><tr>
-									<th scope="col"><?php esc_html_e( '日期', 'now-crm' ); ?></th>
+									<th scope="col"><?php esc_html_e( '日期', 'now-mailer' ); ?></th>
 									<?php foreach ( $labels as $label ) : ?>
 										<th scope="col"><?php echo esc_html( $label ); ?></th>
 									<?php endforeach; ?>

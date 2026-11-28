@@ -119,7 +119,7 @@ final class Plugin {
 	public function notice_php_version(): void {
 		printf(
 			'<div class="notice notice-error"><p>%s</p></div>',
-			esc_html__( 'NOW CRM 需要 PHP 8.3 或以上版本，目前已停止載入。', 'now-crm' )
+			esc_html__( 'NOW Mailer 需要 PHP 8.3 或以上版本，目前已停止載入。', 'now-mailer' )
 		);
 	}
 
@@ -133,7 +133,7 @@ final class Plugin {
 
 		printf(
 			'<div class="notice notice-warning"><p>%s</p></div>',
-			esc_html__( 'NOW CRM 找不到 WooCommerce：聯絡人與名單仍可使用，但訂單同步不會運作。', 'now-crm' )
+			esc_html__( 'NOW Mailer 找不到 WooCommerce：聯絡人與名單仍可使用，但訂單同步不會運作。', 'now-mailer' )
 		);
 	}
 }

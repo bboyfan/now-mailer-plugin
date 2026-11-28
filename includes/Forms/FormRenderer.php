@@ -76,13 +76,13 @@ final class FormRenderer {
 			: '';
 
 		if ( 'rate_limited' === $error ) {
-			$state['message'] = __( '送出過於頻繁，請稍後再試。', 'now-crm' );
+			$state['message'] = __( '送出過於頻繁，請稍後再試。', 'now-mailer' );
 
 			return $state;
 		}
 
 		if ( 'error' === $error ) {
-			$state['message'] = __( '表單送出失敗，請再試一次。', 'now-crm' );
+			$state['message'] = __( '表單送出失敗，請再試一次。', 'now-mailer' );
 
 			return $state;
 		}
@@ -97,7 +97,7 @@ final class FormRenderer {
 			: '';
 
 		if ( '' === $token ) {
-			$state['message'] = __( '表單資料不正確，請重新填寫。', 'now-crm' );
+			$state['message'] = __( '表單資料不正確，請重新填寫。', 'now-mailer' );
 
 			return $state;
 		}
@@ -147,7 +147,7 @@ final class FormRenderer {
 
 			<div class="nowcrm-form__honeypot" aria-hidden="true"
 				style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;">
-				<label for="<?php echo esc_attr( $uid . '-website' ); ?>"><?php esc_html_e( '網站', 'now-crm' ); ?></label>
+				<label for="<?php echo esc_attr( $uid . '-website' ); ?>"><?php esc_html_e( '網站', 'now-mailer' ); ?></label>
 				<input type="text" id="<?php echo esc_attr( $uid . '-website' ); ?>" name="nowcrm_form_hp"
 					value="" tabindex="-1" autocomplete="off" />
 			</div>
@@ -237,7 +237,7 @@ final class FormRenderer {
 				<?php elseif ( Fields::SELECT === $type ) : ?>
 					<select id="<?php echo esc_attr( $input_id ); ?>" name="<?php echo esc_attr( $name ); ?>"
 						<?php echo $needed . $described . $invalid; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped attributes. ?>>
-						<option value=""><?php esc_html_e( '請選擇', 'now-crm' ); ?></option>
+						<option value=""><?php esc_html_e( '請選擇', 'now-mailer' ); ?></option>
 						<?php foreach ( $options as $option ) : ?>
 							<?php $option = (string) $option; ?>
 							<option value="<?php echo esc_attr( $option ); ?>" <?php selected( $value, $option ); ?>>

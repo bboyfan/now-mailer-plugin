@@ -71,7 +71,7 @@ final class Recurring {
 	public function cron_schedules( array $schedules ): array {
 		$schedules[ self::CRON ] = array(
 			'interval' => MINUTE_IN_SECONDS,
-			'display'  => __( 'NOW CRM 定期電子報', 'now-crm' ),
+			'display'  => __( 'NOW Mailer 定期電子報', 'now-mailer' ),
 		);
 
 		return $schedules;
@@ -178,9 +178,9 @@ final class Recurring {
 	 */
 	public static function status_labels(): array {
 		return array(
-			self::STATUS_ACTIVE   => __( '啟用中', 'now-crm' ),
-			self::STATUS_PAUSED   => __( '已暫停', 'now-crm' ),
-			self::STATUS_INACTIVE => __( '未啟用', 'now-crm' ),
+			self::STATUS_ACTIVE   => __( '啟用中', 'now-mailer' ),
+			self::STATUS_PAUSED   => __( '已暫停', 'now-mailer' ),
+			self::STATUS_INACTIVE => __( '未啟用', 'now-mailer' ),
 		);
 	}
 
@@ -388,11 +388,11 @@ final class Recurring {
 	public static function save( int $id, array $input ) {
 		$post = Campaigns::get( $id );
 		if ( ! $post ) {
-			return Campaigns::error( 'not_found', __( '找不到電子報。', 'now-crm' ), 404 );
+			return Campaigns::error( 'not_found', __( '找不到電子報。', 'now-mailer' ), 404 );
 		}
 
 		if ( '' !== (string) get_post_meta( $id, self::META_PARENT, true ) ) {
-			return Campaigns::error( 'recurring_child', __( '這是定期電子報的子電子報，不能設定定期寄送。', 'now-crm' ) );
+			return Campaigns::error( 'recurring_child', __( '這是定期電子報的子電子報，不能設定定期寄送。', 'now-mailer' ) );
 		}
 
 		$settings = self::validate( $input );
@@ -401,7 +401,7 @@ final class Recurring {
 		}
 
 		if ( self::STATUS_ACTIVE === $settings['status'] && ! self::has_content( Campaigns::snapshot( $id, Campaigns::draft( $post ) ) ) ) {
-			return Campaigns::error( 'recurring_content', __( '請先填寫主旨和正文，再啟用定期寄送。', 'now-crm' ) );
+			return Campaigns::error( 'recurring_content', __( '請先填寫主旨和正文，再啟用定期寄送。', 'now-mailer' ) );
 		}
 
 		self::put( $id, self::META_STATUS, $settings['status'] );
@@ -462,24 +462,24 @@ final class Recurring {
 	public static function validate( array $input ) {
 		$frequency = strtolower( trim( self::text( $input['frequency'] ?? '' ) ) );
 		if ( ! in_array( $frequency, self::FREQUENCIES, true ) ) {
-			return Campaigns::error( 'recurring_frequency', __( '請選擇每日、每週或每月的寄送頻率。', 'now-crm' ) );
+			return Campaigns::error( 'recurring_frequency', __( '請選擇每日、每週或每月的寄送頻率。', 'now-mailer' ) );
 		}
 
 		$time = self::parse_time( self::text( $input['time'] ?? '' ) );
 		if ( ! $time ) {
-			return Campaigns::error( 'recurring_time', __( '請輸入 24 小時制的寄送時間（HH:MM）。', 'now-crm' ) );
+			return Campaigns::error( 'recurring_time', __( '請輸入 24 小時制的寄送時間（HH:MM）。', 'now-mailer' ) );
 		}
 
 		$day = '';
 		if ( 'weekly' === $frequency ) {
 			$day = self::weekday_key( self::text( $input['day'] ?? '' ) );
 			if ( '' === $day ) {
-				return Campaigns::error( 'recurring_day', __( '請選擇每週寄送的星期。', 'now-crm' ) );
+				return Campaigns::error( 'recurring_day', __( '請選擇每週寄送的星期。', 'now-mailer' ) );
 			}
 		} elseif ( 'monthly' === $frequency ) {
 			$number = (int) self::text( $input['day'] ?? '' );
 			if ( $number < 1 || $number > 31 ) {
-				return Campaigns::error( 'recurring_day', __( '請選擇每月寄送的日期（1 到 31）。', 'now-crm' ) );
+				return Campaigns::error( 'recurring_day', __( '請選擇每月寄送的日期（1 到 31）。', 'now-mailer' ) );
 			}
 			$day = (string) $number;
 		}
@@ -492,7 +492,7 @@ final class Recurring {
 			$status = self::STATUS_ACTIVE;
 		}
 		if ( ! in_array( $status, array( self::STATUS_ACTIVE, self::STATUS_PAUSED, self::STATUS_INACTIVE ), true ) ) {
-			return Campaigns::error( 'recurring_status', __( '定期寄送狀態不正確。', 'now-crm' ) );
+			return Campaigns::error( 'recurring_status', __( '定期寄送狀態不正確。', 'now-mailer' ) );
 		}
 
 		return array(
@@ -599,16 +599,16 @@ final class Recurring {
 	public static function generate_for( int $parent_id, array $settings, string $slot ) {
 		$parent = Campaigns::get( $parent_id );
 		if ( ! $parent ) {
-			return Campaigns::error( 'recurring_not_found', __( '找不到定期電子報。', 'now-crm' ), 404 );
+			return Campaigns::error( 'recurring_not_found', __( '找不到定期電子報。', 'now-mailer' ), 404 );
 		}
 
 		if ( empty( $settings['enabled'] ) ) {
-			return Campaigns::error( 'recurring_inactive', __( '此電子報未啟用定期寄送。', 'now-crm' ) );
+			return Campaigns::error( 'recurring_inactive', __( '此電子報未啟用定期寄送。', 'now-mailer' ) );
 		}
 
 		$key = self::period_key( $settings, $slot );
 		if ( '' === $key ) {
-			return Campaigns::error( 'recurring_schedule', __( '無法計算定期寄送的期間。', 'now-crm' ) );
+			return Campaigns::error( 'recurring_schedule', __( '無法計算定期寄送的期間。', 'now-mailer' ) );
 		}
 
 		if ( self::child_for_period( $parent_id, $key ) ) {
@@ -620,7 +620,7 @@ final class Recurring {
 			return $review;
 		}
 		if ( empty( $review['ready'] ) ) {
-			return Campaigns::error( 'recurring_source_invalid', __( '定期電子報缺少主旨、正文或有效收件人。', 'now-crm' ) );
+			return Campaigns::error( 'recurring_source_invalid', __( '定期電子報缺少主旨、正文或有效收件人。', 'now-mailer' ) );
 		}
 
 		$result = Campaigns::transaction(
@@ -672,7 +672,7 @@ final class Recurring {
 	public static function generate_now( int $id ) {
 		$settings = self::settings( $id );
 		if ( ! $settings['enabled'] ) {
-			return Campaigns::error( 'recurring_inactive', __( '請先啟用定期寄送。', 'now-crm' ) );
+			return Campaigns::error( 'recurring_inactive', __( '請先啟用定期寄送。', 'now-mailer' ) );
 		}
 
 		$slot = $settings['next_run_at'];
@@ -680,7 +680,7 @@ final class Recurring {
 			$slot = (string) self::next_run_at( $settings );
 		}
 		if ( '' === $slot ) {
-			return Campaigns::error( 'recurring_schedule', __( '無法計算下一次寄送時間。', 'now-crm' ) );
+			return Campaigns::error( 'recurring_schedule', __( '無法計算下一次寄送時間。', 'now-mailer' ) );
 		}
 
 		$result = self::generate_for( $id, $settings, $slot );
@@ -803,7 +803,7 @@ final class Recurring {
 			$slot = (string) self::next_run_at( $settings );
 		}
 		if ( '' === $slot ) {
-			self::put( $id, self::META_ERROR, __( '無法計算下一次寄送時間。', 'now-crm' ) );
+			self::put( $id, self::META_ERROR, __( '無法計算下一次寄送時間。', 'now-mailer' ) );
 			self::advance( $id, $settings );
 
 			return false;
@@ -844,7 +844,7 @@ final class Recurring {
 			self::put(
 				$child_id,
 				self::META_ERROR,
-				is_wp_error( $review ) ? $review->get_error_message() : __( '缺少主旨、正文或有效收件人。', 'now-crm' )
+				is_wp_error( $review ) ? $review->get_error_message() : __( '缺少主旨、正文或有效收件人。', 'now-mailer' )
 			);
 
 			return false;
@@ -959,12 +959,12 @@ final class Recurring {
 	}
 
 	private static function duplicate_error(): \WP_Error {
-		return Campaigns::error( 'recurring_duplicate', __( '這個期間的電子報已建立。', 'now-crm' ), 409 );
+		return Campaigns::error( 'recurring_duplicate', __( '這個期間的電子報已建立。', 'now-mailer' ), 409 );
 	}
 
 	private static function child_title( string $slot ): string {
 		/* translators: %s: scheduled send time */
-		return sprintf( __( '定期電子報 %s', 'now-crm' ), get_date_from_gmt( $slot, 'Y-m-d H:i' ) );
+		return sprintf( __( '定期電子報 %s', 'now-mailer' ), get_date_from_gmt( $slot, 'Y-m-d H:i' ) );
 	}
 
 	/**

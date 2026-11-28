@@ -11,6 +11,7 @@ use NowCRM\Admin\DashboardPage;
 use NowCRM\Admin\Menu;
 use NowCRM\Admin\ReportsPage;
 use NowCRM\Automation\AutomationRepository;
+use NowCRM\Automation\RunRepository;
 use NowCRM\Automation\TriggerRegistry;
 use NowCRM\Campaign\Campaigns;
 use NowCRM\Support\Capabilities;
@@ -680,6 +681,163 @@ final class AnalyticsTest extends NowCrmTestCase {
 		$this->assertStringNotContainsString( 'id="nowcrm-report-campaigns"', $html );
 		$this->assertStringContainsString( 'Automation report fixture', $html );
 		$this->assertStringContainsString( 'page=nowcrm-automation-runs&#038;id=' . $automation, $html );
+	}
+
+	public function test_dashboard_metric_switcher_renders_email_trends_and_performance_funnel(): void {
+		global $wpdb;
+
+		$now_utc    = gmdate( 'Y-m-d H:i:s' );
+		$contact_id = $this->contact( 'buyer@example.test', $now_utc, 'subscribed' );
+		$campaign   = $this->make_campaign( array( 'title' => 'Metric switcher campaign', 'status' => Campaigns::STATUS_SENT ) );
+		$job1       = $this->job( $campaign, 'buyer@example.test', $now_utc );
+		$this->job( $campaign, 'second@example.test', $now_utc );
+		$this->event( $campaign, 'open', $now_utc, $job1 );
+		$this->event( $campaign, 'click', $now_utc, $job1 );
+
+		$wpdb->insert(
+			Schema::table( 'order_links' ),
+			array(
+				'order_id'     => 91001,
+				'contact_id'   => $contact_id,
+				'billing_email' => 'buyer@example.test',
+				'status'       => 'completed',
+				'total'        => 1250.0,
+				'net_total'    => 1250.0,
+				'currency'     => 'TWD',
+				'is_counted'   => 1,
+				'date_created' => $now_utc,
+				'synced_at'    => $now_utc,
+			)
+		);
+
+		foreach ( array( 'sent' => '每日郵件交付', 'opens' => '每日郵件開信', 'clicks' => '每日郵件點擊' ) as $metric => $expected_title ) {
+			$_GET = array(
+				'page'   => Menu::DASHBOARD_SLUG,
+				'metric' => $metric,
+				'days'   => '7',
+			);
+			$html = $this->render( array( DashboardPage::class, 'render' ) );
+
+			$this->assertStringContainsString( $expected_title, $html );
+			$this->assertMatchesRegularExpression( '/href="[^"]*metric=' . $metric . '[^"]*"[^>]*aria-current="true"/', $html );
+			$this->assertStringContainsString( 'page=nowcrm-reports&#038;tab=email', $html );
+			$this->assertStringContainsString( '1,250.00 TWD', $html );
+			$this->assertStringContainsString( '50.0%', $html );
+		}
+
+		$_GET = array(
+			'page'   => Menu::DASHBOARD_SLUG,
+			'metric' => 'bogus',
+		);
+		$html = $this->render( array( DashboardPage::class, 'render' ) );
+		$this->assertStringContainsString( '每日新增聯絡人', $html );
+		$this->assertStringNotContainsString( 'metric=bogus', $html );
+	}
+
+	public function test_dashboard_automation_kpi_counts_runs_beyond_recent_five_limit(): void {
+		global $wpdb;
+
+		$contact_id  = $this->contact( 'runs-beyond-five@example.test', '2026-01-01 00:00:00' );
+		$automations = Schema::table( 'automations' );
+		$runs        = Schema::table( 'automation_runs' );
+
+		$active_ids = array();
+		for ( $i = 1; $i <= 6; $i++ ) {
+			$timestamp = sprintf( '2026-01-01 00:00:0%d', $i );
+			$wpdb->insert(
+				$automations,
+				array(
+					'name'        => 'Active Flow ' . $i,
+					'status'      => AutomationRepository::STATUS_ACTIVE,
+					'trigger_key' => TriggerRegistry::ORDER_COMPLETED,
+					'created_at'  => $timestamp,
+					'updated_at'  => $timestamp,
+				)
+			);
+			$active_ids[] = (int) $wpdb->insert_id;
+		}
+
+		$wpdb->insert(
+			$automations,
+			array(
+				'name'        => 'Draft Flow Excluded',
+				'status'      => AutomationRepository::STATUS_DRAFT,
+				'trigger_key' => TriggerRegistry::ORDER_COMPLETED,
+				'created_at'  => '2026-01-01 00:00:09',
+				'updated_at'  => '2026-01-01 00:00:09',
+			)
+		);
+		$draft_id = (int) $wpdb->insert_id;
+
+		$insert_runs = static function ( int $automation_id, string $status, int $count ) use ( $wpdb, $runs, $contact_id ): void {
+			for ( $n = 0; $n < $count; $n++ ) {
+				$wpdb->insert(
+					$runs,
+					array(
+						'automation_id'  => $automation_id,
+						'contact_id'     => $contact_id,
+						'entry_key'      => $status . '-' . $n,
+						'status'         => $status,
+						'source_trigger' => TriggerRegistry::ORDER_COMPLETED,
+						'started_at'     => '2026-01-10 10:00:00',
+						'updated_at'     => '2026-01-10 10:00:00',
+					)
+				);
+			}
+		};
+
+		// Oldest active automation falls outside RECENT_LIMIT (5) but still contributes runs to the KPI.
+		$insert_runs( $active_ids[0], RunRepository::STATUS_ACTIVE, 2 );
+		$insert_runs( $active_ids[0], RunRepository::STATUS_WAITING, 3 );
+		// Newest active automation sits inside RECENT_LIMIT (5).
+		$insert_runs( $active_ids[5], RunRepository::STATUS_ACTIVE, 1 );
+		$insert_runs( $active_ids[5], RunRepository::STATUS_WAITING, 1 );
+		// Draft automation runs must be excluded from the Active Automations KPI.
+		$insert_runs( $draft_id, RunRepository::STATUS_ACTIVE, 4 );
+		$insert_runs( $draft_id, RunRepository::STATUS_WAITING, 5 );
+
+		$_GET = array( 'page' => Menu::DASHBOARD_SLUG );
+		$html = $this->render( array( DashboardPage::class, 'render' ) );
+
+		$this->assertMatchesRegularExpression(
+			'/啟用中自動化<\/span>\s*<strong[^>]*>6<\/strong>\s*<span[^>]*>\s*進行中 3 · 等待 4\s*<\/span>/u',
+			$html
+		);
+		$this->assertStringNotContainsString( 'Draft Flow Excluded', $html );
+	}
+
+	public function test_dashboard_email_period_total_deduplicates_across_days_like_reports(): void {
+		$zone        = wp_timezone();
+		$utc         = new \DateTimeZone( 'UTC' );
+		$now_local   = new \DateTimeImmutable( 'now', $zone );
+		$day_one_utc = $now_local->modify( '-1 day' )->setTime( 12, 0, 0 )->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+		$day_two_utc = $now_local->setTime( 12, 0, 0 )->setTimezone( $utc )->format( 'Y-m-d H:i:s' );
+
+		$campaign = $this->make_campaign(
+			array(
+				'title'  => 'Cross-day dedupe campaign',
+				'status' => Campaigns::STATUS_SENT,
+			)
+		);
+		$job_id   = $this->job( $campaign, 'crossday@example.test', $day_one_utc );
+
+		// Same job_id opens and clicks on two distinct local days inside the 7-day range.
+		$this->event( $campaign, 'open', $day_one_utc, $job_id );
+		$this->event( $campaign, 'open', $day_two_utc, $job_id );
+		$this->event( $campaign, 'click', $day_one_utc, $job_id );
+		$this->event( $campaign, 'click', $day_two_utc, $job_id );
+
+		foreach ( array( 'opens', 'clicks' ) as $metric ) {
+			$_GET = array(
+				'page'   => Menu::DASHBOARD_SLUG,
+				'metric' => $metric,
+				'days'   => '7',
+			);
+			$html = $this->render( array( DashboardPage::class, 'render' ) );
+
+			$this->assertStringContainsString( '期間合計 1', $html );
+			$this->assertStringNotContainsString( '期間合計 2', $html );
+		}
 	}
 
 	/**

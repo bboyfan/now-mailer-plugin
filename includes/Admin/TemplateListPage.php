@@ -27,17 +27,17 @@ final class TemplateListPage {
 	 */
 	private static function messages(): array {
 		return array(
-			'created'        => array( 'success', __( '已建立範本。', 'now-crm' ) ),
-			'saved'          => array( 'success', __( '已儲存範本。', 'now-crm' ) ),
-			'duplicated'     => array( 'success', __( '已複製範本。', 'now-crm' ) ),
-			'deleted'        => array( 'success', __( '已永久刪除範本。', 'now-crm' ) ),
-			'invalid_name'   => array( 'error', __( '請輸入範本名稱。', 'now-crm' ) ),
-			'invalid_mode'   => array( 'error', __( '請選擇 Gutenberg 或 Raw HTML 編輯方式。', 'now-crm' ) ),
-			'unsupported_block' => array( 'error', __( '正文內含不支援電子報的區塊。', 'now-crm' ) ),
-			'not_found'      => array( 'error', __( '找不到電子報範本。', 'now-crm' ) ),
-			'forbidden'      => array( 'error', __( '您沒有執行此操作的權限。', 'now-crm' ) ),
-			'db_error'       => array( 'error', __( '無法儲存電子報範本。請再試一次。', 'now-crm' ) ),
-			'no_selection'   => array( 'error', __( '請先選取範本。', 'now-crm' ) ),
+			'created'        => array( 'success', __( '已建立範本。', 'now-mailer' ) ),
+			'saved'          => array( 'success', __( '已儲存範本。', 'now-mailer' ) ),
+			'duplicated'     => array( 'success', __( '已複製範本。', 'now-mailer' ) ),
+			'deleted'        => array( 'success', __( '已永久刪除範本。', 'now-mailer' ) ),
+			'invalid_name'   => array( 'error', __( '請輸入範本名稱。', 'now-mailer' ) ),
+			'invalid_mode'   => array( 'error', __( '請選擇 Gutenberg 或 Raw HTML 編輯方式。', 'now-mailer' ) ),
+			'unsupported_block' => array( 'error', __( '正文內含不支援電子報的區塊。', 'now-mailer' ) ),
+			'not_found'      => array( 'error', __( '找不到電子報範本。', 'now-mailer' ) ),
+			'forbidden'      => array( 'error', __( '您沒有執行此操作的權限。', 'now-mailer' ) ),
+			'db_error'       => array( 'error', __( '無法儲存電子報範本。請再試一次。', 'now-mailer' ) ),
+			'no_selection'   => array( 'error', __( '請先選取範本。', 'now-mailer' ) ),
 		);
 	}
 
@@ -80,7 +80,7 @@ final class TemplateListPage {
 	 */
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '沒有權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '沒有權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$template_id = absint( Menu::query( 'template' ) );
@@ -152,18 +152,18 @@ final class TemplateListPage {
 			<div class="nowcrm-catalog__meta">
 				<span><?php echo esc_html( '' !== $template['subject'] ? $template['subject'] : '—' ); ?></span>
 				<span class="nowcrm-catalog__separator" aria-hidden="true">·</span>
-				<span><?php echo esc_html( \NowCRM\Campaign\Campaigns::MODE_HTML === $template['mode'] ? __( 'Raw HTML', 'now-crm' ) : __( 'Gutenberg', 'now-crm' ) ); ?></span>
+				<span><?php echo esc_html( \NowCRM\Campaign\Campaigns::MODE_HTML === $template['mode'] ? __( 'Raw HTML', 'now-mailer' ) : __( 'Gutenberg', 'now-mailer' ) ); ?></span>
 			</div>
 			<div class="nowcrm-catalog__row-actions">
 				<?php if ( $can_edit ) : ?>
-					<a class="nowcrm-catalog__row-action" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( '編輯', 'now-crm' ); ?></a>
+					<a class="nowcrm-catalog__row-action" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( '編輯', 'now-mailer' ); ?></a>
 				<?php endif; ?>
 
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="nowcrm-catalog__row-form">
 					<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION_DUPLICATE ); ?>">
 					<input type="hidden" name="template_id" value="<?php echo esc_attr( (string) $id ); ?>">
 					<?php wp_nonce_field( self::ACTION_DUPLICATE ); ?>
-					<button type="submit" class="nowcrm-catalog__row-action"><?php esc_html_e( '複製', 'now-crm' ); ?></button>
+					<button type="submit" class="nowcrm-catalog__row-action"><?php esc_html_e( '複製', 'now-mailer' ); ?></button>
 				</form>
 
 				<?php if ( $can_delete ) : ?>
@@ -171,7 +171,7 @@ final class TemplateListPage {
 						<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION_DELETE ); ?>">
 						<input type="hidden" name="template_id" value="<?php echo esc_attr( (string) $id ); ?>">
 						<?php wp_nonce_field( self::ACTION_DELETE ); ?>
-						<button type="submit" class="nowcrm-catalog__row-action nowcrm-catalog__row-action--danger" onclick="return window.confirm('<?php echo esc_js( __( '永久刪除此範本？此操作無法復原。', 'now-crm' ) ); ?>');"><?php esc_html_e( '永久刪除', 'now-crm' ); ?></button>
+						<button type="submit" class="nowcrm-catalog__row-action nowcrm-catalog__row-action--danger" onclick="return window.confirm('<?php echo esc_js( __( '永久刪除此範本？此操作無法復原。', 'now-mailer' ) ); ?>');"><?php esc_html_e( '永久刪除', 'now-mailer' ); ?></button>
 					</form>
 				<?php endif; ?>
 			</div>
@@ -179,14 +179,14 @@ final class TemplateListPage {
 			$title_cell = (string) ob_get_clean();
 
 			$status_cell = '<span class="nowcrm-status-pill' . ( $is_publish ? ' nowcrm-status-pill--active' : '' ) . '">'
-				. esc_html( $is_publish ? __( '已發佈', 'now-crm' ) : __( '草稿', 'now-crm' ) )
+				. esc_html( $is_publish ? __( '已發佈', 'now-mailer' ) : __( '草稿', 'now-mailer' ) )
 				. '</span>';
 
 			$rows[] = array(
 				'id'       => $id,
 				'label'    => (string) $template['name'],
 				'eligible' => $can_delete,
-				'reason'   => __( '您沒有刪除此範本的權限。', 'now-crm' ),
+				'reason'   => __( '您沒有刪除此範本的權限。', 'now-mailer' ),
 				'cells'    => array(
 					$title_cell,
 					$status_cell,
@@ -196,7 +196,7 @@ final class TemplateListPage {
 		}
 
 		self::render_notice();
-		WorkflowCatalog::render_notice( __( '範本', 'now-crm' ) );
+		WorkflowCatalog::render_notice( __( '範本', 'now-mailer' ) );
 
 		$panel = '';
 
@@ -204,33 +204,33 @@ final class TemplateListPage {
 			ob_start();
 			?>
 				<section class="nowcrm-panel" id="nowcrm-template-create">
-					<h2><?php esc_html_e( '新增範本', 'now-crm' ); ?></h2>
+					<h2><?php esc_html_e( '新增範本', 'now-mailer' ); ?></h2>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 						<input type="hidden" name="action" value="<?php echo esc_attr( self::ACTION_CREATE ); ?>">
 						<?php wp_nonce_field( self::ACTION_CREATE ); ?>
 
 						<label class="nowcrm-campaigns__field" for="nowcrm-template-name">
-							<span><?php esc_html_e( '範本名稱', 'now-crm' ); ?></span>
+							<span><?php esc_html_e( '範本名稱', 'now-mailer' ); ?></span>
 							<input type="text" id="nowcrm-template-name" name="name" required>
 						</label>
 
 						<fieldset class="nowcrm-mode-fieldset">
-							<legend><?php esc_html_e( '編輯方式', 'now-crm' ); ?></legend>
+							<legend><?php esc_html_e( '編輯方式', 'now-mailer' ); ?></legend>
 							<div class="nowcrm-mode-cards">
 								<label class="nowcrm-mode-card">
 									<input type="radio" name="mode" value="<?php echo esc_attr( \NowCRM\Campaign\Campaigns::MODE_BLOCKS ); ?>" checked>
-									<span><?php esc_html_e( 'Gutenberg 編輯器', 'now-crm' ); ?></span>
+									<span><?php esc_html_e( 'Gutenberg 編輯器', 'now-mailer' ); ?></span>
 								</label>
 								<label class="nowcrm-mode-card">
 									<input type="radio" name="mode" value="<?php echo esc_attr( \NowCRM\Campaign\Campaigns::MODE_HTML ); ?>">
-									<span><?php esc_html_e( 'Raw HTML', 'now-crm' ); ?></span>
+									<span><?php esc_html_e( 'Raw HTML', 'now-mailer' ); ?></span>
 								</label>
 							</div>
 						</fieldset>
 
 						<p class="nowcrm-campaigns__submit">
-							<button type="submit" class="button button-primary"><?php esc_html_e( '建立範本', 'now-crm' ); ?></button>
-							<a class="button" href="<?php echo esc_url( Menu::page_url( Menu::TEMPLATES_SLUG ) ); ?>"><?php esc_html_e( '取消', 'now-crm' ); ?></a>
+							<button type="submit" class="button button-primary"><?php esc_html_e( '建立範本', 'now-mailer' ); ?></button>
+							<a class="button" href="<?php echo esc_url( Menu::page_url( Menu::TEMPLATES_SLUG ) ); ?>"><?php esc_html_e( '取消', 'now-mailer' ); ?></a>
 						</p>
 					</form>
 				</section>
@@ -241,13 +241,13 @@ final class TemplateListPage {
 		WorkflowCatalog::render(
 			array(
 				'slug'               => Menu::TEMPLATES_SLUG,
-				'title'              => __( '電子報範本', 'now-crm' ),
-				'noun'               => __( '範本', 'now-crm' ),
+				'title'              => __( '電子報範本', 'now-mailer' ),
+				'noun'               => __( '範本', 'now-mailer' ),
 				'search'             => $search,
 				'status'             => '' === $status ? 'all' : $status,
 				'statuses'           => array(
-					TemplateRepository::STATUS_DRAFT   => __( '草稿', 'now-crm' ),
-					TemplateRepository::STATUS_PUBLISH => __( '已發佈', 'now-crm' ),
+					TemplateRepository::STATUS_DRAFT   => __( '草稿', 'now-mailer' ),
+					TemplateRepository::STATUS_PUBLISH => __( '已發佈', 'now-mailer' ),
 				),
 				'counts'             => $counts,
 				'library_total'      => $library,
@@ -255,15 +255,15 @@ final class TemplateListPage {
 				'page'                => $page,
 				'pages'              => (int) $result['pages'],
 				'panel'              => $panel,
-				'search_placeholder' => __( '搜尋範本名稱', 'now-crm' ),
+				'search_placeholder' => __( '搜尋範本名稱', 'now-mailer' ),
 				'create'             => $can_create ? array(
 					'url'   => Menu::page_url( Menu::TEMPLATES_SLUG, array( 'new' => '1' ) ),
-					'label' => __( '新增範本', 'now-crm' ),
+					'label' => __( '新增範本', 'now-mailer' ),
 				) : null,
 				'columns'            => array(
-					array( 'label' => __( '名稱', 'now-crm' ), 'class' => 'nowcrm-catalog__col-main' ),
-					array( 'label' => __( '狀態', 'now-crm' ), 'class' => 'nowcrm-catalog__col-status' ),
-					array( 'label' => __( '更新時間', 'now-crm' ), 'class' => 'nowcrm-catalog__col-time' ),
+					array( 'label' => __( '名稱', 'now-mailer' ), 'class' => 'nowcrm-catalog__col-main' ),
+					array( 'label' => __( '狀態', 'now-mailer' ), 'class' => 'nowcrm-catalog__col-status' ),
+					array( 'label' => __( '更新時間', 'now-mailer' ), 'class' => 'nowcrm-catalog__col-time' ),
 				),
 				'rows'               => $rows,
 				'bulk'               => array(
@@ -273,19 +273,19 @@ final class TemplateListPage {
 					'options' => array(),
 					'scope'   => true,
 					'confirm' => array(
-						'' => __( '確定永久刪除選取的範本？此操作無法復原。', 'now-crm' ),
+						'' => __( '確定永久刪除選取的範本？此操作無法復原。', 'now-mailer' ),
 					),
 					'note'     => sprintf(
 						/* translators: %d: maximum number of templates in one request. */
-						__( '可只刪除本頁，或選取全部符合篩選的結果；每次最多 %d 筆。', 'now-crm' ),
+						__( '可只刪除本頁，或選取全部符合篩選的結果；每次最多 %d 筆。', 'now-mailer' ),
 						absint( TemplateRepository::BULK_LIMIT )
 					),
-					'submit'   => __( '永久刪除選取', 'now-crm' ),
+					'submit'   => __( '永久刪除選取', 'now-mailer' ),
 				),
 				'empty'              => array(
-					'filtered' => __( '沒有符合條件的範本。', 'now-crm' ),
-					'page'     => __( '這一頁沒有範本。', 'now-crm' ),
-					'library'  => __( '還沒有範本，先建立第一個。', 'now-crm' ),
+					'filtered' => __( '沒有符合條件的範本。', 'now-mailer' ),
+					'page'     => __( '這一頁沒有範本。', 'now-mailer' ),
+					'library'  => __( '還沒有範本，先建立第一個。', 'now-mailer' ),
 				),
 			)
 		);
@@ -386,7 +386,7 @@ final class TemplateListPage {
 	 */
 	private static function guard( string $action ): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '您沒有權限執行此操作。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '您沒有權限執行此操作。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		check_admin_referer( $action );

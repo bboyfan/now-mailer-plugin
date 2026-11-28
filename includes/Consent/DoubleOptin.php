@@ -70,11 +70,11 @@ final class DoubleOptin {
 		$email = Tokens::normalize_email( $email );
 
 		if ( ! is_email( $email ) ) {
-			return new WP_Error( 'nowcrm_doi_invalid_email', __( 'Email 格式不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_doi_invalid_email', __( 'Email 格式不正確。', 'now-mailer' ) );
 		}
 
 		if ( $this->suppressions->is_suppressed( $email ) ) {
-			return new WP_Error( 'nowcrm_doi_suppressed', __( '此地址無法訂閱。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_doi_suppressed', __( '此地址無法訂閱。', 'now-mailer' ) );
 		}
 
 		$list_ids = $this->clean_lists( $list_ids );
@@ -84,7 +84,7 @@ final class DoubleOptin {
 			$contact_id = (int) $existing['id'];
 
 			if ( Status::is_suppressed( (string) $existing['status'] ) ) {
-				return new WP_Error( 'nowcrm_doi_suppressed', __( '此地址無法訂閱。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_doi_suppressed', __( '此地址無法訂閱。', 'now-mailer' ) );
 			}
 
 			$this->attach_lists( $contact_id, $list_ids );
@@ -158,7 +158,7 @@ final class DoubleOptin {
 		$contact = $this->contacts->get( $contact_id );
 
 		if ( ! $contact ) {
-			return new WP_Error( 'nowcrm_doi_not_found', __( '找不到聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_doi_not_found', __( '找不到聯絡人。', 'now-mailer' ) );
 		}
 
 		$email = (string) $contact['email'];
@@ -166,7 +166,7 @@ final class DoubleOptin {
 		if ( Status::is_suppressed( (string) $contact['status'] ) || $this->suppressions->is_suppressed( $email ) ) {
 			Config::pending_clear( $contact_id );
 
-			return new WP_Error( 'nowcrm_doi_suppressed', __( '此地址無法訂閱。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_doi_suppressed', __( '此地址無法訂閱。', 'now-mailer' ) );
 		}
 
 		if ( Status::SUBSCRIBED === (string) $contact['status'] ) {
@@ -186,7 +186,7 @@ final class DoubleOptin {
 		if ( ! Throttle::allow( $bucket, $window ) ) {
 			return new WP_Error(
 				'nowcrm_doi_throttled',
-				__( '確認信剛剛才寄出，請稍後再試。', 'now-crm' ),
+				__( '確認信剛剛才寄出，請稍後再試。', 'now-mailer' ),
 				array( 'retry_after' => $window )
 			);
 		}
@@ -221,7 +221,7 @@ final class DoubleOptin {
 		if ( is_wp_error( $job_id ) ) {
 			Throttle::release( $bucket );
 
-			return new WP_Error( 'nowcrm_doi_send_failed', __( '確認信目前無法寄出，請稍後再試。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_doi_send_failed', __( '確認信目前無法寄出，請稍後再試。', 'now-mailer' ) );
 		}
 
 		Config::pending_set( $contact_id, $email, $this->clean_lists( $list_ids ) );
@@ -253,17 +253,17 @@ final class DoubleOptin {
 		$decoded = Tokens::validate( $raw_token, Tokens::PURPOSE_CONFIRM );
 
 		if ( null === $decoded ) {
-			return new WP_Error( 'nowcrm_doi_invalid', __( '這個確認連結無效或已過期。', 'now-crm' ), array( 'status' => 410 ) );
+			return new WP_Error( 'nowcrm_doi_invalid', __( '這個確認連結無效或已過期。', 'now-mailer' ), array( 'status' => 410 ) );
 		}
 
 		$contact = $this->contacts->get( $decoded['contact_id'] );
 
 		if ( ! $contact ) {
-			return new WP_Error( 'nowcrm_doi_invalid', __( '這個確認連結無效或已過期。', 'now-crm' ), array( 'status' => 410 ) );
+			return new WP_Error( 'nowcrm_doi_invalid', __( '這個確認連結無效或已過期。', 'now-mailer' ), array( 'status' => 410 ) );
 		}
 
 		if ( Tokens::normalize_email( (string) $contact['email'] ) !== $decoded['email'] ) {
-			return new WP_Error( 'nowcrm_doi_invalid', __( '這個確認連結無效或已過期。', 'now-crm' ), array( 'status' => 410 ) );
+			return new WP_Error( 'nowcrm_doi_invalid', __( '這個確認連結無效或已過期。', 'now-mailer' ), array( 'status' => 410 ) );
 		}
 
 		$suppressed = Status::is_suppressed( (string) $contact['status'] )
@@ -272,7 +272,7 @@ final class DoubleOptin {
 		if ( $suppressed ) {
 			Config::pending_clear( (int) $contact['id'] );
 
-			return new WP_Error( 'nowcrm_doi_suppressed', __( '此地址無法訂閱。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_doi_suppressed', __( '此地址無法訂閱。', 'now-mailer' ) );
 		}
 
 		if ( Status::SUBSCRIBED === (string) $contact['status'] ) {
@@ -282,7 +282,7 @@ final class DoubleOptin {
 				'ok'      => true,
 				'code'    => 200,
 				'already' => true,
-				'message' => __( '訂閱已經確認過了。', 'now-crm' ),
+				'message' => __( '訂閱已經確認過了。', 'now-mailer' ),
 				'contact' => $this->contacts->get( (int) $contact['id'] ),
 			);
 		}
@@ -309,7 +309,7 @@ final class DoubleOptin {
 			'ok'      => true,
 			'code'    => 200,
 			'already' => false,
-			'message' => __( '訂閱已確認，感謝您！', 'now-crm' ),
+			'message' => __( '訂閱已確認，感謝您！', 'now-mailer' ),
 			'contact' => $this->contacts->get( (int) $contact['id'] ),
 		);
 	}
@@ -336,7 +336,7 @@ final class DoubleOptin {
 
 		if ( ! $contact ) {
 			$contact = array(
-				'first_name' => __( '預覽', 'now-crm' ),
+				'first_name' => __( '預覽', 'now-mailer' ),
 				'last_name'  => '',
 				'email'      => 'preview@example.test',
 			);

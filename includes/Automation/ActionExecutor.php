@@ -77,7 +77,7 @@ final class ActionExecutor {
 				$term = $this->terms->get( $term_id );
 
 				if ( ! $term || $term_type !== $term['type'] ) {
-					return new WP_Error( 'nowcrm_automation_term_missing', __( '名單或標籤已不存在。', 'now-crm' ) );
+					return new WP_Error( 'nowcrm_automation_term_missing', __( '名單或標籤已不存在。', 'now-mailer' ) );
 				}
 
 				$attach ? $this->terms->attach( $id, $term_id ) : $this->terms->detach( $id, $term_id );
@@ -99,7 +99,7 @@ final class ActionExecutor {
 				$status,
 				'automation:' . (int) $step['automation_id'],
 				/* translators: %d: automation step ID. */
-				sprintf( __( '自動化步驟 #%d', 'now-crm' ), (int) $step['id'] )
+				sprintf( __( '自動化步驟 #%d', 'now-mailer' ), (int) $step['id'] )
 			);
 
 			if ( is_wp_error( $result ) ) {
@@ -141,7 +141,7 @@ final class ActionExecutor {
 			}
 
 			if ( (int) $result['failed'] > 0 ) {
-				return new WP_Error( 'nowcrm_automation_sequence_failed', __( '加入序列失敗。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_automation_sequence_failed', __( '加入序列失敗。', 'now-mailer' ) );
 			}
 
 			$reason = 'enrollment_failed';

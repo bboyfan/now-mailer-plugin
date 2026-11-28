@@ -66,7 +66,7 @@ final class Endpoint {
 				array(
 					'ok'      => false,
 					'code'    => 410,
-					'message' => __( '這個取消訂閱連結無效或已過期。', 'now-crm' ),
+					'message' => __( '這個取消訂閱連結無效或已過期。', 'now-mailer' ),
 				),
 				'',
 				false
@@ -83,8 +83,8 @@ final class Endpoint {
 				'code'     => 200,
 				'already'  => $already,
 				'message'  => $already
-					? __( '這個 Email 已經不會再收到行銷郵件。', 'now-crm' )
-					: __( '確認要取消訂閱嗎？', 'now-crm' ),
+					? __( '這個 Email 已經不會再收到行銷郵件。', 'now-mailer' )
+					: __( '確認要取消訂閱嗎？', 'now-mailer' ),
 				'contact'  => $contact,
 			),
 			$token,
@@ -105,7 +105,7 @@ final class Endpoint {
 			return array(
 				'ok'      => false,
 				'code'    => 410,
-				'message' => __( '這個取消訂閱連結無效或已過期。', 'now-crm' ),
+				'message' => __( '這個取消訂閱連結無效或已過期。', 'now-mailer' ),
 			);
 		}
 
@@ -115,7 +115,7 @@ final class Endpoint {
 			return array(
 				'ok'      => false,
 				'code'    => 404,
-				'message' => __( '找不到對應的聯絡人。', 'now-crm' ),
+				'message' => __( '找不到對應的聯絡人。', 'now-mailer' ),
 			);
 		}
 
@@ -157,8 +157,8 @@ final class Endpoint {
 			'code'    => 200,
 			'already' => $already,
 			'message' => $already
-				? __( '這個 Email 已經取消訂閱。', 'now-crm' )
-				: __( '已取消訂閱，之後不會再收到行銷郵件。', 'now-crm' ),
+				? __( '這個 Email 已經取消訂閱。', 'now-mailer' )
+				: __( '已取消訂閱，之後不會再收到行銷郵件。', 'now-mailer' ),
 			'contact' => $this->contacts->get( (int) $contact['id'] ),
 		);
 	}
@@ -199,16 +199,16 @@ final class Endpoint {
 		if ( $show_form && ! empty( $result['ok'] ) && empty( $result['already'] ) ) {
 			$action = esc_url( $this->tokens->url( $token ) );
 			$form   = '<form method="post" action="' . $action . '" style="margin:24px 0 0;">'
-				. '<p style="margin:0 0 8px;font-size:14px;color:#374151;">' . esc_html__( '為什麼要取消？（選填）', 'now-crm' ) . '</p>'
+				. '<p style="margin:0 0 8px;font-size:14px;color:#374151;">' . esc_html__( '為什麼要取消？（選填）', 'now-mailer' ) . '</p>'
 				. '<select name="reason" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:4px;font-size:15px;margin-bottom:16px;">'
-				. '<option value="">' . esc_html__( '不想回答', 'now-crm' ) . '</option>'
-				. '<option value="too_many">' . esc_html__( '信件太多', 'now-crm' ) . '</option>'
-				. '<option value="not_signed_up">' . esc_html__( '我沒訂閱過', 'now-crm' ) . '</option>'
-				. '<option value="irrelevant">' . esc_html__( '內容不相關', 'now-crm' ) . '</option>'
-				. '<option value="other">' . esc_html__( '其他', 'now-crm' ) . '</option>'
+				. '<option value="">' . esc_html__( '不想回答', 'now-mailer' ) . '</option>'
+				. '<option value="too_many">' . esc_html__( '信件太多', 'now-mailer' ) . '</option>'
+				. '<option value="not_signed_up">' . esc_html__( '我沒訂閱過', 'now-mailer' ) . '</option>'
+				. '<option value="irrelevant">' . esc_html__( '內容不相關', 'now-mailer' ) . '</option>'
+				. '<option value="other">' . esc_html__( '其他', 'now-mailer' ) . '</option>'
 				. '</select>'
 				. '<button type="submit" style="display:block;width:100%;padding:12px 16px;background:#111827;color:#fff;border:0;border-radius:4px;font-size:15px;cursor:pointer;">'
-				. esc_html__( '確認取消訂閱', 'now-crm' ) . '</button></form>';
+				. esc_html__( '確認取消訂閱', 'now-mailer' ) . '</button></form>';
 		}
 
 		$email = is_array( $result['contact'] ?? null ) ? (string) ( $result['contact']['email'] ?? '' ) : '';
@@ -229,7 +229,7 @@ final class Endpoint {
 		echo $form; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built with escaped fragments above.
 
 		echo '<p style="margin:28px 0 0;font-size:12px;color:#9ca3af;">'
-			. esc_html__( 'NOW CRM · 這個頁面不會要求您登入。', 'now-crm' )
+			. esc_html__( 'NOW Mailer · 這個頁面不會要求您登入。', 'now-mailer' )
 			. '</p></div></body></html>';
 	}
 }

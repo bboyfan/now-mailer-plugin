@@ -166,7 +166,7 @@ final class CustomFieldValues {
 	 */
 	public function prepare( int $contact_id, array $values ) {
 		if ( $contact_id <= 0 ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到聯絡人。', 'now-mailer' ) );
 		}
 
 		$prepared = self::validate( $values );
@@ -176,7 +176,7 @@ final class CustomFieldValues {
 		}
 
 		if ( ! ( new ContactRepository() )->get( $contact_id ) ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到聯絡人。', 'now-mailer' ) );
 		}
 
 		return $prepared;
@@ -206,7 +206,7 @@ final class CustomFieldValues {
 			$lookup = strtolower( trim( (string) $key ) );
 
 			if ( '' === $lookup || ! isset( $definitions[ $lookup ] ) ) {
-				$errors[ (string) $key ] = __( '此自訂欄位不存在。', 'now-crm' );
+				$errors[ (string) $key ] = __( '此自訂欄位不存在。', 'now-mailer' );
 				continue;
 			}
 
@@ -228,7 +228,7 @@ final class CustomFieldValues {
 		if ( array() !== $errors ) {
 			return new WP_Error(
 				'nowcrm_invalid_custom_values',
-				__( '自訂欄位值不正確，尚未儲存。', 'now-crm' ),
+				__( '自訂欄位值不正確，尚未儲存。', 'now-mailer' ),
 				array( 'errors' => $errors )
 			);
 		}
@@ -251,14 +251,14 @@ final class CustomFieldValues {
 		global $wpdb;
 
 		if ( $contact_id <= 0 ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到聯絡人。', 'now-mailer' ) );
 		}
 
 		if ( ! isset( $prepared['values'], $prepared['clear'] )
 			|| ! is_array( $prepared['values'] )
 			|| ! is_array( $prepared['clear'] )
 		) {
-			return new WP_Error( 'nowcrm_invalid_custom_values', __( '自訂欄位值不正確，尚未儲存。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_custom_values', __( '自訂欄位值不正確，尚未儲存。', 'now-mailer' ) );
 		}
 
 		$normalized = $prepared['values'];
@@ -278,7 +278,7 @@ final class CustomFieldValues {
 			$json = wp_json_encode( $value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
 
 			if ( ! is_string( $json ) ) {
-				return new WP_Error( 'nowcrm_db_error', __( '無法編碼自訂欄位值。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_db_error', __( '無法編碼自訂欄位值。', 'now-mailer' ) );
 			}
 
 			if ( isset( $existing[ strtolower( $field_key ) ] ) ) {
@@ -309,7 +309,7 @@ final class CustomFieldValues {
 			}
 
 			if ( false === $saved ) {
-				return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法寫入自訂欄位值。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法寫入自訂欄位值。', 'now-mailer' ) );
 			}
 		}
 
@@ -411,7 +411,7 @@ final class CustomFieldValues {
 	 */
 	private static function normalize( string $type, $raw ) {
 		if ( ! CustomFieldDefinitions::supports( $type ) ) {
-			return new WP_Error( 'nowcrm_invalid_field_type', __( '欄位類型不支援。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_field_type', __( '欄位類型不支援。', 'now-mailer' ) );
 		}
 
 		if ( CustomFieldDefinitions::is_multi( $type ) ) {
@@ -423,7 +423,7 @@ final class CustomFieldValues {
 		}
 
 		if ( is_array( $raw ) || ! is_scalar( $raw ) ) {
-			return new WP_Error( 'nowcrm_invalid_value', __( '此欄位需要單一值。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_value', __( '此欄位需要單一值。', 'now-mailer' ) );
 		}
 
 		$value = trim( (string) $raw );
@@ -467,14 +467,14 @@ final class CustomFieldValues {
 		}
 
 		if ( ! is_array( $raw ) ) {
-			return new WP_Error( 'nowcrm_invalid_value', __( '此欄位需要一組值。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_value', __( '此欄位需要一組值。', 'now-mailer' ) );
 		}
 
 		$items = array();
 
 		foreach ( $raw as $item ) {
 			if ( null !== $item && ! is_scalar( $item ) ) {
-				return new WP_Error( 'nowcrm_invalid_value', __( '此欄位需要一組值。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_invalid_value', __( '此欄位需要一組值。', 'now-mailer' ) );
 			}
 
 			$item = trim( sanitize_text_field( (string) $item ) );
@@ -502,7 +502,7 @@ final class CustomFieldValues {
 		}
 
 		if ( ! is_numeric( $value ) ) {
-			return new WP_Error( 'nowcrm_invalid_number', __( '請輸入有效的數字。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_number', __( '請輸入有效的數字。', 'now-mailer' ) );
 		}
 
 		return $value + 0;
@@ -515,11 +515,11 @@ final class CustomFieldValues {
 	 */
 	private static function normalize_date( string $value ) {
 		if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $value, $match ) ) {
-			return new WP_Error( 'nowcrm_invalid_date', __( '請輸入有效的日期。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_date', __( '請輸入有效的日期。', 'now-mailer' ) );
 		}
 
 		if ( ! checkdate( (int) $match[2], (int) $match[3], (int) $match[1] ) ) {
-			return new WP_Error( 'nowcrm_invalid_date', __( '請輸入有效的日期。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_date', __( '請輸入有效的日期。', 'now-mailer' ) );
 		}
 
 		return $value;
@@ -540,7 +540,7 @@ final class CustomFieldValues {
 		$parsed = \DateTimeImmutable::createFromFormat( '!Y-m-d H:i:s', $value, new \DateTimeZone( 'UTC' ) );
 
 		if ( ! $parsed || $parsed->format( 'Y-m-d H:i:s' ) !== $value ) {
-			return new WP_Error( 'nowcrm_invalid_datetime', __( '請輸入有效的日期與時間。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_datetime', __( '請輸入有效的日期與時間。', 'now-mailer' ) );
 		}
 
 		return $value;

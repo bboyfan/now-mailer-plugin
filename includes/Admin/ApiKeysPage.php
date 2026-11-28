@@ -3,7 +3,7 @@
  * API key screen backed by WordPress Application Passwords.
  *
  * Only `manage_options` can mint or delete a key. Keys are offered only for
- * users who hold a NOW CRM capability. A new password is shown once through a
+ * users who hold a NOW Mailer capability. A new password is shown once through a
  * short-lived transient; it is never appended to a URL or written to an option.
  *
  * @package NowCRM
@@ -40,7 +40,7 @@ final class ApiKeysPage {
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_settings() ) {
 			wp_die(
-				esc_html__( '您沒有權限檢視 API 金鑰。', 'now-crm' ),
+				esc_html__( '您沒有權限檢視 API 金鑰。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -56,9 +56,9 @@ final class ApiKeysPage {
 
 		?>
 		<div class="wrap nowcrm-wrap">
-			<h1 class="wp-heading-inline"><?php esc_html_e( 'API 金鑰', 'now-crm' ); ?></h1>
+			<h1 class="wp-heading-inline"><?php esc_html_e( 'API 金鑰', 'now-mailer' ); ?></h1>
 			<?php if ( $can_create && ! $creating ) : ?>
-				<a class="page-title-action" href="<?php echo esc_url( self::new_url() ); ?>"><?php esc_html_e( '建立金鑰', 'now-crm' ); ?></a>
+				<a class="page-title-action" href="<?php echo esc_url( self::new_url() ); ?>"><?php esc_html_e( '建立金鑰', 'now-mailer' ); ?></a>
 			<?php endif; ?>
 			<hr class="wp-header-end" />
 
@@ -67,12 +67,12 @@ final class ApiKeysPage {
 
 			<?php if ( null !== $password ) : ?>
 				<div class="nowcrm-panel">
-					<h2><?php esc_html_e( '新金鑰只會顯示一次', 'now-crm' ); ?></h2>
+					<h2><?php esc_html_e( '新金鑰只會顯示一次', 'now-mailer' ); ?></h2>
 					<p>
 						<?php
 						printf(
 							/* translators: 1: key label, 2: user login. */
-							esc_html__( '「%1$s」已為 %2$s 建立。請立即複製，離開頁面後無法再次取得。', 'now-crm' ),
+							esc_html__( '「%1$s」已為 %2$s 建立。請立即複製，離開頁面後無法再次取得。', 'now-mailer' ),
 							esc_html( (string) $password['name'] ),
 							esc_html( (string) $password['user_login'] )
 						);
@@ -84,24 +84,24 @@ final class ApiKeysPage {
 
 			<?php if ( ! $available ) : ?>
 				<div class="nowcrm-panel nowcrm-panel--danger">
-					<h2><?php esc_html_e( 'Application Passwords 無法使用', 'now-crm' ); ?></h2>
+					<h2><?php esc_html_e( 'Application Passwords 無法使用', 'now-mailer' ); ?></h2>
 					<p class="description">
-						<?php esc_html_e( 'WordPress 只在 HTTPS 或本機環境提供 Application Passwords。修正環境後再回到此頁。', 'now-crm' ); ?>
+						<?php esc_html_e( 'WordPress 只在 HTTPS 或本機環境提供 Application Passwords。修正環境後再回到此頁。', 'now-mailer' ); ?>
 					</p>
 				</div>
 			<?php elseif ( ! $can_manage ) : ?>
 				<div class="nowcrm-panel">
-					<p class="description"><?php esc_html_e( '只有具備 manage_options 的使用者可以建立或刪除 API 金鑰。', 'now-crm' ); ?></p>
+					<p class="description"><?php esc_html_e( '只有具備 manage_options 的使用者可以建立或刪除 API 金鑰。', 'now-mailer' ); ?></p>
 				</div>
 			<?php endif; ?>
 
 			<?php if ( $creating ) : ?>
 				<div class="nowcrm-panel">
-					<h2><?php esc_html_e( '建立金鑰', 'now-crm' ); ?></h2>
+					<h2><?php esc_html_e( '建立金鑰', 'now-mailer' ); ?></h2>
 
 					<?php if ( ! $can_create ) : ?>
-						<p class="description"><?php esc_html_e( '目前沒有具備 NOW CRM 權限的使用者，或這個站台不支援 Application Passwords。', 'now-crm' ); ?></p>
-						<p><a class="button" href="<?php echo esc_url( self::page_url() ); ?>"><?php esc_html_e( '返回金鑰列表', 'now-crm' ); ?></a></p>
+						<p class="description"><?php esc_html_e( '目前沒有具備 NOW Mailer 權限的使用者，或這個站台不支援 Application Passwords。', 'now-mailer' ); ?></p>
+						<p><a class="button" href="<?php echo esc_url( self::page_url() ); ?>"><?php esc_html_e( '返回金鑰列表', 'now-mailer' ); ?></a></p>
 					<?php else : ?>
 						<form method="post" action="<?php echo esc_url( $form_url ); ?>">
 							<input type="hidden" name="action" value="nowcrm_ap_create" />
@@ -109,7 +109,7 @@ final class ApiKeysPage {
 
 							<table class="form-table" role="presentation"><tbody>
 								<tr>
-									<th><label for="nowcrm-api-user"><?php esc_html_e( '使用者', 'now-crm' ); ?></label></th>
+									<th><label for="nowcrm-api-user"><?php esc_html_e( '使用者', 'now-mailer' ); ?></label></th>
 									<td>
 										<select id="nowcrm-api-user" name="user_id" required>
 											<?php foreach ( $summary as $row ) : ?>
@@ -121,14 +121,14 @@ final class ApiKeysPage {
 									</td>
 								</tr>
 								<tr>
-									<th><label for="nowcrm-api-name"><?php esc_html_e( '金鑰名稱', 'now-crm' ); ?></label></th>
+									<th><label for="nowcrm-api-name"><?php esc_html_e( '金鑰名稱', 'now-mailer' ); ?></label></th>
 									<td><input type="text" id="nowcrm-api-name" name="name" class="regular-text" maxlength="<?php echo esc_attr( (string) RestKeys::MAX_NAME ); ?>" required /></td>
 								</tr>
 							</tbody></table>
 
 							<p class="submit">
-								<button type="submit" class="button button-primary" id="nowcrm-api-create"><?php esc_html_e( '建立金鑰', 'now-crm' ); ?></button>
-								<a class="button" href="<?php echo esc_url( self::page_url() ); ?>"><?php esc_html_e( '取消', 'now-crm' ); ?></a>
+								<button type="submit" class="button button-primary" id="nowcrm-api-create"><?php esc_html_e( '建立金鑰', 'now-mailer' ); ?></button>
+								<a class="button" href="<?php echo esc_url( self::page_url() ); ?>"><?php esc_html_e( '取消', 'now-mailer' ); ?></a>
 							</p>
 						</form>
 					<?php endif; ?>
@@ -136,10 +136,10 @@ final class ApiKeysPage {
 			<?php endif; ?>
 
 			<div class="nowcrm-panel">
-				<h2><?php esc_html_e( '現有金鑰', 'now-crm' ); ?></h2>
+				<h2><?php esc_html_e( '現有金鑰', 'now-mailer' ); ?></h2>
 
 				<?php if ( array() === $summary ) : ?>
-					<p class="description"><?php esc_html_e( '沒有可顯示的使用者。', 'now-crm' ); ?></p>
+					<p class="description"><?php esc_html_e( '沒有可顯示的使用者。', 'now-mailer' ); ?></p>
 				<?php endif; ?>
 
 				<?php foreach ( $summary as $row ) : ?>
@@ -149,20 +149,20 @@ final class ApiKeysPage {
 					</h3>
 
 					<?php if ( array() === $row['keys'] ) : ?>
-						<p class="description"><?php esc_html_e( '尚未建立金鑰。', 'now-crm' ); ?></p>
+						<p class="description"><?php esc_html_e( '尚未建立金鑰。', 'now-mailer' ); ?></p>
 						<?php continue; ?>
 					<?php endif; ?>
 
 					<table class="wp-list-table widefat fixed striped nowcrm-table">
 						<thead>
 							<tr>
-								<th><?php esc_html_e( '名稱', 'now-crm' ); ?></th>
-								<th><?php esc_html_e( 'ID', 'now-crm' ); ?></th>
-								<th><?php esc_html_e( '建立時間', 'now-crm' ); ?></th>
-								<th><?php esc_html_e( '最後使用', 'now-crm' ); ?></th>
-								<th><?php esc_html_e( '最後 IP', 'now-crm' ); ?></th>
+								<th><?php esc_html_e( '名稱', 'now-mailer' ); ?></th>
+								<th><?php esc_html_e( 'ID', 'now-mailer' ); ?></th>
+								<th><?php esc_html_e( '建立時間', 'now-mailer' ); ?></th>
+								<th><?php esc_html_e( '最後使用', 'now-mailer' ); ?></th>
+								<th><?php esc_html_e( '最後 IP', 'now-mailer' ); ?></th>
 								<?php if ( $can_manage ) : ?>
-									<th><?php esc_html_e( '操作', 'now-crm' ); ?></th>
+									<th><?php esc_html_e( '操作', 'now-mailer' ); ?></th>
 								<?php endif; ?>
 							</tr>
 						</thead>
@@ -181,8 +181,8 @@ final class ApiKeysPage {
 												<input type="hidden" name="user_id" value="<?php echo esc_attr( (string) $row['id'] ); ?>" />
 												<input type="hidden" name="uuid" value="<?php echo esc_attr( (string) $key['uuid'] ); ?>" />
 												<?php wp_nonce_field( 'nowcrm_ap_delete' ); ?>
-												<button type="submit" class="button button-small button-link-delete" id="nowcrm-api-delete-<?php echo esc_attr( (string) $key['uuid'] ); ?>" onclick="return confirm('<?php echo esc_js( __( '確定刪除這個 API 金鑰？', 'now-crm' ) ); ?>');">
-													<?php esc_html_e( '刪除', 'now-crm' ); ?>
+												<button type="submit" class="button button-small button-link-delete" id="nowcrm-api-delete-<?php echo esc_attr( (string) $key['uuid'] ); ?>" onclick="return confirm('<?php echo esc_js( __( '確定刪除這個 API 金鑰？', 'now-mailer' ) ); ?>');">
+													<?php esc_html_e( '刪除', 'now-mailer' ); ?>
 												</button>
 											</form>
 										</td>
@@ -195,9 +195,9 @@ final class ApiKeysPage {
 			</div>
 
 			<div class="nowcrm-panel">
-				<h2><?php esc_html_e( '認證方式', 'now-crm' ); ?></h2>
+				<h2><?php esc_html_e( '認證方式', 'now-mailer' ); ?></h2>
 				<p class="description">
-					<?php esc_html_e( '金鑰是 WordPress Application Password。使用 HTTP Basic 認證呼叫 nowcrm/v1 端點，權限仍由使用者的 NOW CRM 能力決定。', 'now-crm' ); ?>
+					<?php esc_html_e( '金鑰是 WordPress Application Password。使用 HTTP Basic 認證呼叫 nowcrm/v1 端點，權限仍由使用者的 NOW Mailer 能力決定。', 'now-mailer' ); ?>
 				</p>
 				<p><code>curl -u <?php echo esc_html( 'user:application-password' ); ?> <?php echo esc_html( rest_url( 'nowcrm/v1/lists' ) ); ?></code></p>
 			</div>
@@ -254,11 +254,11 @@ final class ApiKeysPage {
 	 */
 	private static function render_settings_crumb(): void {
 		?>
-		<nav class="nowcrm-settings-crumbs" aria-label="<?php esc_attr_e( '設定位置', 'now-crm' ); ?>">
+		<nav class="nowcrm-settings-crumbs" aria-label="<?php esc_attr_e( '設定位置', 'now-mailer' ); ?>">
 			<p class="description">
-				<a href="<?php echo esc_url( Menu::page_url( Menu::SETTINGS_SLUG ) ); ?>"><?php esc_html_e( '設定', 'now-crm' ); ?></a>
+				<a href="<?php echo esc_url( Menu::page_url( Menu::SETTINGS_SLUG ) ); ?>"><?php esc_html_e( '設定', 'now-mailer' ); ?></a>
 				<span aria-hidden="true">/</span>
-				<span aria-current="page"><?php esc_html_e( 'API 金鑰', 'now-crm' ); ?></span>
+				<span aria-current="page"><?php esc_html_e( 'API 金鑰', 'now-mailer' ); ?></span>
 			</p>
 		</nav>
 		<?php
@@ -358,7 +358,7 @@ final class ApiKeysPage {
 	private static function guard( string $action ): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die(
-				esc_html__( '只有 manage_options 可以管理 API 金鑰。', 'now-crm' ),
+				esc_html__( '只有 manage_options 可以管理 API 金鑰。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -374,15 +374,15 @@ final class ApiKeysPage {
 	 */
 	private static function messages(): array {
 		return array(
-			'created'     => __( 'API 金鑰已建立。', 'now-crm' ),
-			'deleted'     => __( 'API 金鑰已刪除。', 'now-crm' ),
-			'forbidden'   => __( '只有 manage_options 可以建立或刪除 API 金鑰。', 'now-crm' ),
-			'unavailable' => __( '這個站台目前無法使用 Application Passwords。', 'now-crm' ),
-			'user'        => __( '此使用者沒有 NOW CRM 權限。', 'now-crm' ),
-			'name'        => __( '請輸入 100 字以內的金鑰名稱。', 'now-crm' ),
-			'uuid'        => __( '金鑰 ID 不正確。', 'now-crm' ),
-			'not_found'   => __( '找不到這個 API 金鑰。', 'now-crm' ),
-			'error'       => __( '操作失敗，請再試一次。', 'now-crm' ),
+			'created'     => __( 'API 金鑰已建立。', 'now-mailer' ),
+			'deleted'     => __( 'API 金鑰已刪除。', 'now-mailer' ),
+			'forbidden'   => __( '只有 manage_options 可以建立或刪除 API 金鑰。', 'now-mailer' ),
+			'unavailable' => __( '這個站台目前無法使用 Application Passwords。', 'now-mailer' ),
+			'user'        => __( '此使用者沒有 NOW Mailer 權限。', 'now-mailer' ),
+			'name'        => __( '請輸入 100 字以內的金鑰名稱。', 'now-mailer' ),
+			'uuid'        => __( '金鑰 ID 不正確。', 'now-mailer' ),
+			'not_found'   => __( '找不到這個 API 金鑰。', 'now-mailer' ),
+			'error'       => __( '操作失敗，請再試一次。', 'now-mailer' ),
 		);
 	}
 

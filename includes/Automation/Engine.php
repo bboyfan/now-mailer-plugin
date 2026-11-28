@@ -56,7 +56,7 @@ final class Engine {
 		$first = $this->resolver->first( (int) $automation['id'] );
 
 		if ( ! $first ) {
-			return new WP_Error( 'nowcrm_automation_empty', __( '自動化沒有可執行的步驟。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_empty', __( '自動化沒有可執行的步驟。', 'now-mailer' ) );
 		}
 
 		return $this->runs->start( $automation, (int) $contact['id'], (int) $first['id'], $trigger, $source_ref );
@@ -80,7 +80,7 @@ final class Engine {
 		$first = $this->resolver->first( (int) $automation['id'] );
 
 		if ( ! $first ) {
-			return new WP_Error( 'nowcrm_automation_empty', __( '自動化沒有可執行的步驟。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_empty', __( '自動化沒有可執行的步驟。', 'now-mailer' ) );
 		}
 
 		unset( $source_ref );
@@ -731,7 +731,7 @@ final class Engine {
 				// The action started but never reported an outcome, so its
 				// effects are unknown. Replaying it could repeat them and
 				// skipping it would hide the failure: stop visibly failed.
-				$this->runs->fail( (int) $run['id'], __( '上一個步驟的結果未知，已停止以避免重複執行。', 'now-crm' ) );
+				$this->runs->fail( (int) $run['id'], __( '上一個步驟的結果未知，已停止以避免重複執行。', 'now-mailer' ) );
 
 				return array(
 					'stop' => true,
@@ -780,7 +780,7 @@ final class Engine {
 				(int) $run['id'],
 				'' !== trim( $error->getMessage() )
 					? $error->getMessage()
-					: __( '步驟執行中斷，結果未知。', 'now-crm' )
+					: __( '步驟執行中斷，結果未知。', 'now-mailer' )
 			);
 
 			return array(

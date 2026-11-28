@@ -32,20 +32,20 @@ final class SystemSegments {
 		return array(
 			self::ALL_CONTACTS => self::definition(
 				self::ALL_CONTACTS,
-				__( '所有聯絡人', 'now-crm' ),
-				__( '通訊錄內所有聯絡人，不論訂閱狀態。', 'now-crm' ),
+				__( '所有聯絡人', 'now-mailer' ),
+				__( '通訊錄內所有聯絡人，不論訂閱狀態。', 'now-mailer' ),
 				'all'
 			),
 			self::SUBSCRIBED   => self::definition(
 				self::SUBSCRIBED,
-				__( '已訂閱聯絡人', 'now-crm' ),
-				__( '狀態為已訂閱的聯絡人。', 'now-crm' ),
+				__( '已訂閱聯絡人', 'now-mailer' ),
+				__( '狀態為已訂閱的聯絡人。', 'now-mailer' ),
 				'subscribed'
 			),
 			self::CUSTOMERS    => self::definition(
 				self::CUSTOMERS,
-				__( '已下單顧客', 'now-crm' ),
-				__( '至少有一筆計入營收的 WooCommerce 訂單的聯絡人。', 'now-crm' ),
+				__( '已下單顧客', 'now-mailer' ),
+				__( '至少有一筆計入營收的 WooCommerce 訂單的聯絡人。', 'now-mailer' ),
 				'customers'
 			),
 		);

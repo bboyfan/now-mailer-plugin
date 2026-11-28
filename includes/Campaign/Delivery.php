@@ -26,7 +26,7 @@ final class Delivery {
 	public function review( \WP_Post $post, string $revision ) {
 		$draft = Campaigns::draft( $post );
 		if ( $revision !== Campaigns::revision( $draft ) ) {
-			return Campaigns::error( 'draft_changed', __( '草稿已變更。請重新整理後再編輯。', 'now-crm' ), 409 );
+			return Campaigns::error( 'draft_changed', __( '草稿已變更。請重新整理後再編輯。', 'now-mailer' ), 409 );
 		}
 		$snapshot = Campaigns::snapshot( $post->ID, $draft );
 		$ab = Campaigns::ab_state( $draft );
@@ -128,10 +128,10 @@ final class Delivery {
 		$when = '' === $local_date ? null : self::schedule_time( $local_date );
 		$end = '' === $local_end ? null : self::schedule_time( $local_end );
 		if ( '' !== $local_end && ( ! $when || ! $end || $end <= $when ) ) {
-			return Campaigns::error( 'invalid_schedule_range', __( '排程結束時間須晚於開始時間。', 'now-crm' ) );
+			return Campaigns::error( 'invalid_schedule_range', __( '排程結束時間須晚於開始時間。', 'now-mailer' ) );
 		}
 		if ( '' !== $local_date && ! $when ) {
-			return Campaigns::error( 'invalid_schedule', __( '請選擇未來的寄送時間。', 'now-crm' ) );
+			return Campaigns::error( 'invalid_schedule', __( '請選擇未來的寄送時間。', 'now-mailer' ) );
 		}
 
 		$result = Campaigns::transaction(
@@ -141,7 +141,7 @@ final class Delivery {
 					return self::invalid_transition();
 				}
 				if ( $when && $when <= time() ) {
-					return Campaigns::error( 'invalid_schedule', __( '請選擇未來的寄送時間。', 'now-crm' ) );
+					return Campaigns::error( 'invalid_schedule', __( '請選擇未來的寄送時間。', 'now-mailer' ) );
 				}
 
 				$draft = Campaigns::draft( $post );
@@ -151,7 +151,7 @@ final class Delivery {
 					return Campaigns::ab_error();
 				}
 				if ( ! self::has_content( $snapshot ) ) {
-					return Campaigns::error( 'missing_content', __( '請填寫郵件主旨和正文。', 'now-crm' ) );
+					return Campaigns::error( 'missing_content', __( '請填寫郵件主旨和正文。', 'now-mailer' ) );
 				}
 				$compliance = Compliance::validate( Compliance::resolve( $snapshot['footer_text'] ?? '' ), $snapshot['content'] ?? '', false );
 				if ( is_wp_error( $compliance ) ) {
@@ -169,7 +169,7 @@ final class Delivery {
 				}
 				$rows = $this->jobs->campaign_recipients( $id );
 				if ( ! $count || null === $rows || ! hash_equals( $this->token( $id, $draft, $snapshot, $rows ), $token ) ) {
-					return Campaigns::error( 'review_changed', __( '郵件或收件人已變更。請重新檢查後再確認。', 'now-crm' ), 409 );
+					return Campaigns::error( 'review_changed', __( '郵件或收件人已變更。請重新檢查後再確認。', 'now-mailer' ), 409 );
 				}
 
 				$snapshot['audience'] = $audience;
@@ -285,7 +285,7 @@ final class Delivery {
 			? Campaigns::snapshot( $post->ID, Campaigns::draft( $post ) )
 			: Campaigns::template( $post->ID );
 		if ( ! is_email( $email ) || ! $snapshot || ! self::has_content( $snapshot ) ) {
-			return Campaigns::error( 'invalid_test', __( '請填寫主旨、正文和有效的測試收件地址。', 'now-crm' ) );
+			return Campaigns::error( 'invalid_test', __( '請填寫主旨、正文和有效的測試收件地址。', 'now-mailer' ) );
 		}
 
 		$snapshot['subject'] = '[測試] ' . $snapshot['subject'];
@@ -332,10 +332,10 @@ final class Delivery {
 	}
 
 	private static function invalid_transition(): \WP_Error {
-		return Campaigns::error( 'campaign_state', __( '電子報狀態已變更，請重新整理。', 'now-crm' ), 409 );
+		return Campaigns::error( 'campaign_state', __( '電子報狀態已變更，請重新整理。', 'now-mailer' ), 409 );
 	}
 
 	private static function sending_disabled(): \WP_Error {
-		return Campaigns::error( 'sending_disabled', __( '郵件寄送已關閉。請先到 NOW CRM 設定開啟寄送。', 'now-crm' ) );
+		return Campaigns::error( 'sending_disabled', __( '郵件寄送已關閉。請先到 NOW Mailer 設定開啟寄送。', 'now-mailer' ) );
 	}
 }

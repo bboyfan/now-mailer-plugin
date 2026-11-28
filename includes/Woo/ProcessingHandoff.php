@@ -1,6 +1,6 @@
 <?php
 /**
- * WooCommerce processing-email handoff. NOW CRM does not send transactional
+ * WooCommerce processing-email handoff. NOW Mailer does not send transactional
  * mail in V1; it gives the operator a guarded switch plus a checklist so the
  * Woo email and the FluentCRM automation never own the same message.
  *
@@ -77,7 +77,7 @@ final class ProcessingHandoff {
 	 */
 	public function toggle(): void {
 		if ( ! Capabilities::can_manage_settings() ) {
-			wp_die( esc_html__( '沒有權限。', 'now-crm' ), 403 );
+			wp_die( esc_html__( '沒有權限。', 'now-mailer' ), 403 );
 		}
 
 		check_admin_referer( 'nowcrm_toggle_woo_processing' );

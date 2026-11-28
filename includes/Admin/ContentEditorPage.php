@@ -60,7 +60,7 @@ final class ContentEditorPage {
 
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '沒有權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '沒有權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$type  = Menu::query( 'target' );
@@ -163,61 +163,21 @@ final class ContentEditorPage {
 				'design'     => $design,
 				'smartcodes' => self::smartcodes(),
 				'labels'     => array(
-					'save'    => __( '儲存並返回', 'now-crm' ),
-					'back'    => __( '返回', 'now-crm' ),
-					'saving'  => __( '儲存中…', 'now-crm' ),
-					'failed'  => __( '無法儲存內容，請再試一次。', 'now-crm' ),
-					'changed' => __( '內容已在其他分頁變更。請重新整理後再編輯。', 'now-crm' ),
+					'save'    => __( '儲存並返回', 'now-mailer' ),
+					'back'    => __( '返回', 'now-mailer' ),
+					'saving'  => __( '儲存中…', 'now-mailer' ),
+					'failed'  => __( '無法儲存內容，請再試一次。', 'now-mailer' ),
+					'changed' => __( '內容已在其他分頁變更。請重新整理後再編輯。', 'now-mailer' ),
 				),
 			)
 		);
 		?>
-		<style>
-			html.wp-toolbar{padding-top:0!important}
-			body.nowcrm-content-editor #wpcontent{padding-top:0!important}
-			body.nowcrm-content-editor--embed #wpadminbar,
-			body.nowcrm-content-editor--embed #adminmenumain,
-			body.nowcrm-content-editor--embed #wpfooter,
-			body.nowcrm-content-editor--embed #screen-meta-links,
-			body.nowcrm-content-editor--embed #wpbody-content > .notice,
-			body.nowcrm-content-editor--embed .editor-post-publish-button__button,
-			body.nowcrm-content-editor--embed .editor-post-publish-panel__toggle,
-			body.nowcrm-content-editor--embed .editor-post-save-draft,
-			body.nowcrm-content-editor--embed .editor-layout__toggle-publish-panel,
-			body.nowcrm-content-editor--embed .editor-post-preview{display:none!important}
-			body.nowcrm-content-editor--embed #wpcontent{margin:0!important;padding:0!important}
-			body.nowcrm-content-editor--embed #wpbody{padding-top:0!important}
-			/* The dummy working post has no title, so the document bar must not show an empty one. */
-			body.nowcrm-content-editor .editor-document-bar__post-title{display:none!important}
-			/* An email canvas is never full width: keep gray margins so the page scrolls outside the iframe. */
-			body.nowcrm-content-editor--embed .editor-visual-editor{background:#ddd}
-			body.nowcrm-content-editor--embed .editor-visual-editor iframe{width:min(100%,680px)!important;margin-inline:auto;background:#fff}
-			/* The fixed Gutenberg shell otherwise reserves space for the hidden WordPress menu and admin bar. */
-			body.nowcrm-content-editor--embed .interface-interface-skeleton{inset:0}
-			body.nowcrm-content-editor--embed .edit-post-layout__content{min-height:100vh}
-			.nowcrm-panel-help{margin:0 0 12px;color:#50575e}
-			.nowcrm-import-modal{width:min(760px,94vw)}
-			.nowcrm-import-modal__source{box-sizing:border-box;width:100%;min-height:260px;padding:12px;border:1px solid #c3c4c7;border-radius:3px;font-family:"JetBrains Mono",Menlo,Consolas,monospace;font-size:13px;line-height:1.55;resize:vertical}
-			.nowcrm-import-modal__note{margin:0 0 10px;color:#50575e}
-			.nowcrm-import-modal__error{margin:10px 0 0;color:#b32d2e}
-			.nowcrm-import-modal__actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
-			.nowcrm-design-field{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;margin:0 0 10px}
-			.nowcrm-design-field__control{display:flex;align-items:center;gap:8px}
-			.nowcrm-design-field input[type=color]{width:36px;height:28px;padding:0;border:1px solid #c3c4c7;border-radius:3px;background:none}
-			.nowcrm-design-field code{font-size:11px;color:#646970}
-			.nowcrm-smartcodes__search{width:100%;margin:0 0 10px}
-			.nowcrm-smartcodes__group{margin:0 0 12px}
-			.nowcrm-smartcodes__group h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#646970}
-			.nowcrm-smartcodes__item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0}
-			.nowcrm-smartcodes__item code{font-size:11px}
-			.nowcrm-smartcodes__status{min-height:1.5em;margin:6px 0 0;color:#1e7b34}
-		</style>
 		<?php if ( ! $embed ) : ?>
 			<div class="nowcrm-content-editor__bar">
-				<a class="button" href="<?php echo esc_url( $target['return_url'] ); ?>"><?php esc_html_e( '返回', 'now-crm' ); ?></a>
+				<a class="button" href="<?php echo esc_url( $target['return_url'] ); ?>"><?php esc_html_e( '返回', 'now-mailer' ); ?></a>
 				<strong><?php echo esc_html( $target['title'] ); ?></strong>
 				<span class="nowcrm-content-editor__status" role="status" data-nowcrm-editor-status></span>
-				<button type="button" class="button button-primary" data-nowcrm-editor-save><?php esc_html_e( '儲存並返回', 'now-crm' ); ?></button>
+				<button type="button" class="button button-primary" data-nowcrm-editor-save><?php esc_html_e( '儲存並返回', 'now-mailer' ); ?></button>
 			</div>
 		<?php endif; ?>
 		<div id="editor" class="block-editor__container"></div>
@@ -247,6 +207,12 @@ final class ContentEditorPage {
 		wp_enqueue_style( 'wp-block-library' );
 		wp_enqueue_style( 'wp-edit-blocks' );
 		wp_enqueue_style( 'wp-components' );
+		wp_enqueue_style(
+			'nowcrm-content-editor',
+			plugins_url( 'assets/css/content-editor.css', NOWCRM_FILE ),
+			array( 'wp-edit-post', 'wp-components' ),
+			(string) filemtime( NOWCRM_DIR . '/assets/css/content-editor.css' )
+		);
 
 		$asset_file = NOWCRM_DIR . '/assets/build/content-editor.asset.php';
 		$asset      = is_readable( $asset_file ) ? include $asset_file : array(
@@ -274,25 +240,25 @@ final class ContentEditorPage {
 	public static function smartcodes(): array {
 		return array(
 			array(
-				'label' => __( '收件人', 'now-crm' ),
+				'label' => __( '收件人', 'now-mailer' ),
 				'items' => array(
-					array( 'token' => '{{first_name}}', 'label' => __( '名字', 'now-crm' ) ),
-					array( 'token' => '{{last_name}}', 'label' => __( '姓氏', 'now-crm' ) ),
-					array( 'token' => '{{full_name}}', 'label' => __( '全名', 'now-crm' ) ),
-					array( 'token' => '{{email}}', 'label' => __( '電子郵件', 'now-crm' ) ),
+					array( 'token' => '{{first_name}}', 'label' => __( '名字', 'now-mailer' ) ),
+					array( 'token' => '{{last_name}}', 'label' => __( '姓氏', 'now-mailer' ) ),
+					array( 'token' => '{{full_name}}', 'label' => __( '全名', 'now-mailer' ) ),
+					array( 'token' => '{{email}}', 'label' => __( '電子郵件', 'now-mailer' ) ),
 				),
 			),
 			array(
-				'label' => __( '網站', 'now-crm' ),
+				'label' => __( '網站', 'now-mailer' ),
 				'items' => array(
-					array( 'token' => '{{site_name}}', 'label' => __( '網站名稱', 'now-crm' ) ),
-					array( 'token' => '{{site_url}}', 'label' => __( '網站網址', 'now-crm' ) ),
+					array( 'token' => '{{site_name}}', 'label' => __( '網站名稱', 'now-mailer' ) ),
+					array( 'token' => '{{site_url}}', 'label' => __( '網站網址', 'now-mailer' ) ),
 				),
 			),
 			array(
-				'label' => __( '訂閱管理', 'now-crm' ),
+				'label' => __( '訂閱管理', 'now-mailer' ),
 				'items' => array(
-					array( 'token' => '{{unsubscribe_url}}', 'label' => __( '取消訂閱網址', 'now-crm' ) ),
+					array( 'token' => '{{unsubscribe_url}}', 'label' => __( '取消訂閱網址', 'now-mailer' ) ),
 				),
 			),
 		);
@@ -303,10 +269,10 @@ final class ContentEditorPage {
 	 */
 	private static function campaign( int $id ) {
 		if ( ! Campaigns::can_edit( $id ) ) {
-			return Campaigns::error( 'forbidden', __( '無法編輯這封電子報。', 'now-crm' ), 403 );
+			return Campaigns::error( 'forbidden', __( '無法編輯這封電子報。', 'now-mailer' ), 403 );
 		}
 		if ( Campaigns::STATUS_DRAFT !== Campaigns::state( $id ) ) {
-			return Campaigns::error( 'campaign_state', __( '只有草稿可以編輯內容。', 'now-crm' ), 409 );
+			return Campaigns::error( 'campaign_state', __( '只有草稿可以編輯內容。', 'now-mailer' ), 409 );
 		}
 
 		$post  = Campaigns::get( $id );
@@ -329,12 +295,12 @@ final class ContentEditorPage {
 	 */
 	private static function sequence( int $id ) {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			return Campaigns::error( 'forbidden', __( '沒有權限。', 'now-crm' ), 403 );
+			return Campaigns::error( 'forbidden', __( '沒有權限。', 'now-mailer' ), 403 );
 		}
 
 		$sequence = ( new SequenceRepository() )->get( $id );
 		if ( ! $sequence ) {
-			return Campaigns::error( 'not_found', __( '找不到序列。', 'now-crm' ), 404 );
+			return Campaigns::error( 'not_found', __( '找不到序列。', 'now-mailer' ), 404 );
 		}
 
 		return array(
@@ -357,12 +323,12 @@ final class ContentEditorPage {
 	 */
 	private static function automation( int $id ) {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			return Campaigns::error( 'forbidden', __( '沒有權限。', 'now-crm' ), 403 );
+			return Campaigns::error( 'forbidden', __( '沒有權限。', 'now-mailer' ), 403 );
 		}
 
 		$automation = ( new AutomationRepository() )->get( $id );
 		if ( ! $automation ) {
-			return Campaigns::error( 'not_found', __( '找不到自動化。', 'now-crm' ), 404 );
+			return Campaigns::error( 'not_found', __( '找不到自動化。', 'now-mailer' ), 404 );
 		}
 
 		return array(
@@ -383,7 +349,7 @@ final class ContentEditorPage {
 		$template = $repo->get( $id );
 
 		if ( ! $template || ! $repo->can_edit( $id ) ) {
-			return Campaigns::error( 'forbidden', __( '無法編輯這個電子報範本。', 'now-crm' ), 403 );
+			return Campaigns::error( 'forbidden', __( '無法編輯這個電子報範本。', 'now-mailer' ), 403 );
 		}
 
 		return array(

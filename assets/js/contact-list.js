@@ -422,8 +422,211 @@
 		sync();
 	}
 
+	function initBulkBatch() {
+		var form = document.getElementById( 'nowcrm-contacts-bulk' );
+
+		if ( ! form ) {
+			return;
+		}
+
+		var config   = window.nowcrmContactsConfig || {};
+		var button   = form.querySelector( 'button[type="submit"]' );
+		var progress = document.getElementById( 'nowcrm-bulk-progress' );
+		var token    = form.querySelector( 'input[name="nowcrm_bulk_token"]' );
+		var current  = token ? token.value : '';
+		var running  = false;
+		var failed   = config.bulkFailed || '';
+
+		form.addEventListener( 'change', function () {
+			if ( running ) {
+				return;
+			}
+
+			current = '';
+
+			if ( token ) {
+				token.value = '';
+			}
+		} );
+
+		form.addEventListener( 'submit', function ( event ) {
+			var scope = form.elements.bulk_scope;
+
+			if ( event.defaultPrevented || ! scope || 'all' !== scope.value ) {
+				return;
+			}
+
+			event.preventDefault();
+			button.disabled = true;
+			running = true;
+
+			if ( progress ) {
+				progress.textContent = config.bulkPreparing || '';
+			}
+
+			var send = function ( body ) {
+				fetch( form.action, {
+					method: 'POST',
+					credentials: 'same-origin',
+					headers: { Accept: 'application/json' },
+					body: body
+				} )
+					.then( function ( response ) {
+						return response.json();
+					} )
+					.then( function ( result ) {
+						if ( ! result || ! result.success ) {
+							var data = result && result.data ? result.data : {};
+
+							if ( data.redirect ) {
+								window.location.assign( data.redirect );
+								return;
+							}
+
+							throw new Error( data.message || failed );
+						}
+
+						var data = result.data;
+
+						if ( data.completed && data.redirect ) {
+							window.location.assign( data.redirect );
+							return;
+						}
+
+						if ( ! data.token ) {
+							throw new Error( failed );
+						}
+
+						current = data.token;
+
+						if ( token ) {
+							token.value = data.token;
+						}
+
+						if ( progress ) {
+							progress.textContent = data.progress || '';
+						}
+
+						var next = new FormData( form );
+						next.set( 'nowcrm_bulk_batch', '1' );
+						next.set( 'nowcrm_bulk_token', current );
+						send( next );
+					} )
+					.catch( function ( error ) {
+						running = false;
+
+						if ( progress ) {
+							progress.textContent = error.message || failed;
+						}
+
+						button.disabled = false;
+					} );
+			};
+
+			var first = new FormData( form );
+			first.set( 'nowcrm_bulk_batch', '1' );
+			first.set( 'nowcrm_bulk_token', current );
+			send( first );
+		} );
+	}
+
+	function initContactDrawer() {
+		var dialog = document.getElementById( 'nowcrm-contact-drawer' );
+
+		if ( ! dialog ) {
+			return;
+		}
+
+		var form = document.getElementById( 'nowcrm-contact-create' );
+		var opener = null;
+		var status = document.getElementById( 'nowcrm-contact-status' );
+		var consent = dialog.querySelector( '[data-nowcrm-consent]' );
+
+		function toggleConsent() {
+			if ( status && consent ) {
+				consent.hidden = 'pending' !== status.value;
+			}
+		}
+
+		function open() {
+			opener = document.activeElement;
+
+			if ( typeof dialog.showModal === 'function' && ! dialog.open ) {
+				dialog.showModal();
+			} else {
+				dialog.setAttribute( 'open', '' );
+			}
+
+			toggleConsent();
+		}
+
+		function close() {
+			if ( typeof dialog.close === 'function' && dialog.open ) {
+				dialog.close();
+			} else {
+				dialog.removeAttribute( 'open' );
+			}
+
+			if ( opener && typeof opener.focus === 'function' ) {
+				opener.focus();
+			}
+		}
+
+		document.querySelectorAll( '[data-nowcrm-open-contact]' ).forEach( function ( button ) {
+			button.addEventListener( 'click', open );
+		} );
+
+		dialog.querySelectorAll( '[data-nowcrm-close-contact]' ).forEach( function ( button ) {
+			button.addEventListener( 'click', close );
+		} );
+
+		dialog.addEventListener( 'click', function ( event ) {
+			if ( event.target === dialog ) {
+				close();
+			}
+		} );
+
+		dialog.addEventListener( 'cancel', function ( event ) {
+			event.preventDefault();
+			close();
+		} );
+
+		if ( status ) {
+			status.addEventListener( 'change', toggleConsent );
+		}
+
+		if ( dialog.hasAttribute( 'open' ) ) {
+			if ( typeof dialog.showModal === 'function' ) {
+				dialog.close();
+				dialog.showModal();
+			}
+
+			if ( '1' === dialog.dataset.reset && form ) {
+				form.reset();
+
+				if ( status ) {
+					status.value = 'subscribed';
+				}
+			}
+
+			toggleConsent();
+
+			var focus = dialog.dataset.focus;
+
+			if ( focus ) {
+				var field = dialog.querySelector( '[name="' + focus + '"]' );
+
+				if ( field ) {
+					field.focus();
+				}
+			}
+		}
+	}
+
 	initView();
 	initStatusFilter();
 	initExport();
 	initSelection();
+	initBulkBatch();
+	initContactDrawer();
 }() );

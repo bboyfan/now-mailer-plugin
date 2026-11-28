@@ -47,7 +47,7 @@ final class AutomationScheduler {
 	public function cron_schedules( array $schedules ): array {
 		$schedules[ self::BIRTHDAY_CRON ] = array(
 			'interval' => DAY_IN_SECONDS,
-			'display'  => __( 'NOW CRM 每天', 'now-crm' ),
+			'display'  => __( 'NOW Mailer 每天', 'now-mailer' ),
 		);
 
 		return $schedules;

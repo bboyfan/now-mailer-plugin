@@ -28,9 +28,9 @@ final class SequenceListPage {
 	 */
 	public static function status_labels(): array {
 		return array(
-			SequenceRepository::STATUS_DRAFT  => __( '草稿', 'now-crm' ),
-			SequenceRepository::STATUS_ACTIVE => __( '啟用中', 'now-crm' ),
-			SequenceRepository::STATUS_PAUSED => __( '已暫停', 'now-crm' ),
+			SequenceRepository::STATUS_DRAFT  => __( '草稿', 'now-mailer' ),
+			SequenceRepository::STATUS_ACTIVE => __( '啟用中', 'now-mailer' ),
+			SequenceRepository::STATUS_PAUSED => __( '已暫停', 'now-mailer' ),
 		);
 	}
 
@@ -50,20 +50,20 @@ final class SequenceListPage {
 		$type = (string) ( $audience['type'] ?? 'all' );
 
 		if ( AudienceResolver::TYPE_ALL === $type ) {
-			return __( '所有已訂閱聯絡人', 'now-crm' );
+			return __( '所有已訂閱聯絡人', 'now-mailer' );
 		}
 
 		if ( AudienceResolver::TYPE_LIST === $type || AudienceResolver::TYPE_TAG === $type ) {
 			$term = ( new TermRepository() )->get( (int) ( $audience['term_id'] ?? 0 ) );
 			$name = $term ? (string) $term['name'] : '#' . (int) ( $audience['term_id'] ?? 0 );
 
-			return ( AudienceResolver::TYPE_TAG === $type ? __( '標籤：', 'now-crm' ) : __( '名單：', 'now-crm' ) ) . $name;
+			return ( AudienceResolver::TYPE_TAG === $type ? __( '標籤：', 'now-mailer' ) : __( '名單：', 'now-mailer' ) ) . $name;
 		}
 
 		if ( AudienceResolver::TYPE_SEGMENT === $type ) {
 			$segment = ( new SegmentRepository() )->find( $audience['segment_id'] ?? 0 );
 
-			return __( '分眾：', 'now-crm' ) . ( $segment ? (string) $segment['name'] : '#' . (string) ( $audience['segment_id'] ?? '' ) );
+			return __( '分眾：', 'now-mailer' ) . ( $segment ? (string) $segment['name'] : '#' . (string) ( $audience['segment_id'] ?? '' ) );
 		}
 
 		if ( AudienceResolver::TYPE_FILTERS === $type ) {
@@ -71,12 +71,12 @@ final class SequenceListPage {
 
 			return sprintf(
 				/* translators: %d: number of filter groups. */
-				__( '進階篩選：%d 組', 'now-crm' ),
+				__( '進階篩選：%d 組', 'now-mailer' ),
 				count( $groups )
 			);
 		}
 
-		return __( '未設定', 'now-crm' );
+		return __( '未設定', 'now-mailer' );
 	}
 
 	/**
@@ -84,7 +84,7 @@ final class SequenceListPage {
 	 */
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '沒有權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '沒有權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$repository = new SequenceRepository();
@@ -131,15 +131,15 @@ final class SequenceListPage {
 			<a class="nowcrm-catalog__link" href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( (string) $item['name'] ); ?></a>
 			<div class="nowcrm-catalog__meta">#<?php echo esc_html( (string) $id ); ?></div>
 			<div class="nowcrm-catalog__row-actions">
-				<a class="nowcrm-catalog__row-action" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( '編輯', 'now-crm' ); ?></a>
-				<a class="nowcrm-catalog__row-action" href="<?php echo esc_url( $runs_url ); ?>"><?php esc_html_e( '追蹤', 'now-crm' ); ?></a>
+				<a class="nowcrm-catalog__row-action" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( '編輯', 'now-mailer' ); ?></a>
+				<a class="nowcrm-catalog__row-action" href="<?php echo esc_url( $runs_url ); ?>"><?php esc_html_e( '追蹤', 'now-mailer' ); ?></a>
 
 				<?php if ( $can_run ) : ?>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="nowcrm-catalog__row-form">
 						<input type="hidden" name="action" value="nowcrm_enroll_sequence" />
 						<input type="hidden" name="id" value="<?php echo esc_attr( (string) $id ); ?>" />
 						<?php wp_nonce_field( 'nowcrm_enroll_sequence' ); ?>
-						<button type="submit" class="nowcrm-catalog__row-action"><?php esc_html_e( '加入受眾', 'now-crm' ); ?></button>
+						<button type="submit" class="nowcrm-catalog__row-action"><?php esc_html_e( '加入受眾', 'now-mailer' ); ?></button>
 					</form>
 				<?php endif; ?>
 
@@ -149,10 +149,10 @@ final class SequenceListPage {
 					<?php wp_nonce_field( 'nowcrm_set_sequence_status' ); ?>
 					<?php if ( $is_active ) : ?>
 						<input type="hidden" name="status" value="<?php echo esc_attr( SequenceRepository::STATUS_PAUSED ); ?>" />
-						<button type="submit" class="nowcrm-catalog__row-action"><?php esc_html_e( '暫停', 'now-crm' ); ?></button>
+						<button type="submit" class="nowcrm-catalog__row-action"><?php esc_html_e( '暫停', 'now-mailer' ); ?></button>
 					<?php else : ?>
 						<input type="hidden" name="status" value="<?php echo esc_attr( SequenceRepository::STATUS_ACTIVE ); ?>" />
-						<button type="submit" class="nowcrm-catalog__row-action"><?php echo esc_html( SequenceRepository::STATUS_PAUSED === $item['status'] ? __( '恢復', 'now-crm' ) : __( '啟用', 'now-crm' ) ); ?></button>
+						<button type="submit" class="nowcrm-catalog__row-action"><?php echo esc_html( SequenceRepository::STATUS_PAUSED === $item['status'] ? __( '恢復', 'now-mailer' ) : __( '啟用', 'now-mailer' ) ); ?></button>
 					<?php endif; ?>
 				</form>
 
@@ -160,16 +160,16 @@ final class SequenceListPage {
 					<input type="hidden" name="action" value="nowcrm_duplicate_sequence" />
 					<input type="hidden" name="id" value="<?php echo esc_attr( (string) $id ); ?>" />
 					<?php wp_nonce_field( 'nowcrm_duplicate_sequence' ); ?>
-					<button type="submit" class="nowcrm-catalog__row-action"><?php esc_html_e( '複製', 'now-crm' ); ?></button>
+					<button type="submit" class="nowcrm-catalog__row-action"><?php esc_html_e( '複製', 'now-mailer' ); ?></button>
 				</form>
 
 				<?php if ( $can_delete ) : ?>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="nowcrm-catalog__row-form"
-						onsubmit="return confirm('<?php echo esc_js( __( '刪除序列也會取消所有進行中的追蹤並取消尚未寄出的佇列。確定要刪除嗎？', 'now-crm' ) ); ?>');">
+						onsubmit="return confirm('<?php echo esc_js( __( '刪除序列也會取消所有進行中的追蹤並取消尚未寄出的佇列。確定要刪除嗎？', 'now-mailer' ) ); ?>');">
 						<input type="hidden" name="action" value="nowcrm_delete_sequence" />
 						<input type="hidden" name="id" value="<?php echo esc_attr( (string) $id ); ?>" />
 						<?php wp_nonce_field( 'nowcrm_delete_sequence' ); ?>
-						<button type="submit" class="nowcrm-catalog__row-action nowcrm-catalog__row-action--danger"><?php esc_html_e( '刪除', 'now-crm' ); ?></button>
+						<button type="submit" class="nowcrm-catalog__row-action nowcrm-catalog__row-action--danger"><?php esc_html_e( '刪除', 'now-mailer' ); ?></button>
 					</form>
 				<?php endif; ?>
 			</div>
@@ -185,7 +185,7 @@ final class SequenceListPage {
 				'id'       => $id,
 				'label'    => (string) $item['name'],
 				'eligible' => $can_delete,
-				'reason'   => __( '您沒有刪除這個序列的權限。', 'now-crm' ),
+				'reason'   => __( '您沒有刪除這個序列的權限。', 'now-mailer' ),
 				'cells'    => array(
 					$title_cell,
 					'<span class="nowcrm-catalog__muted">' . esc_html( self::audience_label( (array) $item['audience'] ) ) . '</span>',
@@ -199,7 +199,7 @@ final class SequenceListPage {
 		}
 
 		Actions::render_notice();
-		WorkflowCatalog::render_notice( __( '序列', 'now-crm' ) );
+		WorkflowCatalog::render_notice( __( '序列', 'now-mailer' ) );
 
 		ob_start();
 		self::render_sending_state();
@@ -207,32 +207,32 @@ final class SequenceListPage {
 		?>
 			<?php if ( $show_form ) : ?>
 				<div class="nowcrm-panel" id="nowcrm-sequence-create">
-					<h2><?php esc_html_e( '新增序列', 'now-crm' ); ?></h2>
-					<p class="description"><?php esc_html_e( '先建立草稿。接著在編輯器設定步驟、延遲與受眾，再啟用序列。', 'now-crm' ); ?></p>
+					<h2><?php esc_html_e( '新增序列', 'now-mailer' ); ?></h2>
+					<p class="description"><?php esc_html_e( '先建立草稿。接著在編輯器設定步驟、延遲與受眾，再啟用序列。', 'now-mailer' ); ?></p>
 					<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="nowcrm-inline-form">
 						<input type="hidden" name="action" value="nowcrm_create_sequence" />
 						<?php wp_nonce_field( 'nowcrm_create_sequence' ); ?>
 
 						<label>
-							<span><?php esc_html_e( '名稱', 'now-crm' ); ?></span>
+							<span><?php esc_html_e( '名稱', 'now-mailer' ); ?></span>
 							<input type="text" name="name" class="regular-text" required="required" data-testid="sequence-create-name" />
 						</label>
 
-						<button type="submit" class="button button-primary"><?php esc_html_e( '建立草稿', 'now-crm' ); ?></button>
-						<a class="button" href="<?php echo esc_url( Menu::page_url( Menu::SEQUENCES_SLUG ) ); ?>"><?php esc_html_e( '取消', 'now-crm' ); ?></a>
+						<button type="submit" class="button button-primary"><?php esc_html_e( '建立草稿', 'now-mailer' ); ?></button>
+						<a class="button" href="<?php echo esc_url( Menu::page_url( Menu::SEQUENCES_SLUG ) ); ?>"><?php esc_html_e( '取消', 'now-mailer' ); ?></a>
 					</form>
 				</div>
 			<?php endif; ?>
 
-			<p class="description"><?php esc_html_e( '「加入受眾」每次最多處理 100 位符合條件的聯絡人；未訂閱、已抑制與已在序列中的聯絡人會跳過。', 'now-crm' ); ?></p>
+			<p class="description"><?php esc_html_e( '「加入受眾」每次最多處理 100 位符合條件的聯絡人；未訂閱、已抑制與已在序列中的聯絡人會跳過。', 'now-mailer' ); ?></p>
 		<?php
 		$panel = (string) ob_get_clean();
 
 		WorkflowCatalog::render(
 			array(
 				'slug'               => Menu::SEQUENCES_SLUG,
-				'title'              => __( '序列', 'now-crm' ),
-				'noun'               => __( '序列', 'now-crm' ),
+				'title'              => __( '序列', 'now-mailer' ),
+				'noun'               => __( '序列', 'now-mailer' ),
 				'search'             => $search,
 				'status'             => $status,
 				'statuses'           => $statuses,
@@ -242,36 +242,36 @@ final class SequenceListPage {
 				'page'               => $page,
 				'pages'              => $pages,
 				'panel'              => $panel,
-				'search_placeholder' => __( '搜尋名稱', 'now-crm' ),
+				'search_placeholder' => __( '搜尋名稱', 'now-mailer' ),
 				'create'             => array(
 					'url'   => Menu::page_url( Menu::SEQUENCES_SLUG, array( 'new' => '1' ) ),
-					'label' => __( '新增序列', 'now-crm' ),
+					'label' => __( '新增序列', 'now-mailer' ),
 				),
 				'testid'             => 'sequence-list',
 				'columns'            => array(
-					array( 'label' => __( '名稱', 'now-crm' ), 'class' => 'nowcrm-catalog__col-main' ),
-					array( 'label' => __( '受眾', 'now-crm' ) ),
-					array( 'label' => __( '步驟', 'now-crm' ), 'class' => 'num' ),
-					array( 'label' => __( '受眾人數', 'now-crm' ), 'class' => 'num' ),
-					array( 'label' => __( '進行中', 'now-crm' ), 'class' => 'num' ),
-					array( 'label' => __( '完成', 'now-crm' ), 'class' => 'num' ),
-					array( 'label' => __( '狀態', 'now-crm' ), 'class' => 'nowcrm-catalog__col-status' ),
+					array( 'label' => __( '名稱', 'now-mailer' ), 'class' => 'nowcrm-catalog__col-main' ),
+					array( 'label' => __( '受眾', 'now-mailer' ) ),
+					array( 'label' => __( '步驟', 'now-mailer' ), 'class' => 'num' ),
+					array( 'label' => __( '受眾人數', 'now-mailer' ), 'class' => 'num' ),
+					array( 'label' => __( '進行中', 'now-mailer' ), 'class' => 'num' ),
+					array( 'label' => __( '完成', 'now-mailer' ), 'class' => 'num' ),
+					array( 'label' => __( '狀態', 'now-mailer' ), 'class' => 'nowcrm-catalog__col-status' ),
 				),
 				'rows'               => $rows,
 				'bulk'               => array(
 					'action'  => WorkflowCatalogActions::SEQUENCE_ACTION,
 					'nonce'   => WorkflowCatalogActions::SEQUENCE_ACTION,
 					'field'   => 'sequence_ids',
-					'options' => array( 'delete' => __( '刪除', 'now-crm' ) ),
+					'options' => array( 'delete' => __( '刪除', 'now-mailer' ) ),
 					'confirm' => array(
-						'delete' => __( '確定刪除選取的序列？進行中的追蹤會取消，尚未寄出的佇列也會取消，且無法復原。', 'now-crm' ),
+						'delete' => __( '確定刪除選取的序列？進行中的追蹤會取消，尚未寄出的佇列也會取消，且無法復原。', 'now-mailer' ),
 					),
-					'note'    => __( '刪除會先取消進行中的追蹤與尚未寄出的佇列。', 'now-crm' ),
+					'note'    => __( '刪除會先取消進行中的追蹤與尚未寄出的佇列。', 'now-mailer' ),
 				),
 				'empty'              => array(
-					'filtered' => __( '沒有符合條件的序列。', 'now-crm' ),
-					'page'     => __( '這一頁沒有序列。', 'now-crm' ),
-					'library'  => __( '還沒有序列，先新增第一個。', 'now-crm' ),
+					'filtered' => __( '沒有符合條件的序列。', 'now-mailer' ),
+					'page'     => __( '這一頁沒有序列。', 'now-mailer' ),
+					'library'  => __( '還沒有序列，先新增第一個。', 'now-mailer' ),
 				),
 			)
 		);
@@ -287,7 +287,7 @@ final class SequenceListPage {
 
 		printf(
 			'<div class="notice notice-warning"><p>%s</p></div>',
-			esc_html__( '實際寄送未開啟：序列仍會建立佇列與追蹤，但佇列不會寄出任何信件。請到「設定」開啟寄送後再處理佇列。', 'now-crm' )
+			esc_html__( '實際寄送未開啟：序列仍會建立佇列與追蹤，但佇列不會寄出任何信件。請到「設定」開啟寄送後再處理佇列。', 'now-mailer' )
 		);
 	}
 
@@ -300,18 +300,18 @@ final class SequenceListPage {
 		}
 
 		$labels = array(
-			'enrolled'       => __( '加入', 'now-crm' ),
-			'queued'         => __( '建立佇列', 'now-crm' ),
-			'not_subscribed' => __( '跳過：未訂閱', 'now-crm' ),
-			'suppressed'     => __( '跳過：已抑制', 'now-crm' ),
-			'missing'        => __( '跳過：聯絡人不存在', 'now-crm' ),
-			'duplicates'     => __( '已在序列中', 'now-crm' ),
-			'failed'         => __( '失敗', 'now-crm' ),
+			'enrolled'       => __( '加入', 'now-mailer' ),
+			'queued'         => __( '建立佇列', 'now-mailer' ),
+			'not_subscribed' => __( '跳過：未訂閱', 'now-mailer' ),
+			'suppressed'     => __( '跳過：已抑制', 'now-mailer' ),
+			'missing'        => __( '跳過：聯絡人不存在', 'now-mailer' ),
+			'duplicates'     => __( '已在序列中', 'now-mailer' ),
+			'failed'         => __( '失敗', 'now-mailer' ),
 		);
 
 		?>
 		<div class="nowcrm-panel" data-testid="sequence-enrollment-result">
-			<h2><?php esc_html_e( '本批加入結果', 'now-crm' ); ?></h2>
+			<h2><?php esc_html_e( '本批加入結果', 'now-mailer' ); ?></h2>
 			<ul>
 				<?php foreach ( $labels as $key => $label ) : ?>
 					<li><?php echo esc_html( $label ); ?>：<?php echo esc_html( (string) absint( Menu::query( $key, '0' ) ) ); ?></li>
@@ -323,7 +323,7 @@ final class SequenceListPage {
 					<input type="hidden" name="id" value="<?php echo esc_attr( (string) $focus_id ); ?>" />
 					<input type="hidden" name="after_id" value="<?php echo esc_attr( (string) $next_after ); ?>" />
 					<?php wp_nonce_field( 'nowcrm_enroll_sequence' ); ?>
-					<button type="submit" class="button button-primary"><?php esc_html_e( '繼續加入下一批', 'now-crm' ); ?></button>
+					<button type="submit" class="button button-primary"><?php esc_html_e( '繼續加入下一批', 'now-mailer' ); ?></button>
 				</form>
 			<?php endif; ?>
 		</div>

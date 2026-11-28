@@ -35,10 +35,10 @@ final class ContactProfileFields {
 			<tbody>
 				<?php
 				self::render_row( $contact, 'prefix' );
-				self::render_text_row( $contact, 'first_name', __( '名字', 'now-crm' ), 'text', 191 );
-				self::render_text_row( $contact, 'last_name', __( '姓氏', 'now-crm' ), 'text', 191 );
-				self::render_text_row( $contact, 'email', __( 'Email', 'now-crm' ), 'email', 191, true );
-				self::render_text_row( $contact, 'phone', __( '電話', 'now-crm' ), 'tel', 50 );
+				self::render_text_row( $contact, 'first_name', __( '名字', 'now-mailer' ), 'text', 191 );
+				self::render_text_row( $contact, 'last_name', __( '姓氏', 'now-mailer' ), 'text', 191 );
+				self::render_text_row( $contact, 'email', __( 'Email', 'now-mailer' ), 'email', 191, true );
+				self::render_text_row( $contact, 'phone', __( '電話', 'now-mailer' ), 'tel', 50 );
 				self::render_row( $contact, 'date_of_birth' );
 				self::render_row( $contact, 'contact_type' );
 				self::render_row( $contact, 'timezone' );
@@ -133,7 +133,7 @@ final class ContactProfileFields {
 
 				// Contact type always has a value; the other selects allow "unset".
 				if ( 'contact_type' !== $key ) {
-					printf( '<option value="">%s</option>', esc_html__( '—', 'now-crm' ) );
+					printf( '<option value="">%s</option>', esc_html__( '—', 'now-mailer' ) );
 				}
 
 				foreach ( (array) $definition['options'] as $option => $label ) {
@@ -160,7 +160,7 @@ final class ContactProfileFields {
 					esc_attr( $key ),
 					esc_attr( $value )
 				);
-				printf( '<p class="description">%s</p>', esc_html__( '格式：YYYY-MM-DD。', 'now-crm' ) );
+				printf( '<p class="description">%s</p>', esc_html__( '格式：YYYY-MM-DD。', 'now-mailer' ) );
 				break;
 
 			case ProfileFields::TYPE_TIMEZONE:
@@ -168,7 +168,7 @@ final class ContactProfileFields {
 					'<select id="%1$s" name="%2$s"><option value="">%3$s</option>',
 					esc_attr( $id ),
 					esc_attr( $key ),
-					esc_html__( '—', 'now-crm' )
+					esc_html__( '—', 'now-mailer' )
 				);
 
 				// Core prints grouped, selected option markup.

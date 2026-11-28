@@ -19,7 +19,7 @@ Multisite：外掛只在 `nowcrm_allowed_site_ids` 篩選器回傳的 site ID �
 ## 2. 分層
 
 ```
-now-crm.php                 標頭、常數、activation/deactivation、plugins_loaded
+now-mailer.php                 標頭、常數、activation/deactivation、plugins_loaded
 includes/Plugin.php         容器、Multisite 守門、schema 升級、模組註冊
 includes/Support/           Schema、Settings、Capabilities、Multisite、Autoloader
 includes/Contacts/          ContactRepository、Status、StatusHistoryRepository

@@ -94,7 +94,7 @@ final class ContactEmailPanel {
 	public static function render( int $contact_id ): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
 			wp_die(
-				esc_html__( '您沒有權限檢視聯絡人 Email 歷程。', 'now-crm' ),
+				esc_html__( '您沒有權限檢視聯絡人 Email 歷程。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -105,8 +105,8 @@ final class ContactEmailPanel {
 		if ( ! $contact ) {
 			?>
 			<div class="nowcrm-panel">
-				<h2><?php esc_html_e( 'Email 歷程', 'now-crm' ); ?></h2>
-				<p><?php esc_html_e( '找不到此聯絡人。', 'now-crm' ); ?></p>
+				<h2><?php esc_html_e( 'Email 歷程', 'now-mailer' ); ?></h2>
+				<p><?php esc_html_e( '找不到此聯絡人。', 'now-mailer' ); ?></p>
 			</div>
 			<?php
 			return;
@@ -146,19 +146,19 @@ final class ContactEmailPanel {
 		$form_url = admin_url( 'admin-post.php' );
 		?>
 		<div class="nowcrm-panel" id="nowcrm-contact-email">
-			<h2><?php esc_html_e( 'Email 歷程', 'now-crm' ); ?></h2>
+			<h2><?php esc_html_e( 'Email 歷程', 'now-mailer' ); ?></h2>
 			<p class="description">
-				<?php esc_html_e( '依實際佇列 Job 列出電子報、購物車、測試與一次性 Email。狀態優先顯示 SES SNS 回報的送達結果；尚未收到通知時才顯示佇列狀態，「已送出」只表示 transport 已接受，不代表已送達信箱。開信可能來自郵件用戶端預取，屬於弱訊號。', 'now-crm' ); ?>
+				<?php esc_html_e( '依實際佇列 Job 列出電子報、購物車、測試與一次性 Email。狀態優先顯示 SES SNS 回報的送達結果；尚未收到通知時才顯示佇列狀態，「已送出」只表示 transport 已接受，不代表已送達信箱。開信可能來自郵件用戶端預取，屬於弱訊號。', 'now-mailer' ); ?>
 			</p>
 			<p class="description">
-				<?php esc_html_e( '此面板不提供刪除：Job 是寄送稽核紀錄，開信／點擊事件與退訂權杖都指向 Job，刪除會留下孤兒資料。', 'now-crm' ); ?>
+				<?php esc_html_e( '此面板不提供刪除：Job 是寄送稽核紀錄，開信／點擊事件與退訂權杖都指向 Job，刪除會留下孤兒資料。', 'now-mailer' ); ?>
 			</p>
 
 			<?php self::render_notice(); ?>
 
 			<ul class="nowcrm-meta">
 				<li>
-					<span><?php esc_html_e( '全部', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '全部', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( number_format_i18n( (int) $counts['total'] ) ); ?></strong>
 				</li>
 				<?php foreach ( ContactHistory::statuses() as $key ) : ?>
@@ -183,9 +183,9 @@ final class ContactEmailPanel {
 				<input type="hidden" name="tab" value="emails" />
 
 				<label>
-					<span class="screen-reader-text"><?php esc_html_e( '狀態篩選', 'now-crm' ); ?></span>
+					<span class="screen-reader-text"><?php esc_html_e( '狀態篩選', 'now-mailer' ); ?></span>
 					<select name="email_status">
-						<option value=""><?php esc_html_e( '全部狀態', 'now-crm' ); ?></option>
+						<option value=""><?php esc_html_e( '全部狀態', 'now-mailer' ); ?></option>
 						<?php foreach ( ContactHistory::statuses() as $key ) : ?>
 							<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $status, $key ); ?>>
 								<?php echo esc_html( ContactHistory::status_label( $key ) ); ?>
@@ -195,9 +195,9 @@ final class ContactEmailPanel {
 				</label>
 
 				<label>
-					<span class="screen-reader-text"><?php esc_html_e( '類型篩選', 'now-crm' ); ?></span>
+					<span class="screen-reader-text"><?php esc_html_e( '類型篩選', 'now-mailer' ); ?></span>
 					<select name="email_kind">
-						<option value=""><?php esc_html_e( '全部類型', 'now-crm' ); ?></option>
+						<option value=""><?php esc_html_e( '全部類型', 'now-mailer' ); ?></option>
 						<?php foreach ( ContactHistory::kinds() as $key ) : ?>
 							<option value="<?php echo esc_attr( $key ); ?>" <?php selected( $kind, $key ); ?>>
 								<?php echo esc_html( ContactHistory::kind_label( $key ) ); ?>
@@ -206,8 +206,8 @@ final class ContactEmailPanel {
 					</select>
 				</label>
 
-				<button type="submit" class="button"><?php esc_html_e( '篩選', 'now-crm' ); ?></button>
-				<a class="button" href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( '清除篩選', 'now-crm' ); ?></a>
+				<button type="submit" class="button"><?php esc_html_e( '篩選', 'now-mailer' ); ?></button>
+				<a class="button" href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( '清除篩選', 'now-mailer' ); ?></a>
 			</form>
 
 			<?php if ( $preview_id > 0 ) : ?>
@@ -217,21 +217,21 @@ final class ContactEmailPanel {
 							<?php
 							printf(
 								/* translators: 1: job ID, 2: subject. */
-								esc_html__( '內容預覽 #%1$s：%2$s', 'now-crm' ),
+								esc_html__( '內容預覽 #%1$s：%2$s', 'now-mailer' ),
 								esc_html( (string) (int) $preview['job']['id'] ),
 								esc_html( $preview['subject'] )
 							);
 							?>
 						</summary>
 						<p class="description">
-							<?php esc_html_e( '唯讀預覽。此處不注入開信像素或點擊改寫，也不建立退訂權杖。', 'now-crm' ); ?>
+							<?php esc_html_e( '唯讀預覽。此處不注入開信像素或點擊改寫，也不建立退訂權杖。', 'now-mailer' ); ?>
 						</p>
 						<iframe sandbox srcdoc="<?php echo esc_attr( $preview['html'] ); ?>"
-							width="100%" height="480" title="<?php esc_attr_e( 'Email 內容預覽', 'now-crm' ); ?>"></iframe>
+							width="100%" height="480" title="<?php esc_attr_e( 'Email 內容預覽', 'now-mailer' ); ?>"></iframe>
 					</details>
 				<?php else : ?>
 					<div class="notice notice-warning inline">
-						<p><?php esc_html_e( '找不到這封 Email 的內容快照；不會顯示替代內容。', 'now-crm' ); ?></p>
+						<p><?php esc_html_e( '找不到這封 Email 的內容快照；不會顯示替代內容。', 'now-mailer' ); ?></p>
 					</div>
 				<?php endif; ?>
 			<?php endif; ?>
@@ -239,19 +239,19 @@ final class ContactEmailPanel {
 			<table class="wp-list-table widefat striped nowcrm-table">
 				<thead>
 					<tr>
-						<th><?php esc_html_e( '建立時間', 'now-crm' ); ?></th>
-						<th><?php esc_html_e( '類型', 'now-crm' ); ?></th>
-						<th><?php esc_html_e( '主旨', 'now-crm' ); ?></th>
-						<th><?php esc_html_e( '狀態', 'now-crm' ); ?></th>
-						<th><?php esc_html_e( '開信', 'now-crm' ); ?></th>
-						<th><?php esc_html_e( '點擊', 'now-crm' ); ?></th>
-						<th><?php esc_html_e( '操作', 'now-crm' ); ?></th>
+						<th><?php esc_html_e( '建立時間', 'now-mailer' ); ?></th>
+						<th><?php esc_html_e( '類型', 'now-mailer' ); ?></th>
+						<th><?php esc_html_e( '主旨', 'now-mailer' ); ?></th>
+						<th><?php esc_html_e( '狀態', 'now-mailer' ); ?></th>
+						<th><?php esc_html_e( '開信', 'now-mailer' ); ?></th>
+						<th><?php esc_html_e( '點擊', 'now-mailer' ); ?></th>
+						<th><?php esc_html_e( '操作', 'now-mailer' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php if ( array() === $result['items'] ) : ?>
 						<tr>
-							<td colspan="7"><?php esc_html_e( '沒有符合條件的 Email。', 'now-crm' ); ?></td>
+							<td colspan="7"><?php esc_html_e( '沒有符合條件的 Email。', 'now-mailer' ); ?></td>
 						</tr>
 					<?php else : ?>
 						<?php foreach ( $result['items'] as $job ) : ?>
@@ -279,7 +279,7 @@ final class ContactEmailPanel {
 								<td>
 									<?php
 									echo (int) $engaged['open'] > 0
-										? esc_html__( '是（弱訊號）', 'now-crm' )
+										? esc_html__( '是（弱訊號）', 'now-mailer' )
 										: '—';
 									?>
 								</td>
@@ -293,7 +293,7 @@ final class ContactEmailPanel {
 								<td>
 									<a class="button button-small"
 										href="<?php echo esc_url( add_query_arg( 'email_preview', $job_id, $list_url ) ); ?>">
-										<?php esc_html_e( '預覽', 'now-crm' ); ?>
+										<?php esc_html_e( '預覽', 'now-mailer' ); ?>
 									</a>
 								</td>
 							</tr>
@@ -309,7 +309,7 @@ final class ContactEmailPanel {
 							<?php
 							printf(
 								/* translators: %s: number of emails. */
-								esc_html__( '共 %s 筆', 'now-crm' ),
+								esc_html__( '共 %s 筆', 'now-mailer' ),
 								esc_html( number_format_i18n( (int) $result['total'] ) )
 							);
 							?>
@@ -317,7 +317,7 @@ final class ContactEmailPanel {
 
 						<?php if ( $result['page'] > 1 ) : ?>
 							<a class="prev-page button" href="<?php echo esc_url( self::page_url( $contact_id, $status, $kind, $result['page'] - 1 ) ); ?>">
-								<?php esc_html_e( '上一頁', 'now-crm' ); ?>
+								<?php esc_html_e( '上一頁', 'now-mailer' ); ?>
 							</a>
 						<?php endif; ?>
 
@@ -325,7 +325,7 @@ final class ContactEmailPanel {
 							<?php
 							printf(
 								/* translators: 1: current page, 2: total pages. */
-								esc_html__( '第 %1$s / %2$s 頁', 'now-crm' ),
+								esc_html__( '第 %1$s / %2$s 頁', 'now-mailer' ),
 								esc_html( number_format_i18n( (int) $result['page'] ) ),
 								esc_html( number_format_i18n( (int) $result['pages'] ) )
 							);
@@ -334,21 +334,21 @@ final class ContactEmailPanel {
 
 						<?php if ( $result['page'] < $result['pages'] ) : ?>
 							<a class="next-page button" href="<?php echo esc_url( self::page_url( $contact_id, $status, $kind, $result['page'] + 1 ) ); ?>">
-								<?php esc_html_e( '下一頁', 'now-crm' ); ?>
+								<?php esc_html_e( '下一頁', 'now-mailer' ); ?>
 							</a>
 						<?php endif; ?>
 					</div>
 				</div>
 			<?php endif; ?>
 
-			<h3><?php esc_html_e( '一次性 Email', 'now-crm' ); ?></h3>
+			<h3><?php esc_html_e( '一次性 Email', 'now-mailer' ); ?></h3>
 			<p class="description">
-				<?php esc_html_e( '表單只會建立佇列 Job，不會立即寄出，也不代表已送達。寄送時佇列會再次檢查訂閱狀態與抑制名單。', 'now-crm' ); ?>
+				<?php esc_html_e( '表單只會建立佇列 Job，不會立即寄出，也不代表已送達。寄送時佇列會再次檢查訂閱狀態與抑制名單。', 'now-mailer' ); ?>
 			</p>
 
 			<?php if ( ! $sending ) : ?>
 				<div class="notice notice-warning inline">
-					<p><?php esc_html_e( '實際寄送開關目前關閉：可以排入佇列，但不會寄出任何郵件。', 'now-crm' ); ?></p>
+					<p><?php esc_html_e( '實際寄送開關目前關閉：可以排入佇列，但不會寄出任何郵件。', 'now-mailer' ); ?></p>
 				</div>
 			<?php endif; ?>
 
@@ -357,11 +357,11 @@ final class ContactEmailPanel {
 					<p>
 						<?php
 						if ( 'suppressed' === $blocked ) {
-							esc_html_e( '此地址在抑制名單中，或 Email 格式不正確，因此不提供一次性寄送。抑制名單不會被移除。', 'now-crm' );
+							esc_html_e( '此地址在抑制名單中，或 Email 格式不正確，因此不提供一次性寄送。抑制名單不會被移除。', 'now-mailer' );
 						} else {
 							printf(
 								/* translators: %s: contact status label. */
-								esc_html__( '目前聯絡人狀態為「%s」。NOW 對非測試的行銷 Email 要求「已訂閱」，因此不提供一次性寄送；狀態不會被自動變更。', 'now-crm' ),
+								esc_html__( '目前聯絡人狀態為「%s」。NOW 對非測試的行銷 Email 要求「已訂閱」，因此不提供一次性寄送；狀態不會被自動變更。', 'now-mailer' ),
 								esc_html( Status::label( (string) $contact['status'] ) )
 							);
 						}
@@ -376,22 +376,22 @@ final class ContactEmailPanel {
 					<?php wp_nonce_field( self::ACTION_SEND ); ?>
 
 					<p>
-						<label for="nowcrm-email-subject"><?php esc_html_e( '主旨', 'now-crm' ); ?></label><br />
+						<label for="nowcrm-email-subject"><?php esc_html_e( '主旨', 'now-mailer' ); ?></label><br />
 						<input type="text" id="nowcrm-email-subject" name="subject" class="regular-text"
 							maxlength="<?php echo esc_attr( (string) ContactHistory::MAX_SUBJECT_CHARS ); ?>" required="required" />
 					</p>
 
 					<p>
-						<label for="nowcrm-email-body"><?php esc_html_e( '內容', 'now-crm' ); ?></label><br />
+						<label for="nowcrm-email-body"><?php esc_html_e( '內容', 'now-mailer' ); ?></label><br />
 						<textarea id="nowcrm-email-body" name="body" rows="10" class="large-text" required="required"></textarea>
 					</p>
 
 					<p class="description">
-						<?php esc_html_e( '支援 HTML 與 {{first_name}}、{{last_name}}、{{email}}、{{site_name}} 等代稱。HTML 寄送前由 EmailRenderer 清理；主旨與內容會凍結在 Job 快照。', 'now-crm' ); ?>
+						<?php esc_html_e( '支援 HTML 與 {{first_name}}、{{last_name}}、{{email}}、{{site_name}} 等代稱。HTML 寄送前由 EmailRenderer 清理；主旨與內容會凍結在 Job 快照。', 'now-mailer' ); ?>
 					</p>
 
 					<p class="submit">
-						<button type="submit" class="button button-primary"><?php esc_html_e( '排入寄送佇列', 'now-crm' ); ?></button>
+						<button type="submit" class="button button-primary"><?php esc_html_e( '排入寄送佇列', 'now-mailer' ); ?></button>
 					</p>
 				</form>
 			<?php endif; ?>
@@ -406,15 +406,15 @@ final class ContactEmailPanel {
 	 */
 	private static function messages(): array {
 		return array(
-			'queued'           => __( '已建立寄送 Job。實際寄送結果以佇列狀態為準，不代表已送達。', 'now-crm' ),
-			'not_found'        => __( '找不到資料，可能已被刪除。', 'now-crm' ),
-			'not_subscribed'   => __( '只有「已訂閱」聯絡人可排入行銷 Email；本次未建立 Job，聯絡人狀態未變更。', 'now-crm' ),
-			'suppressed'       => __( '此地址在抑制名單中，不能排入 Email；本次未建立 Job。', 'now-crm' ),
-			'invalid_request'  => __( '表單已失效，請重新整理後再試。', 'now-crm' ),
-			'invalid_subject'  => __( '主旨不可空白，且最多 78 個字元。', 'now-crm' ),
-			'invalid_body'     => __( '請填寫 Email 內容（可含 HTML）。', 'now-crm' ),
-			'db_error'         => __( '資料庫寫入失敗，請再試一次。', 'now-crm' ),
-			'error'            => __( '操作失敗，請再試一次。', 'now-crm' ),
+			'queued'           => __( '已建立寄送 Job。實際寄送結果以佇列狀態為準，不代表已送達。', 'now-mailer' ),
+			'not_found'        => __( '找不到資料，可能已被刪除。', 'now-mailer' ),
+			'not_subscribed'   => __( '只有「已訂閱」聯絡人可排入行銷 Email；本次未建立 Job，聯絡人狀態未變更。', 'now-mailer' ),
+			'suppressed'       => __( '此地址在抑制名單中，不能排入 Email；本次未建立 Job。', 'now-mailer' ),
+			'invalid_request'  => __( '表單已失效，請重新整理後再試。', 'now-mailer' ),
+			'invalid_subject'  => __( '主旨不可空白，且最多 78 個字元。', 'now-mailer' ),
+			'invalid_body'     => __( '請填寫 Email 內容（可含 HTML）。', 'now-mailer' ),
+			'db_error'         => __( '資料庫寫入失敗，請再試一次。', 'now-mailer' ),
+			'error'            => __( '操作失敗，請再試一次。', 'now-mailer' ),
 		);
 	}
 
@@ -449,7 +449,7 @@ final class ContactEmailPanel {
 					esc_html(
 						sprintf(
 							/* translators: %d: job ID. */
-							__( 'Job #%d 的目前狀態請見下方列表。', 'now-crm' ),
+							__( 'Job #%d 的目前狀態請見下方列表。', 'now-mailer' ),
 							$job
 						)
 					)
@@ -459,7 +459,7 @@ final class ContactEmailPanel {
 			if ( ! Settings::bool( 'email_sending_enabled' ) ) {
 				printf(
 					'<p class="description">%s</p>',
-					esc_html__( '寄送開關目前關閉，此 Job 會留在佇列，直到開關開啟。', 'now-crm' )
+					esc_html__( '寄送開關目前關閉，此 Job 會留在佇列，直到開關開啟。', 'now-mailer' )
 				);
 			}
 		}
@@ -495,7 +495,7 @@ final class ContactEmailPanel {
 	private static function guard( string $action ): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
 			wp_die(
-				esc_html__( '您沒有權限執行此操作。', 'now-crm' ),
+				esc_html__( '您沒有權限執行此操作。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);

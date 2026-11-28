@@ -78,23 +78,23 @@ final class WorkflowEmail {
 			<?php if ( 'template' !== $source ) : ?>
 				<div class="nowcrm-workflow-tools__picker">
 					<label class="nowcrm-workflow-tools__select">
-						<span><?php esc_html_e( '套用已發佈範本', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( '套用已發佈範本', 'now-mailer' ); ?></span>
 						<select data-workflow-template>
-							<option value=""><?php esc_html_e( '選擇範本', 'now-crm' ); ?></option>
+							<option value=""><?php esc_html_e( '選擇範本', 'now-mailer' ); ?></option>
 							<?php foreach ( $templates as $template ) : ?>
 								<option value="<?php echo esc_attr( (string) $template['id'] ); ?>"><?php echo esc_html( $template['name'] ); ?></option>
 							<?php endforeach; ?>
 						</select>
 					</label>
-					<button type="button" class="button" data-workflow-apply><?php esc_html_e( '套用', 'now-crm' ); ?></button>
+					<button type="button" class="button" data-workflow-apply><?php esc_html_e( '套用', 'now-mailer' ); ?></button>
 					<?php if ( array() === $templates ) : ?>
-						<span class="description"><?php esc_html_e( '尚無可用的已發佈範本。', 'now-crm' ); ?></span>
+						<span class="description"><?php esc_html_e( '尚無可用的已發佈範本。', 'now-mailer' ); ?></span>
 					<?php endif; ?>
 				</div>
 			<?php endif; ?>
 			<div class="nowcrm-workflow-tools__actions">
-				<button type="button" class="button" data-workflow-preview><?php esc_html_e( '預覽', 'now-crm' ); ?></button>
-				<button type="button" class="button" data-workflow-test><?php esc_html_e( '寄送測試', 'now-crm' ); ?></button>
+				<button type="button" class="button" data-workflow-preview><?php esc_html_e( '預覽', 'now-mailer' ); ?></button>
+				<button type="button" class="button" data-workflow-test><?php esc_html_e( '寄送測試', 'now-mailer' ); ?></button>
 			</div>
 			<p class="nowcrm-workflow-tools__status" role="status" aria-live="polite" data-workflow-status></p>
 		</div>
@@ -132,11 +132,11 @@ final class WorkflowEmail {
 	 */
 	public static function request() {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			return new WP_Error( 'nowcrm_workflow_forbidden', __( '您沒有權限執行此操作。', 'now-crm' ), array( 'status' => 403 ) );
+			return new WP_Error( 'nowcrm_workflow_forbidden', __( '您沒有權限執行此操作。', 'now-mailer' ), array( 'status' => 403 ) );
 		}
 
 		if ( ! check_ajax_referer( self::NONCE, 'nonce', false ) ) {
-			return new WP_Error( 'nowcrm_workflow_nonce', __( '工作階段已過期，請重新整理頁面。', 'now-crm' ), array( 'status' => 403 ) );
+			return new WP_Error( 'nowcrm_workflow_nonce', __( '工作階段已過期，請重新整理頁面。', 'now-mailer' ), array( 'status' => 403 ) );
 		}
 
 		return array(
@@ -165,18 +165,18 @@ final class WorkflowEmail {
 		}
 
 		if ( ! in_array( $source, array( 'automation', 'sequence' ), true ) ) {
-			return self::error( 'invalid_source', __( '只有自動化或序列步驟可以套用範本。', 'now-crm' ) );
+			return self::error( 'invalid_source', __( '只有自動化或序列步驟可以套用範本。', 'now-mailer' ) );
 		}
 
 		$repo     = new TemplateRepository();
 		$template = $repo->get( (int) ( $input['template_id'] ?? 0 ) );
 
 		if ( ! $template || TemplateRepository::STATUS_PUBLISH !== $template['status'] ) {
-			return self::error( 'not_found', __( '找不到已發佈的電子報範本。', 'now-crm' ), 404 );
+			return self::error( 'not_found', __( '找不到已發佈的電子報範本。', 'now-mailer' ), 404 );
 		}
 
 		if ( ! $repo->can_edit( (int) $template['id'] ) ) {
-			return self::error( 'forbidden', __( '您沒有使用此電子報範本的權限。', 'now-crm' ), 403 );
+			return self::error( 'forbidden', __( '您沒有使用此電子報範本的權限。', 'now-mailer' ), 403 );
 		}
 
 		$mode = Campaigns::MODE_BLOCKS === $template['mode'] ? Campaigns::MODE_BLOCKS : Campaigns::MODE_HTML;
@@ -226,7 +226,7 @@ final class WorkflowEmail {
 		$rendered = ( new EmailRenderer() )->render(
 			$template,
 			array(
-				'first_name'      => $user->first_name ?: __( '示範', 'now-crm' ),
+				'first_name'      => $user->first_name ?: __( '示範', 'now-mailer' ),
 				'last_name'       => $user->last_name,
 				'email'           => $user->user_email,
 				'site_name'       => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
@@ -260,7 +260,7 @@ final class WorkflowEmail {
 		}
 
 		if ( '1' !== (string) ( $input['confirm'] ?? '' ) ) {
-			return self::error( 'confirmation_required', __( '請先確認要寄送測試信。', 'now-crm' ) );
+			return self::error( 'confirmation_required', __( '請先確認要寄送測試信。', 'now-mailer' ) );
 		}
 
 		$mode = self::mode( (string) ( $input['mode'] ?? '' ) );
@@ -272,21 +272,21 @@ final class WorkflowEmail {
 		$email = sanitize_email( (string) $user->user_email );
 
 		if ( ! is_email( $email ) ) {
-			return self::error( 'invalid_recipient', __( '目前帳號沒有有效的電子郵件地址。', 'now-crm' ) );
+			return self::error( 'invalid_recipient', __( '目前帳號沒有有效的電子郵件地址。', 'now-mailer' ) );
 		}
 
 		if ( ! Settings::bool( 'email_sending_enabled' ) ) {
-			return self::error( 'sending_disabled', __( '郵件寄送已關閉。請先到 NOW CRM 設定開啟寄送。', 'now-crm' ) );
+			return self::error( 'sending_disabled', __( '郵件寄送已關閉。請先到 NOW Mailer 設定開啟寄送。', 'now-mailer' ) );
 		}
 
 		if ( '' === trim( Settings::string( 'email_from_address' ) ) ) {
-			return self::error( 'sender_missing', __( '尚未設定寄件者 Email。請先到 NOW CRM 設定填寫寄件者。', 'now-crm' ) );
+			return self::error( 'sender_missing', __( '尚未設定寄件者 Email。請先到 NOW Mailer 設定填寫寄件者。', 'now-mailer' ) );
 		}
 
 		// The development fixture may only capture mail. Never let a local
 		// install hand a test job to the real wp_mail transport by accident.
 		if ( 'local' === wp_get_environment_type() && 'capture' !== Settings::string( 'email_transport' ) ) {
-			return self::error( 'local_transport', __( '本機環境的測試寄送只允許 capture 傳輸。請先切換寄送方式。', 'now-crm' ) );
+			return self::error( 'local_transport', __( '本機環境的測試寄送只允許 capture 傳輸。請先切換寄送方式。', 'now-mailer' ) );
 		}
 
 		$renderer  = new EmailRenderer();
@@ -306,7 +306,7 @@ final class WorkflowEmail {
 		}
 
 		if ( '' === trim( $subject ) || ! self::has_content( $check ) ) {
-			return self::error( 'invalid_test', __( '請填寫主旨和正文。', 'now-crm' ) );
+			return self::error( 'invalid_test', __( '請填寫主旨和正文。', 'now-mailer' ) );
 		}
 
 		$sender = EmailDispatcher::sender( array() );
@@ -353,7 +353,7 @@ final class WorkflowEmail {
 	 */
 	public static function locate( string $type, int $id ) {
 		if ( $id <= 0 ) {
-			return self::error( 'invalid_source', __( '找不到要使用的內容來源。', 'now-crm' ), 404 );
+			return self::error( 'invalid_source', __( '找不到要使用的內容來源。', 'now-mailer' ), 404 );
 		}
 
 		if ( 'template' === $type ) {
@@ -361,11 +361,11 @@ final class WorkflowEmail {
 			$template = $repo->get( $id );
 
 			if ( ! $template ) {
-				return self::error( 'not_found', __( '找不到電子報範本。', 'now-crm' ), 404 );
+				return self::error( 'not_found', __( '找不到電子報範本。', 'now-mailer' ), 404 );
 			}
 
 			if ( ! $repo->can_edit( $id ) ) {
-				return self::error( 'forbidden', __( '您沒有編輯此電子報範本的權限。', 'now-crm' ), 403 );
+				return self::error( 'forbidden', __( '您沒有編輯此電子報範本的權限。', 'now-mailer' ), 403 );
 			}
 
 			return $template;
@@ -374,16 +374,16 @@ final class WorkflowEmail {
 		if ( 'automation' === $type ) {
 			$automation = ( new AutomationRepository() )->get( $id );
 
-			return $automation ? $automation : self::error( 'not_found', __( '找不到自動化。', 'now-crm' ), 404 );
+			return $automation ? $automation : self::error( 'not_found', __( '找不到自動化。', 'now-mailer' ), 404 );
 		}
 
 		if ( 'sequence' === $type ) {
 			$sequence = ( new SequenceRepository() )->get( $id );
 
-			return $sequence ? $sequence : self::error( 'not_found', __( '找不到序列。', 'now-crm' ), 404 );
+			return $sequence ? $sequence : self::error( 'not_found', __( '找不到序列。', 'now-mailer' ), 404 );
 		}
 
-		return self::error( 'invalid_source', __( '不支援的內容來源。', 'now-crm' ) );
+		return self::error( 'invalid_source', __( '不支援的內容來源。', 'now-mailer' ) );
 	}
 
 	/**
@@ -394,7 +394,7 @@ final class WorkflowEmail {
 	private static function validate_blocks( string $content ) {
 		return self::blocks_allowed( parse_blocks( $content ) )
 			? $content
-			: self::error( 'unsupported_block', __( '正文內含不支援電子報的區塊。', 'now-crm' ) );
+			: self::error( 'unsupported_block', __( '正文內含不支援電子報的區塊。', 'now-mailer' ) );
 	}
 
 	/**
@@ -417,7 +417,7 @@ final class WorkflowEmail {
 	private static function mode( string $mode ) {
 		return in_array( $mode, array( Campaigns::MODE_BLOCKS, Campaigns::MODE_HTML ), true )
 			? $mode
-			: self::error( 'invalid_mode', __( '請選擇 Gutenberg 或 Raw HTML 編輯方式。', 'now-crm' ) );
+			: self::error( 'invalid_mode', __( '請選擇 Gutenberg 或 Raw HTML 編輯方式。', 'now-mailer' ) );
 	}
 
 	private static function has_content( string $html ): bool {
@@ -496,16 +496,16 @@ final class WorkflowEmail {
 				'email'      => sanitize_email( (string) $user->user_email ),
 				'templates'  => $templates,
 				'labels'     => array(
-					'choose'    => __( '請先選擇範本。', 'now-crm' ),
-					'overwrite' => __( '套用範本會覆寫目前的主旨、預覽文字與內容。要繼續嗎？', 'now-crm' ),
-					'applied'   => __( '已套用範本。儲存後才會寫入這個項目。', 'now-crm' ),
-					'preview'   => __( '郵件預覽', 'now-crm' ),
-					'close'     => __( '關閉', 'now-crm' ),
+					'choose'    => __( '請先選擇範本。', 'now-mailer' ),
+					'overwrite' => __( '套用範本會覆寫目前的主旨、預覽文字與內容。要繼續嗎？', 'now-mailer' ),
+					'applied'   => __( '已套用範本。儲存後才會寫入這個項目。', 'now-mailer' ),
+					'preview'   => __( '郵件預覽', 'now-mailer' ),
+					'close'     => __( '關閉', 'now-mailer' ),
 					/* translators: %s: test recipient email address. */
-					'test'      => __( '寄送測試信到 %s？', 'now-crm' ),
-					'queued'    => __( '已排入測試寄送佇列。', 'now-crm' ),
-					'loading'   => __( '處理中…', 'now-crm' ),
-					'failed'    => __( '無法完成操作，請再試一次。', 'now-crm' ),
+					'test'      => __( '寄送測試信到 %s？', 'now-mailer' ),
+					'queued'    => __( '已排入測試寄送佇列。', 'now-mailer' ),
+					'loading'   => __( '處理中…', 'now-mailer' ),
+					'failed'    => __( '無法完成操作，請再試一次。', 'now-mailer' ),
 				),
 			)
 		);

@@ -65,7 +65,7 @@ final class TermsPage {
 	public static function render( string $type = TermRepository::TYPE_LIST ): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
 			wp_die(
-				esc_html__( '您沒有權限檢視名單或標籤。', 'now-crm' ),
+				esc_html__( '您沒有權限檢視名單或標籤。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -206,15 +206,15 @@ final class TermsPage {
 		$first_row      = $total > 0 ? ( ( $paged - 1 ) * $per_page ) + 1 : 0;
 		$last_row       = min( $total, $paged * $per_page );
 		$default_slug_hint = null !== $editing
-			? __( '留空則保留目前 Slug。', 'now-crm' )
-			: __( '留空則依名稱自動產生。', 'now-crm' );
+			? __( '留空則保留目前 Slug。', 'now-mailer' )
+			: __( '留空則依名稱自動產生。', 'now-mailer' );
 		?>
 		<div class="wrap nowcrm-wrap nowcrm-terms-page"
 			data-nowcrm-terms
 			data-rest-url="<?php echo esc_url( rest_url( 'nowcrm/v1/' ) ); ?>"
 			data-rest-nonce="<?php echo esc_attr( wp_create_nonce( 'wp_rest' ) ); ?>"
 			data-resource="<?php echo esc_attr( $resource ); ?>"
-			data-item-label="<?php echo esc_attr( sprintf( /* translators: %s: list or tag label. */ __( '個%s', 'now-crm' ), $label ) ); ?>"
+			data-item-label="<?php echo esc_attr( sprintf( /* translators: %s: list or tag label. */ __( '個%s', 'now-mailer' ), $label ) ); ?>"
 			data-table-url="<?php echo esc_url( $return_url ); ?>">
 			<?php ContactsPage::render_nav( TermRepository::TYPE_TAG === $type ? 'tags' : 'lists' ); ?>
 
@@ -226,13 +226,13 @@ final class TermsPage {
 
 				<div class="nowcrm-terms__toolbar">
 					<details class="nowcrm-more nowcrm-terms__more">
-						<summary class="button nowcrm-terms__more-trigger"><?php esc_html_e( '更多操作', 'now-crm' ); ?></summary>
+						<summary class="button nowcrm-terms__more-trigger"><?php esc_html_e( '更多操作', 'now-mailer' ); ?></summary>
 						<div class="nowcrm-more__menu nowcrm-terms__menu">
 							<a href="<?php echo esc_url( $import_url ); ?>" data-nowcrm-open-import>
-								<?php esc_html_e( '匯入 CSV', 'now-crm' ); ?>
+								<?php esc_html_e( '匯入 CSV', 'now-mailer' ); ?>
 							</a>
 							<a href="<?php echo esc_url( $export_url ); ?>">
-								<?php esc_html_e( '匯出 CSV', 'now-crm' ); ?>
+								<?php esc_html_e( '匯出 CSV', 'now-mailer' ); ?>
 							</a>
 						</div>
 					</details>
@@ -242,7 +242,7 @@ final class TermsPage {
 						echo esc_html(
 							sprintf(
 								/* translators: %s: list or tag label. */
-								__( '新增%s', 'now-crm' ),
+								__( '新增%s', 'now-mailer' ),
 								$label
 							)
 						);
@@ -258,7 +258,7 @@ final class TermsPage {
 
 			<?php if ( $edit_invalid ) : ?>
 				<div class="notice notice-error inline">
-					<p><?php esc_html_e( '找不到資料，可能已被刪除。請重新整理後再試。', 'now-crm' ); ?></p>
+					<p><?php esc_html_e( '找不到資料，可能已被刪除。請重新整理後再試。', 'now-mailer' ); ?></p>
 				</div>
 			<?php endif; ?>
 
@@ -274,20 +274,20 @@ final class TermsPage {
 						echo esc_html(
 							sprintf(
 								/* translators: %s: list or tag label. */
-								__( '搜尋%s', 'now-crm' ),
+								__( '搜尋%s', 'now-mailer' ),
 								$label
 							)
 						);
 						?>
 					</span>
 					<input type="search" name="s" value="<?php echo esc_attr( $search ); ?>"
-						placeholder="<?php esc_attr_e( '搜尋名稱、Slug 或說明', 'now-crm' ); ?>" />
-					<button type="submit" class="button"><?php esc_html_e( '搜尋', 'now-crm' ); ?></button>
+						placeholder="<?php esc_attr_e( '搜尋名稱、Slug 或說明', 'now-mailer' ); ?>" />
+					<button type="submit" class="button"><?php esc_html_e( '搜尋', 'now-mailer' ); ?></button>
 				</label>
 
 				<?php if ( '' !== $search ) : ?>
 					<a class="nowcrm-terms__clear" href="<?php echo esc_url( $clear_search_url ); ?>">
-						<?php esc_html_e( '清除搜尋', 'now-crm' ); ?>
+						<?php esc_html_e( '清除搜尋', 'now-mailer' ); ?>
 					</a>
 				<?php endif; ?>
 			</form>
@@ -298,17 +298,17 @@ final class TermsPage {
 						<tr>
 							<th scope="col" class="nowcrm-terms__check">
 								<input type="checkbox" data-nowcrm-terms-check-page
-									aria-label="<?php esc_attr_e( '全選本頁', 'now-crm' ); ?>" />
+									aria-label="<?php esc_attr_e( '全選本頁', 'now-mailer' ); ?>" />
 							</th>
 							<th scope="col" class="nowcrm-terms__col-id" aria-sort="<?php echo esc_attr( $aria_sort( 'id' ) ); ?>">
 								<a href="<?php echo esc_url( $column_url( 'id' ) ); ?>">
-									<?php esc_html_e( 'ID', 'now-crm' ); ?>
+									<?php esc_html_e( 'ID', 'now-mailer' ); ?>
 									<span class="nowcrm-terms__sort" aria-hidden="true"><?php echo esc_html( $sort_marker( 'id' ) ); ?></span>
 								</a>
 							</th>
 							<th scope="col" aria-sort="<?php echo esc_attr( $aria_sort( 'name' ) ); ?>">
 								<a href="<?php echo esc_url( $column_url( 'name' ) ); ?>">
-									<?php esc_html_e( '名稱', 'now-crm' ); ?>
+									<?php esc_html_e( '名稱', 'now-mailer' ); ?>
 									<span class="nowcrm-terms__sort" aria-hidden="true"><?php echo esc_html( $sort_marker( 'name' ) ); ?></span>
 								</a>
 							</th>
@@ -316,19 +316,19 @@ final class TermsPage {
 								<?php
 								echo esc_html(
 									TermRepository::TYPE_TAG === $type
-										? __( '已訂閱', 'now-crm' )
-										: __( '已訂閱／總數', 'now-crm' )
+										? __( '已訂閱', 'now-mailer' )
+										: __( '已訂閱／總數', 'now-mailer' )
 								);
 								?>
 							</th>
 							<th scope="col" class="nowcrm-terms__col-created" aria-sort="<?php echo esc_attr( $aria_sort( 'created_at' ) ); ?>">
 								<a href="<?php echo esc_url( $column_url( 'created_at' ) ); ?>">
-									<?php esc_html_e( '建立時間', 'now-crm' ); ?>
+									<?php esc_html_e( '建立時間', 'now-mailer' ); ?>
 									<span class="nowcrm-terms__sort" aria-hidden="true"><?php echo esc_html( $sort_marker( 'created_at' ) ); ?></span>
 								</a>
 							</th>
 							<th scope="col" class="nowcrm-terms__col-actions">
-								<span class="screen-reader-text"><?php esc_html_e( '操作', 'now-crm' ); ?></span>
+								<span class="screen-reader-text"><?php esc_html_e( '操作', 'now-mailer' ); ?></span>
 							</th>
 						</tr>
 					</thead>
@@ -343,7 +343,7 @@ final class TermsPage {
 												echo esc_html(
 													sprintf(
 														/* translators: %s: search query. */
-														__( '沒有符合「%s」的項目。', 'now-crm' ),
+														__( '沒有符合「%s」的項目。', 'now-mailer' ),
 														$search
 													)
 												);
@@ -351,7 +351,7 @@ final class TermsPage {
 											</p>
 											<p class="nowcrm-terms__empty-actions">
 												<a class="button" href="<?php echo esc_url( $clear_search_url ); ?>">
-													<?php esc_html_e( '清除搜尋', 'now-crm' ); ?>
+													<?php esc_html_e( '清除搜尋', 'now-mailer' ); ?>
 												</a>
 											</p>
 										<?php else : ?>
@@ -360,7 +360,7 @@ final class TermsPage {
 												echo esc_html(
 													sprintf(
 														/* translators: %s: list or tag label. */
-														__( '尚未建立任何%1$s。', 'now-crm' ),
+														__( '尚未建立任何%1$s。', 'now-mailer' ),
 														$label
 													)
 												);
@@ -372,7 +372,7 @@ final class TermsPage {
 													echo esc_html(
 														sprintf(
 															/* translators: %s: list or tag label. */
-															__( '新增%s', 'now-crm' ),
+															__( '新增%s', 'now-mailer' ),
 															$label
 														)
 													);
@@ -403,7 +403,7 @@ final class TermsPage {
 								$edit_url       = Menu::page_url( $page_slug, array_merge( $view_args, array( 'edit' => $term_id ) ) );
 								$confirm        = sprintf(
 									/* translators: 1: list or tag label, 2: term name. */
-									__( '確定要刪除此%1$s「%2$s」嗎？聯絡人關聯會一併移除。', 'now-crm' ),
+									__( '確定要刪除此%1$s「%2$s」嗎？聯絡人關聯會一併移除。', 'now-mailer' ),
 									$label,
 									$name
 								);
@@ -433,19 +433,19 @@ final class TermsPage {
 									<td class="nowcrm-terms__count-cell">
 										<?php if ( TermRepository::TYPE_TAG === $type ) : ?>
 											<a href="<?php echo esc_url( $subscribed_url ); ?>"
-												aria-label="<?php echo esc_attr( sprintf( /* translators: %d: number of subscribed contacts. */ __( '已訂閱 %d 位聯絡人', 'now-crm' ), $subscribed ) ); ?>">
+												aria-label="<?php echo esc_attr( sprintf( /* translators: %d: number of subscribed contacts. */ __( '已訂閱 %d 位聯絡人', 'now-mailer' ), $subscribed ) ); ?>">
 												<?php echo esc_html( (string) $subscribed ); ?>
 											</a>
 										<?php else : ?>
 											<span class="nowcrm-terms__group-count">
 												<span aria-hidden="true">(</span>
 												<a href="<?php echo esc_url( $subscribed_url ); ?>"
-													aria-label="<?php echo esc_attr( sprintf( /* translators: %d: number of subscribed contacts. */ __( '已訂閱 %d 位聯絡人', 'now-crm' ), $subscribed ) ); ?>">
+													aria-label="<?php echo esc_attr( sprintf( /* translators: %d: number of subscribed contacts. */ __( '已訂閱 %d 位聯絡人', 'now-mailer' ), $subscribed ) ); ?>">
 													<?php echo esc_html( (string) $subscribed ); ?>
 												</a>
 												<span class="nowcrm-terms__sep" aria-hidden="true"> / </span>
 												<a href="<?php echo esc_url( $contact_url ); ?>"
-													aria-label="<?php echo esc_attr( sprintf( /* translators: %d: total number of contacts. */ __( '共 %d 位聯絡人', 'now-crm' ), $contact_count ) ); ?>">
+													aria-label="<?php echo esc_attr( sprintf( /* translators: %d: total number of contacts. */ __( '共 %d 位聯絡人', 'now-mailer' ), $contact_count ) ); ?>">
 													<?php echo esc_html( (string) $contact_count ); ?>
 												</a>
 												<span aria-hidden="true">)</span>
@@ -460,11 +460,11 @@ final class TermsPage {
 									<td class="nowcrm-terms__col-actions">
 										<details class="nowcrm-more nowcrm-terms__row-more">
 											<summary class="nowcrm-terms__row-trigger"
-												aria-label="<?php echo esc_attr( sprintf( /* translators: %s: term name. */ __( '更多操作：%s', 'now-crm' ), $name ) ); ?>">
+												aria-label="<?php echo esc_attr( sprintf( /* translators: %s: term name. */ __( '更多操作：%s', 'now-mailer' ), $name ) ); ?>">
 												<span class="dashicons dashicons-ellipsis" aria-hidden="true"></span>
 											</summary>
 											<div class="nowcrm-more__menu nowcrm-terms__row-menu">
-												<a href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( '編輯', 'now-crm' ); ?></a>
+												<a href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( '編輯', 'now-mailer' ); ?></a>
 												<form method="post" action="<?php echo esc_url( $form_url ); ?>"
 													onsubmit="return confirm('<?php echo esc_js( $confirm ); ?>');">
 													<input type="hidden" name="action" value="nowcrm_delete_term" />
@@ -472,7 +472,7 @@ final class TermsPage {
 													<input type="hidden" name="type" value="<?php echo esc_attr( $type ); ?>" />
 													<?php wp_nonce_field( 'nowcrm_delete_term' ); ?>
 													<button type="submit" class="nowcrm-more__button nowcrm-terms__danger">
-														<?php esc_html_e( '刪除', 'now-crm' ); ?>
+														<?php esc_html_e( '刪除', 'now-mailer' ); ?>
 													</button>
 												</form>
 											</div>
@@ -491,19 +491,19 @@ final class TermsPage {
 					if ( $total > 0 ) {
 						printf(
 							/* translators: 1: first row number, 2: last row number, 3: total terms. */
-							esc_html__( '顯示 %1$d–%2$d，共 %3$d 筆', 'now-crm' ),
+							esc_html__( '顯示 %1$d–%2$d，共 %3$d 筆', 'now-mailer' ),
 							(int) $first_row,
 							(int) $last_row,
 							(int) $total
 						);
 					} else {
-						esc_html_e( '共 0 筆', 'now-crm' );
+						esc_html_e( '共 0 筆', 'now-mailer' );
 					}
 					?>
 				</p>
 
-				<div class="nowcrm-terms__page-sizes" aria-label="<?php esc_attr_e( '每頁筆數', 'now-crm' ); ?>">
-					<span><?php esc_html_e( '每頁', 'now-crm' ); ?></span>
+				<div class="nowcrm-terms__page-sizes" aria-label="<?php esc_attr_e( '每頁筆數', 'now-mailer' ); ?>">
+					<span><?php esc_html_e( '每頁', 'now-mailer' ); ?></span>
 					<?php foreach ( self::PAGE_SIZES as $size ) : ?>
 						<a class="nowcrm-terms__page-size <?php echo $per_page === $size ? 'is-active' : ''; ?>"
 							href="<?php echo esc_url( Menu::page_url( $page_slug, array_merge( $state_args, array( 'per_page' => $size ) ) ) ); ?>"
@@ -539,17 +539,17 @@ final class TermsPage {
 			<?php if ( array() !== $items ) : ?>
 				<form id="nowcrm-terms-bulk" class="nowcrm-terms__bulk" method="post"
 					action="<?php echo esc_url( $form_url ); ?>" data-nowcrm-terms-bulk hidden
-					onsubmit="return confirm('<?php echo esc_js( __( '確定要刪除選取的項目嗎？聯絡人關聯會一併移除。', 'now-crm' ) ); ?>');">
+					onsubmit="return confirm('<?php echo esc_js( __( '確定要刪除選取的項目嗎？聯絡人關聯會一併移除。', 'now-mailer' ) ); ?>');">
 					<input type="hidden" name="action" value="nowcrm_delete_terms" />
 					<input type="hidden" name="type" value="<?php echo esc_attr( $type ); ?>" />
 					<?php wp_nonce_field( 'nowcrm_delete_terms' ); ?>
 
-					<span class="nowcrm-terms__selection" data-nowcrm-terms-selection><?php esc_html_e( '已選取 0 個項目', 'now-crm' ); ?></span>
+					<span class="nowcrm-terms__selection" data-nowcrm-terms-selection><?php esc_html_e( '已選取 0 個項目', 'now-mailer' ); ?></span>
 					<button type="submit" class="button nowcrm-terms__danger" disabled="disabled">
-						<?php esc_html_e( '刪除選取', 'now-crm' ); ?>
+						<?php esc_html_e( '刪除選取', 'now-mailer' ); ?>
 					</button>
 					<button type="button" class="button nowcrm-terms__clear-selection" data-nowcrm-terms-clear>
-						<?php esc_html_e( '清除選取', 'now-crm' ); ?>
+						<?php esc_html_e( '清除選取', 'now-mailer' ); ?>
 					</button>
 				</form>
 			<?php endif; ?>
@@ -574,19 +574,19 @@ final class TermsPage {
 								null !== $editing
 									? sprintf(
 										/* translators: %s: list or tag label. */
-										__( '編輯%1$s', 'now-crm' ),
+										__( '編輯%1$s', 'now-mailer' ),
 										$label
 									)
 									: sprintf(
 										/* translators: %s: list or tag label. */
-										__( '新增%1$s', 'now-crm' ),
+										__( '新增%1$s', 'now-mailer' ),
 										$label
 									)
 							);
 							?>
 						</h2>
 						<button type="button" class="nowcrm-terms__dialog-close" data-nowcrm-close-terms
-							aria-label="<?php esc_attr_e( '關閉', 'now-crm' ); ?>">
+							aria-label="<?php esc_attr_e( '關閉', 'now-mailer' ); ?>">
 							<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
 						</button>
 					</div>
@@ -599,13 +599,13 @@ final class TermsPage {
 						<p class="nowcrm-terms__error" data-nowcrm-terms-error role="alert" hidden></p>
 
 						<label class="nowcrm-terms__field">
-							<span><?php esc_html_e( '名稱', 'now-crm' ); ?></span>
+							<span><?php esc_html_e( '名稱', 'now-mailer' ); ?></span>
 							<input type="text" name="name" required="required" autocomplete="off"
 								value="<?php echo esc_attr( null !== $editing ? (string) $editing['name'] : '' ); ?>" />
 						</label>
 
 						<label class="nowcrm-terms__field">
-							<span><?php esc_html_e( 'Slug（選填）', 'now-crm' ); ?></span>
+							<span><?php esc_html_e( 'Slug（選填）', 'now-mailer' ); ?></span>
 							<input type="text" name="slug" autocomplete="off"
 								placeholder="<?php echo esc_attr( $default_slug_hint ); ?>"
 								value="<?php echo esc_attr( null !== $editing ? (string) $editing['slug'] : '' ); ?>" />
@@ -613,17 +613,17 @@ final class TermsPage {
 						<p class="nowcrm-terms__hint"><?php echo esc_html( $default_slug_hint ); ?></p>
 
 						<label class="nowcrm-terms__field">
-							<span><?php esc_html_e( '內部說明（選填）', 'now-crm' ); ?></span>
+							<span><?php esc_html_e( '內部說明（選填）', 'now-mailer' ); ?></span>
 							<textarea name="description" rows="3"><?php echo esc_textarea( null !== $editing ? (string) ( $editing['description'] ?? '' ) : '' ); ?></textarea>
 						</label>
 					</div>
 
 					<div class="nowcrm-terms__dialog-foot">
 						<a class="button" href="<?php echo esc_url( $return_url ); ?>" data-nowcrm-close-terms>
-							<?php esc_html_e( '取消', 'now-crm' ); ?>
+							<?php esc_html_e( '取消', 'now-mailer' ); ?>
 						</a>
 						<button type="submit" class="button button-primary">
-							<?php echo esc_html( null !== $editing ? __( '儲存', 'now-crm' ) : __( '建立', 'now-crm' ) ); ?>
+							<?php echo esc_html( null !== $editing ? __( '儲存', 'now-mailer' ) : __( '建立', 'now-mailer' ) ); ?>
 						</button>
 					</div>
 				</form>
@@ -643,14 +643,14 @@ final class TermsPage {
 							echo esc_html(
 								sprintf(
 									/* translators: %s: list or tag label. */
-									__( '匯入%1$s', 'now-crm' ),
+									__( '匯入%1$s', 'now-mailer' ),
 									$label
 								)
 							);
 							?>
 						</h2>
 						<button type="button" class="nowcrm-terms__dialog-close" data-nowcrm-close-import
-							aria-label="<?php esc_attr_e( '關閉', 'now-crm' ); ?>">
+							aria-label="<?php esc_attr_e( '關閉', 'now-mailer' ); ?>">
 							<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
 						</button>
 					</div>
@@ -661,19 +661,19 @@ final class TermsPage {
 						<?php endif; ?>
 
 						<label class="nowcrm-terms__field">
-							<span><?php esc_html_e( 'CSV 檔', 'now-crm' ); ?></span>
+							<span><?php esc_html_e( 'CSV 檔', 'now-mailer' ); ?></span>
 							<input type="file" name="nowcrm_terms_csv" accept=".csv,text/csv" required="required" />
 						</label>
 						<p class="nowcrm-terms__hint">
-							<?php esc_html_e( '第一列為欄位標題：name（或 title）、slug、description。相同 slug 會更新名稱並保留原有說明與聯絡人關聯；資料不正確的列會略過，每次最多 500 列。', 'now-crm' ); ?>
+							<?php esc_html_e( '第一列為欄位標題：name（或 title）、slug、description。相同 slug 會更新名稱並保留原有說明與聯絡人關聯；資料不正確的列會略過，每次最多 500 列。', 'now-mailer' ); ?>
 						</p>
 					</div>
 
 					<div class="nowcrm-terms__dialog-foot">
 						<a class="button" href="<?php echo esc_url( $return_url ); ?>" data-nowcrm-close-import>
-							<?php esc_html_e( '取消', 'now-crm' ); ?>
+							<?php esc_html_e( '取消', 'now-mailer' ); ?>
 						</a>
-						<button type="submit" class="button button-primary"><?php esc_html_e( '匯入', 'now-crm' ); ?></button>
+						<button type="submit" class="button button-primary"><?php esc_html_e( '匯入', 'now-mailer' ); ?></button>
 					</div>
 				</form>
 			</dialog>
@@ -690,7 +690,7 @@ final class TermsPage {
 	public static function export(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
 			wp_die(
-				esc_html__( '您沒有權限匯出資料。', 'now-crm' ),
+				esc_html__( '您沒有權限匯出資料。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -702,7 +702,7 @@ final class TermsPage {
 
 		if ( ! in_array( $type, TermRepository::types(), true ) ) {
 			wp_die(
-				esc_html__( '名單或標籤類型不正確。', 'now-crm' ),
+				esc_html__( '名單或標籤類型不正確。', 'now-mailer' ),
 				'',
 				array( 'response' => 400 )
 			);
@@ -782,14 +782,14 @@ final class TermsPage {
 	public static function export_header(): array {
 		return array(
 			'ID',
-			__( '類型', 'now-crm' ),
-			__( '名稱', 'now-crm' ),
+			__( '類型', 'now-mailer' ),
+			__( '名稱', 'now-mailer' ),
 			'Slug',
-			__( '說明', 'now-crm' ),
-			__( '聯絡人數', 'now-crm' ),
-			__( '已訂閱', 'now-crm' ),
-			__( '建立時間', 'now-crm' ),
-			__( '更新時間', 'now-crm' ),
+			__( '說明', 'now-mailer' ),
+			__( '聯絡人數', 'now-mailer' ),
+			__( '已訂閱', 'now-mailer' ),
+			__( '建立時間', 'now-mailer' ),
+			__( '更新時間', 'now-mailer' ),
 		);
 	}
 

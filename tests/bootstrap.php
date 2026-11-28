@@ -1,6 +1,6 @@
 <?php
 /**
- * Test bootstrap: loads WooCommerce and NOW CRM inside the WordPress test suite.
+ * Test bootstrap: loads WooCommerce and NOW Mailer inside the WordPress test suite.
  *
  * The WordPress installation, the test library and the database all live outside
  * this repository. Only this file, phpunit.xml.dist and the test cases are
@@ -45,7 +45,7 @@ if ( '1' === (string) getenv( 'WP_TESTS_MULTISITE' ) ) {
 require_once $tests_dir . '/includes/functions.php';
 
 /**
- * Load WooCommerce before NOW CRM, mirroring a normal WordPress request order.
+ * Load WooCommerce before NOW Mailer, mirroring a normal WordPress request order.
  */
 tests_add_filter(
 	'muplugins_loaded',
@@ -66,7 +66,7 @@ tests_add_filter(
 		}
 
 		require_once $woo;
-		require_once dirname( __DIR__ ) . '/now-crm.php';
+		require_once dirname( __DIR__ ) . '/now-mailer.php';
 	}
 );
 

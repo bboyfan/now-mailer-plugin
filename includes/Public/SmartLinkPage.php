@@ -59,7 +59,7 @@ final class SmartLinkPage {
 		if ( 307 !== $result['status'] || '' === (string) ( $result['location'] ?? '' ) ) {
 			status_header( 404 );
 			wp_die(
-				esc_html__( '這個智慧連結不存在或已暫停。', 'now-crm' ),
+				esc_html__( '這個智慧連結不存在或已暫停。', 'now-mailer' ),
 				'',
 				array( 'response' => 404 )
 			);

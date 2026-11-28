@@ -1,6 +1,6 @@
 <?php
 /**
- * Site scope guard. NOW CRM only operates on the allowed site IDs.
+ * Site scope guard. NOW Mailer only operates on the allowed site IDs.
  *
  * @package NowCRM
  */
@@ -51,7 +51,7 @@ final class Multisite {
 				static function (): void {
 					printf(
 						'<div class="notice notice-warning"><p>%s</p></div>',
-						esc_html__( 'NOW CRM 僅在指定的站台（site ID 1）運作，此站台不會建立或讀取任何 CRM 資料。', 'now-crm' )
+						esc_html__( 'NOW Mailer 僅在指定的站台（site ID 1）運作，此站台不會建立或讀取任何 CRM 資料。', 'now-mailer' )
 					);
 				}
 			);

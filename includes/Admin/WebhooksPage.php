@@ -57,7 +57,7 @@ final class WebhooksPage {
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_settings() ) {
 			wp_die(
-				esc_html__( '您沒有權限檢視 Webhook 設定。', 'now-crm' ),
+				esc_html__( '您沒有權限檢視 Webhook 設定。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -71,17 +71,17 @@ final class WebhooksPage {
 
 		?>
 		<div class="wrap nowcrm-wrap">
-			<h1 class="wp-heading-inline"><?php esc_html_e( 'Webhooks', 'now-crm' ); ?></h1>
+			<h1 class="wp-heading-inline"><?php esc_html_e( 'Webhooks', 'now-mailer' ); ?></h1>
 			<?php if ( 'list' === $request['view'] ) : ?>
-				<a class="page-title-action" href="<?php echo esc_url( self::new_url() ); ?>"><?php esc_html_e( '新增 Webhook', 'now-crm' ); ?></a>
+				<a class="page-title-action" href="<?php echo esc_url( self::new_url() ); ?>"><?php esc_html_e( '新增 Webhook', 'now-mailer' ); ?></a>
 			<?php endif; ?>
 			<hr class="wp-header-end" />
 
-			<?php self::render_settings_crumb( __( 'Webhooks', 'now-crm' ) ); ?>
+			<?php self::render_settings_crumb( __( 'Webhooks', 'now-mailer' ) ); ?>
 			<?php self::render_notice(); ?>
 
 			<?php if ( $request['missing'] ) : ?>
-				<div class="notice notice-error"><p><?php esc_html_e( '找不到這個 Webhook，可能已被刪除。', 'now-crm' ); ?></p></div>
+				<div class="notice notice-error"><p><?php esc_html_e( '找不到這個 Webhook，可能已被刪除。', 'now-mailer' ); ?></p></div>
 			<?php endif; ?>
 
 			<?php self::render_tabs( self::tab_for( $request['view'] ) ); ?>
@@ -166,9 +166,9 @@ final class WebhooksPage {
 	 */
 	private static function render_settings_crumb( string $label ): void {
 		?>
-		<nav class="nowcrm-settings-crumbs" aria-label="<?php esc_attr_e( '設定位置', 'now-crm' ); ?>">
+		<nav class="nowcrm-settings-crumbs" aria-label="<?php esc_attr_e( '設定位置', 'now-mailer' ); ?>">
 			<p class="description">
-				<a href="<?php echo esc_url( Menu::page_url( Menu::SETTINGS_SLUG ) ); ?>"><?php esc_html_e( '設定', 'now-crm' ); ?></a>
+				<a href="<?php echo esc_url( Menu::page_url( Menu::SETTINGS_SLUG ) ); ?>"><?php esc_html_e( '設定', 'now-mailer' ); ?></a>
 				<span aria-hidden="true">/</span>
 				<span aria-current="page"><?php echo esc_html( $label ); ?></span>
 			</p>
@@ -181,12 +181,12 @@ final class WebhooksPage {
 	 */
 	private static function render_tabs( string $current ): void {
 		$tabs = array(
-			'endpoints'  => array( __( '端點', 'now-crm' ), self::page_url() ),
-			'deliveries' => array( __( '傳送紀錄', 'now-crm' ), (string) add_query_arg( 'view', 'deliveries', self::page_url() ) ),
-			'inbound'    => array( __( '入站 Webhook', 'now-crm' ), (string) add_query_arg( 'view', 'inbound', self::page_url() ) ),
+			'endpoints'  => array( __( '端點', 'now-mailer' ), self::page_url() ),
+			'deliveries' => array( __( '傳送紀錄', 'now-mailer' ), (string) add_query_arg( 'view', 'deliveries', self::page_url() ) ),
+			'inbound'    => array( __( '入站 Webhook', 'now-mailer' ), (string) add_query_arg( 'view', 'inbound', self::page_url() ) ),
 		);
 		?>
-		<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Webhook 分區', 'now-crm' ); ?>">
+		<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Webhook 分區', 'now-mailer' ); ?>">
 			<?php foreach ( $tabs as $key => $tab ) : ?>
 				<a class="nav-tab<?php echo $key === $current ? ' nav-tab-active' : ''; ?>"
 					href="<?php echo esc_url( $tab[1] ); ?>"
@@ -206,22 +206,22 @@ final class WebhooksPage {
 	private static function render_list( array $webhooks, string $form_url ): void {
 		?>
 		<div class="nowcrm-panel">
-			<h2><?php esc_html_e( '已建立的 Webhook', 'now-crm' ); ?></h2>
+			<h2><?php esc_html_e( '已建立的 Webhook', 'now-mailer' ); ?></h2>
 
 			<?php if ( array() === $webhooks ) : ?>
-				<p class="description"><?php esc_html_e( '尚未建立任何 Webhook。', 'now-crm' ); ?></p>
-				<p><a class="button button-primary" href="<?php echo esc_url( self::new_url() ); ?>"><?php esc_html_e( '新增第一個 Webhook', 'now-crm' ); ?></a></p>
+				<p class="description"><?php esc_html_e( '尚未建立任何 Webhook。', 'now-mailer' ); ?></p>
+				<p><a class="button button-primary" href="<?php echo esc_url( self::new_url() ); ?>"><?php esc_html_e( '新增第一個 Webhook', 'now-mailer' ); ?></a></p>
 			<?php else : ?>
-				<p class="description"><?php esc_html_e( '開啟端點可查看簽章密鑰、輪換密鑰與該端點的傳送紀錄。', 'now-crm' ); ?></p>
+				<p class="description"><?php esc_html_e( '開啟端點可查看簽章密鑰、輪換密鑰與該端點的傳送紀錄。', 'now-mailer' ); ?></p>
 				<table class="wp-list-table widefat fixed striped nowcrm-table">
 					<thead>
 						<tr>
-							<th><?php esc_html_e( '名稱', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '端點', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '事件', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '狀態', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '更新', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '操作', 'now-crm' ); ?></th>
+							<th><?php esc_html_e( '名稱', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '端點', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '事件', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '狀態', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '更新', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '操作', 'now-mailer' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -236,23 +236,23 @@ final class WebhooksPage {
 								</td>
 								<td><code style="word-break:break-all;"><?php echo esc_html( (string) $webhook['url'] ); ?></code></td>
 								<td><?php echo esc_html( implode( '、', $labels ) ); ?></td>
-								<td><?php echo ! empty( $webhook['active'] ) ? esc_html__( '啟用', 'now-crm' ) : esc_html__( '停用', 'now-crm' ); ?></td>
+								<td><?php echo ! empty( $webhook['active'] ) ? esc_html__( '啟用', 'now-mailer' ) : esc_html__( '停用', 'now-mailer' ); ?></td>
 								<td><?php echo esc_html( Menu::format_datetime( (string) $webhook['updated_at'] ) ); ?></td>
 								<td>
-									<a class="button button-small" href="<?php echo esc_url( self::detail_url( (string) $webhook['id'] ) ); ?>"><?php esc_html_e( '詳細資料', 'now-crm' ); ?></a>
+									<a class="button button-small" href="<?php echo esc_url( self::detail_url( (string) $webhook['id'] ) ); ?>"><?php esc_html_e( '詳細資料', 'now-mailer' ); ?></a>
 
 									<form method="post" action="<?php echo esc_url( $form_url ); ?>" style="display:inline-block;margin:0 0 0 4px;">
 										<input type="hidden" name="action" value="nowcrm_webhook_rotate_secret" />
 										<input type="hidden" name="id" value="<?php echo esc_attr( (string) $webhook['id'] ); ?>" />
 										<?php wp_nonce_field( 'nowcrm_webhook_rotate_secret' ); ?>
-										<button type="submit" class="button button-small"><?php esc_html_e( '輪換密鑰', 'now-crm' ); ?></button>
+										<button type="submit" class="button button-small"><?php esc_html_e( '輪換密鑰', 'now-mailer' ); ?></button>
 									</form>
 
 									<form method="post" action="<?php echo esc_url( $form_url ); ?>" style="display:inline-block;margin:0 0 0 4px;">
 										<input type="hidden" name="action" value="nowcrm_webhook_delete" />
 										<input type="hidden" name="id" value="<?php echo esc_attr( (string) $webhook['id'] ); ?>" />
 										<?php wp_nonce_field( 'nowcrm_webhook_delete' ); ?>
-										<button type="submit" class="button button-small button-link-delete" onclick="return confirm('<?php echo esc_js( __( '確定刪除這個 Webhook？', 'now-crm' ) ); ?>');"><?php esc_html_e( '刪除', 'now-crm' ); ?></button>
+										<button type="submit" class="button button-small button-link-delete" onclick="return confirm('<?php echo esc_js( __( '確定刪除這個 Webhook？', 'now-mailer' ) ); ?>');"><?php esc_html_e( '刪除', 'now-mailer' ); ?></button>
 									</form>
 								</td>
 							</tr>
@@ -282,7 +282,7 @@ final class WebhooksPage {
 
 		?>
 		<div class="nowcrm-panel">
-			<h2><?php echo null !== $editing ? esc_html__( '編輯 Webhook', 'now-crm' ) : esc_html__( '新增 Webhook', 'now-crm' ); ?></h2>
+			<h2><?php echo null !== $editing ? esc_html__( '編輯 Webhook', 'now-mailer' ) : esc_html__( '新增 Webhook', 'now-mailer' ); ?></h2>
 			<form method="post" action="<?php echo esc_url( $form_url ); ?>" id="nowcrm-webhook-form">
 				<input type="hidden" name="action" value="nowcrm_webhook_save" />
 				<input type="hidden" name="id" value="<?php echo esc_attr( (string) ( $webhook['id'] ?? '' ) ); ?>" />
@@ -290,18 +290,18 @@ final class WebhooksPage {
 
 				<table class="form-table" role="presentation"><tbody>
 					<tr>
-						<th><label for="nowcrm-webhook-name"><?php esc_html_e( '名稱', 'now-crm' ); ?></label></th>
+						<th><label for="nowcrm-webhook-name"><?php esc_html_e( '名稱', 'now-mailer' ); ?></label></th>
 						<td><input type="text" id="nowcrm-webhook-name" name="name" class="regular-text" maxlength="<?php echo esc_attr( (string) WebhookRepository::MAX_NAME ); ?>" required value="<?php echo esc_attr( (string) ( $webhook['name'] ?? '' ) ); ?>" /></td>
 					</tr>
 					<tr>
-						<th><label for="nowcrm-webhook-url"><?php esc_html_e( '端點 URL', 'now-crm' ); ?></label></th>
+						<th><label for="nowcrm-webhook-url"><?php esc_html_e( '端點 URL', 'now-mailer' ); ?></label></th>
 						<td>
 							<input type="url" id="nowcrm-webhook-url" name="url" class="large-text" maxlength="<?php echo esc_attr( (string) WebhookRepository::MAX_URL ); ?>" required value="<?php echo esc_attr( (string) ( $webhook['url'] ?? '' ) ); ?>" placeholder="https://example.com/webhooks/now" />
-							<p class="description"><?php esc_html_e( '外部端點必須是 HTTPS；HTTP 只允許 localhost 或私有網路。', 'now-crm' ); ?></p>
+							<p class="description"><?php esc_html_e( '外部端點必須是 HTTPS；HTTP 只允許 localhost 或私有網路。', 'now-mailer' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th><?php esc_html_e( '事件', 'now-crm' ); ?></th>
+						<th><?php esc_html_e( '事件', 'now-mailer' ); ?></th>
 						<td>
 							<fieldset>
 								<?php foreach ( $events as $event => $label ) : ?>
@@ -315,11 +315,11 @@ final class WebhooksPage {
 						</td>
 					</tr>
 					<tr>
-						<th><?php esc_html_e( '狀態', 'now-crm' ); ?></th>
+						<th><?php esc_html_e( '狀態', 'now-mailer' ); ?></th>
 						<td>
 							<label for="nowcrm-webhook-active">
 								<input type="checkbox" id="nowcrm-webhook-active" name="active" value="1" <?php checked( ! empty( $webhook['active'] ) ); ?> />
-								<?php esc_html_e( '啟用這個 Webhook', 'now-crm' ); ?>
+								<?php esc_html_e( '啟用這個 Webhook', 'now-mailer' ); ?>
 							</label>
 						</td>
 					</tr>
@@ -327,9 +327,9 @@ final class WebhooksPage {
 
 				<p class="submit">
 					<button type="submit" class="button button-primary" id="nowcrm-webhook-save">
-						<?php echo null !== $editing ? esc_html__( '儲存', 'now-crm' ) : esc_html__( '建立', 'now-crm' ); ?>
+						<?php echo null !== $editing ? esc_html__( '儲存', 'now-mailer' ) : esc_html__( '建立', 'now-mailer' ); ?>
 					</button>
-					<a class="button" href="<?php echo esc_url( $cancel ); ?>"><?php esc_html_e( '取消', 'now-crm' ); ?></a>
+					<a class="button" href="<?php echo esc_url( $cancel ); ?>"><?php esc_html_e( '取消', 'now-mailer' ); ?></a>
 				</p>
 			</form>
 		</div>
@@ -357,63 +357,63 @@ final class WebhooksPage {
 		<div class="nowcrm-panel">
 			<h2>
 				<?php echo esc_html( (string) $webhook['name'] ); ?>
-				<span class="nowcrm-badge"><?php echo ! empty( $webhook['active'] ) ? esc_html__( '啟用', 'now-crm' ) : esc_html__( '停用', 'now-crm' ); ?></span>
+				<span class="nowcrm-badge"><?php echo ! empty( $webhook['active'] ) ? esc_html__( '啟用', 'now-mailer' ) : esc_html__( '停用', 'now-mailer' ); ?></span>
 			</h2>
 
 			<ul class="nowcrm-meta">
-				<li><span><?php esc_html_e( 'Webhook ID', 'now-crm' ); ?></span><code><?php echo esc_html( (string) $webhook['id'] ); ?></code></li>
-				<li><span><?php esc_html_e( '端點 URL', 'now-crm' ); ?></span><code style="word-break:break-all;"><?php echo esc_html( (string) $webhook['url'] ); ?></code></li>
-				<li><span><?php esc_html_e( '事件', 'now-crm' ); ?></span><strong><?php echo esc_html( implode( '、', $labels ) ); ?></strong></li>
-				<li><span><?php esc_html_e( '更新', 'now-crm' ); ?></span><strong><?php echo esc_html( Menu::format_datetime( (string) $webhook['updated_at'] ) ); ?></strong></li>
+				<li><span><?php esc_html_e( 'Webhook ID', 'now-mailer' ); ?></span><code><?php echo esc_html( (string) $webhook['id'] ); ?></code></li>
+				<li><span><?php esc_html_e( '端點 URL', 'now-mailer' ); ?></span><code style="word-break:break-all;"><?php echo esc_html( (string) $webhook['url'] ); ?></code></li>
+				<li><span><?php esc_html_e( '事件', 'now-mailer' ); ?></span><strong><?php echo esc_html( implode( '、', $labels ) ); ?></strong></li>
+				<li><span><?php esc_html_e( '更新', 'now-mailer' ); ?></span><strong><?php echo esc_html( Menu::format_datetime( (string) $webhook['updated_at'] ) ); ?></strong></li>
 			</ul>
 
 			<details style="margin-top:12px;">
-				<summary><?php esc_html_e( '簽章密鑰', 'now-crm' ); ?></summary>
+				<summary><?php esc_html_e( '簽章密鑰', 'now-mailer' ); ?></summary>
 				<code style="word-break:break-all;"><?php echo esc_html( (string) $webhook['secret'] ); ?></code>
 			</details>
 
 			<p class="submit">
-				<a class="button button-primary" href="<?php echo esc_url( self::edit_url( (string) $webhook['id'] ) ); ?>"><?php esc_html_e( '編輯', 'now-crm' ); ?></a>
+				<a class="button button-primary" href="<?php echo esc_url( self::edit_url( (string) $webhook['id'] ) ); ?>"><?php esc_html_e( '編輯', 'now-mailer' ); ?></a>
 
 				<form method="post" action="<?php echo esc_url( $form_url ); ?>" style="display:inline-block;margin:0 0 0 4px;">
 					<input type="hidden" name="action" value="nowcrm_webhook_rotate_secret" />
 					<input type="hidden" name="id" value="<?php echo esc_attr( (string) $webhook['id'] ); ?>" />
 					<?php wp_nonce_field( 'nowcrm_webhook_rotate_secret' ); ?>
-					<button type="submit" class="button"><?php esc_html_e( '輪換密鑰', 'now-crm' ); ?></button>
+					<button type="submit" class="button"><?php esc_html_e( '輪換密鑰', 'now-mailer' ); ?></button>
 				</form>
 
 				<form method="post" action="<?php echo esc_url( $form_url ); ?>" style="display:inline-block;margin:0 0 0 4px;">
 					<input type="hidden" name="action" value="nowcrm_webhook_delete" />
 					<input type="hidden" name="id" value="<?php echo esc_attr( (string) $webhook['id'] ); ?>" />
 					<?php wp_nonce_field( 'nowcrm_webhook_delete' ); ?>
-					<button type="submit" class="button button-link-delete" onclick="return confirm('<?php echo esc_js( __( '確定刪除這個 Webhook？', 'now-crm' ) ); ?>');"><?php esc_html_e( '刪除', 'now-crm' ); ?></button>
+					<button type="submit" class="button button-link-delete" onclick="return confirm('<?php echo esc_js( __( '確定刪除這個 Webhook？', 'now-mailer' ) ); ?>');"><?php esc_html_e( '刪除', 'now-mailer' ); ?></button>
 				</form>
 
-				<a class="button" href="<?php echo esc_url( self::page_url() ); ?>"><?php esc_html_e( '返回列表', 'now-crm' ); ?></a>
+				<a class="button" href="<?php echo esc_url( self::page_url() ); ?>"><?php esc_html_e( '返回列表', 'now-mailer' ); ?></a>
 			</p>
 		</div>
 
 		<div class="nowcrm-panel">
-			<h2><?php esc_html_e( '此端點的傳送紀錄', 'now-crm' ); ?></h2>
+			<h2><?php esc_html_e( '此端點的傳送紀錄', 'now-mailer' ); ?></h2>
 
 			<?php if ( array() === $deliveries ) : ?>
-				<p class="description"><?php esc_html_e( '此端點尚無傳送紀錄。', 'now-crm' ); ?></p>
+				<p class="description"><?php esc_html_e( '此端點尚無傳送紀錄。', 'now-mailer' ); ?></p>
 			<?php else : ?>
 				<table class="wp-list-table widefat fixed striped nowcrm-table">
 					<thead>
 						<tr>
-							<th><?php esc_html_e( '時間', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '事件', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '狀態', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '嘗試', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '回應', 'now-crm' ); ?></th>
+							<th><?php esc_html_e( '時間', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '事件', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '狀態', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '嘗試', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '回應', 'now-mailer' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
 						<?php foreach ( $deliveries as $delivery ) : ?>
 							<?php
 							$next = null !== $delivery['next_attempt_at']
-								? sprintf( /* translators: %s: next attempt time. */ __( '，下次 %s', 'now-crm' ), Menu::format_datetime( (string) $delivery['next_attempt_at'] ) )
+								? sprintf( /* translators: %s: next attempt time. */ __( '，下次 %s', 'now-mailer' ), Menu::format_datetime( (string) $delivery['next_attempt_at'] ) )
 								: '';
 							?>
 							<tr>
@@ -433,7 +433,7 @@ final class WebhooksPage {
 				</table>
 			<?php endif; ?>
 
-			<p><a href="<?php echo esc_url( (string) add_query_arg( 'view', 'deliveries', self::page_url() ) ); ?>"><?php esc_html_e( '查看所有傳送紀錄', 'now-crm' ); ?></a></p>
+			<p><a href="<?php echo esc_url( (string) add_query_arg( 'view', 'deliveries', self::page_url() ) ); ?>"><?php esc_html_e( '查看所有傳送紀錄', 'now-mailer' ); ?></a></p>
 		</div>
 		<?php
 	}
@@ -448,20 +448,20 @@ final class WebhooksPage {
 
 		?>
 		<div class="nowcrm-panel">
-			<h2><?php esc_html_e( '傳送紀錄', 'now-crm' ); ?></h2>
+			<h2><?php esc_html_e( '傳送紀錄', 'now-mailer' ); ?></h2>
 
 			<?php if ( array() === $deliveries ) : ?>
-				<p class="description"><?php esc_html_e( '尚無傳送紀錄。', 'now-crm' ); ?></p>
+				<p class="description"><?php esc_html_e( '尚無傳送紀錄。', 'now-mailer' ); ?></p>
 			<?php else : ?>
 				<table class="wp-list-table widefat fixed striped nowcrm-table">
 					<thead>
 						<tr>
-							<th><?php esc_html_e( '時間', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '事件', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( 'Webhook', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '狀態', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '嘗試', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '回應', 'now-crm' ); ?></th>
+							<th><?php esc_html_e( '時間', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '事件', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( 'Webhook', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '狀態', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '嘗試', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '回應', 'now-mailer' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -469,7 +469,7 @@ final class WebhooksPage {
 							<?php
 							$name = (string) ( $webhooks[ (string) $delivery['webhook_id'] ]['name'] ?? $delivery['webhook_id'] );
 							$next = null !== $delivery['next_attempt_at']
-								? sprintf( /* translators: %s: next attempt time. */ __( '，下次 %s', 'now-crm' ), Menu::format_datetime( (string) $delivery['next_attempt_at'] ) )
+								? sprintf( /* translators: %s: next attempt time. */ __( '，下次 %s', 'now-mailer' ), Menu::format_datetime( (string) $delivery['next_attempt_at'] ) )
 								: '';
 							?>
 							<tr>
@@ -504,40 +504,40 @@ final class WebhooksPage {
 
 		?>
 		<div class="nowcrm-panel">
-			<h2><?php esc_html_e( '入站 Webhook', 'now-crm' ); ?></h2>
+			<h2><?php esc_html_e( '入站 Webhook', 'now-mailer' ); ?></h2>
 
-			<h3><?php esc_html_e( '聯絡人', 'now-crm' ); ?></h3>
+			<h3><?php esc_html_e( '聯絡人', 'now-mailer' ); ?></h3>
 			<?php if ( '' === $contact_key ) : ?>
-				<p class="description"><?php esc_html_e( '尚未產生聯絡人金鑰。', 'now-crm' ); ?></p>
+				<p class="description"><?php esc_html_e( '尚未產生聯絡人金鑰。', 'now-mailer' ); ?></p>
 			<?php else : ?>
 				<input type="text" class="large-text" readonly value="<?php echo esc_attr( $contact_url ); ?>" onclick="this.select();" />
-				<p class="description"><?php esc_html_e( '這個 URL 就是憑證，請當作密碼保管。輪換後舊 URL 會立即失效。', 'now-crm' ); ?></p>
+				<p class="description"><?php esc_html_e( '這個 URL 就是憑證，請當作密碼保管。輪換後舊 URL 會立即失效。', 'now-mailer' ); ?></p>
 			<?php endif; ?>
 
 			<form method="post" action="<?php echo esc_url( $form_url ); ?>">
 				<input type="hidden" name="action" value="nowcrm_webhook_rotate_inbound" />
 				<?php wp_nonce_field( 'nowcrm_webhook_rotate_inbound' ); ?>
 				<button type="submit" class="button" id="nowcrm-webhook-rotate-inbound">
-					<?php echo '' === $contact_key ? esc_html__( '產生聯絡人金鑰', 'now-crm' ) : esc_html__( '輪換聯絡人金鑰', 'now-crm' ); ?>
+					<?php echo '' === $contact_key ? esc_html__( '產生聯絡人金鑰', 'now-mailer' ) : esc_html__( '輪換聯絡人金鑰', 'now-mailer' ); ?>
 				</button>
 			</form>
 
 			<p class="description">
-				<?php esc_html_e( 'POST JSON：email 必填；可選 first_name、last_name、phone、lists[]、tags[]。lists 與 tags 可用名稱、slug 或 ID，且必須已存在。', 'now-crm' ); ?>
+				<?php esc_html_e( 'POST JSON：email 必填；可選 first_name、last_name、phone、lists[]、tags[]。lists 與 tags 可用名稱、slug 或 ID，且必須已存在。', 'now-mailer' ); ?>
 			</p>
 
-			<h3><?php esc_html_e( '通用處理器', 'now-crm' ); ?></h3>
+			<h3><?php esc_html_e( '通用處理器', 'now-mailer' ); ?></h3>
 			<?php if ( array() === $handlers ) : ?>
 				<p class="description">
-					<?php esc_html_e( '目前沒有註冊處理器。其他程式可用 nowcrm_webhook_handlers 篩選器註冊 handler slug 與名稱。', 'now-crm' ); ?>
+					<?php esc_html_e( '目前沒有註冊處理器。其他程式可用 nowcrm_webhook_handlers 篩選器註冊 handler slug 與名稱。', 'now-mailer' ); ?>
 				</p>
 			<?php else : ?>
 				<table class="wp-list-table widefat fixed striped nowcrm-table">
 					<thead>
 						<tr>
-							<th><?php esc_html_e( '處理器', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '入站 URL', 'now-crm' ); ?></th>
-							<th><?php esc_html_e( '操作', 'now-crm' ); ?></th>
+							<th><?php esc_html_e( '處理器', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '入站 URL', 'now-mailer' ); ?></th>
+							<th><?php esc_html_e( '操作', 'now-mailer' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -550,7 +550,7 @@ final class WebhooksPage {
 								<td><strong><?php echo esc_html( $label ); ?></strong><br /><code><?php echo esc_html( $handler ); ?></code></td>
 								<td>
 									<?php if ( '' === $url ) : ?>
-										<span class="description"><?php esc_html_e( '尚未產生金鑰。', 'now-crm' ); ?></span>
+										<span class="description"><?php esc_html_e( '尚未產生金鑰。', 'now-mailer' ); ?></span>
 									<?php else : ?>
 										<input type="text" class="large-text" readonly value="<?php echo esc_attr( $url ); ?>" onclick="this.select();" />
 									<?php endif; ?>
@@ -561,7 +561,7 @@ final class WebhooksPage {
 										<input type="hidden" name="handler" value="<?php echo esc_attr( $handler ); ?>" />
 										<?php wp_nonce_field( 'nowcrm_webhook_rotate_handler' ); ?>
 										<button type="submit" class="button button-small" id="nowcrm-webhook-rotate-<?php echo esc_attr( $handler ); ?>">
-											<?php echo '' === $key ? esc_html__( '產生金鑰', 'now-crm' ) : esc_html__( '輪換金鑰', 'now-crm' ); ?>
+											<?php echo '' === $key ? esc_html__( '產生金鑰', 'now-mailer' ) : esc_html__( '輪換金鑰', 'now-mailer' ); ?>
 										</button>
 									</form>
 								</td>
@@ -759,10 +759,10 @@ final class WebhooksPage {
 	 */
 	private static function status_label( string $status ): string {
 		$labels = array(
-			'pending'   => __( '等待中', 'now-crm' ),
-			'retrying'  => __( '等待重試', 'now-crm' ),
-			'delivered' => __( '已送達', 'now-crm' ),
-			'failed'    => __( '失敗', 'now-crm' ),
+			'pending'   => __( '等待中', 'now-mailer' ),
+			'retrying'  => __( '等待重試', 'now-mailer' ),
+			'delivered' => __( '已送達', 'now-mailer' ),
+			'failed'    => __( '失敗', 'now-mailer' ),
 		);
 
 		return $labels[ $status ] ?? $status;
@@ -842,7 +842,7 @@ final class WebhooksPage {
 	private static function guard( string $action, string $capability ): void {
 		if ( ! current_user_can( $capability ) ) {
 			wp_die(
-				esc_html__( '您沒有權限執行此操作。', 'now-crm' ),
+				esc_html__( '您沒有權限執行此操作。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -858,17 +858,17 @@ final class WebhooksPage {
 	 */
 	private static function messages(): array {
 		return array(
-			'saved'           => __( 'Webhook 已儲存。', 'now-crm' ),
-			'deleted'         => __( 'Webhook 已刪除。', 'now-crm' ),
-			'rotated'         => __( '金鑰已更新，舊金鑰立即失效。', 'now-crm' ),
-			'invalid_name'    => __( '請輸入 100 字以內的 Webhook 名稱。', 'now-crm' ),
-			'invalid_url'     => __( 'Webhook 網址不正確。', 'now-crm' ),
-			'https_required'  => __( '外部 Webhook 必須使用 HTTPS。', 'now-crm' ),
-			'invalid_events'  => __( '請至少選擇一個有效事件。', 'now-crm' ),
-			'too_many'        => __( '已達 Webhook 數量上限。', 'now-crm' ),
-			'not_found'       => __( '找不到這個 Webhook。', 'now-crm' ),
-			'invalid_handler' => __( '未註冊的 Webhook 處理器。', 'now-crm' ),
-			'error'           => __( '操作失敗，請再試一次。', 'now-crm' ),
+			'saved'           => __( 'Webhook 已儲存。', 'now-mailer' ),
+			'deleted'         => __( 'Webhook 已刪除。', 'now-mailer' ),
+			'rotated'         => __( '金鑰已更新，舊金鑰立即失效。', 'now-mailer' ),
+			'invalid_name'    => __( '請輸入 100 字以內的 Webhook 名稱。', 'now-mailer' ),
+			'invalid_url'     => __( 'Webhook 網址不正確。', 'now-mailer' ),
+			'https_required'  => __( '外部 Webhook 必須使用 HTTPS。', 'now-mailer' ),
+			'invalid_events'  => __( '請至少選擇一個有效事件。', 'now-mailer' ),
+			'too_many'        => __( '已達 Webhook 數量上限。', 'now-mailer' ),
+			'not_found'       => __( '找不到這個 Webhook。', 'now-mailer' ),
+			'invalid_handler' => __( '未註冊的 Webhook 處理器。', 'now-mailer' ),
+			'error'           => __( '操作失敗，請再試一次。', 'now-mailer' ),
 		);
 	}
 

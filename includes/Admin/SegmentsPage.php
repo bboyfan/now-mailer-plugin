@@ -75,7 +75,7 @@ final class SegmentsPage {
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
 			wp_die(
-				esc_html__( '您沒有權限檢視分眾。', 'now-crm' ),
+				esc_html__( '您沒有權限檢視分眾。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -98,7 +98,7 @@ final class SegmentsPage {
 
 			if ( null === $editing ) {
 				wp_die(
-					esc_html__( '找不到這個分眾。', 'now-crm' ),
+					esc_html__( '找不到這個分眾。', 'now-mailer' ),
 					'',
 					array( 'response' => 404 )
 				);
@@ -143,7 +143,7 @@ final class SegmentsPage {
 			$prefill       = array_merge( $prefill, (array) ( $state['input'] ?? array() ) );
 			$filters_error = new WP_Error(
 				'nowcrm_segment_invalid',
-				(string) ( $state['message'] ?? __( '請檢查分眾設定。', 'now-crm' ) ),
+				(string) ( $state['message'] ?? __( '請檢查分眾設定。', 'now-mailer' ) ),
 				array( 'groups' => (array) ( $state['groups'] ?? array() ) )
 			);
 			$plan          = null;
@@ -167,13 +167,13 @@ final class SegmentsPage {
 					<h1 class="wp-heading-inline">
 						<?php
 						echo $is_new
-							? esc_html__( '新增分眾', 'now-crm' )
-							: esc_html__( '編輯分眾', 'now-crm' );
+							? esc_html__( '新增分眾', 'now-mailer' )
+							: esc_html__( '編輯分眾', 'now-mailer' );
 						?>
 					</h1>
 				</div>
 				<div class="nowcrm-contacts__toolbar">
-					<a class="button" href="<?php echo esc_url( self::page_url( $list_args ) ); ?>"><?php esc_html_e( '回分眾列表', 'now-crm' ); ?></a>
+					<a class="button" href="<?php echo esc_url( self::page_url( $list_args ) ); ?>"><?php esc_html_e( '回分眾列表', 'now-mailer' ); ?></a>
 				</div>
 			</div>
 			<hr class="wp-header-end" />
@@ -182,7 +182,7 @@ final class SegmentsPage {
 
 			<?php if ( $archived ) : ?>
 				<div class="notice notice-warning inline">
-					<p><?php esc_html_e( '這個分眾已封存。封存期間不會被寄送、匯出或自動化解析；儲存設定不會自動還原。', 'now-crm' ); ?></p>
+					<p><?php esc_html_e( '這個分眾已封存。封存期間不會被寄送、匯出或自動化解析；儲存設定不會自動還原。', 'now-mailer' ); ?></p>
 				</div>
 			<?php endif; ?>
 
@@ -197,7 +197,7 @@ final class SegmentsPage {
 							<table class="form-table" role="presentation"><tbody>
 								<tr>
 									<th scope="row">
-										<label for="nowcrm-segment-name"><?php esc_html_e( '名稱', 'now-crm' ); ?></label>
+										<label for="nowcrm-segment-name"><?php esc_html_e( '名稱', 'now-mailer' ); ?></label>
 									</th>
 									<td>
 										<input type="text" id="nowcrm-segment-name" name="name" class="regular-text"
@@ -207,19 +207,19 @@ final class SegmentsPage {
 								</tr>
 								<tr>
 									<th scope="row">
-										<label for="nowcrm-segment-key"><?php esc_html_e( '識別碼', 'now-crm' ); ?></label>
+										<label for="nowcrm-segment-key"><?php esc_html_e( '識別碼', 'now-mailer' ); ?></label>
 									</th>
 									<td>
 										<input type="text" id="nowcrm-segment-key" name="key" class="regular-text"
 											maxlength="<?php echo esc_attr( (string) SegmentRepository::MAX_KEY ); ?>"
 											value="<?php echo esc_attr( (string) ( $prefill['key'] ?? '' ) ); ?>"
-											placeholder="<?php esc_attr_e( '留空時依名稱自動產生', 'now-crm' ); ?>" />
-										<p class="description"><?php esc_html_e( '識別碼供程式與 API 引用。修改後，既有引用會找不到這個分眾。', 'now-crm' ); ?></p>
+											placeholder="<?php esc_attr_e( '留空時依名稱自動產生', 'now-mailer' ); ?>" />
+										<p class="description"><?php esc_html_e( '識別碼供程式與 API 引用。修改後，既有引用會找不到這個分眾。', 'now-mailer' ); ?></p>
 									</td>
 								</tr>
 								<tr>
 									<th scope="row">
-										<label for="nowcrm-segment-description"><?php esc_html_e( '說明', 'now-crm' ); ?></label>
+										<label for="nowcrm-segment-description"><?php esc_html_e( '說明', 'now-mailer' ); ?></label>
 									</th>
 									<td>
 										<textarea id="nowcrm-segment-description" name="description" rows="2" class="large-text"
@@ -232,9 +232,9 @@ final class SegmentsPage {
 
 							<p class="submit">
 								<button type="submit" class="button button-primary" id="nowcrm-segment-save">
-									<?php echo $is_new ? esc_html__( '建立', 'now-crm' ) : esc_html__( '儲存', 'now-crm' ); ?>
+									<?php echo $is_new ? esc_html__( '建立', 'now-mailer' ) : esc_html__( '儲存', 'now-mailer' ); ?>
 								</button>
-								<a class="button" href="<?php echo esc_url( self::page_url( $list_args ) ); ?>"><?php esc_html_e( '取消', 'now-crm' ); ?></a>
+								<a class="button" href="<?php echo esc_url( self::page_url( $list_args ) ); ?>"><?php esc_html_e( '取消', 'now-mailer' ); ?></a>
 							</p>
 						</form>
 					</div>
@@ -243,22 +243,22 @@ final class SegmentsPage {
 				<?php if ( ! $is_new && null !== $repository && null !== $resolver ) : ?>
 					<div class="nowcrm-grid__side">
 						<div class="nowcrm-panel">
-							<h2><?php esc_html_e( '分眾資訊', 'now-crm' ); ?></h2>
+							<h2><?php esc_html_e( '分眾資訊', 'now-mailer' ); ?></h2>
 							<ul class="nowcrm-meta">
 								<li>
-									<span><?php esc_html_e( '類型', 'now-crm' ); ?></span>
-									<strong><?php esc_html_e( '自訂', 'now-crm' ); ?></strong>
+									<span><?php esc_html_e( '類型', 'now-mailer' ); ?></span>
+									<strong><?php esc_html_e( '自訂', 'now-mailer' ); ?></strong>
 								</li>
 								<li>
-									<span><?php esc_html_e( '狀態', 'now-crm' ); ?></span>
-									<strong><?php echo $archived ? esc_html__( '已封存', 'now-crm' ) : esc_html__( '啟用中', 'now-crm' ); ?></strong>
+									<span><?php esc_html_e( '狀態', 'now-mailer' ); ?></span>
+									<strong><?php echo $archived ? esc_html__( '已封存', 'now-mailer' ) : esc_html__( '啟用中', 'now-mailer' ); ?></strong>
 								</li>
 								<li>
-									<span><?php esc_html_e( '識別碼', 'now-crm' ); ?></span>
+									<span><?php esc_html_e( '識別碼', 'now-mailer' ); ?></span>
 									<strong><code><?php echo esc_html( (string) ( $editing['key'] ?? '' ) ); ?></code></strong>
 								</li>
 								<li>
-									<span><?php esc_html_e( '符合聯絡人', 'now-crm' ); ?></span>
+									<span><?php esc_html_e( '符合聯絡人', 'now-mailer' ); ?></span>
 									<strong>
 										<?php if ( is_wp_error( $count ) ) : ?>
 											<span title="<?php echo esc_attr( $count->get_error_message() ); ?>">—</span>
@@ -270,19 +270,19 @@ final class SegmentsPage {
 									</strong>
 								</li>
 								<li>
-									<span><?php esc_html_e( '使用中', 'now-crm' ); ?></span>
+									<span><?php esc_html_e( '使用中', 'now-mailer' ); ?></span>
 									<strong<?php echo array() === $usage ? '' : ' title="' . esc_attr( implode( "\n", $usage ) ) . '"'; ?>>
 										<?php echo array() === $usage ? '—' : esc_html( (string) count( $usage ) ); ?>
 									</strong>
 								</li>
 								<li>
-									<span><?php esc_html_e( '更新時間', 'now-crm' ); ?></span>
+									<span><?php esc_html_e( '更新時間', 'now-mailer' ); ?></span>
 									<strong><?php echo esc_html( Menu::format_datetime( (string) ( $editing['updated_at'] ?? '' ) ) ); ?></strong>
 								</li>
 							</ul>
 							<p>
 								<a class="button" href="<?php echo esc_url( self::page_url( array_merge( array( 'segment' => (string) ( $editing['ref'] ?? '' ) ), $list_args ) ) ); ?>">
-									<?php esc_html_e( '檢視符合聯絡人', 'now-crm' ); ?>
+									<?php esc_html_e( '檢視符合聯絡人', 'now-mailer' ); ?>
 								</a>
 							</p>
 							<?php if ( '' !== (string) ( $editing['description'] ?? '' ) ) : ?>
@@ -353,12 +353,12 @@ final class SegmentsPage {
 
 			<div class="nowcrm-contacts__head">
 				<div>
-					<h1 class="wp-heading-inline"><?php esc_html_e( '分眾', 'now-crm' ); ?></h1>
+					<h1 class="wp-heading-inline"><?php esc_html_e( '分眾', 'now-mailer' ); ?></h1>
 					<span class="nowcrm-contacts__count">（<?php echo esc_html( (string) $total ); ?>）</span>
 				</div>
 				<div class="nowcrm-contacts__toolbar">
 					<a class="button button-primary" href="<?php echo esc_url( self::page_url( array_merge( array( 'new' => '1' ), $list_args ) ) ); ?>">
-						<?php esc_html_e( '新增分眾', 'now-crm' ); ?>
+						<?php esc_html_e( '新增分眾', 'now-mailer' ); ?>
 					</a>
 				</div>
 			</div>
@@ -371,33 +371,33 @@ final class SegmentsPage {
 				<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>" />
 
 				<label>
-					<span><?php esc_html_e( '搜尋分眾', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '搜尋分眾', 'now-mailer' ); ?></span>
 					<input type="search" name="s" value="<?php echo esc_attr( $search ); ?>"
-						placeholder="<?php esc_attr_e( '搜尋名稱、識別碼或說明', 'now-crm' ); ?>" />
+						placeholder="<?php esc_attr_e( '搜尋名稱、識別碼或說明', 'now-mailer' ); ?>" />
 				</label>
 
 				<label>
-					<span><?php esc_html_e( '類型', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '類型', 'now-mailer' ); ?></span>
 					<select name="type">
-						<option value="all" <?php selected( $type, 'all' ); ?>><?php esc_html_e( '全部', 'now-crm' ); ?></option>
-						<option value="custom" <?php selected( $type, 'custom' ); ?>><?php esc_html_e( '自訂分眾', 'now-crm' ); ?></option>
-						<option value="system" <?php selected( $type, 'system' ); ?>><?php esc_html_e( '系統分眾', 'now-crm' ); ?></option>
+						<option value="all" <?php selected( $type, 'all' ); ?>><?php esc_html_e( '全部', 'now-mailer' ); ?></option>
+						<option value="custom" <?php selected( $type, 'custom' ); ?>><?php esc_html_e( '自訂分眾', 'now-mailer' ); ?></option>
+						<option value="system" <?php selected( $type, 'system' ); ?>><?php esc_html_e( '系統分眾', 'now-mailer' ); ?></option>
 					</select>
 				</label>
 
 				<label>
-					<span><?php esc_html_e( '狀態', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '狀態', 'now-mailer' ); ?></span>
 					<select name="status">
-						<option value="all" <?php selected( $status, 'all' ); ?>><?php esc_html_e( '全部', 'now-crm' ); ?></option>
-						<option value="active" <?php selected( $status, 'active' ); ?>><?php esc_html_e( '啟用中', 'now-crm' ); ?></option>
-						<option value="archived" <?php selected( $status, 'archived' ); ?>><?php esc_html_e( '已封存', 'now-crm' ); ?></option>
+						<option value="all" <?php selected( $status, 'all' ); ?>><?php esc_html_e( '全部', 'now-mailer' ); ?></option>
+						<option value="active" <?php selected( $status, 'active' ); ?>><?php esc_html_e( '啟用中', 'now-mailer' ); ?></option>
+						<option value="archived" <?php selected( $status, 'archived' ); ?>><?php esc_html_e( '已封存', 'now-mailer' ); ?></option>
 					</select>
 				</label>
 
-				<button type="submit" class="button"><?php esc_html_e( '套用', 'now-crm' ); ?></button>
+				<button type="submit" class="button"><?php esc_html_e( '套用', 'now-mailer' ); ?></button>
 
 				<?php if ( $filtered ) : ?>
-					<a class="button button-link" href="<?php echo esc_url( $clear_url ); ?>"><?php esc_html_e( '清除條件', 'now-crm' ); ?></a>
+					<a class="button button-link" href="<?php echo esc_url( $clear_url ); ?>"><?php esc_html_e( '清除條件', 'now-mailer' ); ?></a>
 				<?php endif; ?>
 			</form>
 
@@ -406,13 +406,13 @@ final class SegmentsPage {
 				if ( $total > 0 ) {
 					printf(
 						/* translators: 1: first row number, 2: last row number, 3: total segments. */
-						esc_html__( '顯示 %1$d–%2$d，共 %3$d 筆', 'now-crm' ),
+						esc_html__( '顯示 %1$d–%2$d，共 %3$d 筆', 'now-mailer' ),
 						(int) $first_row,
 						(int) $last_row,
 						(int) $total
 					);
 				} else {
-					esc_html_e( '共 0 筆', 'now-crm' );
+					esc_html_e( '共 0 筆', 'now-mailer' );
 				}
 				?>
 			</p>
@@ -420,13 +420,13 @@ final class SegmentsPage {
 			<table id="nowcrm-segments" class="wp-list-table widefat fixed striped nowcrm-table">
 				<thead>
 					<tr>
-						<th scope="col"><?php esc_html_e( '名稱', 'now-crm' ); ?></th>
-						<th scope="col" class="nowcrm-col-type"><?php esc_html_e( '類型', 'now-crm' ); ?></th>
-						<th scope="col"><?php esc_html_e( '狀態', 'now-crm' ); ?></th>
-						<th scope="col" class="nowcrm-col-number"><?php esc_html_e( '符合聯絡人', 'now-crm' ); ?></th>
-						<th scope="col" class="nowcrm-col-number"><?php esc_html_e( '使用中', 'now-crm' ); ?></th>
-						<th scope="col"><?php esc_html_e( '更新時間', 'now-crm' ); ?></th>
-						<th scope="col" class="nowcrm-col-actions"><?php esc_html_e( '操作', 'now-crm' ); ?></th>
+						<th scope="col"><?php esc_html_e( '名稱', 'now-mailer' ); ?></th>
+						<th scope="col" class="nowcrm-col-type"><?php esc_html_e( '類型', 'now-mailer' ); ?></th>
+						<th scope="col"><?php esc_html_e( '狀態', 'now-mailer' ); ?></th>
+						<th scope="col" class="nowcrm-col-number"><?php esc_html_e( '符合聯絡人', 'now-mailer' ); ?></th>
+						<th scope="col" class="nowcrm-col-number"><?php esc_html_e( '使用中', 'now-mailer' ); ?></th>
+						<th scope="col"><?php esc_html_e( '更新時間', 'now-mailer' ); ?></th>
+						<th scope="col" class="nowcrm-col-actions"><?php esc_html_e( '操作', 'now-mailer' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
@@ -435,15 +435,15 @@ final class SegmentsPage {
 							<td colspan="7">
 								<div class="nowcrm-empty">
 									<?php if ( $filtered ) : ?>
-										<p><?php esc_html_e( '沒有符合目前條件的分眾。', 'now-crm' ); ?></p>
+										<p><?php esc_html_e( '沒有符合目前條件的分眾。', 'now-mailer' ); ?></p>
 										<p class="nowcrm-empty__actions">
-											<a class="button" href="<?php echo esc_url( $clear_url ); ?>"><?php esc_html_e( '清除條件', 'now-crm' ); ?></a>
+											<a class="button" href="<?php echo esc_url( $clear_url ); ?>"><?php esc_html_e( '清除條件', 'now-mailer' ); ?></a>
 										</p>
 									<?php else : ?>
-										<p><?php esc_html_e( '尚未建立任何分眾。', 'now-crm' ); ?></p>
+										<p><?php esc_html_e( '尚未建立任何分眾。', 'now-mailer' ); ?></p>
 										<p class="nowcrm-empty__actions">
 											<a class="button button-primary" href="<?php echo esc_url( self::page_url( array_merge( array( 'new' => '1' ), $list_args ) ) ); ?>">
-												<?php esc_html_e( '新增分眾', 'now-crm' ); ?>
+												<?php esc_html_e( '新增分眾', 'now-mailer' ); ?>
 											</a>
 										</p>
 									<?php endif; ?>
@@ -470,10 +470,10 @@ final class SegmentsPage {
 										<p class="description"><?php echo esc_html( wp_html_excerpt( (string) $segment['description'], 100, '…' ) ); ?></p>
 									<?php endif; ?>
 								</td>
-								<td><?php echo $is_sys ? esc_html__( '系統', 'now-crm' ) : esc_html__( '自訂', 'now-crm' ); ?></td>
+								<td><?php echo $is_sys ? esc_html__( '系統', 'now-mailer' ) : esc_html__( '自訂', 'now-mailer' ); ?></td>
 								<td>
 									<span class="nowcrm-badge <?php echo $archived ? 'nowcrm-badge--unsubscribed' : 'nowcrm-badge--subscribed'; ?>">
-										<?php echo $archived ? esc_html__( '已封存', 'now-crm' ) : esc_html__( '啟用中', 'now-crm' ); ?>
+										<?php echo $archived ? esc_html__( '已封存', 'now-mailer' ) : esc_html__( '啟用中', 'now-mailer' ); ?>
 									</span>
 								</td>
 								<td>
@@ -493,34 +493,34 @@ final class SegmentsPage {
 								<td><?php echo esc_html( Menu::format_datetime( $segment['updated_at'] ?? null ) ); ?></td>
 								<td>
 									<a class="button button-small" id="nowcrm-segment-preview-<?php echo esc_attr( $dom ); ?>"
-										href="<?php echo esc_url( $preview ); ?>"><?php esc_html_e( '預覽', 'now-crm' ); ?></a>
+										href="<?php echo esc_url( $preview ); ?>"><?php esc_html_e( '預覽', 'now-mailer' ); ?></a>
 
 									<details class="nowcrm-more">
-										<summary class="button button-small" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: segment name. */ __( '更多操作：%s', 'now-crm' ), (string) $segment['name'] ) ); ?>">
-											<?php esc_html_e( '更多', 'now-crm' ); ?>
+										<summary class="button button-small" aria-label="<?php echo esc_attr( sprintf( /* translators: %s: segment name. */ __( '更多操作：%s', 'now-mailer' ), (string) $segment['name'] ) ); ?>">
+											<?php esc_html_e( '更多', 'now-mailer' ); ?>
 										</summary>
 										<div class="nowcrm-more__menu">
 											<?php if ( '' !== $audience ) : ?>
-												<a href="<?php echo esc_url( $audience ); ?>"><?php esc_html_e( '在聯絡人檢視', 'now-crm' ); ?></a>
+												<a href="<?php echo esc_url( $audience ); ?>"><?php esc_html_e( '在聯絡人檢視', 'now-mailer' ); ?></a>
 											<?php endif; ?>
 
 											<a id="nowcrm-segment-export-<?php echo esc_attr( $dom ); ?>"
-												href="<?php echo esc_url( Menu::page_url( ContactCsvAdmin::SLUG, array( 'tab' => 'export', 'segment' => $ref ) ) ); ?>"><?php esc_html_e( '匯出', 'now-crm' ); ?></a>
+												href="<?php echo esc_url( Menu::page_url( ContactCsvAdmin::SLUG, array( 'tab' => 'export', 'segment' => $ref ) ) ); ?>"><?php esc_html_e( '匯出', 'now-mailer' ); ?></a>
 
 											<?php if ( ! $is_sys ) : ?>
 												<a id="nowcrm-segment-edit-<?php echo esc_attr( $dom ); ?>"
-													href="<?php echo esc_url( self::page_url( array_merge( array( 'edit' => (int) $segment['id'] ), $list_args ) ) ); ?>"><?php esc_html_e( '編輯', 'now-crm' ); ?></a>
+													href="<?php echo esc_url( self::page_url( array_merge( array( 'edit' => (int) $segment['id'] ), $list_args ) ) ); ?>"><?php esc_html_e( '編輯', 'now-mailer' ); ?></a>
 
-												<?php self::render_action_button( 'duplicate', (int) $segment['id'], $dom, __( '複製', 'now-crm' ), 'nowcrm-more__button', null, $list_args ); ?>
+												<?php self::render_action_button( 'duplicate', (int) $segment['id'], $dom, __( '複製', 'now-mailer' ), 'nowcrm-more__button', null, $list_args ); ?>
 
 												<?php if ( $archived ) : ?>
-													<?php self::render_action_button( 'restore', (int) $segment['id'], $dom, __( '還原', 'now-crm' ), 'nowcrm-more__button', null, $list_args ); ?>
+													<?php self::render_action_button( 'restore', (int) $segment['id'], $dom, __( '還原', 'now-mailer' ), 'nowcrm-more__button', null, $list_args ); ?>
 												<?php else : ?>
-													<?php self::render_action_button( 'archive', (int) $segment['id'], $dom, __( '封存', 'now-crm' ), 'nowcrm-more__button', null, $list_args ); ?>
+													<?php self::render_action_button( 'archive', (int) $segment['id'], $dom, __( '封存', 'now-mailer' ), 'nowcrm-more__button', null, $list_args ); ?>
 												<?php endif; ?>
 
 												<?php if ( array() === $usage ) : ?>
-													<?php self::render_action_button( 'delete', (int) $segment['id'], $dom, __( '刪除', 'now-crm' ), 'nowcrm-more__button', __( '確定要永久刪除這個分眾嗎？', 'now-crm' ), $list_args ); ?>
+													<?php self::render_action_button( 'delete', (int) $segment['id'], $dom, __( '刪除', 'now-mailer' ), 'nowcrm-more__button', __( '確定要永久刪除這個分眾嗎？', 'now-mailer' ), $list_args ); ?>
 												<?php endif; ?>
 											<?php endif; ?>
 										</div>
@@ -556,7 +556,7 @@ final class SegmentsPage {
 				</div>
 			<?php endif; ?>
 
-			<p class="description"><?php esc_html_e( '分眾在每次寄送、匯出或自動化執行時即時解析。封存的分眾不會被解析；刪除前必須先移除所有引用。', 'now-crm' ); ?></p>
+			<p class="description"><?php esc_html_e( '分眾在每次寄送、匯出或自動化執行時即時解析。封存的分眾不會被解析；刪除前必須先移除所有引用。', 'now-mailer' ); ?></p>
 		</div>
 		<?php
 	}
@@ -601,7 +601,7 @@ final class SegmentsPage {
 
 		if ( null === $segment ) {
 			wp_die(
-				esc_html__( '找不到這個分眾。', 'now-crm' ),
+				esc_html__( '找不到這個分眾。', 'now-mailer' ),
 				'',
 				array( 'response' => 404 )
 			);
@@ -632,33 +632,33 @@ final class SegmentsPage {
 					<?php endif; ?>
 				</div>
 				<div class="nowcrm-contacts__toolbar">
-					<a class="button" href="<?php echo esc_url( $back ); ?>"><?php esc_html_e( '回分眾列表', 'now-crm' ); ?></a>
+					<a class="button" href="<?php echo esc_url( $back ); ?>"><?php esc_html_e( '回分眾列表', 'now-mailer' ); ?></a>
 					<?php if ( '' !== $audience ) : ?>
 						<a class="button" id="nowcrm-segment-audience" href="<?php echo esc_url( $audience ); ?>">
-							<?php esc_html_e( '在聯絡人檢視', 'now-crm' ); ?>
+							<?php esc_html_e( '在聯絡人檢視', 'now-mailer' ); ?>
 						</a>
 					<?php endif; ?>
 					<?php if ( '' !== $edit ) : ?>
-						<a class="button button-primary" href="<?php echo esc_url( $edit ); ?>"><?php esc_html_e( '編輯分眾', 'now-crm' ); ?></a>
+						<a class="button button-primary" href="<?php echo esc_url( $edit ); ?>"><?php esc_html_e( '編輯分眾', 'now-mailer' ); ?></a>
 					<?php endif; ?>
 
 					<details class="nowcrm-more">
-						<summary class="button" aria-label="<?php esc_attr_e( '更多操作', 'now-crm' ); ?>">
-							<?php esc_html_e( '更多操作', 'now-crm' ); ?>
+						<summary class="button" aria-label="<?php esc_attr_e( '更多操作', 'now-mailer' ); ?>">
+							<?php esc_html_e( '更多操作', 'now-mailer' ); ?>
 						</summary>
 						<div class="nowcrm-more__menu">
 							<a id="nowcrm-segment-export-<?php echo esc_attr( $dom ); ?>" href="<?php echo esc_url( $export ); ?>">
-								<?php esc_html_e( '匯出', 'now-crm' ); ?>
+								<?php esc_html_e( '匯出', 'now-mailer' ); ?>
 							</a>
 							<?php if ( ! $is_sys ) : ?>
-								<?php self::render_action_button( 'duplicate', $id, $dom, __( '複製', 'now-crm' ), 'nowcrm-more__button', null, $list_args ); ?>
+								<?php self::render_action_button( 'duplicate', $id, $dom, __( '複製', 'now-mailer' ), 'nowcrm-more__button', null, $list_args ); ?>
 								<?php if ( $archived ) : ?>
-									<?php self::render_action_button( 'restore', $id, $dom, __( '還原', 'now-crm' ), 'nowcrm-more__button', null, $list_args ); ?>
+									<?php self::render_action_button( 'restore', $id, $dom, __( '還原', 'now-mailer' ), 'nowcrm-more__button', null, $list_args ); ?>
 								<?php else : ?>
-									<?php self::render_action_button( 'archive', $id, $dom, __( '封存', 'now-crm' ), 'nowcrm-more__button', null, $list_args ); ?>
+									<?php self::render_action_button( 'archive', $id, $dom, __( '封存', 'now-mailer' ), 'nowcrm-more__button', null, $list_args ); ?>
 								<?php endif; ?>
 								<?php if ( array() === $usage ) : ?>
-									<?php self::render_action_button( 'delete', $id, $dom, __( '刪除', 'now-crm' ), 'nowcrm-more__button', __( '確定要永久刪除這個分眾嗎？', 'now-crm' ), $list_args ); ?>
+									<?php self::render_action_button( 'delete', $id, $dom, __( '刪除', 'now-mailer' ), 'nowcrm-more__button', __( '確定要永久刪除這個分眾嗎？', 'now-mailer' ), $list_args ); ?>
 								<?php endif; ?>
 							<?php endif; ?>
 						</div>
@@ -671,14 +671,14 @@ final class SegmentsPage {
 
 			<?php if ( $archived ) : ?>
 				<div class="notice notice-warning inline">
-					<p><?php esc_html_e( '這個分眾已封存，不會被寄送、匯出或自動化解析。以下名單供檢視，不會成為寄送範圍。', 'now-crm' ); ?></p>
+					<p><?php esc_html_e( '這個分眾已封存，不會被寄送、匯出或自動化解析。以下名單供檢視，不會成為寄送範圍。', 'now-mailer' ); ?></p>
 				</div>
 			<?php endif; ?>
 
 			<div class="nowcrm-grid">
 				<div class="nowcrm-grid__main">
 					<div class="nowcrm-panel" id="nowcrm-segment-preview">
-						<h2><?php esc_html_e( '符合的聯絡人', 'now-crm' ); ?></h2>
+						<h2><?php esc_html_e( '符合的聯絡人', 'now-mailer' ); ?></h2>
 
 						<?php if ( is_wp_error( $result ) ) : ?>
 							<div class="notice notice-error inline"><p><?php echo esc_html( $result->get_error_message() ); ?></p></div>
@@ -687,25 +687,25 @@ final class SegmentsPage {
 								<?php
 								printf(
 									/* translators: 1: total contacts, 2: shown contacts. */
-									esc_html__( '符合 %1$d 位聯絡人，以下顯示前 %2$d 位。', 'now-crm' ),
+									esc_html__( '符合 %1$d 位聯絡人，以下顯示前 %2$d 位。', 'now-mailer' ),
 									(int) $result['total'],
 									count( $result['items'] )
 								);
 								?>
 								<?php if ( '' !== $audience ) : ?>
-									<a href="<?php echo esc_url( $audience ); ?>"><?php esc_html_e( '在聯絡人檢視完整名單', 'now-crm' ); ?></a>
+									<a href="<?php echo esc_url( $audience ); ?>"><?php esc_html_e( '在聯絡人檢視完整名單', 'now-mailer' ); ?></a>
 								<?php elseif ( (int) $result['total'] > count( $result['items'] ) ) : ?>
-									<?php esc_html_e( '此頁只顯示前 20 位，無法在此分頁。', 'now-crm' ); ?>
+									<?php esc_html_e( '此頁只顯示前 20 位，無法在此分頁。', 'now-mailer' ); ?>
 								<?php endif; ?>
 							</p>
 
 							<table id="nowcrm-segment-preview-table" class="wp-list-table widefat fixed striped nowcrm-table">
 								<thead>
 									<tr>
-										<th scope="col" class="nowcrm-col-id"><?php esc_html_e( 'ID', 'now-crm' ); ?></th>
-										<th scope="col"><?php esc_html_e( 'Email', 'now-crm' ); ?></th>
-										<th scope="col"><?php esc_html_e( '名稱', 'now-crm' ); ?></th>
-										<th scope="col"><?php esc_html_e( '狀態', 'now-crm' ); ?></th>
+										<th scope="col" class="nowcrm-col-id"><?php esc_html_e( 'ID', 'now-mailer' ); ?></th>
+										<th scope="col"><?php esc_html_e( 'Email', 'now-mailer' ); ?></th>
+										<th scope="col"><?php esc_html_e( '名稱', 'now-mailer' ); ?></th>
+										<th scope="col"><?php esc_html_e( '狀態', 'now-mailer' ); ?></th>
 									</tr>
 								</thead>
 								<tbody>
@@ -713,10 +713,10 @@ final class SegmentsPage {
 										<tr>
 											<td colspan="4">
 												<div class="nowcrm-empty">
-													<p><?php esc_html_e( '目前沒有符合的聯絡人。', 'now-crm' ); ?></p>
+													<p><?php esc_html_e( '目前沒有符合的聯絡人。', 'now-mailer' ); ?></p>
 													<?php if ( '' !== $edit ) : ?>
 														<p class="nowcrm-empty__actions">
-															<a class="button" href="<?php echo esc_url( $edit ); ?>"><?php esc_html_e( '調整篩選條件', 'now-crm' ); ?></a>
+															<a class="button" href="<?php echo esc_url( $edit ); ?>"><?php esc_html_e( '調整篩選條件', 'now-mailer' ); ?></a>
 														</p>
 													<?php endif; ?>
 												</div>
@@ -744,32 +744,32 @@ final class SegmentsPage {
 
 				<div class="nowcrm-grid__side">
 					<div class="nowcrm-panel">
-						<h2><?php esc_html_e( '分眾資訊', 'now-crm' ); ?></h2>
+						<h2><?php esc_html_e( '分眾資訊', 'now-mailer' ); ?></h2>
 						<ul class="nowcrm-meta">
 							<li>
-								<span><?php esc_html_e( '類型', 'now-crm' ); ?></span>
-								<strong><?php echo $is_sys ? esc_html__( '系統', 'now-crm' ) : esc_html__( '自訂', 'now-crm' ); ?></strong>
+								<span><?php esc_html_e( '類型', 'now-mailer' ); ?></span>
+								<strong><?php echo $is_sys ? esc_html__( '系統', 'now-mailer' ) : esc_html__( '自訂', 'now-mailer' ); ?></strong>
 							</li>
 							<li>
-								<span><?php esc_html_e( '狀態', 'now-crm' ); ?></span>
-								<strong><?php echo $archived ? esc_html__( '已封存', 'now-crm' ) : esc_html__( '啟用中', 'now-crm' ); ?></strong>
+								<span><?php esc_html_e( '狀態', 'now-mailer' ); ?></span>
+								<strong><?php echo $archived ? esc_html__( '已封存', 'now-mailer' ) : esc_html__( '啟用中', 'now-mailer' ); ?></strong>
 							</li>
 							<li>
-								<span><?php esc_html_e( '識別碼', 'now-crm' ); ?></span>
+								<span><?php esc_html_e( '識別碼', 'now-mailer' ); ?></span>
 								<strong><code><?php echo esc_html( (string) $segment['key'] ); ?></code></strong>
 							</li>
 							<li>
-								<span><?php esc_html_e( '符合聯絡人', 'now-crm' ); ?></span>
+								<span><?php esc_html_e( '符合聯絡人', 'now-mailer' ); ?></span>
 								<strong><?php echo null === $total ? '—' : esc_html( (string) $total ); ?></strong>
 							</li>
 							<li>
-								<span><?php esc_html_e( '使用中', 'now-crm' ); ?></span>
+								<span><?php esc_html_e( '使用中', 'now-mailer' ); ?></span>
 								<strong<?php echo array() === $usage ? '' : ' title="' . esc_attr( implode( "\n", $usage ) ) . '"'; ?>>
 									<?php echo array() === $usage ? '—' : esc_html( (string) count( $usage ) ); ?>
 								</strong>
 							</li>
 							<li>
-								<span><?php esc_html_e( '更新時間', 'now-crm' ); ?></span>
+								<span><?php esc_html_e( '更新時間', 'now-mailer' ); ?></span>
 								<strong><?php echo esc_html( Menu::format_datetime( $segment['updated_at'] ?? null ) ); ?></strong>
 							</li>
 						</ul>
@@ -779,18 +779,18 @@ final class SegmentsPage {
 						<?php endif; ?>
 
 						<?php if ( $is_sys ) : ?>
-							<p class="description"><?php esc_html_e( '系統分眾由 NOW CRM 依既有資料即時計算，無法編輯或刪除。', 'now-crm' ); ?></p>
+							<p class="description"><?php esc_html_e( '系統分眾由 NOW Mailer 依既有資料即時計算，無法編輯或刪除。', 'now-mailer' ); ?></p>
 						<?php else : ?>
-							<p class="description"><?php esc_html_e( '分眾在每次寄送、匯出或自動化執行時即時解析。封存的分眾不會被解析。', 'now-crm' ); ?></p>
+							<p class="description"><?php esc_html_e( '分眾在每次寄送、匯出或自動化執行時即時解析。封存的分眾不會被解析。', 'now-mailer' ); ?></p>
 							<?php if ( array() !== $usage ) : ?>
-								<p class="description"><?php esc_html_e( '仍被引用，需先移除引用才能刪除；可改為封存。', 'now-crm' ); ?></p>
+								<p class="description"><?php esc_html_e( '仍被引用，需先移除引用才能刪除；可改為封存。', 'now-mailer' ); ?></p>
 							<?php endif; ?>
 						<?php endif; ?>
 					</div>
 
 					<?php if ( ! $is_sys && is_array( $segment['filters'] ) ) : ?>
 						<div class="nowcrm-panel">
-							<h2><?php esc_html_e( '篩選條件', 'now-crm' ); ?></h2>
+							<h2><?php esc_html_e( '篩選條件', 'now-mailer' ); ?></h2>
 							<?php self::render_plan_summary( $segment['filters'] ); ?>
 						</div>
 					<?php endif; ?>
@@ -898,12 +898,12 @@ final class SegmentsPage {
 				}
 				?>
 				<li>
-					<span><?php esc_html_e( '群組', 'now-crm' ); ?></span>
+					<span><?php esc_html_e( '群組', 'now-mailer' ); ?></span>
 					<strong><?php echo esc_html( implode( ' 且 ', $parts ) ); ?></strong>
 				</li>
 			<?php endforeach; ?>
 		</ol>
-		<p class="description"><?php esc_html_e( '群組內的條件必須全部符合；群組之間只要符合一個即可。', 'now-crm' ); ?></p>
+		<p class="description"><?php esc_html_e( '群組內的條件必須全部符合；群組之間只要符合一個即可。', 'now-mailer' ); ?></p>
 		<?php
 	}
 
@@ -1057,22 +1057,22 @@ final class SegmentsPage {
 	 */
 	private static function messages(): array {
 		return array(
-			'saved'        => __( '分眾已儲存。', 'now-crm' ),
-			'duplicated'   => __( '分眾已複製。', 'now-crm' ),
-			'archived'     => __( '分眾已封存，寄送與匯出將不再解析它。', 'now-crm' ),
-			'restored'     => __( '分眾已還原。', 'now-crm' ),
-			'deleted'      => __( '分眾已刪除。', 'now-crm' ),
-			'in_use'       => __( '這個分眾仍被使用，請先移除引用或改為封存。', 'now-crm' ),
-			'not_found'    => __( '找不到這個分眾。', 'now-crm' ),
-			'invalid'      => __( '分眾設定不正確，請檢查欄位與篩選條件。', 'now-crm' ),
-			'name'         => __( '請輸入有效的分眾名稱。', 'now-crm' ),
-			'description'  => __( '分眾說明過長。', 'now-crm' ),
-			'name_exists'  => __( '已有同名分眾，請換一個名稱。', 'now-crm' ),
-			'key_exists'   => __( '這個識別碼已被其他分眾使用。', 'now-crm' ),
-			'key_reserved' => __( '這個識別碼保留給系統分眾。', 'now-crm' ),
-			'limit'        => __( '已達分眾數量上限。', 'now-crm' ),
-			'empty'        => __( '請至少加入一個篩選條件。', 'now-crm' ),
-			'error'        => __( '操作失敗，請再試一次。', 'now-crm' ),
+			'saved'        => __( '分眾已儲存。', 'now-mailer' ),
+			'duplicated'   => __( '分眾已複製。', 'now-mailer' ),
+			'archived'     => __( '分眾已封存，寄送與匯出將不再解析它。', 'now-mailer' ),
+			'restored'     => __( '分眾已還原。', 'now-mailer' ),
+			'deleted'      => __( '分眾已刪除。', 'now-mailer' ),
+			'in_use'       => __( '這個分眾仍被使用，請先移除引用或改為封存。', 'now-mailer' ),
+			'not_found'    => __( '找不到這個分眾。', 'now-mailer' ),
+			'invalid'      => __( '分眾設定不正確，請檢查欄位與篩選條件。', 'now-mailer' ),
+			'name'         => __( '請輸入有效的分眾名稱。', 'now-mailer' ),
+			'description'  => __( '分眾說明過長。', 'now-mailer' ),
+			'name_exists'  => __( '已有同名分眾，請換一個名稱。', 'now-mailer' ),
+			'key_exists'   => __( '這個識別碼已被其他分眾使用。', 'now-mailer' ),
+			'key_reserved' => __( '這個識別碼保留給系統分眾。', 'now-mailer' ),
+			'limit'        => __( '已達分眾數量上限。', 'now-mailer' ),
+			'empty'        => __( '請至少加入一個篩選條件。', 'now-mailer' ),
+			'error'        => __( '操作失敗，請再試一次。', 'now-mailer' ),
 		);
 	}
 
@@ -1092,7 +1092,7 @@ final class SegmentsPage {
 	private static function guard( string $action ): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
 			wp_die(
-				esc_html__( '您沒有權限執行此操作。', 'now-crm' ),
+				esc_html__( '您沒有權限執行此操作。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);

@@ -165,31 +165,31 @@ final class Compliance {
 		$links = array(
 			self::UNSUBSCRIBE_TOKEN => array(
 				'url'   => $unsub,
-				'label' => __( '取消訂閱', 'now-crm' ),
+				'label' => __( '取消訂閱', 'now-mailer' ),
 			),
 			self::MANAGE_TOKEN       => array(
 				'url'   => $manage,
-				'label' => __( '管理訂閱偏好', 'now-crm' ),
+				'label' => __( '管理訂閱偏好', 'now-mailer' ),
 			),
 			self::MANAGE_TOKEN_SHORT => array(
 				'url'   => $manage,
-				'label' => __( '管理訂閱偏好', 'now-crm' ),
+				'label' => __( '管理訂閱偏好', 'now-mailer' ),
 			),
 			self::CRM_UNSUBSCRIBE_TOKEN => array(
 				'url'   => $unsub,
-				'label' => __( '取消訂閱', 'now-crm' ),
+				'label' => __( '取消訂閱', 'now-mailer' ),
 			),
 			self::CRM_MANAGE_TOKEN      => array(
 				'url'   => $manage,
-				'label' => __( '管理訂閱偏好', 'now-crm' ),
+				'label' => __( '管理訂閱偏好', 'now-mailer' ),
 			),
 			'{{crm.unsubscribe_url}}'         => array(
 				'url'   => $unsub,
-				'label' => __( '取消訂閱', 'now-crm' ),
+				'label' => __( '取消訂閱', 'now-mailer' ),
 			),
 			'{{crm.manage_subscription_url}}' => array(
 				'url'   => $manage,
-				'label' => __( '管理訂閱偏好', 'now-crm' ),
+				'label' => __( '管理訂閱偏好', 'now-mailer' ),
 			),
 		);
 
@@ -238,7 +238,7 @@ final class Compliance {
 				'nowcrm_compliance_unknown_smartcode',
 				sprintf(
 					/* translators: %s: comma-separated smartcode names. */
-					__( '頁尾含有不支援的 smartcode：%s。', 'now-crm' ),
+					__( '頁尾含有不支援的 smartcode：%s。', 'now-mailer' ),
 					implode( ', ', $unknown )
 				)
 			);
@@ -250,7 +250,7 @@ final class Compliance {
 
 		return new WP_Error(
 			'nowcrm_compliance_missing_link',
-			__( '行銷郵件必須包含取消訂閱或管理偏好的連結（{{unsubscribe_url}} / {{manage_url}}），交易信除外。', 'now-crm' )
+			__( '行銷郵件必須包含取消訂閱或管理偏好的連結（{{unsubscribe_url}} / {{manage_url}}），交易信除外。', 'now-mailer' )
 		);
 	}
 

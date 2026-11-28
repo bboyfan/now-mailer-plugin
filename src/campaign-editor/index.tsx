@@ -60,8 +60,8 @@ type Dialog = 'test' | 'confirm' | 'cancel' | 'preview' | 'template';
 
 const config = window.nowcrmCampaignWorkspace;
 const steps = config.recurring
-	? [ __( '郵件內容', 'now-crm' ), __( '設定', 'now-crm' ), __( '寄送紀錄', 'now-crm' ) ]
-	: [ __( '內容', 'now-crm' ), __( '主旨與設定', 'now-crm' ), __( '收件人', 'now-crm' ), __( '檢查與寄送', 'now-crm' ) ];
+	? [ __( '郵件內容', 'now-mailer' ), __( '設定', 'now-mailer' ), __( '寄送紀錄', 'now-mailer' ) ]
+	: [ __( '內容', 'now-mailer' ), __( '主旨與設定', 'now-mailer' ), __( '收件人', 'now-mailer' ), __( '檢查與寄送', 'now-mailer' ) ];
 const initialStep = config.recurring
 	? config.tab === 'settings' ? 1 : config.tab === 'history' ? 2 : 0
 	: 0;
@@ -164,9 +164,9 @@ function WorkspaceApp() {
 	const [ previewLoading, setPreviewLoading ] = useState( false );
 	const [ autosaveState, setAutosaveState ] = useState< 'idle' | 'saving' | 'saved' >( 'idle' );
 	const autosaveFeedback = autosaveState === 'saving'
-		? <span className="description" role="status">{ __( '自動儲存中…', 'now-crm' ) }</span>
+		? <span className="description" role="status">{ __( '自動儲存中…', 'now-mailer' ) }</span>
 		: autosaveState === 'saved'
-			? <span className="description">{ __( '已自動儲存。', 'now-crm' ) }</span>
+			? <span className="description">{ __( '已自動儲存。', 'now-mailer' ) }</span>
 			: null;
 	const previewSeq = useRef( 0 );
 	const editVersion = useRef( 0 );
@@ -185,7 +185,7 @@ function WorkspaceApp() {
 	};
 
 	const showError = ( reason: unknown ) => {
-		setError( messageOf( reason ) || __( '無法完成操作，請再試一次。', 'now-crm' ) );
+		setError( messageOf( reason ) || __( '無法完成操作，請再試一次。', 'now-mailer' ) );
 	};
 
 	useEffect( () => {
@@ -244,7 +244,7 @@ function WorkspaceApp() {
 			const bridge = frameRef.current?.contentWindow?.nowcrmEditorBridge;
 			if ( bridge ) {
 				if ( Number( bridge.campaignId() ) !== Number( config.campaignId ) ) {
-					setFrameError( __( '編輯器與這封電子報不一致。請重新載入。', 'now-crm' ) );
+					setFrameError( __( '編輯器與這封電子報不一致。請重新載入。', 'now-mailer' ) );
 					return;
 				}
 				bridgeRef.current = bridge;
@@ -265,7 +265,7 @@ function WorkspaceApp() {
 			}
 			tries += 1;
 			if ( tries > 40 ) {
-				setFrameError( __( '無法載入 Gutenberg 編輯器。請重新載入。', 'now-crm' ) );
+				setFrameError( __( '無法載入 Gutenberg 編輯器。請重新載入。', 'now-mailer' ) );
 				return;
 			}
 			timer = window.setTimeout( connect, 250 );
@@ -326,15 +326,15 @@ function WorkspaceApp() {
 	const editableBlocks = ( revision: string ): { blocks: string; captured: string; dirty: boolean; design: EmailDesign } => {
 		const bridge = bridgeRef.current;
 		if ( ! draft || ! bridge || ! bridge.isReady() ) {
-			throw new Error( __( 'Gutenberg 編輯器尚未載入完成，請稍候再試。', 'now-crm' ) );
+			throw new Error( __( 'Gutenberg 編輯器尚未載入完成，請稍候再試。', 'now-mailer' ) );
 		}
 		if ( bridge.revision() !== revision ) {
-			throw new Error( __( '編輯器內容來自較舊的版本。請重新載入頁面後再試。', 'now-crm' ) );
+			throw new Error( __( '編輯器內容來自較舊的版本。請重新載入頁面後再試。', 'now-mailer' ) );
 		}
 
 		const captured = bridge.blocks();
 		if ( captured === null ) {
-			throw new Error( __( 'Gutenberg 編輯器尚未載入完成，請稍候再試。', 'now-crm' ) );
+			throw new Error( __( 'Gutenberg 編輯器尚未載入完成，請稍候再試。', 'now-mailer' ) );
 		}
 
 		const frameDirty = bridge.isDirty();
@@ -451,7 +451,7 @@ function WorkspaceApp() {
 
 	const saveSchedule = ( values: ScheduleValues ) => void perform( async () => {
 		setRecurring( await request< RecurringPayload >( '/recurring', 'PUT', values ) );
-		setNotice( __( '已儲存排程。', 'now-crm' ) );
+		setNotice( __( '已儲存排程。', 'now-mailer' ) );
 	} );
 
 	const recurringAction = ( op: ScheduleAction ) => void perform( async () => {
@@ -464,12 +464,12 @@ function WorkspaceApp() {
 		setRecurring( await request< RecurringPayload >( '/recurring', 'POST', { op } ) );
 		setNotice(
 			op === 'generate'
-				? __( '已產生這一期的子電子報。', 'now-crm' )
+				? __( '已產生這一期的子電子報。', 'now-mailer' )
 				: op === 'pause'
-				? __( '已暫停定期寄送。', 'now-crm' )
+				? __( '已暫停定期寄送。', 'now-mailer' )
 				: op === 'resume'
-				? __( '已恢復定期寄送。', 'now-crm' )
-				: __( '已停用定期寄送。', 'now-crm' )
+				? __( '已恢復定期寄送。', 'now-mailer' )
+				: __( '已停用定期寄送。', 'now-mailer' )
 		);
 	} );
 
@@ -486,7 +486,7 @@ function WorkspaceApp() {
 		event.preventDefault();
 		const form = event.currentTarget;
 
-		if ( ! window.confirm( __( '刪除定期電子報會一併刪除子電子報。有子電子報在排程、寄送或暫停中時不會刪除。確定繼續？', 'now-crm' ) ) ) {
+		if ( ! window.confirm( __( '刪除定期電子報會一併刪除子電子報。有子電子報在排程、寄送或暫停中時不會刪除。確定繼續？', 'now-mailer' ) ) ) {
 			return;
 		}
 
@@ -544,18 +544,18 @@ function WorkspaceApp() {
 			const bridge = bridgeRef.current;
 			if ( ! bridge || ! bridge.isReady() ) {
 				setPreviewLoading( false );
-				setPreviewError( __( 'Gutenberg 編輯器尚未載入完成，請稍候再試。', 'now-crm' ) );
+				setPreviewError( __( 'Gutenberg 編輯器尚未載入完成，請稍候再試。', 'now-mailer' ) );
 				return;
 			}
 			if ( bridge.revision() !== data.revision ) {
 				setPreviewLoading( false );
-				setPreviewError( __( '編輯器內容來自較舊的版本。請重新載入頁面後再試。', 'now-crm' ) );
+				setPreviewError( __( '編輯器內容來自較舊的版本。請重新載入頁面後再試。', 'now-mailer' ) );
 				return;
 			}
 			const blocks = bridge.blocks();
 			if ( blocks === null ) {
 				setPreviewLoading( false );
-				setPreviewError( __( 'Gutenberg 編輯器尚未載入完成，請稍候再試。', 'now-crm' ) );
+				setPreviewError( __( 'Gutenberg 編輯器尚未載入完成，請稍候再試。', 'now-mailer' ) );
 				return;
 			}
 			pending = request< EmailPreview >( '/preview', 'POST', { blocks, design: bridge.design() } );
@@ -575,7 +575,7 @@ function WorkspaceApp() {
 				if ( previewSeq.current !== sequence ) {
 					return;
 				}
-				setPreviewError( messageOf( reason ) || __( '無法產生預覽，請稍後再試。', 'now-crm' ) );
+				setPreviewError( messageOf( reason ) || __( '無法產生預覽，請稍後再試。', 'now-mailer' ) );
 				setPreviewLoading( false );
 			} );
 	};
@@ -601,7 +601,7 @@ function WorkspaceApp() {
 		setFrameKey( ( value ) => value + 1 );
 		setTemplateId( 0 );
 		setDialog( null );
-		setNotice( __( '已套用範本並儲存草稿。', 'now-crm' ) );
+		setNotice( __( '已套用範本並儲存草稿。', 'now-mailer' ) );
 	} );
 
 	const submit = () => void perform( async () => {
@@ -631,7 +631,7 @@ function WorkspaceApp() {
 		</>
 	);
 	if ( ! data ) {
-		return error ? feedback : <p role="status">{ __( '正在載入電子報…', 'now-crm' ) }</p>;
+		return error ? feedback : <p role="status">{ __( '正在載入電子報…', 'now-mailer' ) }</p>;
 	}
 
 	const frame = draft?.mode === 'blocks' && step === 0 ? (
@@ -639,7 +639,7 @@ function WorkspaceApp() {
 			key={ frameKey }
 			ref={ frameRef }
 			className="nowcrm-workspace__frame-editor"
-			title={ __( 'Gutenberg 內容編輯器', 'now-crm' ) }
+			title={ __( 'Gutenberg 內容編輯器', 'now-mailer' ) }
 			src={ config.contentFrameUrl }
 			onLoad={ () => setFrameLoads( ( value ) => value + 1 ) }
 		/>
@@ -649,7 +649,7 @@ function WorkspaceApp() {
 		<div className="nowcrm-workspace">
 			<header className="nowcrm-workspace__header">
 				<div className="nowcrm-workspace__heading">
-					<a href={ config.listUrl }>{ config.listLabel || __( '← 電子報', 'now-crm' ) }</a>
+					<a href={ config.listUrl }>{ config.listLabel || __( '← 電子報', 'now-mailer' ) }</a>
 					<div className="nowcrm-workspace__title">
 						<h1>{ data.title }</h1>
 						{ config.recurring && recurring ? (
@@ -660,25 +660,25 @@ function WorkspaceApp() {
 					</div>
 					{ config.recurring && recurring && (
 						<p className="nowcrm-workspace__meta">
-							{ recurringFrequencyLabel( recurring.recurring ) } · { sprintf( __( '已產生 %d 封', 'now-crm' ), recurring.child_count ) }
+							{ recurringFrequencyLabel( recurring.recurring ) } · { sprintf( __( '已產生 %d 封', 'now-mailer' ), recurring.child_count ) }
 						</p>
 					) }
 				</div>
 				<div className="nowcrm-workspace__actions">
-					{ ! ( data.state === 'draft' && step === 0 ) && <button type="button" className="button" disabled={ busy } onClick={ openPreview }>{ __( '預覽郵件', 'now-crm' ) }</button> }
-					{ data.state === 'draft' && <button type="button" className="button" disabled={ busy || ! data.sending_enabled } onClick={ () => { setError( '' ); setDialog( 'test' ); } }>{ __( '寄測試信', 'now-crm' ) }</button> }
+					{ ! ( data.state === 'draft' && step === 0 ) && <button type="button" className="button" disabled={ busy } onClick={ openPreview }>{ __( '預覽郵件', 'now-mailer' ) }</button> }
+					{ data.state === 'draft' && <button type="button" className="button" disabled={ busy || ! data.sending_enabled } onClick={ () => { setError( '' ); setDialog( 'test' ); } }>{ __( '寄測試信', 'now-mailer' ) }</button> }
 					{ ! config.recurring && <button type="button" className="button" disabled={ busy } onClick={ () => void perform( async () => {
 						await save();
 						const copy = await request< { url: string } >( '/duplicate', 'POST' );
 						window.location.assign( copy.url );
-					} ) }>{ __( '複製電子報', 'now-crm' ) }</button> }
+					} ) }>{ __( '複製電子報', 'now-mailer' ) }</button> }
 				</div>
 			</header>
 			{ ! dialog && ! ( config.recurring && step === 1 ) && feedback }
-			{ ! config.recurring && ! data.sending_enabled && <p className="nowcrm-workspace__message" role="status">{ __( 'NOW CRM 寄送已關閉。請到設定開啟後再寄送。', 'now-crm' ) }</p> }
+			{ ! config.recurring && ! data.sending_enabled && <p className="nowcrm-workspace__message" role="status">{ __( 'NOW Mailer 寄送已關閉。請到設定開啟後再寄送。', 'now-mailer' ) }</p> }
 			{ data.state === 'draft' && draft ? (
 				<>
-					<nav className="nowcrm-workspace__steps" aria-label={ config.recurring ? __( '定期寄送分頁', 'now-crm' ) : __( '電子報步驟', 'now-crm' ) }>
+					<nav className="nowcrm-workspace__steps" aria-label={ config.recurring ? __( '定期寄送分頁', 'now-mailer' ) : __( '電子報步驟', 'now-mailer' ) }>
 						{ steps.map( ( title, index ) => (
 							<button type="button" key={ title } disabled={ busy } aria-current={ index === step ? 'step' : undefined } onClick={ () => goTo( index ) }>{ title }</button>
 						) ) }
@@ -703,13 +703,13 @@ function WorkspaceApp() {
 							<>
 								{ config.recurring && (
 									<section className="nowcrm-workspace__panel" aria-labelledby="nowcrm-message">
-										<h2 id="nowcrm-message" tabIndex={ -1 }>{ __( '郵件主旨與預覽文字', 'now-crm' ) }</h2>
+										<h2 id="nowcrm-message" tabIndex={ -1 }>{ __( '郵件主旨與預覽文字', 'now-mailer' ) }</h2>
 										<TextField
-											label={ draft.ab.enabled ? __( '郵件主旨（A 版）', 'now-crm' ) : __( '郵件主旨', 'now-crm' ) }
+											label={ draft.ab.enabled ? __( '郵件主旨（A 版）', 'now-mailer' ) : __( '郵件主旨', 'now-mailer' ) }
 											value={ draft.subject }
 											onChange={ ( value ) => edit( 'subject', value ) }
 										/>
-										<TextField label={ __( '預覽文字', 'now-crm' ) } value={ draft.preheader } onChange={ ( value ) => edit( 'preheader', value ) } />
+										<TextField label={ __( '預覽文字', 'now-mailer' ) } value={ draft.preheader } onChange={ ( value ) => edit( 'preheader', value ) } />
 									</section>
 								) }
 								<ContentStep
@@ -728,7 +728,7 @@ function WorkspaceApp() {
 						) }
 						{ step === 1 && ( config.recurring ? (
 							<>
-								{ ! recurring && <section className="nowcrm-workspace__panel"><p role="status">{ __( '正在載入排程…', 'now-crm' ) }</p></section> }
+								{ ! recurring && <section className="nowcrm-workspace__panel"><p role="status">{ __( '正在載入排程…', 'now-mailer' ) }</p></section> }
 								<RecipientStep
 									audience={ draft.audience }
 									lists={ data.lists }
@@ -745,7 +745,7 @@ function WorkspaceApp() {
 							</>
 						) : <SettingsStep draft={ draft } change={ edit } /> ) }
 						{ step === 2 && ( config.recurring ? (
-							recurring ? <RecurringHistory data={ recurring } /> : <section className="nowcrm-workspace__panel"><p role="status">{ __( '正在載入寄送紀錄…', 'now-crm' ) }</p></section>
+							recurring ? <RecurringHistory data={ recurring } /> : <section className="nowcrm-workspace__panel"><p role="status">{ __( '正在載入寄送紀錄…', 'now-mailer' ) }</p></section>
 						) : (
 							<RecipientStep
 								audience={ draft.audience }
@@ -762,43 +762,43 @@ function WorkspaceApp() {
 						) ) }
 						{ step === 3 && (
 							<section className="nowcrm-workspace__panel" aria-labelledby="nowcrm-review">
-								<h2 id="nowcrm-review" tabIndex={ -1 }>{ __( '檢查與寄送', 'now-crm' ) }</h2>
+								<h2 id="nowcrm-review" tabIndex={ -1 }>{ __( '檢查與寄送', 'now-mailer' ) }</h2>
 								<dl className="nowcrm-workspace__summary">
-									<dt>{ __( '郵件主旨', 'now-crm' ) }</dt><dd>{ draft.subject || '—' }</dd>
-									{ draft.ab.enabled && <><dt>{ __( '郵件主旨（B 版）', 'now-crm' ) }</dt><dd>{ draft.ab.subject_b || '—' }</dd></> }
-									<dt>{ __( '預覽文字', 'now-crm' ) }</dt><dd>{ draft.preheader || '—' }</dd>
-									<dt>{ __( '寄件者', 'now-crm' ) }</dt><dd>{ review?.sender || '—' }</dd>
-									<dt>{ __( '回覆地址', 'now-crm' ) }</dt><dd>{ review?.reply_to || '—' }</dd>
-									<dt>{ __( '收件對象', 'now-crm' ) }</dt><dd>{ review?.audience || '—' }</dd>
-									<dt>{ __( '符合人數', 'now-crm' ) }</dt><dd>{ review?.count.toLocaleString() ?? '—' }</dd>
+									<dt>{ __( '郵件主旨', 'now-mailer' ) }</dt><dd>{ draft.subject || '—' }</dd>
+									{ draft.ab.enabled && <><dt>{ __( '郵件主旨（B 版）', 'now-mailer' ) }</dt><dd>{ draft.ab.subject_b || '—' }</dd></> }
+									<dt>{ __( '預覽文字', 'now-mailer' ) }</dt><dd>{ draft.preheader || '—' }</dd>
+									<dt>{ __( '寄件者', 'now-mailer' ) }</dt><dd>{ review?.sender || '—' }</dd>
+									<dt>{ __( '回覆地址', 'now-mailer' ) }</dt><dd>{ review?.reply_to || '—' }</dd>
+									<dt>{ __( '收件對象', 'now-mailer' ) }</dt><dd>{ review?.audience || '—' }</dd>
+									<dt>{ __( '符合人數', 'now-mailer' ) }</dt><dd>{ review?.count.toLocaleString() ?? '—' }</dd>
 								</dl>
 								{ review && (
 									<div className="nowcrm-workspace__review-preview">
-										<h3>{ __( '郵件正文預覽', 'now-crm' ) }</h3>
-										<iframe title={ __( '檢查寄送正文', 'now-crm' ) } sandbox="" srcDoc={ review.preview.html } />
+										<h3>{ __( '郵件正文預覽', 'now-mailer' ) }</h3>
+										<iframe title={ __( '檢查寄送正文', 'now-mailer' ) } sandbox="" srcDoc={ review.preview.html } />
 										{ review.sample.length > 0 && (
-											<details><summary>{ __( '查看部分符合的收件人', 'now-crm' ) }</summary><ul>{ review.sample.map( ( recipient ) => <li key={ recipient }>{ recipient }</li> ) }</ul></details>
+											<details><summary>{ __( '查看部分符合的收件人', 'now-mailer' ) }</summary><ul>{ review.sample.map( ( recipient ) => <li key={ recipient }>{ recipient }</li> ) }</ul></details>
 										) }
 									</div>
 								) }
 								<details>
-									<summary>{ __( '開信與點擊追蹤', 'now-crm' ) }</summary>
+									<summary>{ __( '開信與點擊追蹤', 'now-mailer' ) }</summary>
 									<div className="nowcrm-workspace__fields">
-										{ ! data.tracking_enabled && <p>{ __( '網站設定已停用開信與點擊追蹤。', 'now-crm' ) }</p> }
-										<label><input type="checkbox" disabled={ ! data.tracking_enabled } checked={ draft.tracking.open } onChange={ ( e ) => edit( 'tracking', { ...draft.tracking, open: e.target.checked } ) } /> { __( '記錄開信', 'now-crm' ) }</label>
-										<label><input type="checkbox" disabled={ ! data.tracking_enabled } checked={ draft.tracking.click } onChange={ ( e ) => edit( 'tracking', { ...draft.tracking, click: e.target.checked } ) } /> { __( '記錄點擊', 'now-crm' ) }</label>
+										{ ! data.tracking_enabled && <p>{ __( '網站設定已停用開信與點擊追蹤。', 'now-mailer' ) }</p> }
+										<label><input type="checkbox" disabled={ ! data.tracking_enabled } checked={ draft.tracking.open } onChange={ ( e ) => edit( 'tracking', { ...draft.tracking, open: e.target.checked } ) } /> { __( '記錄開信', 'now-mailer' ) }</label>
+										<label><input type="checkbox" disabled={ ! data.tracking_enabled } checked={ draft.tracking.click } onChange={ ( e ) => edit( 'tracking', { ...draft.tracking, click: e.target.checked } ) } /> { __( '記錄點擊', 'now-mailer' ) }</label>
 									</div>
 								</details>
 								<fieldset className="nowcrm-workspace__choices">
-									<legend>{ __( '寄送時間', 'now-crm' ) }</legend>
-									<label><input type="radio" name="timing" checked={ timing === 'now' } onChange={ () => setTiming( 'now' ) } /> { __( '立即寄送', 'now-crm' ) }</label>
-									<label><input type="radio" name="timing" checked={ timing === 'fixed' } onChange={ () => setTiming( 'fixed' ) } /> { __( '指定日期與時間', 'now-crm' ) }</label>
-									<label><input type="radio" name="timing" checked={ timing === 'range' } onChange={ () => setTiming( 'range' ) } /> { __( '在指定時段內分散寄送', 'now-crm' ) }</label>
-									{ timed && <TextField label={ __( '開始時間', 'now-crm' ) + ' · ' + config.timezone } type="datetime-local" value={ schedule } onChange={ setSchedule } /> }
-									{ timing === 'range' && <TextField label={ __( '結束時間', 'now-crm' ) + ' · ' + config.timezone } type="datetime-local" value={ scheduleEnd } onChange={ setScheduleEnd } /> }
+									<legend>{ __( '寄送時間', 'now-mailer' ) }</legend>
+									<label><input type="radio" name="timing" checked={ timing === 'now' } onChange={ () => setTiming( 'now' ) } /> { __( '立即寄送', 'now-mailer' ) }</label>
+									<label><input type="radio" name="timing" checked={ timing === 'fixed' } onChange={ () => setTiming( 'fixed' ) } /> { __( '指定日期與時間', 'now-mailer' ) }</label>
+									<label><input type="radio" name="timing" checked={ timing === 'range' } onChange={ () => setTiming( 'range' ) } /> { __( '在指定時段內分散寄送', 'now-mailer' ) }</label>
+									{ timed && <TextField label={ __( '開始時間', 'now-mailer' ) + ' · ' + config.timezone } type="datetime-local" value={ schedule } onChange={ setSchedule } /> }
+									{ timing === 'range' && <TextField label={ __( '結束時間', 'now-mailer' ) + ' · ' + config.timezone } type="datetime-local" value={ scheduleEnd } onChange={ setScheduleEnd } /> }
 								</fieldset>
-								{ review && ! review.ready && <p className="description">{ __( '寄送前須填寫主旨和正文，並至少選出一位符合條件的收件人。', 'now-crm' ) }</p> }
-								{ ! review && <button type="button" className="button" onClick={ () => goTo( 3 ) }>{ __( '更新檢查結果', 'now-crm' ) }</button> }
+								{ review && ! review.ready && <p className="description">{ __( '寄送前須填寫主旨和正文，並至少選出一位符合條件的收件人。', 'now-mailer' ) }</p> }
+								{ ! review && <button type="button" className="button" onClick={ () => goTo( 3 ) }>{ __( '更新檢查結果', 'now-mailer' ) }</button> }
 							</section>
 						) }
 					</div>
@@ -806,19 +806,19 @@ function WorkspaceApp() {
 						{ config.recurring ? (
 							step === 0 && (
 								<>
-									<button type="button" className="button button-primary" disabled={ busy || ( ! dirty && ! frameState.dirty ) } onClick={ () => void perform( async () => { await save(); setNotice( __( '草稿已儲存。', 'now-crm' ) ); } ) }>{ __( '儲存草稿', 'now-crm' ) }</button>
+									<button type="button" className="button button-primary" disabled={ busy || ( ! dirty && ! frameState.dirty ) } onClick={ () => void perform( async () => { await save(); setNotice( __( '草稿已儲存。', 'now-mailer' ) ); } ) }>{ __( '儲存草稿', 'now-mailer' ) }</button>
 									{ autosaveFeedback }
 								</>
 							)
 						) : (
 							<>
-								<button type="button" className="button" disabled={ busy || ( ! dirty && ! frameState.dirty ) } onClick={ () => void perform( async () => { await save(); setNotice( __( '草稿已儲存。', 'now-crm' ) ); } ) }>{ __( '儲存草稿', 'now-crm' ) }</button>
+								<button type="button" className="button" disabled={ busy || ( ! dirty && ! frameState.dirty ) } onClick={ () => void perform( async () => { await save(); setNotice( __( '草稿已儲存。', 'now-mailer' ) ); } ) }>{ __( '儲存草稿', 'now-mailer' ) }</button>
 								{ autosaveFeedback }
 								<div className="nowcrm-workspace__actions">
-									{ step > 0 && <button type="button" className="button" disabled={ busy } onClick={ () => goTo( step - 1 ) }>{ __( '上一步', 'now-crm' ) }</button> }
+									{ step > 0 && <button type="button" className="button" disabled={ busy } onClick={ () => goTo( step - 1 ) }>{ __( '上一步', 'now-mailer' ) }</button> }
 									{ step < 3
-										? <button type="button" className="button button-primary" disabled={ busy } onClick={ () => goTo( step + 1 ) }>{ [ __( '下一步：主旨與設定', 'now-crm' ), __( '下一步：收件人', 'now-crm' ), __( '繼續檢查與寄送', 'now-crm' ) ][ step ] }</button>
-										: <button type="button" className="button button-primary" disabled={ busy || ! review?.ready || ! data.sending_enabled || ( timed && ! schedule ) || ( timing === 'range' && scheduleEnd <= schedule ) } onClick={ () => { setError( '' ); setConfirmReady( false ); setDialog( 'confirm' ); } }>{ timed ? __( '確認排程', 'now-crm' ) : __( '確認寄送', 'now-crm' ) }</button> }
+										? <button type="button" className="button button-primary" disabled={ busy } onClick={ () => goTo( step + 1 ) }>{ [ __( '下一步：主旨與設定', 'now-mailer' ), __( '下一步：收件人', 'now-mailer' ), __( '繼續檢查與寄送', 'now-mailer' ) ][ step ] }</button>
+										: <button type="button" className="button button-primary" disabled={ busy || ! review?.ready || ! data.sending_enabled || ( timed && ! schedule ) || ( timing === 'range' && scheduleEnd <= schedule ) } onClick={ () => { setError( '' ); setConfirmReady( false ); setDialog( 'confirm' ); } }>{ timed ? __( '確認排程', 'now-mailer' ) : __( '確認寄送', 'now-mailer' ) }</button> }
 								</div>
 							</>
 						) }
@@ -828,55 +828,55 @@ function WorkspaceApp() {
 				<DeliveryReport data={ data } busy={ busy } delivery={ delivery } cancel={ () => { setError( '' ); setDialog( 'cancel' ); } } />
 			) }
 			{ dialog === 'preview' && (
-				<Modal title={ __( '郵件預覽', 'now-crm' ) } className="nowcrm-preview-modal" onRequestClose={ closePreview }>
-					{ previewLoading && <p role="status" className="nowcrm-preview-modal__status">{ __( '正在產生預覽…', 'now-crm' ) }</p> }
+				<Modal title={ __( '郵件預覽', 'now-mailer' ) } className="nowcrm-preview-modal" onRequestClose={ closePreview }>
+					{ previewLoading && <p role="status" className="nowcrm-preview-modal__status">{ __( '正在產生預覽…', 'now-mailer' ) }</p> }
 					{ previewError && <p role="alert" className="nowcrm-workspace__message">{ previewError }</p> }
 					{ preview && (
 						<>
 							<div className="nowcrm-workspace__actions">
 								<strong>{ preview.subject || '—' }</strong>
-								<button type="button" className="button" aria-pressed={ ! mobile } onClick={ () => setMobile( false ) }>{ __( '桌面', 'now-crm' ) }</button>
+								<button type="button" className="button" aria-pressed={ ! mobile } onClick={ () => setMobile( false ) }>{ __( '桌面', 'now-mailer' ) }</button>
 							</div>
-							<iframe title={ __( '郵件正文預覽', 'now-crm' ) } sandbox="" srcDoc={ preview.html } className={ mobile ? 'nowcrm-preview--mobile' : '' } />
+							<iframe title={ __( '郵件正文預覽', 'now-mailer' ) } sandbox="" srcDoc={ preview.html } className={ mobile ? 'nowcrm-preview--mobile' : '' } />
 						</>
 					) }
 				</Modal>
 			) }
 			{ dialog === 'template' && draft && (
-				<Modal title={ __( '加入電子報範本', 'now-crm' ) } onRequestClose={ () => { if ( ! busy ) setDialog( null ); } }>
+				<Modal title={ __( '加入電子報範本', 'now-mailer' ) } onRequestClose={ () => { if ( ! busy ) setDialog( null ); } }>
 					{ feedback }
 					{ templates.length === 0 ? (
-						<p className="description">{ __( '尚無已發佈的電子報範本。請先到「電子報範本」發佈後再回來。', 'now-crm' ) }</p>
+						<p className="description">{ __( '尚無已發佈的電子報範本。請先到「電子報範本」發佈後再回來。', 'now-mailer' ) }</p>
 					) : (
 						<>
 							<label className="nowcrm-workspace__field">
-								<span>{ __( '已發佈範本', 'now-crm' ) }</span>
+								<span>{ __( '已發佈範本', 'now-mailer' ) }</span>
 								<select value={ templateId } disabled={ busy } onChange={ ( event ) => setTemplateId( Number( event.target.value ) ) }>
-									<option value={ 0 }>{ __( '選擇範本', 'now-crm' ) }</option>
+									<option value={ 0 }>{ __( '選擇範本', 'now-mailer' ) }</option>
 									{ templates.map( ( template ) => <option key={ template.id } value={ template.id }>{ template.name }</option> ) }
 								</select>
 							</label>
 							{ selectedTemplate ? (
 								<>
-									<p>{ sprintf( __( '會以「%s」取代對應編輯方式的正文、郵件主旨和預覽文字，並立即儲存草稿。', 'now-crm' ), selectedTemplate.name ) }</p>
+									<p>{ sprintf( __( '會以「%s」取代對應編輯方式的正文、郵件主旨和預覽文字，並立即儲存草稿。', 'now-mailer' ), selectedTemplate.name ) }</p>
 									{ selectedTemplate.mode !== draft.mode && (
-										<p className="description">{ sprintf( __( '此範本使用 %s，套用後編輯方式會切換。', 'now-crm' ), selectedTemplate.mode === 'html' ? 'Raw HTML' : 'Gutenberg' ) }</p>
+										<p className="description">{ sprintf( __( '此範本使用 %s，套用後編輯方式會切換。', 'now-mailer' ), selectedTemplate.mode === 'html' ? 'Raw HTML' : 'Gutenberg' ) }</p>
 									) }
-									{ ( dirty || frameState.dirty ) && <p className="nowcrm-workspace__message">{ __( '目前有未儲存的變更。套用範本前會先儲存這些變更。', 'now-crm' ) }</p> }
+									{ ( dirty || frameState.dirty ) && <p className="nowcrm-workspace__message">{ __( '目前有未儲存的變更。套用範本前會先儲存這些變更。', 'now-mailer' ) }</p> }
 								</>
-							) : <p className="description">{ __( '選擇範本後會顯示套用內容。', 'now-crm' ) }</p> }
+							) : <p className="description">{ __( '選擇範本後會顯示套用內容。', 'now-mailer' ) }</p> }
 						</>
 					) }
 					<div className="nowcrm-workspace__actions">
-						<button type="button" className="button" disabled={ busy } onClick={ () => setDialog( null ) }>{ __( '取消', 'now-crm' ) }</button>
+						<button type="button" className="button" disabled={ busy } onClick={ () => setDialog( null ) }>{ __( '取消', 'now-mailer' ) }</button>
 						{ templates.length > 0 && (
-							<button type="button" className="button button-primary" disabled={ busy || ! selectedTemplate } onClick={ applyTemplate }>{ __( '套用並儲存', 'now-crm' ) }</button>
+							<button type="button" className="button button-primary" disabled={ busy || ! selectedTemplate } onClick={ applyTemplate }>{ __( '套用並儲存', 'now-mailer' ) }</button>
 						) }
 					</div>
 				</Modal>
 			) }
 			{ dialog === 'test' && (
-				<Modal title={ __( '寄測試信', 'now-crm' ) } onRequestClose={ () => { if ( ! busy ) setDialog( null ); } }>
+				<Modal title={ __( '寄測試信', 'now-mailer' ) } onRequestClose={ () => { if ( ! busy ) setDialog( null ); } }>
 					{ feedback }
 					<form onSubmit={ ( event ) => {
 						event.preventDefault();
@@ -884,30 +884,30 @@ function WorkspaceApp() {
 							await save();
 							await request( '/test', 'POST', { email } );
 							setDialog( null );
-							setNotice( __( '測試信已加入寄送佇列。', 'now-crm' ) );
+							setNotice( __( '測試信已加入寄送佇列。', 'now-mailer' ) );
 						} );
 					} }>
-						<TextField label={ __( '測試收件地址', 'now-crm' ) } type="email" value={ email } onChange={ setEmail } />
+						<TextField label={ __( '測試收件地址', 'now-mailer' ) } type="email" value={ email } onChange={ setEmail } />
 						<div className="nowcrm-workspace__actions">
-							<button type="submit" className="button button-primary" disabled={ busy || ! email }>{ __( '寄出測試信', 'now-crm' ) }</button>
-							<a href={ config.testLogUrl } target="_blank" rel="noreferrer">{ __( '測試信紀錄', 'now-crm' ) }</a>
+							<button type="submit" className="button button-primary" disabled={ busy || ! email }>{ __( '寄出測試信', 'now-mailer' ) }</button>
+							<a href={ config.testLogUrl } target="_blank" rel="noreferrer">{ __( '測試信紀錄', 'now-mailer' ) }</a>
 						</div>
 					</form>
 				</Modal>
 			) }
 			{ dialog === 'confirm' && review && (
-				<Modal title={ timed ? __( '確認排程', 'now-crm' ) : __( '確認寄送', 'now-crm' ) } onRequestClose={ () => { if ( ! busy ) setDialog( null ); } }>
+				<Modal title={ timed ? __( '確認排程', 'now-mailer' ) : __( '確認寄送', 'now-mailer' ) } onRequestClose={ () => { if ( ! busy ) setDialog( null ); } }>
 					{ feedback }
-					<p><strong>{ review.count.toLocaleString() }</strong> { __( '位收件人', 'now-crm' ) } · { timed ? [ schedule, timing === 'range' ? scheduleEnd : '' ].filter( Boolean ).map( ( value ) => value.replace( 'T', ' ' ) ).join( ' – ' ) + ' ' + config.timezone : __( '立即寄送', 'now-crm' ) }</p>
-					<p><label><input type="checkbox" checked={ confirmReady } onChange={ ( e ) => setConfirmReady( e.target.checked ) } /> { __( '我已確認郵件與收件人。', 'now-crm' ) }</label></p>
-					<button type="button" className="button button-primary" disabled={ busy || ! confirmReady } onClick={ submit }>{ timed ? __( '建立寄送排程', 'now-crm' ) : __( '開始寄送', 'now-crm' ) }</button>
+					<p><strong>{ review.count.toLocaleString() }</strong> { __( '位收件人', 'now-mailer' ) } · { timed ? [ schedule, timing === 'range' ? scheduleEnd : '' ].filter( Boolean ).map( ( value ) => value.replace( 'T', ' ' ) ).join( ' – ' ) + ' ' + config.timezone : __( '立即寄送', 'now-mailer' ) }</p>
+					<p><label><input type="checkbox" checked={ confirmReady } onChange={ ( e ) => setConfirmReady( e.target.checked ) } /> { __( '我已確認郵件與收件人。', 'now-mailer' ) }</label></p>
+					<button type="button" className="button button-primary" disabled={ busy || ! confirmReady } onClick={ submit }>{ timed ? __( '建立寄送排程', 'now-mailer' ) : __( '開始寄送', 'now-mailer' ) }</button>
 				</Modal>
 			) }
 			{ dialog === 'cancel' && (
-				<Modal title={ __( '取消這次寄送？', 'now-crm' ) } onRequestClose={ () => { if ( ! busy ) setDialog( null ); } }>
+				<Modal title={ __( '取消這次寄送？', 'now-mailer' ) } onRequestClose={ () => { if ( ! busy ) setDialog( null ); } }>
 					{ feedback }
-					<p>{ __( '停止等待中的郵件並保留寄送紀錄。', 'now-crm' ) }</p>
-					<button type="button" className="button button-primary" disabled={ busy } onClick={ () => delivery( 'cancel' ) }>{ __( '取消寄送', 'now-crm' ) }</button>
+					<p>{ __( '停止等待中的郵件並保留寄送紀錄。', 'now-mailer' ) }</p>
+					<button type="button" className="button button-primary" disabled={ busy } onClick={ () => delivery( 'cancel' ) }>{ __( '取消寄送', 'now-mailer' ) }</button>
 				</Modal>
 			) }
 		</div>
@@ -918,49 +918,49 @@ function DeliveryReport( { data, busy, delivery, cancel }: { data: Report; busy:
 	const jobs = data.jobs;
 	const metrics = data.metrics;
 	const cards: Array< [ string, number ] > = [
-		[ __( '收件人', 'now-crm' ), jobs.total ],
-		[ __( '等待寄送', 'now-crm' ), jobs.queued ],
-		[ __( '處理中', 'now-crm' ), jobs.sending ],
-		[ __( '已交付郵件系統', 'now-crm' ), jobs.accepted ],
-		[ __( '已抑制', 'now-crm' ), jobs.suppressed ],
-		[ __( '失敗', 'now-crm' ), jobs.failed ],
-		[ __( '結果不明', 'now-crm' ), jobs.unknown ],
-		[ __( '已取消', 'now-crm' ), jobs.cancelled ],
+		[ __( '收件人', 'now-mailer' ), jobs.total ],
+		[ __( '等待寄送', 'now-mailer' ), jobs.queued ],
+		[ __( '處理中', 'now-mailer' ), jobs.sending ],
+		[ __( '已交付郵件系統', 'now-mailer' ), jobs.accepted ],
+		[ __( '已抑制', 'now-mailer' ), jobs.suppressed ],
+		[ __( '失敗', 'now-mailer' ), jobs.failed ],
+		[ __( '結果不明', 'now-mailer' ), jobs.unknown ],
+		[ __( '已取消', 'now-mailer' ), jobs.cancelled ],
 	];
 	const rate = ( value: number ) => jobs.accepted ? ( value / jobs.accepted ).toLocaleString( undefined, { style: 'percent', maximumFractionDigits: 1 } ) : '—';
 	return (
 		<>
 			<section className="nowcrm-workspace__panel">
-				<h2>{ __( '寄送進度', 'now-crm' ) }</h2>
+				<h2>{ __( '寄送進度', 'now-mailer' ) }</h2>
 				<p>{ data.subject }</p>
-				{ data.schedule && <p>{ __( '排程時間', 'now-crm' ) } · { data.schedule }{ data.schedule_end && ' – ' + data.schedule_end } { config.timezone }</p> }
-				{ data.finished && <p>{ __( '結束時間', 'now-crm' ) } · { data.finished } { config.timezone }</p> }
-				{ jobs.total > 0 && <progress aria-label={ __( '已處理收件人', 'now-crm' ) } max={ jobs.total } value={ jobs.total - jobs.queued - jobs.sending } /> }
+				{ data.schedule && <p>{ __( '排程時間', 'now-mailer' ) } · { data.schedule }{ data.schedule_end && ' – ' + data.schedule_end } { config.timezone }</p> }
+				{ data.finished && <p>{ __( '結束時間', 'now-mailer' ) } · { data.finished } { config.timezone }</p> }
+				{ jobs.total > 0 && <progress aria-label={ __( '已處理收件人', 'now-mailer' ) } max={ jobs.total } value={ jobs.total - jobs.queued - jobs.sending } /> }
 				<dl className="nowcrm-workspace__stats">
 					{ cards.map( ( [ label, value ] ) => <div key={ label }><dt>{ label }</dt><dd>{ value.toLocaleString() }</dd></div> ) }
 				</dl>
-				{ data.state === 'paused' && jobs.sending > 0 && <p className="description">{ __( '處理中的郵件可能仍會完成交付。', 'now-crm' ) }</p> }
+				{ data.state === 'paused' && jobs.sending > 0 && <p className="description">{ __( '處理中的郵件可能仍會完成交付。', 'now-mailer' ) }</p> }
 				<div className="nowcrm-workspace__actions">
-					{ data.state === 'scheduled' && <button type="button" className="button" disabled={ busy } onClick={ () => delivery( 'unschedule' ) }>{ __( '取消排程並回到草稿', 'now-crm' ) }</button> }
-					{ data.state === 'sending' && <button type="button" className="button" disabled={ busy } onClick={ () => delivery( 'pause' ) }>{ __( '暫停寄送', 'now-crm' ) }</button> }
-					{ data.state === 'paused' && <button type="button" className="button button-primary" disabled={ busy || ! data.sending_enabled } onClick={ () => delivery( 'resume' ) }>{ __( '繼續寄送', 'now-crm' ) }</button> }
-					{ ( data.state === 'scheduled' || data.state === 'paused' ) && <button type="button" className="button" disabled={ busy } onClick={ cancel }>{ __( '取消寄送', 'now-crm' ) }</button> }
-					<a href={ config.emailLogUrl }>{ __( '查看收件人寄送紀錄', 'now-crm' ) }</a>
+					{ data.state === 'scheduled' && <button type="button" className="button" disabled={ busy } onClick={ () => delivery( 'unschedule' ) }>{ __( '取消排程並回到草稿', 'now-mailer' ) }</button> }
+					{ data.state === 'sending' && <button type="button" className="button" disabled={ busy } onClick={ () => delivery( 'pause' ) }>{ __( '暫停寄送', 'now-mailer' ) }</button> }
+					{ data.state === 'paused' && <button type="button" className="button button-primary" disabled={ busy || ! data.sending_enabled } onClick={ () => delivery( 'resume' ) }>{ __( '繼續寄送', 'now-mailer' ) }</button> }
+					{ ( data.state === 'scheduled' || data.state === 'paused' ) && <button type="button" className="button" disabled={ busy } onClick={ cancel }>{ __( '取消寄送', 'now-mailer' ) }</button> }
+					<a href={ config.emailLogUrl }>{ __( '查看收件人寄送紀錄', 'now-mailer' ) }</a>
 				</div>
 			</section>
 			{ data.variants && (
 				<section className="nowcrm-workspace__panel">
-					<h2>{ __( '主旨 A／B 結果', 'now-crm' ) }</h2>
-					<p className="description">{ __( '依寄送時固定的分組統計。系統不會自動選出優勝版本。', 'now-crm' ) }</p>
+					<h2>{ __( '主旨 A／B 結果', 'now-mailer' ) }</h2>
+					<p className="description">{ __( '依寄送時固定的分組統計。系統不會自動選出優勝版本。', 'now-mailer' ) }</p>
 					<table className="widefat striped">
 						<thead>
 							<tr>
-								<th scope="col">{ __( '版本', 'now-crm' ) }</th>
-								<th scope="col">{ __( '主旨', 'now-crm' ) }</th>
-								<th scope="col">{ __( '已交付', 'now-crm' ) }</th>
-								<th scope="col">{ __( '開信', 'now-crm' ) }</th>
-								<th scope="col">{ __( '點擊', 'now-crm' ) }</th>
-								<th scope="col">{ __( '取消訂閱', 'now-crm' ) }</th>
+								<th scope="col">{ __( '版本', 'now-mailer' ) }</th>
+								<th scope="col">{ __( '主旨', 'now-mailer' ) }</th>
+								<th scope="col">{ __( '已交付', 'now-mailer' ) }</th>
+								<th scope="col">{ __( '開信', 'now-mailer' ) }</th>
+								<th scope="col">{ __( '點擊', 'now-mailer' ) }</th>
+								<th scope="col">{ __( '取消訂閱', 'now-mailer' ) }</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -983,19 +983,19 @@ function DeliveryReport( { data, busy, delivery, cancel }: { data: Report; busy:
 				</section>
 			) }
 			<section className="nowcrm-workspace__panel">
-				<h2>{ __( '互動與退信', 'now-crm' ) }</h2>
+				<h2>{ __( '互動與退信', 'now-mailer' ) }</h2>
 				<dl className="nowcrm-workspace__stats">
-					<div><dt>{ __( '開信', 'now-crm' ) }</dt><dd>{ metrics.opened.toLocaleString() } <small>{ rate( metrics.opened ) }</small></dd></div>
-					<div><dt>{ __( '點擊', 'now-crm' ) }</dt><dd>{ metrics.clicked.toLocaleString() } <small>{ rate( metrics.clicked ) }</small></dd></div>
-					<div><dt>{ __( '退訂', 'now-crm' ) }</dt><dd>{ metrics.unsubscribe.toLocaleString() }</dd></div>
-					<div><dt>{ __( '退信', 'now-crm' ) }</dt><dd>{ metrics.bounce.toLocaleString() }</dd></div>
-					<div><dt>{ __( '檢舉', 'now-crm' ) }</dt><dd>{ metrics.complaint.toLocaleString() }</dd></div>
+					<div><dt>{ __( '開信', 'now-mailer' ) }</dt><dd>{ metrics.opened.toLocaleString() } <small>{ rate( metrics.opened ) }</small></dd></div>
+					<div><dt>{ __( '點擊', 'now-mailer' ) }</dt><dd>{ metrics.clicked.toLocaleString() } <small>{ rate( metrics.clicked ) }</small></dd></div>
+					<div><dt>{ __( '退訂', 'now-mailer' ) }</dt><dd>{ metrics.unsubscribe.toLocaleString() }</dd></div>
+					<div><dt>{ __( '退信', 'now-mailer' ) }</dt><dd>{ metrics.bounce.toLocaleString() }</dd></div>
+					<div><dt>{ __( '檢舉', 'now-mailer' ) }</dt><dd>{ metrics.complaint.toLocaleString() }</dd></div>
 				</dl>
-				<p className="description">{ __( '開信數依追蹤像素請求計算，包含郵件服務的圖片預載。', 'now-crm' ) }</p>
+				<p className="description">{ __( '開信數依追蹤像素請求計算，包含郵件服務的圖片預載。', 'now-mailer' ) }</p>
 				{ data.links.length > 0 && (
 					<table className="widefat">
-						<caption>{ __( '點擊最多的連結', 'now-crm' ) }</caption>
-						<thead><tr><th scope="col">{ __( '連結', 'now-crm' ) }</th><th scope="col">{ __( '點擊人數', 'now-crm' ) }</th></tr></thead>
+						<caption>{ __( '點擊最多的連結', 'now-mailer' ) }</caption>
+						<thead><tr><th scope="col">{ __( '連結', 'now-mailer' ) }</th><th scope="col">{ __( '點擊人數', 'now-mailer' ) }</th></tr></thead>
 						<tbody>{ data.links.map( ( link ) => <tr key={ link.url }><td><a href={ link.url } target="_blank" rel="noreferrer">{ link.url }</a></td><td>{ link.recipients.toLocaleString() }</td></tr> ) }</tbody>
 					</table>
 				) }

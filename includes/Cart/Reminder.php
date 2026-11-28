@@ -219,8 +219,8 @@ final class Reminder {
 
 		return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:20px 0;">'
 			. '<thead><tr>'
-			. '<th style="padding:8px 10px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:13px;color:#6b7280;">' . esc_html__( '商品', 'now-crm' ) . '</th>'
-			. '<th style="padding:8px 10px;border-bottom:2px solid #e5e7eb;text-align:center;font-size:13px;color:#6b7280;">' . esc_html__( '數量', 'now-crm' ) . '</th>'
+			. '<th style="padding:8px 10px;border-bottom:2px solid #e5e7eb;text-align:left;font-size:13px;color:#6b7280;">' . esc_html__( '商品', 'now-mailer' ) . '</th>'
+			. '<th style="padding:8px 10px;border-bottom:2px solid #e5e7eb;text-align:center;font-size:13px;color:#6b7280;">' . esc_html__( '數量', 'now-mailer' ) . '</th>'
 			. '</tr></thead><tbody>' . $rows . '</tbody></table>';
 	}
 

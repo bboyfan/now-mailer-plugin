@@ -28,11 +28,11 @@ final class AutomationRunsPage {
 	 */
 	public static function status_labels(): array {
 		return array(
-			RunRepository::STATUS_ACTIVE    => __( '執行中', 'now-crm' ),
-			RunRepository::STATUS_WAITING   => __( '等待中', 'now-crm' ),
-			RunRepository::STATUS_COMPLETED => __( '已完成', 'now-crm' ),
-			RunRepository::STATUS_CANCELLED => __( '已取消', 'now-crm' ),
-			RunRepository::STATUS_FAILED    => __( '失敗', 'now-crm' ),
+			RunRepository::STATUS_ACTIVE    => __( '執行中', 'now-mailer' ),
+			RunRepository::STATUS_WAITING   => __( '等待中', 'now-mailer' ),
+			RunRepository::STATUS_COMPLETED => __( '已完成', 'now-mailer' ),
+			RunRepository::STATUS_CANCELLED => __( '已取消', 'now-mailer' ),
+			RunRepository::STATUS_FAILED    => __( '失敗', 'now-mailer' ),
 		);
 	}
 
@@ -48,7 +48,7 @@ final class AutomationRunsPage {
 	 */
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
-			wp_die( esc_html__( '沒有權限。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '沒有權限。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		$id        = absint( Menu::query( 'id' ) );
@@ -59,7 +59,7 @@ final class AutomationRunsPage {
 		if ( ! $automaton ) {
 			printf(
 				'<div class="wrap nowcrm-wrap"><div class="notice notice-error"><p>%s</p></div></div>',
-				esc_html__( '找不到自動化。', 'now-crm' )
+				esc_html__( '找不到自動化。', 'now-mailer' )
 			);
 
 			return;
@@ -105,9 +105,9 @@ final class AutomationRunsPage {
 		$page_args    = array( 'id' => $id );
 		$count_text   = $filtered
 			/* translators: %d: number of runs matching the filters. */
-			? sprintf( __( '符合篩選 %d 筆執行', 'now-crm' ), $total )
+			? sprintf( __( '符合篩選 %d 筆執行', 'now-mailer' ), $total )
 			/* translators: %d: number of runs. */
-			: sprintf( __( '共 %d 筆執行', 'now-crm' ), $total );
+			: sprintf( __( '共 %d 筆執行', 'now-mailer' ), $total );
 
 		if ( '' !== $status_filter ) {
 			$page_args['run_status'] = $status_filter;
@@ -118,9 +118,9 @@ final class AutomationRunsPage {
 		}
 		?>
 		<div class="wrap nowcrm-wrap">
-			<h1 class="wp-heading-inline"><?php esc_html_e( '自動化執行紀錄', 'now-crm' ); ?></h1>
-			<a class="page-title-action" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( '返回編輯器', 'now-crm' ); ?></a>
-			<a class="page-title-action" href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( '自動化列表', 'now-crm' ); ?></a>
+			<h1 class="wp-heading-inline"><?php esc_html_e( '自動化執行紀錄', 'now-mailer' ); ?></h1>
+			<a class="page-title-action" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( '返回編輯器', 'now-mailer' ); ?></a>
+			<a class="page-title-action" href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( '自動化列表', 'now-mailer' ); ?></a>
 			<hr class="wp-header-end" />
 
 			<?php Actions::render_notice(); ?>
@@ -132,7 +132,7 @@ final class AutomationRunsPage {
 					<?php
 					printf(
 						/* translators: 1: trigger label, 2: automation status, 3: run count text. */
-						esc_html__( '觸發：%1$s｜狀態：%2$s｜%3$s', 'now-crm' ),
+						esc_html__( '觸發：%1$s｜狀態：%2$s｜%3$s', 'now-mailer' ),
 						esc_html( AutomationListPage::trigger_label( (string) $automaton['trigger_key'] ) ),
 						esc_html( AutomationListPage::status_label( (string) $automaton['status'] ) ),
 						esc_html( $count_text )
@@ -146,22 +146,22 @@ final class AutomationRunsPage {
 				<input type="hidden" name="page" value="<?php echo esc_attr( Menu::AUTOMATION_RUNS_SLUG ); ?>" />
 				<input type="hidden" name="id" value="<?php echo esc_attr( (string) $id ); ?>" />
 				<label class="nowcrm-contacts-search">
-					<span class="screen-reader-text"><?php esc_html_e( '搜尋聯絡人', 'now-crm' ); ?></span>
+					<span class="screen-reader-text"><?php esc_html_e( '搜尋聯絡人', 'now-mailer' ); ?></span>
 					<input type="search" name="run_search" value="<?php echo esc_attr( $search ); ?>"
-						placeholder="<?php esc_attr_e( 'Email 或姓名', 'now-crm' ); ?>" />
-					<button type="submit" class="button"><?php esc_html_e( '篩選', 'now-crm' ); ?></button>
+						placeholder="<?php esc_attr_e( 'Email 或姓名', 'now-mailer' ); ?>" />
+					<button type="submit" class="button"><?php esc_html_e( '篩選', 'now-mailer' ); ?></button>
 				</label>
 				<label class="nowcrm-contacts-status">
-					<span class="screen-reader-text"><?php esc_html_e( '狀態篩選', 'now-crm' ); ?></span>
+					<span class="screen-reader-text"><?php esc_html_e( '狀態篩選', 'now-mailer' ); ?></span>
 					<select name="run_status">
-						<option value=""><?php esc_html_e( '全部狀態', 'now-crm' ); ?></option>
+						<option value=""><?php esc_html_e( '全部狀態', 'now-mailer' ); ?></option>
 						<?php foreach ( self::status_labels() as $value => $label ) : ?>
 							<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $status_filter, $value ); ?>><?php echo esc_html( $label ); ?></option>
 						<?php endforeach; ?>
 					</select>
 				</label>
 				<?php if ( $filtered ) : ?>
-					<a class="nowcrm-filter-clear" href="<?php echo esc_url( $clear_url ); ?>"><?php esc_html_e( '清除篩選', 'now-crm' ); ?></a>
+					<a class="nowcrm-filter-clear" href="<?php echo esc_url( $clear_url ); ?>"><?php esc_html_e( '清除篩選', 'now-mailer' ); ?></a>
 				<?php endif; ?>
 			</form>
 
@@ -169,14 +169,14 @@ final class AutomationRunsPage {
 				<table class="nowcrm-contacts-table" data-testid="automation-runs">
 					<thead>
 						<tr>
-							<th scope="col" class="nowcrm-col-id"><?php esc_html_e( 'Run', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '聯絡人', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '狀態', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '下一步', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '下次執行', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '來源', 'now-crm' ); ?></th>
-							<th scope="col"><?php esc_html_e( '開始／結束', 'now-crm' ); ?></th>
-							<th scope="col" class="nowcrm-col-actions"><?php esc_html_e( '操作', 'now-crm' ); ?></th>
+							<th scope="col" class="nowcrm-col-id"><?php esc_html_e( 'Run', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '聯絡人', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '狀態', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '下一步', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '下次執行', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '來源', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '開始／結束', 'now-mailer' ); ?></th>
+							<th scope="col" class="nowcrm-col-actions"><?php esc_html_e( '操作', 'now-mailer' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -185,21 +185,21 @@ final class AutomationRunsPage {
 								<td colspan="8">
 									<div class="nowcrm-empty">
 										<?php if ( $filtered ) : ?>
-											<p><?php esc_html_e( '沒有符合目前篩選的執行紀錄。', 'now-crm' ); ?></p>
+											<p><?php esc_html_e( '沒有符合目前篩選的執行紀錄。', 'now-mailer' ); ?></p>
 											<p class="nowcrm-empty__actions">
-												<a class="button" href="<?php echo esc_url( $clear_url ); ?>"><?php esc_html_e( '清除篩選', 'now-crm' ); ?></a>
+												<a class="button" href="<?php echo esc_url( $clear_url ); ?>"><?php esc_html_e( '清除篩選', 'now-mailer' ); ?></a>
 											</p>
 										<?php elseif ( $total > 0 ) : ?>
-											<p><?php esc_html_e( '這一頁沒有執行紀錄。', 'now-crm' ); ?></p>
+											<p><?php esc_html_e( '這一頁沒有執行紀錄。', 'now-mailer' ); ?></p>
 											<p class="nowcrm-empty__actions">
-												<a class="button" href="<?php echo esc_url( $clear_url ); ?>"><?php esc_html_e( '回到第一頁', 'now-crm' ); ?></a>
+												<a class="button" href="<?php echo esc_url( $clear_url ); ?>"><?php esc_html_e( '回到第一頁', 'now-mailer' ); ?></a>
 											</p>
 										<?php else : ?>
-											<p><?php esc_html_e( '這項自動化還沒有執行紀錄。', 'now-crm' ); ?></p>
-											<p><?php esc_html_e( '啟用自動化並等待觸發事件後，執行會顯示在這裡。', 'now-crm' ); ?></p>
+											<p><?php esc_html_e( '這項自動化還沒有執行紀錄。', 'now-mailer' ); ?></p>
+											<p><?php esc_html_e( '啟用自動化並等待觸發事件後，執行會顯示在這裡。', 'now-mailer' ); ?></p>
 											<p class="nowcrm-empty__actions">
-												<a class="button" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( '返回編輯器', 'now-crm' ); ?></a>
-												<a class="button" href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( '自動化列表', 'now-crm' ); ?></a>
+												<a class="button" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( '返回編輯器', 'now-mailer' ); ?></a>
+												<a class="button" href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( '自動化列表', 'now-mailer' ); ?></a>
 											</p>
 										<?php endif; ?>
 									</div>
@@ -260,7 +260,7 @@ final class AutomationRunsPage {
 													echo esc_html(
 														sprintf(
 															/* translators: %d: cart ID. */
-															__( '購物車 #%d', 'now-crm' ),
+															__( '購物車 #%d', 'now-mailer' ),
 															$source_cart_id
 														)
 													);
@@ -277,7 +277,7 @@ final class AutomationRunsPage {
 									</td>
 									<td>
 										<a class="button button-small" href="<?php echo esc_url( Menu::page_url( Menu::AUTOMATION_RUNS_SLUG, array( 'id' => $id, 'run_id' => $run_id ) ) ); ?>">
-											<?php esc_html_e( '查看', 'now-crm' ); ?>
+											<?php esc_html_e( '查看', 'now-mailer' ); ?>
 										</a>
 										<?php self::render_run_action( $run, $event_rows, $id, $page, $status_filter, $search ); ?>
 									</td>
@@ -286,14 +286,14 @@ final class AutomationRunsPage {
 									<tr>
 										<td colspan="8">
 											<details>
-												<summary><?php echo esc_html( sprintf( /* translators: %d: number of events. */ __( '步驟事件（%d）', 'now-crm' ), count( $event_rows ) ) ); ?></summary>
+												<summary><?php echo esc_html( sprintf( /* translators: %d: number of events. */ __( '步驟事件（%d）', 'now-mailer' ), count( $event_rows ) ) ); ?></summary>
 												<table class="widefat striped">
 													<thead>
 														<tr>
-															<th><?php esc_html_e( '步驟', 'now-crm' ); ?></th>
-															<th><?php esc_html_e( '結果', 'now-crm' ); ?></th>
-															<th><?php esc_html_e( '時間', 'now-crm' ); ?></th>
-															<th><?php esc_html_e( '內容', 'now-crm' ); ?></th>
+															<th><?php esc_html_e( '步驟', 'now-mailer' ); ?></th>
+															<th><?php esc_html_e( '結果', 'now-mailer' ); ?></th>
+															<th><?php esc_html_e( '時間', 'now-mailer' ); ?></th>
+															<th><?php esc_html_e( '內容', 'now-mailer' ); ?></th>
 														</tr>
 													</thead>
 													<tbody>
@@ -323,7 +323,7 @@ final class AutomationRunsPage {
 						if ( $total > 0 && $first_row <= $total ) {
 							printf(
 								/* translators: 1: first row number, 2: last row number, 3: total runs. */
-								esc_html__( '顯示 %1$d–%2$d，共 %3$d 筆執行', 'now-crm' ),
+								esc_html__( '顯示 %1$d–%2$d，共 %3$d 筆執行', 'now-mailer' ),
 								(int) $first_row,
 								(int) $last_row,
 								(int) $total
@@ -331,7 +331,7 @@ final class AutomationRunsPage {
 						} else {
 							printf(
 								/* translators: %d: total runs. */
-								esc_html__( '共 %d 筆執行', 'now-crm' ),
+								esc_html__( '共 %d 筆執行', 'now-mailer' ),
 								(int) $total
 							);
 						}
@@ -339,7 +339,7 @@ final class AutomationRunsPage {
 					</p>
 
 					<?php if ( $total_pages > 1 ) : ?>
-						<nav class="nowcrm-pagination" aria-label="<?php esc_attr_e( '執行紀錄分頁', 'now-crm' ); ?>">
+						<nav class="nowcrm-pagination" aria-label="<?php esc_attr_e( '執行紀錄分頁', 'now-mailer' ); ?>">
 							<?php if ( $page > 1 ) : ?>
 								<a class="nowcrm-page-link" href="<?php echo esc_url( Menu::page_url( Menu::AUTOMATION_RUNS_SLUG, array_merge( $page_args, array( 'paged' => $page - 1 ) ) ) ); ?>">‹</a>
 							<?php endif; ?>
@@ -360,14 +360,14 @@ final class AutomationRunsPage {
 
 			<?php if ( array() !== $split_stats ) : ?>
 				<div class="nowcrm-panel" data-testid="automation-split-stats">
-					<h2><?php esc_html_e( '分流結果', 'now-crm' ); ?></h2>
-					<p class="description"><?php esc_html_e( '進入＝分流事件選到該分支的執行數。完成＝同一執行之後在該分支以外的步驟留下事件。分支內結束的執行只計入進入，不計入完成。', 'now-crm' ); ?></p>
+					<h2><?php esc_html_e( '分流結果', 'now-mailer' ); ?></h2>
+					<p class="description"><?php esc_html_e( '進入＝分流事件選到該分支的執行數。完成＝同一執行之後在該分支以外的步驟留下事件。分支內結束的執行只計入進入，不計入完成。', 'now-mailer' ); ?></p>
 					<table class="widefat striped nowcrm-table">
 						<thead>
 							<tr>
-								<th scope="col"><?php esc_html_e( '步驟', 'now-crm' ); ?></th>
-								<th scope="col"><?php esc_html_e( 'A 分支', 'now-crm' ); ?></th>
-								<th scope="col"><?php esc_html_e( 'B 分支', 'now-crm' ); ?></th>
+								<th scope="col"><?php esc_html_e( '步驟', 'now-mailer' ); ?></th>
+								<th scope="col"><?php esc_html_e( 'A 分支', 'now-mailer' ); ?></th>
+								<th scope="col"><?php esc_html_e( 'B 分支', 'now-mailer' ); ?></th>
 							</tr>
 						</thead>
 						<tbody>
@@ -380,7 +380,7 @@ final class AutomationRunsPage {
 											<?php
 											printf(
 												/* translators: 1: entered count, 2: completed count. */
-												esc_html__( '進入 %1$d／完成 %2$d', 'now-crm' ),
+												esc_html__( '進入 %1$d／完成 %2$d', 'now-mailer' ),
 												(int) $branches[ $branch ]['entered'],
 												(int) $branches[ $branch ]['completed']
 											);
@@ -422,18 +422,18 @@ final class AutomationRunsPage {
 					echo esc_html(
 						sprintf(
 							/* translators: %d: run ID. */
-							__( '執行 #%d', 'now-crm' ),
+							__( '執行 #%d', 'now-mailer' ),
 							$run_id
 						)
 					);
 					?>
 				</h1>
 				<div class="notice notice-error" role="alert">
-					<p><?php esc_html_e( '找不到屬於這項自動化的執行，因此沒有顯示任何其他紀錄。', 'now-crm' ); ?></p>
+					<p><?php esc_html_e( '找不到屬於這項自動化的執行，因此沒有顯示任何其他紀錄。', 'now-mailer' ); ?></p>
 				</div>
 				<p>
-					<a class="button" href="<?php echo esc_url( $back_url ); ?>"><?php esc_html_e( '返回執行紀錄', 'now-crm' ); ?></a>
-					<a class="button" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( '返回編輯器', 'now-crm' ); ?></a>
+					<a class="button" href="<?php echo esc_url( $back_url ); ?>"><?php esc_html_e( '返回執行紀錄', 'now-mailer' ); ?></a>
+					<a class="button" href="<?php echo esc_url( $edit_url ); ?>"><?php esc_html_e( '返回編輯器', 'now-mailer' ); ?></a>
 				</p>
 			</div>
 			<?php
@@ -459,8 +459,8 @@ final class AutomationRunsPage {
 		$jobs     = self::trusted_jobs( $events, $run );
 		?>
 		<div class="wrap nowcrm-wrap">
-			<nav aria-label="<?php esc_attr_e( '執行位置', 'now-crm' ); ?>">
-				<a href="<?php echo esc_url( $back_url ); ?>"><?php esc_html_e( '執行紀錄', 'now-crm' ); ?></a>
+			<nav aria-label="<?php esc_attr_e( '執行位置', 'now-mailer' ); ?>">
+				<a href="<?php echo esc_url( $back_url ); ?>"><?php esc_html_e( '執行紀錄', 'now-mailer' ); ?></a>
 				<span aria-hidden="true"> / </span>
 				<a href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( (string) $automaton['name'] ); ?></a>
 				<span aria-hidden="true"> / </span>
@@ -472,14 +472,14 @@ final class AutomationRunsPage {
 				echo esc_html(
 					sprintf(
 						/* translators: %d: run ID. */
-						__( '執行 #%d', 'now-crm' ),
+						__( '執行 #%d', 'now-mailer' ),
 						$run_id
 					)
 				);
 				?>
 			</h1>
-			<a class="page-title-action" href="<?php echo esc_url( $back_url ); ?>"><?php esc_html_e( '返回執行紀錄', 'now-crm' ); ?></a>
-			<a class="page-title-action" href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( '自動化列表', 'now-crm' ); ?></a>
+			<a class="page-title-action" href="<?php echo esc_url( $back_url ); ?>"><?php esc_html_e( '返回執行紀錄', 'now-mailer' ); ?></a>
+			<a class="page-title-action" href="<?php echo esc_url( $list_url ); ?>"><?php esc_html_e( '自動化列表', 'now-mailer' ); ?></a>
 			<hr class="wp-header-end" />
 
 			<?php Actions::render_notice(); ?>
@@ -487,9 +487,9 @@ final class AutomationRunsPage {
 			<div class="nowcrm-panel" data-testid="automation-run-detail">
 				<h2><?php echo esc_html( (string) $automaton['name'] ); ?></h2>
 				<ul class="nowcrm-meta">
-					<li><span><?php esc_html_e( '狀態', 'now-crm' ); ?></span><strong><?php echo esc_html( self::status_label( (string) $run['status'] ) ); ?></strong></li>
+					<li><span><?php esc_html_e( '狀態', 'now-mailer' ); ?></span><strong><?php echo esc_html( self::status_label( (string) $run['status'] ) ); ?></strong></li>
 					<li>
-						<span><?php esc_html_e( '聯絡人', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( '聯絡人', 'now-mailer' ); ?></span>
 						<strong>
 							<?php if ( $contact ) : ?>
 								<a href="<?php echo esc_url( Menu::page_url( Menu::CONTACT_SLUG, array( 'id' => (int) $contact['id'] ) ) ); ?>">
@@ -501,7 +501,7 @@ final class AutomationRunsPage {
 						</strong>
 					</li>
 					<li>
-						<span><?php esc_html_e( '來源', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( '來源', 'now-mailer' ); ?></span>
 						<strong>
 							<?php echo esc_html( AutomationListPage::trigger_label( (string) $run['source_trigger'] ) ); ?>
 							<?php if ( '' !== (string) $run['source_ref'] ) : ?>
@@ -510,7 +510,7 @@ final class AutomationRunsPage {
 						</strong>
 					</li>
 					<li>
-						<span><?php esc_html_e( '購物車', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( '購物車', 'now-mailer' ); ?></span>
 						<strong>
 							<?php if ( '' !== $cart_url ) : ?>
 								<a href="<?php echo esc_url( $cart_url ); ?>">#<?php echo esc_html( (string) $cart_id ); ?></a>
@@ -519,8 +519,8 @@ final class AutomationRunsPage {
 							<?php endif; ?>
 						</strong>
 					</li>
-					<li><span><?php esc_html_e( '開始', 'now-crm' ); ?></span><strong><?php echo esc_html( Menu::format_datetime( (string) $run['started_at'] ) ); ?></strong></li>
-					<li><span><?php esc_html_e( '結束', 'now-crm' ); ?></span><strong><?php echo esc_html( Menu::format_datetime( $run['finished_at'] ) ); ?></strong></li>
+					<li><span><?php esc_html_e( '開始', 'now-mailer' ); ?></span><strong><?php echo esc_html( Menu::format_datetime( (string) $run['started_at'] ) ); ?></strong></li>
+					<li><span><?php esc_html_e( '結束', 'now-mailer' ); ?></span><strong><?php echo esc_html( Menu::format_datetime( $run['finished_at'] ) ); ?></strong></li>
 				</ul>
 				<?php if ( '' !== (string) $run['last_error'] ) : ?>
 					<p class="description"><?php echo esc_html( (string) $run['last_error'] ); ?></p>
@@ -528,17 +528,17 @@ final class AutomationRunsPage {
 			</div>
 
 			<div class="nowcrm-panel">
-				<h2><?php esc_html_e( '步驟事件', 'now-crm' ); ?></h2>
+				<h2><?php esc_html_e( '步驟事件', 'now-mailer' ); ?></h2>
 				<?php if ( array() === $events ) : ?>
-					<p class="description"><?php esc_html_e( '這次執行還沒有步驟事件。', 'now-crm' ); ?></p>
+					<p class="description"><?php esc_html_e( '這次執行還沒有步驟事件。', 'now-mailer' ); ?></p>
 				<?php else : ?>
 					<table class="widefat striped nowcrm-table">
 						<thead>
 							<tr>
-								<th scope="col"><?php esc_html_e( '步驟', 'now-crm' ); ?></th>
-								<th scope="col"><?php esc_html_e( '結果', 'now-crm' ); ?></th>
-								<th scope="col"><?php esc_html_e( '時間', 'now-crm' ); ?></th>
-								<th scope="col"><?php esc_html_e( '摘要', 'now-crm' ); ?></th>
+								<th scope="col"><?php esc_html_e( '步驟', 'now-mailer' ); ?></th>
+								<th scope="col"><?php esc_html_e( '結果', 'now-mailer' ); ?></th>
+								<th scope="col"><?php esc_html_e( '時間', 'now-mailer' ); ?></th>
+								<th scope="col"><?php esc_html_e( '摘要', 'now-mailer' ); ?></th>
 							</tr>
 						</thead>
 						<tbody>
@@ -554,26 +554,26 @@ final class AutomationRunsPage {
 						</tbody>
 					</table>
 				<?php endif; ?>
-				<p class="description"><?php esc_html_e( '摘要只列出可核對的狀態與 ID；不顯示信件內容、復原權杖或結帳個資。', 'now-crm' ); ?></p>
+				<p class="description"><?php esc_html_e( '摘要只列出可核對的狀態與 ID；不顯示信件內容、復原權杖或結帳個資。', 'now-mailer' ); ?></p>
 			</div>
 
 			<div class="nowcrm-panel">
-				<h2><?php esc_html_e( '寄送 Job', 'now-crm' ); ?></h2>
+				<h2><?php esc_html_e( '寄送 Job', 'now-mailer' ); ?></h2>
 				<?php if ( ! $jobs ) : ?>
 					<p class="description">
-						<?php esc_html_e( '沒有可確認屬於這次執行的寄送 Job。', 'now-crm' ); ?>
+						<?php esc_html_e( '沒有可確認屬於這次執行的寄送 Job。', 'now-mailer' ); ?>
 						<?php if ( '' !== $jobs_url ) : ?>
-							<a href="<?php echo esc_url( $jobs_url ); ?>"><?php esc_html_e( '查看這台購物車的寄送紀錄', 'now-crm' ); ?></a>
+							<a href="<?php echo esc_url( $jobs_url ); ?>"><?php esc_html_e( '查看這台購物車的寄送紀錄', 'now-mailer' ); ?></a>
 						<?php endif; ?>
 					</p>
 				<?php else : ?>
 					<table class="widefat striped nowcrm-table">
 						<thead>
 							<tr>
-								<th scope="col"><?php esc_html_e( 'Job', 'now-crm' ); ?></th>
-								<th scope="col"><?php esc_html_e( '類型', 'now-crm' ); ?></th>
-								<th scope="col"><?php esc_html_e( '狀態', 'now-crm' ); ?></th>
-								<th scope="col"><?php esc_html_e( '建立時間', 'now-crm' ); ?></th>
+								<th scope="col"><?php esc_html_e( 'Job', 'now-mailer' ); ?></th>
+								<th scope="col"><?php esc_html_e( '類型', 'now-mailer' ); ?></th>
+								<th scope="col"><?php esc_html_e( '狀態', 'now-mailer' ); ?></th>
+								<th scope="col"><?php esc_html_e( '建立時間', 'now-mailer' ); ?></th>
 							</tr>
 						</thead>
 						<tbody>
@@ -592,7 +592,7 @@ final class AutomationRunsPage {
 						</tbody>
 					</table>
 					<?php if ( '' !== $jobs_url ) : ?>
-						<p><a href="<?php echo esc_url( $jobs_url ); ?>"><?php esc_html_e( '查看這台購物車的全部寄送紀錄', 'now-crm' ); ?></a></p>
+						<p><a href="<?php echo esc_url( $jobs_url ); ?>"><?php esc_html_e( '查看這台購物車的全部寄送紀錄', 'now-mailer' ); ?></a></p>
 					<?php endif; ?>
 				<?php endif; ?>
 			</div>
@@ -694,13 +694,13 @@ final class AutomationRunsPage {
 	 */
 	private static function job_status_label( string $status ): string {
 		return match ( $status ) {
-			EmailJobRepository::STATUS_QUEUED     => __( '待寄', 'now-crm' ),
-			EmailJobRepository::STATUS_SENDING    => __( '寄送中', 'now-crm' ),
-			EmailJobRepository::STATUS_ACCEPTED   => __( '已交付', 'now-crm' ),
-			EmailJobRepository::STATUS_FAILED     => __( '失敗', 'now-crm' ),
-			EmailJobRepository::STATUS_SUPPRESSED => __( '已阻擋', 'now-crm' ),
-			EmailJobRepository::STATUS_UNKNOWN    => __( '結果不明', 'now-crm' ),
-			EmailJobRepository::STATUS_CANCELLED  => __( '已取消', 'now-crm' ),
+			EmailJobRepository::STATUS_QUEUED     => __( '待寄', 'now-mailer' ),
+			EmailJobRepository::STATUS_SENDING    => __( '寄送中', 'now-mailer' ),
+			EmailJobRepository::STATUS_ACCEPTED   => __( '已交付', 'now-mailer' ),
+			EmailJobRepository::STATUS_FAILED     => __( '失敗', 'now-mailer' ),
+			EmailJobRepository::STATUS_SUPPRESSED => __( '已阻擋', 'now-mailer' ),
+			EmailJobRepository::STATUS_UNKNOWN    => __( '結果不明', 'now-mailer' ),
+			EmailJobRepository::STATUS_CANCELLED  => __( '已取消', 'now-mailer' ),
 			default                               => $status,
 		};
 	}
@@ -724,13 +724,13 @@ final class AutomationRunsPage {
 		}
 
 		if ( AutomationRepository::KIND_CONDITION === $kind ) {
-			return (string) $step['ordinal'] . '. ' . __( '條件', 'now-crm' );
+			return (string) $step['ordinal'] . '. ' . __( '條件', 'now-mailer' );
 		}
 
 		if ( AutomationRepository::KIND_SPLIT === $kind ) {
 			$config = (array) ( $step['config'] ?? array() );
 
-			return (string) $step['ordinal'] . '. ' . __( '分流', 'now-crm' )
+			return (string) $step['ordinal'] . '. ' . __( '分流', 'now-mailer' )
 				. ' A' . (int) ( $config['weight_a'] ?? AutomationRepository::SPLIT_DEFAULT_WEIGHT )
 				. '／B' . (int) ( $config['weight_b'] ?? AutomationRepository::SPLIT_DEFAULT_WEIGHT );
 		}
@@ -739,14 +739,14 @@ final class AutomationRunsPage {
 			$config  = (array) ( $step['config'] ?? array() );
 			$mode    = (string) ( $config['mode'] ?? AutomationRepository::GOAL_MODE_REQUIRED );
 			$timeout = (int) ( $config['timeout_seconds'] ?? 0 );
-			$label   = (string) $step['ordinal'] . '. ' . __( '目標', 'now-crm' );
+			$label   = (string) $step['ordinal'] . '. ' . __( '目標', 'now-mailer' );
 
 			if ( AutomationRepository::GOAL_MODE_OPTIONAL === $mode ) {
-				$label .= '（' . __( '選用', 'now-crm' ) . '）';
+				$label .= '（' . __( '選用', 'now-mailer' ) . '）';
 			} elseif ( $timeout > 0 ) {
 				$label .= '（' . sprintf(
 					/* translators: %s: human duration such as "2 小時". */
-					__( '逾時 %s', 'now-crm' ),
+					__( '逾時 %s', 'now-mailer' ),
 					self::duration_label( $timeout )
 				) . '）';
 			}
@@ -755,10 +755,10 @@ final class AutomationRunsPage {
 		}
 
 		if ( AutomationRepository::KIND_WAIT === $kind ) {
-			return (string) $step['ordinal'] . '. ' . __( '等待', 'now-crm' ) . ' ' . self::duration_label( (int) $step['delay_seconds'] );
+			return (string) $step['ordinal'] . '. ' . __( '等待', 'now-mailer' ) . ' ' . self::duration_label( (int) $step['delay_seconds'] );
 		}
 
-		return (string) $step['ordinal'] . '. ' . __( '結束', 'now-crm' );
+		return (string) $step['ordinal'] . '. ' . __( '結束', 'now-mailer' );
 	}
 
 	/**
@@ -770,12 +770,12 @@ final class AutomationRunsPage {
 		$seconds = max( 0, $seconds );
 
 		if ( 0 === $seconds ) {
-			return __( '立即', 'now-crm' );
+			return __( '立即', 'now-mailer' );
 		}
 
 		$parts = array();
 
-		foreach ( array( 86400 => __( '天', 'now-crm' ), 3600 => __( '小時', 'now-crm' ), 60 => __( '分', 'now-crm' ), 1 => __( '秒', 'now-crm' ) ) as $size => $unit ) {
+		foreach ( array( 86400 => __( '天', 'now-mailer' ), 3600 => __( '小時', 'now-mailer' ), 60 => __( '分', 'now-mailer' ), 1 => __( '秒', 'now-mailer' ) ) as $size => $unit ) {
 			$value = intdiv( $seconds, $size );
 
 			if ( $value > 0 ) {
@@ -792,13 +792,13 @@ final class AutomationRunsPage {
 	 */
 	private static function event_status_label( string $status ): string {
 		return match ( $status ) {
-			RunRepository::EVENT_COMPLETED   => __( '完成', 'now-crm' ),
-			RunRepository::EVENT_WAITING     => __( '等待中', 'now-crm' ),
-			RunRepository::EVENT_IN_PROGRESS => __( '進行中', 'now-crm' ),
-			RunRepository::EVENT_INTERRUPTED => __( '已中斷', 'now-crm' ),
-			RunRepository::EVENT_SKIPPED     => __( '略過', 'now-crm' ),
-			RunRepository::EVENT_FAILED      => __( '失敗', 'now-crm' ),
-			RunRepository::EVENT_TIMEOUT     => __( '逾時', 'now-crm' ),
+			RunRepository::EVENT_COMPLETED   => __( '完成', 'now-mailer' ),
+			RunRepository::EVENT_WAITING     => __( '等待中', 'now-mailer' ),
+			RunRepository::EVENT_IN_PROGRESS => __( '進行中', 'now-mailer' ),
+			RunRepository::EVENT_INTERRUPTED => __( '已中斷', 'now-mailer' ),
+			RunRepository::EVENT_SKIPPED     => __( '略過', 'now-mailer' ),
+			RunRepository::EVENT_FAILED      => __( '失敗', 'now-mailer' ),
+			RunRepository::EVENT_TIMEOUT     => __( '逾時', 'now-mailer' ),
 			default                          => $status,
 		};
 	}
@@ -840,7 +840,7 @@ final class AutomationRunsPage {
 				}
 
 				if ( in_array( (string) ( $event['status'] ?? '' ), array( RunRepository::EVENT_IN_PROGRESS, RunRepository::EVENT_INTERRUPTED ), true ) ) {
-					echo esc_html__( '步驟結果不明，無法安全重試。', 'now-crm' );
+					echo esc_html__( '步驟結果不明，無法安全重試。', 'now-mailer' );
 
 					return;
 				}
@@ -848,7 +848,7 @@ final class AutomationRunsPage {
 		}
 		?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>"
-			onsubmit="return confirm('<?php echo esc_js( $cancel ? __( '取消後不會再推進這次執行。已排入佇列的郵件不會撤回。確定要取消嗎？', 'now-crm' ) : __( '重試會重新執行失敗的步驟。已完成的步驟不會重跑。確定要重試嗎？', 'now-crm' ) ); ?>');">
+			onsubmit="return confirm('<?php echo esc_js( $cancel ? __( '取消後不會再推進這次執行。已排入佇列的郵件不會撤回。確定要取消嗎？', 'now-mailer' ) : __( '重試會重新執行失敗的步驟。已完成的步驟不會重跑。確定要重試嗎？', 'now-mailer' ) ); ?>');">
 			<input type="hidden" name="action" value="<?php echo esc_attr( $cancel ? AutomationWorkflowActions::CANCEL : AutomationWorkflowActions::RETRY ); ?>" />
 			<input type="hidden" name="run_id" value="<?php echo esc_attr( (string) (int) $run['id'] ); ?>" />
 			<input type="hidden" name="automation_id" value="<?php echo esc_attr( (string) $automation_id ); ?>" />
@@ -857,7 +857,7 @@ final class AutomationRunsPage {
 			<input type="hidden" name="run_search" value="<?php echo esc_attr( $search ); ?>" />
 			<?php AutomationWorkflowActions::nonce_field(); ?>
 			<button type="submit" class="button button-small">
-				<?php echo esc_html( $cancel ? __( '取消', 'now-crm' ) : __( '重試', 'now-crm' ) ); ?>
+				<?php echo esc_html( $cancel ? __( '取消', 'now-mailer' ) : __( '重試', 'now-mailer' ) ); ?>
 			</button>
 		</form>
 		<?php
@@ -872,7 +872,7 @@ final class AutomationRunsPage {
 		if ( AutomationRepository::KIND_SPLIT === ( $payload['kind'] ?? '' ) ) {
 			return sprintf(
 				/* translators: 1: chosen branch, 2: A weight, 3: B weight. */
-				__( '分支：%1$s（A %2$d／B %3$d）', 'now-crm' ),
+				__( '分支：%1$s（A %2$d／B %3$d）', 'now-mailer' ),
 				strtoupper( (string) ( $payload['branch'] ?? '' ) ),
 				(int) ( $payload['weight_a'] ?? 0 ),
 				(int) ( $payload['weight_b'] ?? 0 )

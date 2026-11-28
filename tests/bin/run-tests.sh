@@ -70,6 +70,6 @@ exec docker run --rm \
 	-e NOWCRM_DB_USER="${DB_USER}" \
 	-e NOWCRM_DB_PASSWORD="${DB_PASSWORD}" \
 	-e NOWCRM_DB_HOST="${DB_HOST}" \
-	-w /var/www/html/wp-content/plugins/now-crm \
+	-w /var/www/html/wp-content/plugins/now-mailer \
 	--entrypoint sh \
-	"${IMAGE}" -c 'mkdir -p /tmp/nowcrm-empty-mu && exec php /usr/local/bin/phpunit.phar --configuration /var/www/html/wp-content/plugins/now-crm/phpunit.xml.dist "$@"' -- ${PHPUNIT_ARGS[@]+"${PHPUNIT_ARGS[@]}"}
+	"${IMAGE}" -c 'mkdir -p /tmp/nowcrm-empty-mu && exec php /usr/local/bin/phpunit.phar --configuration /var/www/html/wp-content/plugins/now-mailer/phpunit.xml.dist "$@"' -- ${PHPUNIT_ARGS[@]+"${PHPUNIT_ARGS[@]}"}

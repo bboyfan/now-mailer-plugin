@@ -202,7 +202,7 @@ final class Inbound {
 		$handler = sanitize_key( $handler );
 
 		if ( '' === $handler || ! isset( self::handlers()[ $handler ] ) ) {
-			return new WP_Error( 'nowcrm_webhook_invalid_handler', __( '未註冊的 Webhook 處理器。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_webhook_invalid_handler', __( '未註冊的 Webhook 處理器。', 'now-mailer' ) );
 		}
 
 		$state    = self::state();
@@ -268,7 +268,7 @@ final class Inbound {
 		$email = isset( $payload['email'] ) && is_string( $payload['email'] ) ? sanitize_email( $payload['email'] ) : '';
 
 		if ( '' === $email || ! is_email( $email ) ) {
-			return $this->invalid( array( 'email' => __( '需要有效的 Email。', 'now-crm' ) ) );
+			return $this->invalid( array( 'email' => __( '需要有效的 Email。', 'now-mailer' ) ) );
 		}
 
 		$profile = $this->profile( $payload );
@@ -368,7 +368,7 @@ final class Inbound {
 			}
 
 			if ( ! is_scalar( $payload[ $field ] ) ) {
-				return new WP_Error( 'nowcrm_webhook_invalid_profile', __( '聯絡人欄位格式不正確。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_webhook_invalid_profile', __( '聯絡人欄位格式不正確。', 'now-mailer' ) );
 			}
 
 			$profile[ $field ] = mb_substr( sanitize_text_field( (string) $payload[ $field ] ), 0, $limit );
@@ -409,7 +409,7 @@ final class Inbound {
 			if ( count( $raw ) > self::MAX_TERMS ) {
 				return new WP_Error(
 					'nowcrm_webhook_invalid_terms',
-					__( '名單或標籤數量過多。', 'now-crm' ),
+					__( '名單或標籤數量過多。', 'now-mailer' ),
 					array( 'field' => $field )
 				);
 			}
@@ -434,7 +434,7 @@ final class Inbound {
 					if ( ! isset( $by_id[ $term_id ] ) ) {
 						return new WP_Error(
 							'nowcrm_webhook_invalid_terms',
-							__( '名單或標籤不存在。', 'now-crm' ),
+							__( '名單或標籤不存在。', 'now-mailer' ),
 							array( 'field' => $field )
 						);
 					}
@@ -452,14 +452,14 @@ final class Inbound {
 					if ( 0 === $term_id ) {
 						return new WP_Error(
 							'nowcrm_webhook_invalid_terms',
-							__( '名單或標籤不存在。', 'now-crm' ),
+							__( '名單或標籤不存在。', 'now-mailer' ),
 							array( 'field' => $field )
 						);
 					}
 				} else {
 					return new WP_Error(
 						'nowcrm_webhook_invalid_terms',
-						__( '名單或標籤格式不正確。', 'now-crm' ),
+						__( '名單或標籤格式不正確。', 'now-mailer' ),
 						array( 'field' => $field )
 					);
 				}

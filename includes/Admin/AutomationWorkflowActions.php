@@ -57,12 +57,12 @@ final class AutomationWorkflowActions {
 		$code = sanitize_key( wp_unslash( $_GET[ self::NOTICE ] ) );
 
 		$messages = array(
-			'run_cancelled'     => array( 'notice-success', __( '已取消這次執行。已排入佇列的郵件不會撤回。', 'now-crm' ) ),
-			'run_not_open'      => array( 'notice-warning', __( '這次執行已結束，狀態沒有變更。', 'now-crm' ) ),
-			'run_retried'       => array( 'notice-success', __( '已重新排入失敗的步驟。已完成的步驟不會重跑。', 'now-crm' ) ),
-			'run_not_retryable' => array( 'notice-error', __( '這次執行不是失敗狀態，或狀態已改變。請重新整理。', 'now-crm' ) ),
-			'run_outcome_unknown' => array( 'notice-error', __( '步驟結果不明，無法安全重試。請先確認動作是否已完成。', 'now-crm' ) ),
-			'not_found'         => array( 'notice-error', __( '找不到執行紀錄或自動化。', 'now-crm' ) ),
+			'run_cancelled'     => array( 'notice-success', __( '已取消這次執行。已排入佇列的郵件不會撤回。', 'now-mailer' ) ),
+			'run_not_open'      => array( 'notice-warning', __( '這次執行已結束，狀態沒有變更。', 'now-mailer' ) ),
+			'run_retried'       => array( 'notice-success', __( '已重新排入失敗的步驟。已完成的步驟不會重跑。', 'now-mailer' ) ),
+			'run_not_retryable' => array( 'notice-error', __( '這次執行不是失敗狀態，或狀態已改變。請重新整理。', 'now-mailer' ) ),
+			'run_outcome_unknown' => array( 'notice-error', __( '步驟結果不明，無法安全重試。請先確認動作是否已完成。', 'now-mailer' ) ),
+			'not_found'         => array( 'notice-error', __( '找不到執行紀錄或自動化。', 'now-mailer' ) ),
 		);
 
 		if ( ! isset( $messages[ $code ] ) ) {
@@ -97,7 +97,7 @@ final class AutomationWorkflowActions {
 	 */
 	private static function handle( string $operation ): void {
 		if ( ! current_user_can( Capabilities::MANAGE_CONTACTS ) ) {
-			wp_die( esc_html__( '您沒有權限執行此操作。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '您沒有權限執行此操作。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		check_admin_referer( self::NONCE );

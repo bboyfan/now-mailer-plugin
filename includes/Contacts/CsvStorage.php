@@ -66,11 +66,11 @@ final class CsvStorage {
 	 */
 	public static function create( string $contents, array $meta, int $user_id ) {
 		if ( $user_id <= 0 ) {
-			return new WP_Error( 'nowcrm_csv_no_owner', __( '找不到目前的使用者。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_no_owner', __( '找不到目前的使用者。', 'now-mailer' ) );
 		}
 
 		if ( ! self::ensure_dir() ) {
-			return new WP_Error( 'nowcrm_csv_storage', __( '無法建立暫存目錄。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_storage', __( '無法建立暫存目錄。', 'now-mailer' ) );
 		}
 
 		$token = bin2hex( random_bytes( 24 ) );
@@ -89,7 +89,7 @@ final class CsvStorage {
 		);
 
 		if ( false === file_put_contents( $path, $contents, LOCK_EX ) ) {
-			return new WP_Error( 'nowcrm_csv_storage', __( '無法寫入暫存檔案。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_storage', __( '無法寫入暫存檔案。', 'now-mailer' ) );
 		}
 
 		// phpcs:ignore WordPress.WP.AlternativeFunctions -- the private store needs owner-only permissions; WP_Filesystem has no chmod equivalent.
@@ -98,7 +98,7 @@ final class CsvStorage {
 		if ( ! self::write( $token, $state ) ) {
 			self::delete( $token );
 
-			return new WP_Error( 'nowcrm_csv_storage', __( '無法寫入暫存狀態。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_csv_storage', __( '無法寫入暫存狀態。', 'now-mailer' ) );
 		}
 
 		return array(

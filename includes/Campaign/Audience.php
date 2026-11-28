@@ -100,7 +100,7 @@ final class Audience {
 	}
 
 	public static function validate( $value ) {
-		$error = Campaigns::error( 'invalid_audience', __( '請檢查收件規則。名單、標籤或分眾可能已被刪除或封存。', 'now-crm' ) );
+		$error = Campaigns::error( 'invalid_audience', __( '請檢查收件規則。名單、標籤或分眾可能已被刪除或封存。', 'now-mailer' ) );
 		if ( ! is_array( $value ) || ! in_array( $value['scope'] ?? '', self::SCOPES, true ) ) {
 			return $error;
 		}
@@ -140,7 +140,7 @@ final class Audience {
 					$message = $plan->get_error_message();
 					return Campaigns::error(
 						'invalid_audience',
-						'' !== $message ? $message : __( '進階篩選條件不正確。請檢查後再儲存。', 'now-crm' )
+						'' !== $message ? $message : __( '進階篩選條件不正確。請檢查後再儲存。', 'now-mailer' )
 					);
 				}
 				$stored['filters'] = $plan;
@@ -158,7 +158,7 @@ final class Audience {
 	 * @return array|\WP_Error
 	 */
 	private static function validate_rows( $rows, bool $strict ) {
-		$error = Campaigns::error( 'invalid_audience', __( '請檢查收件規則。名單、標籤或分眾可能已被刪除或封存。', 'now-crm' ) );
+		$error = Campaigns::error( 'invalid_audience', __( '請檢查收件規則。名單、標籤或分眾可能已被刪除或封存。', 'now-mailer' ) );
 		if ( ! is_array( $rows ) || count( $rows ) > self::MAX_ROWS ) {
 			return $error;
 		}
@@ -514,7 +514,7 @@ final class Audience {
 
 		switch ( $scope ) {
 			case 'all':
-				$label = __( '所有已訂閱聯絡人', 'now-crm' );
+				$label = __( '所有已訂閱聯絡人', 'now-mailer' );
 				break;
 			case 'segments':
 				$label = self::segment_label( $audience['segment'] ?? 0 );
@@ -523,18 +523,18 @@ final class Audience {
 				$filters = $audience['filters'] ?? null;
 				$groups  = is_array( $filters ) && is_array( $filters['groups'] ?? null ) ? count( $filters['groups'] ) : 0;
 				/* translators: %d: number of advanced filter groups. */
-				$label   = $groups ? sprintf( __( '進階篩選（%d 組）', 'now-crm' ), $groups ) : __( '待選擇收件人', 'now-crm' );
+				$label   = $groups ? sprintf( __( '進階篩選（%d 組）', 'now-mailer' ), $groups ) : __( '待選擇收件人', 'now-mailer' );
 				break;
 			default:
 				$include = count( $audience['include'] ?? array() );
 				/* translators: %d: number of include groups. */
-				$label   = $include ? sprintf( __( '%d 組包含條件', 'now-crm' ), $include ) : __( '待選擇收件人', 'now-crm' );
+				$label   = $include ? sprintf( __( '%d 組包含條件', 'now-mailer' ), $include ) : __( '待選擇收件人', 'now-mailer' );
 		}
 
 		$exclude = count( $audience['exclude'] ?? array() );
 
 		/* translators: %d: number of exclude groups. */
-		return $exclude ? $label . sprintf( __( '（排除 %d 組）', 'now-crm' ), $exclude ) : $label;
+		return $exclude ? $label . sprintf( __( '（排除 %d 組）', 'now-mailer' ), $exclude ) : $label;
 	}
 
 	/**
@@ -544,7 +544,7 @@ final class Audience {
 	 */
 	private static function segment_label( $segment ): string {
 		if ( ( ! is_int( $segment ) && ! is_string( $segment ) ) || 0 === $segment || '' === $segment ) {
-			return __( '待選擇收件人', 'now-crm' );
+			return __( '待選擇收件人', 'now-mailer' );
 		}
 
 		$found = ( new SegmentRepository() )->find( $segment );
@@ -555,6 +555,6 @@ final class Audience {
 		}
 
 		/* translators: %s: segment name. */
-		return sprintf( __( '分眾：%s', 'now-crm' ), $name );
+		return sprintf( __( '分眾：%s', 'now-mailer' ), $name );
 	}
 }

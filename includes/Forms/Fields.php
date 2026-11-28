@@ -51,14 +51,14 @@ final class Fields {
 	 */
 	public static function labels(): array {
 		return array(
-			self::TEXT     => __( '單行文字', 'now-crm' ),
-			self::EMAIL    => __( 'Email', 'now-crm' ),
-			self::TEXTAREA => __( '多行文字', 'now-crm' ),
-			self::SELECT   => __( '下拉選單', 'now-crm' ),
-			self::RADIO    => __( '單選', 'now-crm' ),
-			self::CHECKBOX => __( '核取方塊（可多選）', 'now-crm' ),
-			self::NUMBER   => __( '數字', 'now-crm' ),
-			self::DATE     => __( '日期', 'now-crm' ),
+			self::TEXT     => __( '單行文字', 'now-mailer' ),
+			self::EMAIL    => __( 'Email', 'now-mailer' ),
+			self::TEXTAREA => __( '多行文字', 'now-mailer' ),
+			self::SELECT   => __( '下拉選單', 'now-mailer' ),
+			self::RADIO    => __( '單選', 'now-mailer' ),
+			self::CHECKBOX => __( '核取方塊（可多選）', 'now-mailer' ),
+			self::NUMBER   => __( '數字', 'now-mailer' ),
+			self::DATE     => __( '日期', 'now-mailer' ),
 		);
 	}
 
@@ -195,13 +195,13 @@ final class Fields {
 					if ( $invalid ) {
 						$errors[ $key ] = sprintf(
 							/* translators: %s: field label. */
-							__( '%s 的選項不正確。', 'now-crm' ),
+							__( '%s 的選項不正確。', 'now-mailer' ),
 							$label
 						);
 					} elseif ( $needed && array() === $selected ) {
 						$errors[ $key ] = sprintf(
 							/* translators: %s: field label. */
-							__( '%s 為必填。', 'now-crm' ),
+							__( '%s 為必填。', 'now-mailer' ),
 							$label
 						);
 					}
@@ -216,13 +216,13 @@ final class Fields {
 					if ( '' !== $value && ! in_array( $value, $option, true ) ) {
 						$errors[ $key ] = sprintf(
 							/* translators: %s: field label. */
-							__( '%s 的選項不正確。', 'now-crm' ),
+							__( '%s 的選項不正確。', 'now-mailer' ),
 							$label
 						);
 					} elseif ( $needed && '' === $value ) {
 						$errors[ $key ] = sprintf(
 							/* translators: %s: field label. */
-							__( '%s 為必填。', 'now-crm' ),
+							__( '%s 為必填。', 'now-mailer' ),
 							$label
 						);
 					}
@@ -237,13 +237,13 @@ final class Fields {
 					if ( '' !== $candidate && ( '' === $value || ! is_email( $value ) ) ) {
 						$errors[ $key ] = sprintf(
 							/* translators: %s: field label. */
-							__( '%s 的 Email 格式不正確。', 'now-crm' ),
+							__( '%s 的 Email 格式不正確。', 'now-mailer' ),
 							$label
 						);
 					} elseif ( $needed && '' === $value ) {
 						$errors[ $key ] = sprintf(
 							/* translators: %s: field label. */
-							__( '%s 為必填。', 'now-crm' ),
+							__( '%s 為必填。', 'now-mailer' ),
 							$label
 						);
 					}
@@ -257,13 +257,13 @@ final class Fields {
 					if ( '' !== $value && ! is_numeric( $value ) ) {
 						$errors[ $key ] = sprintf(
 							/* translators: %s: field label. */
-							__( '%s 必須是數字。', 'now-crm' ),
+							__( '%s 必須是數字。', 'now-mailer' ),
 							$label
 						);
 					} elseif ( $needed && '' === $value ) {
 						$errors[ $key ] = sprintf(
 							/* translators: %s: field label. */
-							__( '%s 為必填。', 'now-crm' ),
+							__( '%s 為必填。', 'now-mailer' ),
 							$label
 						);
 					}
@@ -277,13 +277,13 @@ final class Fields {
 					if ( '' !== $value && ! self::is_date( $value ) ) {
 						$errors[ $key ] = sprintf(
 							/* translators: %s: field label. */
-							__( '%s 的日期必須是 YYYY-MM-DD。', 'now-crm' ),
+							__( '%s 的日期必須是 YYYY-MM-DD。', 'now-mailer' ),
 							$label
 						);
 					} elseif ( $needed && '' === $value ) {
 						$errors[ $key ] = sprintf(
 							/* translators: %s: field label. */
-							__( '%s 為必填。', 'now-crm' ),
+							__( '%s 為必填。', 'now-mailer' ),
 							$label
 						);
 					}
@@ -300,7 +300,7 @@ final class Fields {
 					if ( $needed && '' === trim( $value ) ) {
 						$errors[ $key ] = sprintf(
 							/* translators: %s: field label. */
-							__( '%s 為必填。', 'now-crm' ),
+							__( '%s 為必填。', 'now-mailer' ),
 							$label
 						);
 					}
@@ -312,7 +312,7 @@ final class Fields {
 		if ( array() !== $errors ) {
 			return new WP_Error(
 				'nowcrm_form_invalid',
-				__( '表單資料不正確，請檢查標示的欄位。', 'now-crm' ),
+				__( '表單資料不正確，請檢查標示的欄位。', 'now-mailer' ),
 				array(
 					'field_errors' => $errors,
 					'values'       => $values,

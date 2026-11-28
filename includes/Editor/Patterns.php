@@ -2,7 +2,7 @@
 /**
  * Email section patterns and editor design tokens.
  *
- * Patterns are only registered for the disposable NOW CRM editor post type,
+ * Patterns are only registered for the disposable NOW Mailer editor post type,
  * so they do not leak into normal WordPress posts. Their markup stays on core
  * blocks; BlockRenderer turns the saved block document into table HTML.
  *
@@ -34,7 +34,7 @@ final class Patterns {
 			if ( ! $categories->is_registered( self::CATEGORY ) ) {
 				register_block_pattern_category(
 					self::CATEGORY,
-					array( 'label' => __( 'NOW CRM 電子報', 'now-crm' ) )
+					array( 'label' => __( 'NOW Mailer 電子報', 'now-mailer' ) )
 				);
 			}
 		}
@@ -57,24 +57,24 @@ final class Patterns {
 			'hero' => array_merge(
 				$shared,
 				array(
-					'title'       => __( '主視覺 Hero', 'now-crm' ),
-					'description' => __( '置中標題、說明與主要按鈕，適合活動或新品開場。', 'now-crm' ),
+					'title'       => __( '主視覺 Hero', 'now-mailer' ),
+					'description' => __( '置中標題、說明與主要按鈕，適合活動或新品開場。', 'now-mailer' ),
 					'content'     => self::hero(),
 				)
 			),
 			'product-grid' => array_merge(
 				$shared,
 				array(
-					'title'       => __( '三欄商品網格', 'now-crm' ),
-					'description' => __( '三張商品／優惠卡，含圖片預留區、價格與按鈕；手機自動堆疊。', 'now-crm' ),
+					'title'       => __( '三欄商品網格', 'now-mailer' ),
+					'description' => __( '三張商品／優惠卡，含圖片預留區、價格與按鈕；手機自動堆疊。', 'now-mailer' ),
 					'content'     => self::product_grid(),
 				)
 			),
 			'cta' => array_merge(
 				$shared,
 				array(
-					'title'       => __( '行動呼籲 CTA', 'now-crm' ),
-					'description' => __( '深色背景的收尾區塊，適合放單一明確動作。', 'now-crm' ),
+					'title'       => __( '行動呼籲 CTA', 'now-mailer' ),
+					'description' => __( '深色背景的收尾區塊，適合放單一明確動作。', 'now-mailer' ),
 					'content'     => self::cta(),
 				)
 			),

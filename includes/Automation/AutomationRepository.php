@@ -61,9 +61,9 @@ final class AutomationRepository {
 	 */
 	public static function goal_events(): array {
 		return array(
-			self::GOAL_TERM_ATTACHED  => __( '加入名單或標籤', 'now-crm' ),
-			self::GOAL_TERM_DETACHED  => __( '移出名單或標籤', 'now-crm' ),
-			self::GOAL_STATUS_CHANGED => __( '聯絡人狀態變更', 'now-crm' ),
+			self::GOAL_TERM_ATTACHED  => __( '加入名單或標籤', 'now-mailer' ),
+			self::GOAL_TERM_DETACHED  => __( '移出名單或標籤', 'now-mailer' ),
+			self::GOAL_STATUS_CHANGED => __( '聯絡人狀態變更', 'now-mailer' ),
 		);
 	}
 
@@ -404,6 +404,45 @@ final class AutomationRepository {
 	}
 
 	/**
+	 * Run counts aggregated across all automations with a given status.
+	 *
+	 * @return array<string, int>
+	 */
+	public function run_counts_by_automation_status( string $automation_status ): array {
+		global $wpdb;
+
+		$runs        = Schema::table( 'automation_runs' );
+		$automations = Schema::table( 'automations' );
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table names.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT r.status, COUNT(*) AS total
+				FROM {$runs} AS r
+				INNER JOIN {$automations} AS a ON a.id = r.automation_id
+				WHERE a.status = %s
+				GROUP BY r.status",
+				$automation_status
+			),
+			ARRAY_A
+		);
+
+		$counts = array(
+			RunRepository::STATUS_ACTIVE    => 0,
+			RunRepository::STATUS_WAITING   => 0,
+			RunRepository::STATUS_COMPLETED => 0,
+			RunRepository::STATUS_CANCELLED => 0,
+			RunRepository::STATUS_FAILED    => 0,
+		);
+
+		foreach ( (array) $rows as $row ) {
+			$counts[ (string) $row['status'] ] = (int) $row['total'];
+		}
+
+		return $counts;
+	}
+
+	/**
 	 * Create or replace one automation and its full step graph.
 	 *
 	 * An update changes the status only when `status` is present. Without it
@@ -420,7 +459,7 @@ final class AutomationRepository {
 		$lock = $id > 0 ? self::acquire_lifecycle_lock( $id ) : null;
 
 		if ( $id > 0 && ! $lock ) {
-			return new WP_Error( 'nowcrm_automation_locked', __( '此自動化正在處理中，請稍後再試。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_locked', __( '此自動化正在處理中，請稍後再試。', 'now-mailer' ) );
 		}
 
 		try {
@@ -447,20 +486,20 @@ final class AutomationRepository {
 		$name = trim( sanitize_text_field( (string) ( $data['name'] ?? '' ) ) );
 
 		if ( '' === $name ) {
-			return new WP_Error( 'nowcrm_automation_name', __( '請輸入自動化名稱。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_name', __( '請輸入自動化名稱。', 'now-mailer' ) );
 		}
 
 		$has_status = array_key_exists( 'status', $data ) && null !== $data['status'] && '' !== $data['status'];
 		$status     = $has_status ? sanitize_key( (string) $data['status'] ) : self::STATUS_DRAFT;
 
 		if ( $has_status && ! in_array( $status, array( self::STATUS_DRAFT, self::STATUS_ACTIVE, self::STATUS_PAUSED ), true ) ) {
-			return new WP_Error( 'nowcrm_automation_status', __( '自動化狀態不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_status', __( '自動化狀態不正確。', 'now-mailer' ) );
 		}
 
 		$trigger_key = sanitize_key( (string) ( $data['trigger_key'] ?? '' ) );
 
 		if ( ! TriggerRegistry::is_registered( $trigger_key ) ) {
-			return new WP_Error( 'nowcrm_automation_trigger', __( '請選擇有效的觸發事件。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_trigger', __( '請選擇有效的觸發事件。', 'now-mailer' ) );
 		}
 
 		$trigger_config = $this->normalize_trigger_config( $data['trigger_config'] ?? array() );
@@ -487,7 +526,7 @@ final class AutomationRepository {
 		$flat  = array();
 
 		if ( ! isset( $data['steps'] ) || ! is_array( $data['steps'] ) ) {
-			return new WP_Error( 'nowcrm_automation_steps', __( '自動化至少需要一個步驟。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_steps', __( '自動化至少需要一個步驟。', 'now-mailer' ) );
 		}
 
 		$this->flatten_steps( array_values( $data['steps'] ), null, null, 0, $flat, $error, $trusted );
@@ -497,15 +536,15 @@ final class AutomationRepository {
 		}
 
 		if ( array() === $flat ) {
-			return new WP_Error( 'nowcrm_automation_steps', __( '自動化至少需要一個步驟。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_steps', __( '自動化至少需要一個步驟。', 'now-mailer' ) );
 		}
 
 		if ( $id > 0 && ! $existing ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到自動化。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到自動化。', 'now-mailer' ) );
 		}
 
 		if ( self::STATUS_ACTIVE === $status && array() === $flat ) {
-			return new WP_Error( 'nowcrm_automation_empty', __( '沒有步驟的自動化不能啟用。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_empty', __( '沒有步驟的自動化不能啟用。', 'now-mailer' ) );
 		}
 
 		if ( $existing ) {
@@ -514,7 +553,7 @@ final class AutomationRepository {
 			if ( $structural && $this->has_open_cart_runs( $id ) ) {
 				return new WP_Error(
 					'nowcrm_automation_live_runs',
-					__( '此流程仍有進行中的購物車執行，請等待完成或取消後再修改步驟或觸發條件。', 'now-crm' )
+					__( '此流程仍有進行中的購物車執行，請等待完成或取消後再修改步驟或觸發條件。', 'now-mailer' )
 				);
 			}
 		}
@@ -543,7 +582,7 @@ final class AutomationRepository {
 			if ( false === $updated ) {
 				$wpdb->query( 'ROLLBACK' );
 
-				return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新自動化。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新自動化。', 'now-mailer' ) );
 			}
 		} else {
 			$row['created_at'] = $now;
@@ -554,7 +593,7 @@ final class AutomationRepository {
 			if ( ! $inserted ) {
 				$wpdb->query( 'ROLLBACK' );
 
-				return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法建立自動化。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法建立自動化。', 'now-mailer' ) );
 			}
 
 			$id = (int) $wpdb->insert_id;
@@ -570,7 +609,7 @@ final class AutomationRepository {
 			if ( ! $wpdb->delete( Schema::table( 'automation_steps' ), array( 'automation_id' => $id ), array( '%d' ) ) ) {
 				$wpdb->query( 'ROLLBACK' );
 
-				return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新自動化步驟。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新自動化步驟。', 'now-mailer' ) );
 			}
 		}
 
@@ -585,7 +624,7 @@ final class AutomationRepository {
 				if ( ! $parent_id ) {
 					$wpdb->query( 'ROLLBACK' );
 
-					return new WP_Error( 'nowcrm_automation_steps', __( '條件分支的階層不正確。', 'now-crm' ) );
+					return new WP_Error( 'nowcrm_automation_steps', __( '條件分支的階層不正確。', 'now-mailer' ) );
 				}
 			}
 
@@ -610,7 +649,7 @@ final class AutomationRepository {
 			if ( ! $inserted ) {
 				$wpdb->query( 'ROLLBACK' );
 
-				return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法建立自動化步驟。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法建立自動化步驟。', 'now-mailer' ) );
 			}
 
 			$ids[ $index ] = (int) $wpdb->insert_id;
@@ -638,17 +677,17 @@ final class AutomationRepository {
 		$status = sanitize_key( $status );
 
 		if ( ! in_array( $status, array( self::STATUS_DRAFT, self::STATUS_ACTIVE, self::STATUS_PAUSED ), true ) ) {
-			return new WP_Error( 'nowcrm_automation_status', __( '自動化狀態不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_status', __( '自動化狀態不正確。', 'now-mailer' ) );
 		}
 
 		$automation = $this->get( $id );
 
 		if ( ! $automation ) {
-			return new WP_Error( 'nowcrm_not_found', __( '找不到自動化。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_not_found', __( '找不到自動化。', 'now-mailer' ) );
 		}
 
 		if ( self::STATUS_ACTIVE === $status && array() === $this->steps( $id ) ) {
-			return new WP_Error( 'nowcrm_automation_empty', __( '沒有步驟的自動化不能啟用。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_empty', __( '沒有步驟的自動化不能啟用。', 'now-mailer' ) );
 		}
 
 		$updated = $wpdb->update(
@@ -663,7 +702,7 @@ final class AutomationRepository {
 		);
 
 		if ( false === $updated ) {
-			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新自動化。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新自動化。', 'now-mailer' ) );
 		}
 
 		AutomationScheduler::sync();
@@ -711,7 +750,7 @@ final class AutomationRepository {
 	 */
 	private function flatten_steps( array $steps, ?int $parent, ?string $branch, int $depth, array &$flat, &$error, array $trusted_sequence_ids = array() ): void {
 		if ( $depth > self::MAX_DEPTH ) {
-			$error = new WP_Error( 'nowcrm_automation_depth', __( '條件分支的層級過深。', 'now-crm' ) );
+			$error = new WP_Error( 'nowcrm_automation_depth', __( '條件分支的層級過深。', 'now-mailer' ) );
 
 			return;
 		}
@@ -722,13 +761,13 @@ final class AutomationRepository {
 			}
 
 			if ( count( $flat ) >= self::MAX_STEPS ) {
-				$error = new WP_Error( 'nowcrm_automation_steps', __( '自動化步驟數量超過上限。', 'now-crm' ) );
+				$error = new WP_Error( 'nowcrm_automation_steps', __( '自動化步驟數量超過上限。', 'now-mailer' ) );
 
 				return;
 			}
 
 			if ( ! is_array( $step ) ) {
-				$error = new WP_Error( 'nowcrm_automation_steps', __( '步驟格式不正確。', 'now-crm' ) );
+				$error = new WP_Error( 'nowcrm_automation_steps', __( '步驟格式不正確。', 'now-mailer' ) );
 
 				return;
 			}
@@ -759,7 +798,7 @@ final class AutomationRepository {
 					$children = $step[ $side ] ?? array();
 
 					if ( ! is_array( $children ) ) {
-						$error = new WP_Error( 'nowcrm_automation_branch', __( '條件分支格式不正確。', 'now-crm' ) );
+						$error = new WP_Error( 'nowcrm_automation_branch', __( '條件分支格式不正確。', 'now-mailer' ) );
 
 						return;
 					}
@@ -773,7 +812,7 @@ final class AutomationRepository {
 					$children = $step[ $side ] ?? array();
 
 					if ( ! is_array( $children ) ) {
-						$error = new WP_Error( 'nowcrm_automation_branch', __( '分流分支格式不正確。', 'now-crm' ) );
+						$error = new WP_Error( 'nowcrm_automation_branch', __( '分流分支格式不正確。', 'now-mailer' ) );
 
 						return;
 					}
@@ -786,7 +825,7 @@ final class AutomationRepository {
 				$children = $step['timeout'] ?? array();
 
 				if ( ! is_array( $children ) ) {
-					$error = new WP_Error( 'nowcrm_automation_branch', __( '目標逾時分支格式不正確。', 'now-crm' ) );
+					$error = new WP_Error( 'nowcrm_automation_branch', __( '目標逾時分支格式不正確。', 'now-mailer' ) );
 
 					return;
 				}
@@ -825,7 +864,7 @@ final class AutomationRepository {
 		$allowed = array( self::KIND_ACTION, self::KIND_WAIT, self::KIND_EMAIL, self::KIND_CONDITION, self::KIND_SPLIT, self::KIND_GOAL, self::KIND_END );
 
 		if ( ! in_array( $kind, $allowed, true ) ) {
-			return new WP_Error( 'nowcrm_automation_step_kind', __( '不支援的步驟類型。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_step_kind', __( '不支援的步驟類型。', 'now-mailer' ) );
 		}
 
 		$raw    = isset( $step['config'] ) && is_array( $step['config'] ) ? $step['config'] : array();
@@ -845,7 +884,7 @@ final class AutomationRepository {
 			$delay = (int) ( $step['delay_seconds'] ?? $raw['delay_seconds'] ?? 0 );
 
 			if ( $delay < 0 || $delay > self::MAX_WAIT ) {
-				return new WP_Error( 'nowcrm_automation_wait', __( '等待時間不正確。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_automation_wait', __( '等待時間不正確。', 'now-mailer' ) );
 			}
 
 			$config = array( 'delay_seconds' => $delay );
@@ -855,7 +894,7 @@ final class AutomationRepository {
 			$subject = trim( (string) ( $raw['subject'] ?? '' ) );
 
 			if ( '' === trim( $content ) || '' === $subject ) {
-				return new WP_Error( 'nowcrm_automation_email', __( 'Email 步驟需要主旨與內容。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_automation_email', __( 'Email 步驟需要主旨與內容。', 'now-mailer' ) );
 			}
 
 			$mode = 'blocks' === ( $raw['mode'] ?? 'html' ) ? 'blocks' : 'html';
@@ -875,7 +914,7 @@ final class AutomationRepository {
 
 			foreach ( array( 'from_address', 'reply_to' ) as $key ) {
 				if ( isset( $config[ $key ] ) && ! is_email( $config[ $key ] ) ) {
-					return new WP_Error( 'nowcrm_automation_email', __( 'Email 寄件或回覆地址不正確。', 'now-crm' ) );
+					return new WP_Error( 'nowcrm_automation_email', __( 'Email 寄件或回覆地址不正確。', 'now-mailer' ) );
 				}
 			}
 		} elseif ( self::KIND_CONDITION === $kind ) {
@@ -935,14 +974,14 @@ final class AutomationRepository {
 		}
 
 		if ( $has_a !== $has_b ) {
-			return new WP_Error( 'nowcrm_automation_split', __( '分流權重必須同時提供 A 與 B。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_split', __( '分流權重必須同時提供 A 與 B。', 'now-mailer' ) );
 		}
 
 		$a = filter_var( $raw['weight_a'], FILTER_VALIDATE_INT );
 		$b = filter_var( $raw['weight_b'], FILTER_VALIDATE_INT );
 
 		if ( false === $a || false === $b || $a < 0 || $a > 100 || $b < 0 || $b > 100 || 100 !== $a + $b ) {
-			return new WP_Error( 'nowcrm_automation_split', __( '分流權重必須是 0–100 的整數，且合計 100。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_split', __( '分流權重必須是 0–100 的整數，且合計 100。', 'now-mailer' ) );
 		}
 
 		return array(
@@ -961,7 +1000,7 @@ final class AutomationRepository {
 		$event = sanitize_key( (string) ( $raw['event'] ?? '' ) );
 
 		if ( ! isset( self::goal_events()[ $event ] ) ) {
-			return new WP_Error( 'nowcrm_automation_goal', __( '請選擇有效的目標事件。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_goal', __( '請選擇有效的目標事件。', 'now-mailer' ) );
 		}
 
 		$mode = self::GOAL_MODE_OPTIONAL === sanitize_key( (string) ( $raw['mode'] ?? '' ) )
@@ -971,7 +1010,7 @@ final class AutomationRepository {
 		$timeout = self::GOAL_MODE_OPTIONAL === $mode ? 0 : (int) ( $raw['timeout_seconds'] ?? 0 );
 
 		if ( $timeout < 0 || $timeout > self::MAX_WAIT ) {
-			return new WP_Error( 'nowcrm_automation_goal', __( '目標逾時秒數不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_goal', __( '目標逾時秒數不正確。', 'now-mailer' ) );
 		}
 
 		if ( self::is_goal_term_event( $event ) ) {
@@ -984,14 +1023,14 @@ final class AutomationRepository {
 			$ids = array_values( array_unique( array_filter( array_map( 'absint', $ids ) ) ) );
 
 			if ( array() === $ids || count( $ids ) > 100 ) {
-				return new WP_Error( 'nowcrm_automation_goal', __( '目標步驟需要至少一個名單或標籤。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_automation_goal', __( '目標步驟需要至少一個名單或標籤。', 'now-mailer' ) );
 			}
 
 			$terms = new TermRepository();
 
 			foreach ( $ids as $term_id ) {
 				if ( ! $terms->get( $term_id ) ) {
-					return new WP_Error( 'nowcrm_automation_goal', __( '目標步驟的名單或標籤不存在。', 'now-crm' ) );
+					return new WP_Error( 'nowcrm_automation_goal', __( '目標步驟的名單或標籤不存在。', 'now-mailer' ) );
 				}
 			}
 
@@ -1012,12 +1051,12 @@ final class AutomationRepository {
 		$statuses = array_values( array_unique( array_filter( array_map( 'sanitize_key', array_map( 'strval', $statuses ) ) ) ) );
 
 		if ( array() === $statuses ) {
-			return new WP_Error( 'nowcrm_automation_goal', __( '目標步驟需要至少一個聯絡人狀態。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_goal', __( '目標步驟需要至少一個聯絡人狀態。', 'now-mailer' ) );
 		}
 
 		foreach ( $statuses as $status ) {
 			if ( ! Status::is_valid( $status ) ) {
-				return new WP_Error( 'nowcrm_automation_goal', __( '目標步驟包含無效的聯絡人狀態。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_automation_goal', __( '目標步驟包含無效的聯絡人狀態。', 'now-mailer' ) );
 			}
 		}
 
@@ -1037,7 +1076,7 @@ final class AutomationRepository {
 	 */
 	private function normalize_trigger_config( $raw ) {
 		if ( ! is_array( $raw ) ) {
-			return new WP_Error( 'nowcrm_automation_trigger_config', __( '觸發條件格式不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_trigger_config', __( '觸發條件格式不正確。', 'now-mailer' ) );
 		}
 
 		$config = array();
@@ -1059,7 +1098,7 @@ final class AutomationRepository {
 			}
 
 			if ( ! is_array( $raw[ $key ] ) ) {
-				return new WP_Error( 'nowcrm_automation_trigger_config', __( '觸發條件格式不正確。', 'now-crm' ) );
+				return new WP_Error( 'nowcrm_automation_trigger_config', __( '觸發條件格式不正確。', 'now-mailer' ) );
 			}
 
 			$values = array_values( array_unique( array_filter( array_map( 'strval', $raw[ $key ] ) ) ) );
@@ -1067,7 +1106,7 @@ final class AutomationRepository {
 			if ( 'statuses' === $key ) {
 				foreach ( $values as $status ) {
 					if ( ! Status::is_valid( sanitize_key( $status ) ) ) {
-						return new WP_Error( 'nowcrm_automation_trigger_config', __( '觸發條件包含無效的狀態。', 'now-crm' ) );
+						return new WP_Error( 'nowcrm_automation_trigger_config', __( '觸發條件包含無效的狀態。', 'now-mailer' ) );
 					}
 				}
 
@@ -1078,7 +1117,7 @@ final class AutomationRepository {
 				$values = array_values( array_intersect( $values, array( TermRepository::TYPE_LIST, TermRepository::TYPE_TAG ) ) );
 
 				if ( array() === $values ) {
-					return new WP_Error( 'nowcrm_automation_trigger_config', __( '觸發的名單或標籤類型不正確。', 'now-crm' ) );
+					return new WP_Error( 'nowcrm_automation_trigger_config', __( '觸發的名單或標籤類型不正確。', 'now-mailer' ) );
 				}
 			} else {
 				$values = array_map( 'sanitize_text_field', $values );
@@ -1098,7 +1137,7 @@ final class AutomationRepository {
 	 */
 	private function normalize_entry_config( $raw ) {
 		if ( ! is_array( $raw ) ) {
-			return new WP_Error( 'nowcrm_automation_entry_config', __( '進入條件格式不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_entry_config', __( '進入條件格式不正確。', 'now-mailer' ) );
 		}
 
 		return array(
@@ -1368,7 +1407,7 @@ final class AutomationRepository {
 		$lock = self::acquire_lifecycle_lock( $automation_id );
 
 		if ( ! $lock ) {
-			return new WP_Error( 'nowcrm_automation_locked', __( '此自動化正在處理中，請稍後再試。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_automation_locked', __( '此自動化正在處理中，請稍後再試。', 'now-mailer' ) );
 		}
 
 		try {

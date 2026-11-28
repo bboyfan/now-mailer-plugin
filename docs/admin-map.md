@@ -401,13 +401,13 @@ CPT／REST／寄送狀態。
 
 ```bash
 # PHP 語法
-docker compose run --rm -T cli sh -c 'find /var/www/html/wp-content/plugins/now-crm -name "*.php" -not -path "*/node_modules/*" -print0 | xargs -0 -n1 php -l'
+docker compose run --rm -T cli sh -c 'find /var/www/html/wp-content/plugins/now-mailer -name "*.php" -not -path "*/node_modules/*" -print0 | xargs -0 -n1 php -l'
 
 # 受影響測試
-cd plugins/now-crm && ./tests/bin/run-tests.sh --filter CampaignTest
+cd plugins/now-mailer && ./tests/bin/run-tests.sh --filter CampaignTest
 
 # 全部測試（交接前）
-cd plugins/now-crm && ./tests/bin/run-tests.sh
+cd plugins/now-mailer && ./tests/bin/run-tests.sh
 
 # 前端（有改 src/ 才需要）
 npm run build && npm run check-types

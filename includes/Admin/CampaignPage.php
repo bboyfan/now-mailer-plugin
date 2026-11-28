@@ -19,13 +19,13 @@ final class CampaignPage {
 
 	public static function render( int $id ): void {
 		if ( ! Campaigns::can_edit( $id ) ) {
-			wp_die( esc_html__( '無法開啟這封電子報。', 'now-crm' ), '', array( 'response' => 403 ) );
+			wp_die( esc_html__( '無法開啟這封電子報。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
 		?>
 		<div class="wrap nowcrm-wrap nowcrm-workspace-wrap" id="nowcrm-campaign-workspace">
-			<p role="status"><?php esc_html_e( '正在載入電子報…', 'now-crm' ); ?></p>
-			<noscript><?php esc_html_e( '請啟用 JavaScript 以編輯電子報。', 'now-crm' ); ?></noscript>
+			<p role="status"><?php esc_html_e( '正在載入電子報…', 'now-mailer' ); ?></p>
+			<noscript><?php esc_html_e( '請啟用 JavaScript 以編輯電子報。', 'now-mailer' ); ?></noscript>
 		</div>
 		<?php
 	}
@@ -61,7 +61,7 @@ final class CampaignPage {
 				'endpoint'     => rest_url( 'nowcrm/v1/campaigns/' . $id ),
 				'nonce'        => wp_create_nonce( 'wp_rest' ),
 				'listUrl'      => '' !== $list_url ? $list_url : Menu::page_url( Menu::CAMPAIGNS_SLUG ),
-				'listLabel'    => '' !== $list_label ? $list_label : __( '← 電子報', 'now-crm' ),
+				'listLabel'    => '' !== $list_label ? $list_label : __( '← 電子報', 'now-mailer' ),
 				'recurring'    => $recurring,
 				'emailLogUrl'  => Menu::page_url( Menu::EMAIL_SLUG, array( 'campaign_id' => $id, 'kind' => 'campaign' ) ),
 				'testLogUrl'   => Menu::page_url( Menu::EMAIL_SLUG, array( 'campaign_id' => $id, 'kind' => 'test' ) ),

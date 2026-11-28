@@ -38,7 +38,7 @@ final class ContactsPage {
 	public static function render(): void {
 		if ( ! Capabilities::can_manage_contacts() ) {
 			wp_die(
-				esc_html__( '您沒有權限檢視聯絡人。', 'now-crm' ),
+				esc_html__( '您沒有權限檢視聯絡人。', 'now-mailer' ),
 				'',
 				array( 'response' => 403 )
 			);
@@ -303,12 +303,12 @@ final class ContactsPage {
 
 			<div class="nowcrm-contacts__head">
 				<div>
-					<h1 class="wp-heading-inline"><?php esc_html_e( '聯絡人', 'now-crm' ); ?></h1>
+					<h1 class="wp-heading-inline"><?php esc_html_e( '聯絡人', 'now-mailer' ); ?></h1>
 					<span class="nowcrm-contacts__count">
 						<?php
 						printf(
 							/* translators: %d: number of contacts. */
-							esc_html__( '（%d）', 'now-crm' ),
+							esc_html__( '（%d）', 'now-mailer' ),
 							(int) $total
 						);
 						?>
@@ -316,24 +316,24 @@ final class ContactsPage {
 				</div>
 				<div class="nowcrm-contacts__toolbar">
 					<details class="nowcrm-more">
-						<summary class="button"><?php esc_html_e( '更多操作', 'now-crm' ); ?></summary>
+						<summary class="button"><?php esc_html_e( '更多操作', 'now-mailer' ); ?></summary>
 						<div class="nowcrm-more__menu">
 							<?php if ( ! $blocked ) : ?>
 								<button type="button" class="nowcrm-more__button" data-nowcrm-open-export="filtered">
-									<?php esc_html_e( '匯出', 'now-crm' ); ?>
+									<?php esc_html_e( '匯出', 'now-mailer' ); ?>
 								</button>
 								<noscript>
-									<a href="<?php echo esc_url( $export_url ); ?>"><?php esc_html_e( '匯出（CSV 設定）', 'now-crm' ); ?></a>
+									<a href="<?php echo esc_url( $export_url ); ?>"><?php esc_html_e( '匯出（CSV 設定）', 'now-mailer' ); ?></a>
 								</noscript>
 							<?php endif; ?>
 							<button type="button" class="nowcrm-more__button" data-nowcrm-reset-table>
-								<?php esc_html_e( '重設表格偏好', 'now-crm' ); ?>
+								<?php esc_html_e( '重設表格偏好', 'now-mailer' ); ?>
 							</button>
 						</div>
 					</details>
-					<a class="button" href="<?php echo esc_url( $import_url ); ?>"><?php esc_html_e( '匯入', 'now-crm' ); ?></a>
+					<a class="button" href="<?php echo esc_url( $import_url ); ?>"><?php esc_html_e( '匯入', 'now-mailer' ); ?></a>
 					<button type="button" class="button button-primary" data-nowcrm-open-contact>
-						<?php esc_html_e( '新增聯絡人', 'now-crm' ); ?>
+						<?php esc_html_e( '新增聯絡人', 'now-mailer' ); ?>
 					</button>
 				</div>
 			</div>
@@ -363,30 +363,30 @@ final class ContactsPage {
 				<?php endif; ?>
 
 				<label class="nowcrm-contacts-search">
-					<span class="screen-reader-text"><?php esc_html_e( '搜尋聯絡人', 'now-crm' ); ?></span>
+					<span class="screen-reader-text"><?php esc_html_e( '搜尋聯絡人', 'now-mailer' ); ?></span>
 					<input type="search" name="s" value="<?php echo esc_attr( $applied_search ); ?>"
-						placeholder="<?php esc_attr_e( '搜尋姓名、Email、電話或 #ID', 'now-crm' ); ?>"
+						placeholder="<?php esc_attr_e( '搜尋姓名、Email、電話或 #ID', 'now-mailer' ); ?>"
 						<?php disabled( $blocked || 'advanced' === $mode ); ?> />
 					<button type="submit" class="button" <?php disabled( $blocked || 'advanced' === $mode ); ?>>
-						<?php esc_html_e( '搜尋', 'now-crm' ); ?>
+						<?php esc_html_e( '搜尋', 'now-mailer' ); ?>
 					</button>
 					<?php if ( '' !== $applied_search && ! $blocked ) : ?>
 						<a class="nowcrm-filter-clear" href="<?php echo esc_url( Menu::page_url( Menu::SLUG, array_merge( $applied_args, array( 's' => '' ) ) ) ); ?>">
-							<?php esc_html_e( '清除搜尋', 'now-crm' ); ?>
+							<?php esc_html_e( '清除搜尋', 'now-mailer' ); ?>
 						</a>
 					<?php endif; ?>
 				</label>
 
 				<label class="nowcrm-contacts-status">
-					<span class="screen-reader-text"><?php esc_html_e( '狀態篩選', 'now-crm' ); ?></span>
+					<span class="screen-reader-text"><?php esc_html_e( '狀態篩選', 'now-mailer' ); ?></span>
 					<select name="status" data-nowcrm-status-filter <?php disabled( 'advanced' === $mode || $blocked ); ?>>
-						<option value=""><?php echo 'advanced' === $mode ? esc_html__( '狀態（進階模式）', 'now-crm' ) : esc_html__( '全部狀態', 'now-crm' ); ?></option>
+						<option value=""><?php echo 'advanced' === $mode ? esc_html__( '狀態（進階模式）', 'now-mailer' ) : esc_html__( '全部狀態', 'now-mailer' ); ?></option>
 						<?php if ( count( $simple_statuses ) > 1 && 'simple' === $mode ) : ?>
 							<option value="" selected="selected" disabled="disabled">
 								<?php
 								printf(
 									/* translators: %d: number of selected statuses. */
-									esc_html__( '多個狀態（%d）', 'now-crm' ),
+									esc_html__( '多個狀態（%d）', 'now-mailer' ),
 									count( $simple_statuses )
 								);
 								?>
@@ -413,14 +413,14 @@ final class ContactsPage {
 						<?php
 						printf(
 							/* translators: %d: number of selected lists. */
-							esc_html__( '名單 %d', 'now-crm' ),
+							esc_html__( '名單 %d', 'now-mailer' ),
 							count( $list_ids )
 						);
 						?>
 					</summary>
 					<div class="nowcrm-popover__panel">
 						<?php if ( array() === $all_lists ) : ?>
-							<p class="description"><?php esc_html_e( '尚無名單。', 'now-crm' ); ?></p>
+							<p class="description"><?php esc_html_e( '尚無名單。', 'now-mailer' ); ?></p>
 						<?php else : ?>
 							<?php foreach ( $all_lists as $list ) : ?>
 								<label class="nowcrm-popover__option">
@@ -432,7 +432,7 @@ final class ContactsPage {
 							<?php endforeach; ?>
 						<?php endif; ?>
 						<button type="submit" class="button button-small" <?php disabled( 'advanced' === $mode || $blocked ); ?>>
-							<?php esc_html_e( '套用名單', 'now-crm' ); ?>
+							<?php esc_html_e( '套用名單', 'now-mailer' ); ?>
 						</button>
 					</div>
 				</details>
@@ -442,14 +442,14 @@ final class ContactsPage {
 						<?php
 						printf(
 							/* translators: %d: number of selected tags. */
-							esc_html__( '標籤 %d', 'now-crm' ),
+							esc_html__( '標籤 %d', 'now-mailer' ),
 							count( $tag_ids )
 						);
 						?>
 					</summary>
 					<div class="nowcrm-popover__panel">
 						<?php if ( array() === $all_tags ) : ?>
-							<p class="description"><?php esc_html_e( '尚無標籤。', 'now-crm' ); ?></p>
+							<p class="description"><?php esc_html_e( '尚無標籤。', 'now-mailer' ); ?></p>
 						<?php else : ?>
 							<?php foreach ( $all_tags as $tag ) : ?>
 								<label class="nowcrm-popover__option">
@@ -461,38 +461,38 @@ final class ContactsPage {
 							<?php endforeach; ?>
 						<?php endif; ?>
 						<button type="submit" class="button button-small" <?php disabled( 'advanced' === $mode || $blocked ); ?>>
-							<?php esc_html_e( '套用標籤', 'now-crm' ); ?>
+							<?php esc_html_e( '套用標籤', 'now-mailer' ); ?>
 						</button>
 					</div>
 				</details>
 
 				<a class="nowcrm-filter-link <?php echo 'advanced' === $mode ? 'is-active' : ''; ?>"
 					href="<?php echo esc_url( 'advanced' === $mode ? $simple_mode_url : $mode_url ); ?>">
-					<?php echo 'advanced' === $mode ? esc_html__( '關閉進階篩選', 'now-crm' ) : esc_html__( '進階篩選', 'now-crm' ); ?>
+					<?php echo 'advanced' === $mode ? esc_html__( '關閉進階篩選', 'now-mailer' ) : esc_html__( '進階篩選', 'now-mailer' ); ?>
 				</a>
 
 				<button type="submit" class="button nowcrm-filter-apply" <?php disabled( $blocked ); ?>>
-					<?php esc_html_e( '套用', 'now-crm' ); ?>
+					<?php esc_html_e( '套用', 'now-mailer' ); ?>
 				</button>
 
 				<details class="nowcrm-popover nowcrm-view-options">
-					<summary class="nowcrm-filter-btn"><?php esc_html_e( '檢視', 'now-crm' ); ?></summary>
+					<summary class="nowcrm-filter-btn"><?php esc_html_e( '檢視', 'now-mailer' ); ?></summary>
 					<div class="nowcrm-popover__panel">
 						<label class="nowcrm-popover__option">
 							<input type="checkbox" data-nowcrm-compact-view />
-							<?php esc_html_e( '精簡檢視', 'now-crm' ); ?>
+							<?php esc_html_e( '精簡檢視', 'now-mailer' ); ?>
 						</label>
 						<fieldset class="nowcrm-view-columns">
-							<legend><?php esc_html_e( '欄位', 'now-crm' ); ?></legend>
+							<legend><?php esc_html_e( '欄位', 'now-mailer' ); ?></legend>
 							<?php
 							$view_columns = array(
-								'lists'   => __( '名單', 'now-crm' ),
-								'tags'    => __( '標籤', 'now-crm' ),
-								'status'  => __( '狀態', 'now-crm' ),
-								'orders'  => __( '訂單數', 'now-crm' ),
-								'spent'   => __( '消費', 'now-crm' ),
-								'created' => __( '建立時間', 'now-crm' ),
-								'id'      => __( 'ID', 'now-crm' ),
+								'lists'   => __( '名單', 'now-mailer' ),
+								'tags'    => __( '標籤', 'now-mailer' ),
+								'status'  => __( '狀態', 'now-mailer' ),
+								'orders'  => __( '訂單數', 'now-mailer' ),
+								'spent'   => __( '消費', 'now-mailer' ),
+								'created' => __( '建立時間', 'now-mailer' ),
+								'id'      => __( 'ID', 'now-mailer' ),
 							);
 							$default_columns = array( 'lists', 'tags', 'status' );
 							?>
@@ -505,14 +505,14 @@ final class ContactsPage {
 							<?php endforeach; ?>
 						</fieldset>
 						<button type="button" class="button button-small" data-nowcrm-reset-table>
-							<?php esc_html_e( '重設表格偏好', 'now-crm' ); ?>
+							<?php esc_html_e( '重設表格偏好', 'now-mailer' ); ?>
 						</button>
 					</div>
 				</details>
 			</form>
 
 			<?php if ( 'advanced' === $mode ) : ?>
-				<section class="nowcrm-advanced-panel" aria-label="<?php esc_attr_e( '進階篩選', 'now-crm' ); ?>">
+				<section class="nowcrm-advanced-panel" aria-label="<?php esc_attr_e( '進階篩選', 'now-mailer' ); ?>">
 					<form method="get" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="nowcrm-advanced-form">
 						<input type="hidden" name="page" value="<?php echo esc_attr( Menu::SLUG ); ?>" />
 						<input type="hidden" name="mode" value="advanced" />
@@ -524,9 +524,9 @@ final class ContactsPage {
 						<?php ContactAdvancedFilters::render( $advanced, $advanced_error ); ?>
 
 						<div class="nowcrm-advanced-actions">
-							<button type="submit" class="button button-primary"><?php esc_html_e( '套用篩選', 'now-crm' ); ?></button>
-							<a class="button" href="<?php echo esc_url( $clear_url ); ?>"><?php esc_html_e( '清除篩選', 'now-crm' ); ?></a>
-							<a class="button button-link" href="<?php echo esc_url( $simple_mode_url ); ?>"><?php esc_html_e( '關閉進階篩選', 'now-crm' ); ?></a>
+							<button type="submit" class="button button-primary"><?php esc_html_e( '套用篩選', 'now-mailer' ); ?></button>
+							<a class="button" href="<?php echo esc_url( $clear_url ); ?>"><?php esc_html_e( '清除篩選', 'now-mailer' ); ?></a>
+							<a class="button button-link" href="<?php echo esc_url( $simple_mode_url ); ?>"><?php esc_html_e( '關閉進階篩選', 'now-mailer' ); ?></a>
 						</div>
 					</form>
 
@@ -537,10 +537,10 @@ final class ContactsPage {
 							<?php wp_nonce_field( 'nowcrm_segment_save' ); ?>
 							<?php self::hidden_condition_fields( $advanced ); ?>
 							<label>
-								<span><?php esc_html_e( '分眾名稱', 'now-crm' ); ?></span>
+								<span><?php esc_html_e( '分眾名稱', 'now-mailer' ); ?></span>
 								<input type="text" name="name" required="required" />
 							</label>
-							<button type="submit" class="button"><?php esc_html_e( '儲存為分眾', 'now-crm' ); ?></button>
+							<button type="submit" class="button"><?php esc_html_e( '儲存為分眾', 'now-mailer' ); ?></button>
 						</form>
 					<?php endif; ?>
 				</section>
@@ -561,26 +561,26 @@ final class ContactsPage {
 					data-total="<?php echo esc_attr( (string) $total ); ?>"
 					data-page-count="<?php echo esc_attr( (string) count( $items ) ); ?>"
 					data-has-more="<?php echo $total > count( $items ) ? '1' : '0'; ?>"
-					data-message-operation="<?php esc_attr_e( '請選擇批次操作。', 'now-crm' ); ?>"
-					data-message-selection="<?php esc_attr_e( '請先勾選要處理的聯絡人。', 'now-crm' ); ?>"
+					data-message-operation="<?php esc_attr_e( '請選擇批次操作。', 'now-mailer' ); ?>"
+					data-message-selection="<?php esc_attr_e( '請先勾選要處理的聯絡人。', 'now-mailer' ); ?>"
 					<?php /* translators: %d: number of selected contacts. */ ?>
-					data-confirm-selected="<?php esc_attr_e( '確定要對選取的 %d 位聯絡人執行此操作嗎？', 'now-crm' ); ?>"
+					data-confirm-selected="<?php esc_attr_e( '確定要對選取的 %d 位聯絡人執行此操作嗎？', 'now-mailer' ); ?>"
 					<?php /* translators: %d: number of contacts matching the current filters. */ ?>
-					data-confirm-all="<?php esc_attr_e( '確定要對目前篩選的全部 %d 位聯絡人執行此操作嗎？', 'now-crm' ); ?>"
-					data-confirm-delete="<?php esc_attr_e( '連結 WooCommerce 訂單的聯絡人不會被刪除。', 'now-crm' ); ?>"
+					data-confirm-all="<?php esc_attr_e( '確定要對目前篩選的全部 %d 位聯絡人執行此操作嗎？', 'now-mailer' ); ?>"
+					data-confirm-delete="<?php esc_attr_e( '連結 WooCommerce 訂單的聯絡人不會被刪除。', 'now-mailer' ); ?>"
 					onsubmit="<?php echo esc_attr( $bulk_confirm ); ?>">
 					<input type="hidden" name="action" value="nowcrm_bulk_contacts" />
 					<?php wp_nonce_field( ContactBulkActions::NONCE ); ?>
 
 					<div class="nowcrm-bulk-bar__head">
-						<strong data-nowcrm-selection-label><?php esc_html_e( '0 已選取', 'now-crm' ); ?></strong>
+						<strong data-nowcrm-selection-label><?php esc_html_e( '0 已選取', 'now-mailer' ); ?></strong>
 						<button type="button" class="nowcrm-bulk-bar__close" data-nowcrm-clear-selection
-							aria-label="<?php esc_attr_e( '清除選取', 'now-crm' ); ?>">×</button>
+							aria-label="<?php esc_attr_e( '清除選取', 'now-mailer' ); ?>">×</button>
 						<button type="button" class="nowcrm-bulk-bar__link" data-nowcrm-select-all hidden>
 							<?php
 							printf(
 								/* translators: %d: number of matching contacts. */
-								esc_html__( '選取全部 %d 位聯絡人', 'now-crm' ),
+								esc_html__( '選取全部 %d 位聯絡人', 'now-mailer' ),
 								(int) $total
 							);
 							?>
@@ -589,14 +589,14 @@ final class ContactsPage {
 							<?php
 							printf(
 								/* translators: %d: number of contacts on this page. */
-								esc_html__( '只選本頁（%d）', 'now-crm' ),
+								esc_html__( '只選本頁（%d）', 'now-mailer' ),
 								count( $items )
 							);
 							?>
 						</button>
 						<span class="nowcrm-bulk-bar__scope" data-nowcrm-scope-label></span>
 						<button type="button" class="nowcrm-bulk-bar__link" data-nowcrm-export-selected hidden>
-							<?php esc_html_e( '匯出選取', 'now-crm' ); ?>
+							<?php esc_html_e( '匯出選取', 'now-mailer' ); ?>
 						</button>
 					</div>
 
@@ -624,24 +624,24 @@ final class ContactsPage {
 					<input type="hidden" name="nowcrm_bulk_token" value="" />
 
 					<label>
-						<span><?php esc_html_e( '批次操作', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( '批次操作', 'now-mailer' ); ?></span>
 						<select name="bulk_operation">
-							<option value=""><?php esc_html_e( '選擇操作', 'now-crm' ); ?></option>
-							<optgroup label="<?php esc_attr_e( '名單', 'now-crm' ); ?>">
-								<option value="attach_list"><?php esc_html_e( '加入名單', 'now-crm' ); ?></option>
-								<option value="detach_list"><?php esc_html_e( '移出名單', 'now-crm' ); ?></option>
+							<option value=""><?php esc_html_e( '選擇操作', 'now-mailer' ); ?></option>
+							<optgroup label="<?php esc_attr_e( '名單', 'now-mailer' ); ?>">
+								<option value="attach_list"><?php esc_html_e( '加入名單', 'now-mailer' ); ?></option>
+								<option value="detach_list"><?php esc_html_e( '移出名單', 'now-mailer' ); ?></option>
 							</optgroup>
-							<optgroup label="<?php esc_attr_e( '標籤', 'now-crm' ); ?>">
-								<option value="attach_tag"><?php esc_html_e( '加入標籤', 'now-crm' ); ?></option>
-								<option value="detach_tag"><?php esc_html_e( '移出標籤', 'now-crm' ); ?></option>
+							<optgroup label="<?php esc_attr_e( '標籤', 'now-mailer' ); ?>">
+								<option value="attach_tag"><?php esc_html_e( '加入標籤', 'now-mailer' ); ?></option>
+								<option value="detach_tag"><?php esc_html_e( '移出標籤', 'now-mailer' ); ?></option>
 							</optgroup>
-							<option value="set_status"><?php esc_html_e( '設定狀態', 'now-crm' ); ?></option>
-							<option value="delete"><?php esc_html_e( '永久刪除', 'now-crm' ); ?></option>
+							<option value="set_status"><?php esc_html_e( '設定狀態', 'now-mailer' ); ?></option>
+							<option value="delete"><?php esc_html_e( '永久刪除', 'now-mailer' ); ?></option>
 						</select>
 					</label>
 
 					<label>
-						<span><?php esc_html_e( '名單（加入／移出）', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( '名單（加入／移出）', 'now-mailer' ); ?></span>
 						<select name="bulk_list_ids[]" multiple="multiple" size="3">
 							<?php foreach ( $all_lists as $list ) : ?>
 								<option value="<?php echo esc_attr( (string) (int) $list['id'] ); ?>">
@@ -652,7 +652,7 @@ final class ContactsPage {
 					</label>
 
 					<label>
-						<span><?php esc_html_e( '標籤（加入／移出）', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( '標籤（加入／移出）', 'now-mailer' ); ?></span>
 						<select name="bulk_tag_ids[]" multiple="multiple" size="3">
 							<?php foreach ( $all_tags as $tag ) : ?>
 								<option value="<?php echo esc_attr( (string) (int) $tag['id'] ); ?>">
@@ -663,9 +663,9 @@ final class ContactsPage {
 					</label>
 
 					<label>
-						<span><?php esc_html_e( '新狀態', 'now-crm' ); ?></span>
+						<span><?php esc_html_e( '新狀態', 'now-mailer' ); ?></span>
 						<select name="bulk_status">
-							<option value=""><?php esc_html_e( '不改狀態', 'now-crm' ); ?></option>
+							<option value=""><?php esc_html_e( '不改狀態', 'now-mailer' ); ?></option>
 							<?php foreach ( Status::all() as $option ) : ?>
 								<option value="<?php echo esc_attr( $option ); ?>">
 									<?php echo esc_html( Status::label( $option ) ); ?>
@@ -677,123 +677,15 @@ final class ContactsPage {
 					<input type="hidden" name="bulk_scope" value="selected" />
 
 					<button type="submit" class="button button-primary" disabled="disabled">
-						<?php esc_html_e( '執行批次操作', 'now-crm' ); ?>
+						<?php esc_html_e( '執行批次操作', 'now-mailer' ); ?>
 					</button>
 
 					<span class="description">
-						<?php esc_html_e( '附加或移除只影響所選名單／標籤，其他名單與標籤保持不變。', 'now-crm' ); ?>
+						<?php esc_html_e( '附加或移除只影響所選名單／標籤，其他名單與標籤保持不變。', 'now-mailer' ); ?>
 					</span>
 					<p id="nowcrm-bulk-progress" class="description" role="status" aria-live="polite"></p>
 					</div>
 				</form>
-				<script>
-				( function () {
-					var form = document.getElementById( 'nowcrm-contacts-bulk' );
-
-					if ( ! form ) {
-						return;
-					}
-
-					var button   = form.querySelector( 'button[type="submit"]' );
-					var progress = document.getElementById( 'nowcrm-bulk-progress' );
-					var token    = form.querySelector( 'input[name="nowcrm_bulk_token"]' );
-					var current  = token ? token.value : '';
-					var running  = false;
-					var failed   = <?php echo wp_json_encode( __( '批次操作失敗，請重新整理後再試。', 'now-crm' ) ); ?>;
-
-					form.addEventListener( 'change', function () {
-						if ( running ) {
-							return;
-						}
-
-						current = '';
-
-						if ( token ) {
-							token.value = '';
-						}
-					} );
-
-					form.addEventListener( 'submit', function ( event ) {
-						var scope = form.elements.bulk_scope;
-
-						if ( event.defaultPrevented || ! scope || 'all' !== scope.value ) {
-							return;
-						}
-
-						event.preventDefault();
-						button.disabled = true;
-						running = true;
-
-						if ( progress ) {
-							progress.textContent = <?php echo wp_json_encode( __( '準備處理…', 'now-crm' ) ); ?>;
-						}
-
-						var send = function ( body ) {
-							fetch( form.action, {
-								method: 'POST',
-								credentials: 'same-origin',
-								headers: { Accept: 'application/json' },
-								body: body
-							} )
-								.then( function ( response ) {
-									return response.json();
-								} )
-								.then( function ( result ) {
-									if ( ! result || ! result.success ) {
-										var data = result && result.data ? result.data : {};
-
-										if ( data.redirect ) {
-											window.location.assign( data.redirect );
-											return;
-										}
-
-										throw new Error( data.message || failed );
-									}
-
-									var data = result.data;
-
-									if ( data.completed && data.redirect ) {
-										window.location.assign( data.redirect );
-										return;
-									}
-
-									if ( ! data.token ) {
-										throw new Error( failed );
-									}
-
-									current = data.token;
-
-									if ( token ) {
-										token.value = data.token;
-									}
-
-									if ( progress ) {
-										progress.textContent = data.progress || '';
-									}
-
-									var next = new FormData( form );
-									next.set( 'nowcrm_bulk_batch', '1' );
-									next.set( 'nowcrm_bulk_token', current );
-									send( next );
-								} )
-								.catch( function ( error ) {
-									running = false;
-
-									if ( progress ) {
-										progress.textContent = error.message || failed;
-									}
-
-									button.disabled = false;
-								} );
-						};
-
-						var first = new FormData( form );
-						first.set( 'nowcrm_bulk_batch', '1' );
-						first.set( 'nowcrm_bulk_token', current );
-						send( first );
-					} );
-				} )();
-				</script>
 			<?php endif; ?>
 
 			<?php
@@ -807,28 +699,28 @@ final class ContactsPage {
 						<tr>
 							<th scope="col" class="nowcrm-col-check">
 								<input type="checkbox" class="nowcrm-contact-check-all" data-nowcrm-check-page
-									aria-label="<?php esc_attr_e( '全選本頁', 'now-crm' ); ?>" />
+									aria-label="<?php esc_attr_e( '全選本頁', 'now-mailer' ); ?>" />
 							</th>
 							<th scope="col" class="nowcrm-col-contact" data-nowcrm-col="contact"
 								aria-sort="<?php echo 'first_name' === $orderby ? ( 'ASC' === $order ? 'ascending' : 'descending' ) : 'none'; ?>">
 								<a href="<?php echo esc_url( $sortable_urls['first_name'] ); ?>">
-									<?php esc_html_e( '聯絡人', 'now-crm' ); ?>
+									<?php esc_html_e( '聯絡人', 'now-mailer' ); ?>
 									<span class="nowcrm-sort" aria-hidden="true"><?php echo 'first_name' === $orderby ? ( 'ASC' === $order ? '↑' : '↓' ) : '↕'; ?></span>
 								</a>
 							</th>
-							<th scope="col" data-nowcrm-col="lists"><?php esc_html_e( '名單', 'now-crm' ); ?></th>
-							<th scope="col" data-nowcrm-col="tags"><?php esc_html_e( '標籤', 'now-crm' ); ?></th>
+							<th scope="col" data-nowcrm-col="lists"><?php esc_html_e( '名單', 'now-mailer' ); ?></th>
+							<th scope="col" data-nowcrm-col="tags"><?php esc_html_e( '標籤', 'now-mailer' ); ?></th>
 							<th scope="col" data-nowcrm-col="status"
 								aria-sort="<?php echo 'status' === $orderby ? ( 'ASC' === $order ? 'ascending' : 'descending' ) : 'none'; ?>">
 								<a href="<?php echo esc_url( $sortable_urls['status'] ); ?>">
-									<?php esc_html_e( '狀態', 'now-crm' ); ?>
+									<?php esc_html_e( '狀態', 'now-mailer' ); ?>
 									<span class="nowcrm-sort" aria-hidden="true"><?php echo 'status' === $orderby ? ( 'ASC' === $order ? '↑' : '↓' ) : '↕'; ?></span>
 								</a>
 							</th>
-							<th scope="col" data-nowcrm-col="orders" hidden><?php esc_html_e( '訂單數', 'now-crm' ); ?></th>
-							<th scope="col" data-nowcrm-col="spent" hidden><?php esc_html_e( '消費', 'now-crm' ); ?></th>
-							<th scope="col" data-nowcrm-col="created" hidden><?php esc_html_e( '建立時間', 'now-crm' ); ?></th>
-							<th scope="col" data-nowcrm-col="id" hidden><?php esc_html_e( 'ID', 'now-crm' ); ?></th>
+							<th scope="col" data-nowcrm-col="orders" hidden><?php esc_html_e( '訂單數', 'now-mailer' ); ?></th>
+							<th scope="col" data-nowcrm-col="spent" hidden><?php esc_html_e( '消費', 'now-mailer' ); ?></th>
+							<th scope="col" data-nowcrm-col="created" hidden><?php esc_html_e( '建立時間', 'now-mailer' ); ?></th>
+							<th scope="col" data-nowcrm-col="id" hidden><?php esc_html_e( 'ID', 'now-mailer' ); ?></th>
 						</tr>
 					</thead>
 					<tbody>
@@ -837,20 +729,20 @@ final class ContactsPage {
 								<td colspan="<?php echo esc_attr( (string) $colspan ); ?>">
 									<div class="nowcrm-empty">
 										<?php if ( $blocked ) : ?>
-											<p><?php esc_html_e( '篩選條件不正確，因此沒有顯示任何聯絡人。請修正或清除篩選。', 'now-crm' ); ?></p>
+											<p><?php esc_html_e( '篩選條件不正確，因此沒有顯示任何聯絡人。請修正或清除篩選。', 'now-mailer' ); ?></p>
 										<?php elseif ( $has_filters ) : ?>
-											<p><?php esc_html_e( '沒有符合目前篩選的聯絡人。', 'now-crm' ); ?></p>
+											<p><?php esc_html_e( '沒有符合目前篩選的聯絡人。', 'now-mailer' ); ?></p>
 											<p class="nowcrm-empty__actions">
-												<a class="button" href="<?php echo esc_url( $base_url ); ?>"><?php esc_html_e( '清除篩選', 'now-crm' ); ?></a>
+												<a class="button" href="<?php echo esc_url( $base_url ); ?>"><?php esc_html_e( '清除篩選', 'now-mailer' ); ?></a>
 											</p>
 										<?php else : ?>
-											<p><?php esc_html_e( '尚未新增任何聯絡人。', 'now-crm' ); ?></p>
+											<p><?php esc_html_e( '尚未新增任何聯絡人。', 'now-mailer' ); ?></p>
 											<p class="nowcrm-empty__actions">
 												<button type="button" class="button button-primary" data-nowcrm-open-contact>
-													<?php esc_html_e( '新增聯絡人', 'now-crm' ); ?>
+													<?php esc_html_e( '新增聯絡人', 'now-mailer' ); ?>
 												</button>
-												<a class="button" href="<?php echo esc_url( $import_url ); ?>"><?php esc_html_e( '匯入聯絡人', 'now-crm' ); ?></a>
-												<a class="button" href="<?php echo esc_url( Menu::page_url( FormsPage::SLUG ) ); ?>"><?php esc_html_e( '用表單收集', 'now-crm' ); ?></a>
+												<a class="button" href="<?php echo esc_url( $import_url ); ?>"><?php esc_html_e( '匯入聯絡人', 'now-mailer' ); ?></a>
+												<a class="button" href="<?php echo esc_url( Menu::page_url( FormsPage::SLUG ) ); ?>"><?php esc_html_e( '用表單收集', 'now-mailer' ); ?></a>
 											</p>
 										<?php endif; ?>
 									</div>
@@ -919,19 +811,19 @@ final class ContactsPage {
 						if ( $total > 0 ) {
 							printf(
 								/* translators: 1: first row number, 2: last row number, 3: total contacts. */
-								esc_html__( '顯示 %1$d–%2$d，共 %3$d 位聯絡人', 'now-crm' ),
+								esc_html__( '顯示 %1$d–%2$d，共 %3$d 位聯絡人', 'now-mailer' ),
 								(int) $first_row,
 								(int) $last_row,
 								(int) $total
 							);
 						} else {
-							esc_html_e( '共 0 位聯絡人', 'now-crm' );
+							esc_html_e( '共 0 位聯絡人', 'now-mailer' );
 						}
 						?>
 					</p>
 
-					<div class="nowcrm-page-sizes" aria-label="<?php esc_attr_e( '每頁筆數', 'now-crm' ); ?>">
-						<span><?php esc_html_e( '每頁', 'now-crm' ); ?></span>
+					<div class="nowcrm-page-sizes" aria-label="<?php esc_attr_e( '每頁筆數', 'now-mailer' ); ?>">
+						<span><?php esc_html_e( '每頁', 'now-mailer' ); ?></span>
 						<?php foreach ( self::PAGE_SIZES as $size ) : ?>
 							<a class="nowcrm-page-size <?php echo $per_page === $size ? 'is-active' : ''; ?>"
 								href="<?php echo esc_url( Menu::page_url( Menu::SLUG, array_merge( $applied_args, array( 'per_page' => $size ) ) ) ); ?>"
@@ -942,7 +834,7 @@ final class ContactsPage {
 					</div>
 
 					<?php if ( $total_pages > 1 ) : ?>
-						<nav class="nowcrm-pagination" aria-label="<?php esc_attr_e( '聯絡人分頁', 'now-crm' ); ?>">
+						<nav class="nowcrm-pagination" aria-label="<?php esc_attr_e( '聯絡人分頁', 'now-mailer' ); ?>">
 							<?php if ( $paged > 1 ) : ?>
 								<a class="nowcrm-page-link" href="<?php echo esc_url( Menu::page_url( Menu::SLUG, array_merge( $applied_args, array( 'paged' => $paged - 1 ) ) ) ); ?>">‹</a>
 							<?php endif; ?>
@@ -978,20 +870,20 @@ final class ContactsPage {
 							value="<?php echo esc_attr( AdvancedFilters::to_json( is_array( $filters ) ? $filters : null ) ); ?>" />
 
 						<div class="nowcrm-export-dialog__head">
-							<h2 id="nowcrm-export-dialog-title"><?php esc_html_e( '匯出聯絡人', 'now-crm' ); ?></h2>
+							<h2 id="nowcrm-export-dialog-title"><?php esc_html_e( '匯出聯絡人', 'now-mailer' ); ?></h2>
 							<button type="button" class="nowcrm-drawer__close" data-nowcrm-close-export
-								aria-label="<?php esc_attr_e( '關閉', 'now-crm' ); ?>">
+								aria-label="<?php esc_attr_e( '關閉', 'now-mailer' ); ?>">
 								<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
 							</button>
 						</div>
 
 						<div class="nowcrm-export-dialog__body">
 							<p class="nowcrm-muted" data-nowcrm-export-summary>
-								<?php esc_html_e( '匯出符合目前篩選的聯絡人。', 'now-crm' ); ?>
+								<?php esc_html_e( '匯出符合目前篩選的聯絡人。', 'now-mailer' ); ?>
 							</p>
 
 							<fieldset class="nowcrm-export-columns">
-								<legend><?php esc_html_e( '欄位', 'now-crm' ); ?></legend>
+								<legend><?php esc_html_e( '欄位', 'now-mailer' ); ?></legend>
 								<?php
 								$export_defaults = array( 'email', 'first_name', 'last_name', 'status' );
 								foreach ( CsvExport::columns() as $column_key => $column_label ) :
@@ -1007,7 +899,7 @@ final class ContactsPage {
 							<?php $export_custom = CsvExport::custom_columns(); ?>
 							<?php if ( array() !== $export_custom ) : ?>
 								<fieldset class="nowcrm-export-columns">
-									<legend><?php esc_html_e( '自訂欄位', 'now-crm' ); ?></legend>
+									<legend><?php esc_html_e( '自訂欄位', 'now-mailer' ); ?></legend>
 									<?php foreach ( $export_custom as $field_slug => $field_label ) : ?>
 										<label>
 											<input type="checkbox" name="custom_fields[]" value="<?php echo esc_attr( $field_slug ); ?>" />
@@ -1020,10 +912,10 @@ final class ContactsPage {
 
 						<div class="nowcrm-export-dialog__foot">
 							<button type="button" class="button" data-nowcrm-close-export>
-								<?php esc_html_e( '取消', 'now-crm' ); ?>
+								<?php esc_html_e( '取消', 'now-mailer' ); ?>
 							</button>
 							<button type="submit" class="button button-primary">
-								<?php esc_html_e( '匯出 CSV', 'now-crm' ); ?>
+								<?php esc_html_e( '匯出 CSV', 'now-mailer' ); ?>
 							</button>
 						</div>
 					</form>
@@ -1040,9 +932,9 @@ final class ContactsPage {
 					<?php wp_nonce_field( 'nowcrm_create_contact' ); ?>
 
 					<div class="nowcrm-drawer__header">
-						<h2 id="nowcrm-contact-drawer-title"><?php esc_html_e( '新增聯絡人', 'now-crm' ); ?></h2>
+						<h2 id="nowcrm-contact-drawer-title"><?php esc_html_e( '新增聯絡人', 'now-mailer' ); ?></h2>
 						<button type="button" class="nowcrm-drawer__close" data-nowcrm-close-contact
-							aria-label="<?php esc_attr_e( '關閉', 'now-crm' ); ?>">
+							aria-label="<?php esc_attr_e( '關閉', 'now-mailer' ); ?>">
 							<span class="dashicons dashicons-no-alt" aria-hidden="true"></span>
 						</button>
 					</div>
@@ -1052,9 +944,9 @@ final class ContactsPage {
 
 						<div class="nowcrm-contact-fields">
 							<label class="nowcrm-field">
-								<span><?php esc_html_e( '稱謂', 'now-crm' ); ?></span>
+								<span><?php esc_html_e( '稱謂', 'now-mailer' ); ?></span>
 								<select name="prefix">
-									<option value=""><?php esc_html_e( '—', 'now-crm' ); ?></option>
+									<option value=""><?php esc_html_e( '—', 'now-mailer' ); ?></option>
 									<?php foreach ( ProfileFields::prefixes() as $prefix ) : ?>
 										<option value="<?php echo esc_attr( $prefix ); ?>" <?php selected( $drawer_value( 'prefix' ), $prefix ); ?>>
 											<?php echo esc_html( $prefix ); ?>
@@ -1064,38 +956,38 @@ final class ContactsPage {
 							</label>
 
 							<label class="nowcrm-field">
-								<span><?php esc_html_e( '名字', 'now-crm' ); ?></span>
+								<span><?php esc_html_e( '名字', 'now-mailer' ); ?></span>
 								<input type="text" name="first_name" value="<?php echo esc_attr( $drawer_value( 'first_name' ) ); ?>" />
 							</label>
 
 							<label class="nowcrm-field">
-								<span><?php esc_html_e( '姓氏', 'now-crm' ); ?></span>
+								<span><?php esc_html_e( '姓氏', 'now-mailer' ); ?></span>
 								<input type="text" name="last_name" value="<?php echo esc_attr( $drawer_value( 'last_name' ) ); ?>" />
 							</label>
 
 							<label class="nowcrm-field">
-								<span><?php esc_html_e( 'Email', 'now-crm' ); ?></span>
+								<span><?php esc_html_e( 'Email', 'now-mailer' ); ?></span>
 								<input type="email" name="email" required="required"
 									aria-invalid="<?php echo 'email' === $draft_focus ? 'true' : 'false'; ?>"
 									value="<?php echo esc_attr( $drawer_value( 'email' ) ); ?>" />
 							</label>
 
 							<label class="nowcrm-field">
-								<span><?php esc_html_e( '電話', 'now-crm' ); ?></span>
+								<span><?php esc_html_e( '電話', 'now-mailer' ); ?></span>
 								<input type="text" name="phone" value="<?php echo esc_attr( $drawer_value( 'phone' ) ); ?>" />
 							</label>
 
 							<label class="nowcrm-field">
-								<span><?php esc_html_e( '出生日期', 'now-crm' ); ?></span>
+								<span><?php esc_html_e( '出生日期', 'now-mailer' ); ?></span>
 								<input type="date" name="date_of_birth"
 									value="<?php echo esc_attr( $drawer_value( 'date_of_birth' ) ); ?>" />
 							</label>
 						</div>
 
 						<details class="nowcrm-drawer__section" <?php echo $address_open ? 'open' : ''; ?>>
-							<summary><?php esc_html_e( '新增地址資訊', 'now-crm' ); ?></summary>
+							<summary><?php esc_html_e( '新增地址資訊', 'now-mailer' ); ?></summary>
 							<div class="nowcrm-contact-fields">
-								<?php foreach ( array( 'address_line_1' => __( '地址第 1 行', 'now-crm' ), 'address_line_2' => __( '地址第 2 行', 'now-crm' ), 'city' => __( '城市', 'now-crm' ), 'state' => __( '州／省／地區', 'now-crm' ), 'postal_code' => __( '郵遞區號', 'now-crm' ) ) as $field => $label ) : ?>
+								<?php foreach ( array( 'address_line_1' => __( '地址第 1 行', 'now-mailer' ), 'address_line_2' => __( '地址第 2 行', 'now-mailer' ), 'city' => __( '城市', 'now-mailer' ), 'state' => __( '州／省／地區', 'now-mailer' ), 'postal_code' => __( '郵遞區號', 'now-mailer' ) ) as $field => $label ) : ?>
 									<label class="nowcrm-field">
 										<span><?php echo esc_html( $label ); ?></span>
 										<input type="text" name="<?php echo esc_attr( $field ); ?>"
@@ -1103,9 +995,9 @@ final class ContactsPage {
 									</label>
 								<?php endforeach; ?>
 								<label class="nowcrm-field">
-									<span><?php esc_html_e( '國家', 'now-crm' ); ?></span>
+									<span><?php esc_html_e( '國家', 'now-mailer' ); ?></span>
 									<select name="country">
-										<option value=""><?php esc_html_e( '—', 'now-crm' ); ?></option>
+										<option value=""><?php esc_html_e( '—', 'now-mailer' ); ?></option>
 										<?php foreach ( ProfileFields::countries() as $code => $name ) : ?>
 											<option value="<?php echo esc_attr( (string) $code ); ?>" <?php selected( $drawer_value( 'country' ), (string) $code ); ?>>
 												<?php echo esc_html( (string) $name ); ?>
@@ -1117,11 +1009,11 @@ final class ContactsPage {
 						</details>
 
 						<div class="nowcrm-drawer__section">
-							<h3><?php esc_html_e( '識別資料', 'now-crm' ); ?></h3>
+							<h3><?php esc_html_e( '識別資料', 'now-mailer' ); ?></h3>
 							<fieldset class="nowcrm-terms">
-								<legend><?php esc_html_e( '名單', 'now-crm' ); ?></legend>
+								<legend><?php esc_html_e( '名單', 'now-mailer' ); ?></legend>
 								<?php if ( array() === $all_lists ) : ?>
-									<p class="description"><?php esc_html_e( '尚未建立任何名單。', 'now-crm' ); ?></p>
+									<p class="description"><?php esc_html_e( '尚未建立任何名單。', 'now-mailer' ); ?></p>
 								<?php else : ?>
 									<?php foreach ( $all_lists as $list ) : ?>
 										<label class="nowcrm-checkbox">
@@ -1135,9 +1027,9 @@ final class ContactsPage {
 							</fieldset>
 
 							<fieldset class="nowcrm-terms">
-								<legend><?php esc_html_e( '標籤', 'now-crm' ); ?></legend>
+								<legend><?php esc_html_e( '標籤', 'now-mailer' ); ?></legend>
 								<?php if ( array() === $all_tags ) : ?>
-									<p class="description"><?php esc_html_e( '尚未建立任何標籤。', 'now-crm' ); ?></p>
+									<p class="description"><?php esc_html_e( '尚未建立任何標籤。', 'now-mailer' ); ?></p>
 								<?php else : ?>
 									<?php foreach ( $all_tags as $tag ) : ?>
 										<label class="nowcrm-checkbox">
@@ -1154,7 +1046,7 @@ final class ContactsPage {
 						<?php CustomFields::render_new_contact_fields( $draft_custom ); ?>
 
 						<label class="nowcrm-field nowcrm-field--status">
-							<span><?php esc_html_e( '聯絡人狀態', 'now-crm' ); ?></span>
+							<span><?php esc_html_e( '聯絡人狀態', 'now-mailer' ); ?></span>
 							<select name="status" id="nowcrm-contact-status">
 								<?php foreach ( Status::all() as $option ) : ?>
 									<option value="<?php echo esc_attr( $option ); ?>" <?php selected( $draft_status, $option ); ?>>
@@ -1167,118 +1059,23 @@ final class ContactsPage {
 						<label class="nowcrm-checkbox nowcrm-contact-consent" data-nowcrm-consent
 							<?php echo Status::PENDING === $draft_status ? '' : 'hidden'; ?>>
 							<input type="checkbox" name="nowcrm_consent" value="1" <?php checked( $draft_consent ); ?> />
-							<?php esc_html_e( '寄送訂閱確認信（使用現有雙重確認機制）', 'now-crm' ); ?>
+							<?php esc_html_e( '寄送訂閱確認信（使用現有雙重確認機制）', 'now-mailer' ); ?>
 						</label>
 					</div>
 
 					<div class="nowcrm-drawer__footer">
 						<button type="submit" class="button" name="create_mode" value="another">
-							<?php esc_html_e( '再建立並新增', 'now-crm' ); ?>
+							<?php esc_html_e( '再建立並新增', 'now-mailer' ); ?>
 						</button>
 						<button type="button" class="button" data-nowcrm-close-contact>
-							<?php esc_html_e( '取消', 'now-crm' ); ?>
+							<?php esc_html_e( '取消', 'now-mailer' ); ?>
 						</button>
 						<button type="submit" class="button button-primary" name="create_mode" value="profile">
-							<?php esc_html_e( '建立聯絡人', 'now-crm' ); ?>
+							<?php esc_html_e( '建立聯絡人', 'now-mailer' ); ?>
 						</button>
 					</div>
 				</form>
 			</dialog>
-
-			<script>
-			( function () {
-				var dialog = document.getElementById( 'nowcrm-contact-drawer' );
-
-				if ( ! dialog ) {
-					return;
-				}
-
-				var form = document.getElementById( 'nowcrm-contact-create' );
-				var opener = null;
-				var status = document.getElementById( 'nowcrm-contact-status' );
-				var consent = dialog.querySelector( '[data-nowcrm-consent]' );
-
-				function toggleConsent() {
-					if ( status && consent ) {
-						consent.hidden = 'pending' !== status.value;
-					}
-				}
-
-				function open() {
-					opener = document.activeElement;
-
-					if ( typeof dialog.showModal === 'function' && ! dialog.open ) {
-						dialog.showModal();
-					} else {
-						dialog.setAttribute( 'open', '' );
-					}
-
-					toggleConsent();
-				}
-
-				function close() {
-					if ( typeof dialog.close === 'function' && dialog.open ) {
-						dialog.close();
-					} else {
-						dialog.removeAttribute( 'open' );
-					}
-
-					if ( opener && typeof opener.focus === 'function' ) {
-						opener.focus();
-					}
-				}
-
-				document.querySelectorAll( '[data-nowcrm-open-contact]' ).forEach( function ( button ) {
-					button.addEventListener( 'click', open );
-				} );
-
-				dialog.querySelectorAll( '[data-nowcrm-close-contact]' ).forEach( function ( button ) {
-					button.addEventListener( 'click', close );
-				} );
-
-				dialog.addEventListener( 'click', function ( event ) {
-					if ( event.target === dialog ) {
-						close();
-					}
-				} );
-
-				dialog.addEventListener( 'cancel', function ( event ) {
-					event.preventDefault();
-					close();
-				} );
-
-				if ( status ) {
-					status.addEventListener( 'change', toggleConsent );
-				}
-
-				if ( dialog.hasAttribute( 'open' ) ) {
-					if ( typeof dialog.showModal === 'function' ) {
-						dialog.close();
-						dialog.showModal();
-					}
-
-					if ( '1' === dialog.dataset.reset && form ) {
-						form.reset();
-
-						if ( status ) {
-							status.value = 'subscribed';
-						}
-					}
-
-					toggleConsent();
-
-					var focus = dialog.dataset.focus;
-
-					if ( focus ) {
-						var field = dialog.querySelector( '[name="' + focus + '"]' );
-
-						if ( field ) {
-							field.focus();
-						}
-					}
-				}
-			} )();
-			</script>
 		</div>
 		<?php
 	}
@@ -1290,13 +1087,13 @@ final class ContactsPage {
 	 */
 	public static function render_nav( string $current ): void {
 		$tabs = array(
-			'all'      => array( __( '所有聯絡人', 'now-crm' ), Menu::page_url( Menu::SLUG ) ),
-			'lists'    => array( __( '名單', 'now-crm' ), Menu::page_url( Menu::LISTS_SLUG ) ),
-			'tags'     => array( __( '標籤', 'now-crm' ), Menu::page_url( Menu::TAGS_SLUG ) ),
-			'segments' => array( __( '分眾', 'now-crm' ), Menu::page_url( SegmentsPage::SLUG ) ),
+			'all'      => array( __( '所有聯絡人', 'now-mailer' ), Menu::page_url( Menu::SLUG ) ),
+			'lists'    => array( __( '名單', 'now-mailer' ), Menu::page_url( Menu::LISTS_SLUG ) ),
+			'tags'     => array( __( '標籤', 'now-mailer' ), Menu::page_url( Menu::TAGS_SLUG ) ),
+			'segments' => array( __( '分眾', 'now-mailer' ), Menu::page_url( SegmentsPage::SLUG ) ),
 		);
 		?>
-		<nav class="nowcrm-contact-tabs" aria-label="<?php esc_attr_e( '聯絡人', 'now-crm' ); ?>">
+		<nav class="nowcrm-contact-tabs" aria-label="<?php esc_attr_e( '聯絡人', 'now-mailer' ); ?>">
 			<?php foreach ( $tabs as $key => $tab ) : ?>
 				<a class="nowcrm-contact-tabs__item" href="<?php echo esc_url( $tab[1] ); ?>"
 					<?php echo $key === $current ? 'aria-current="page"' : ''; ?>>

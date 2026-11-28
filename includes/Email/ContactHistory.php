@@ -104,13 +104,13 @@ final class ContactHistory {
 	 */
 	public static function status_label( string $status ): string {
 		$labels = array(
-			EmailJobRepository::STATUS_QUEUED     => __( '已排入佇列', 'now-crm' ),
-			EmailJobRepository::STATUS_SENDING    => __( '寄送中', 'now-crm' ),
-			EmailJobRepository::STATUS_ACCEPTED   => __( '已送出', 'now-crm' ),
-			EmailJobRepository::STATUS_FAILED     => __( '失敗', 'now-crm' ),
-			EmailJobRepository::STATUS_SUPPRESSED => __( '已阻擋', 'now-crm' ),
-			EmailJobRepository::STATUS_UNKNOWN    => __( '結果不明', 'now-crm' ),
-			EmailJobRepository::STATUS_CANCELLED  => __( '已取消', 'now-crm' ),
+			EmailJobRepository::STATUS_QUEUED     => __( '已排入佇列', 'now-mailer' ),
+			EmailJobRepository::STATUS_SENDING    => __( '寄送中', 'now-mailer' ),
+			EmailJobRepository::STATUS_ACCEPTED   => __( '已送出', 'now-mailer' ),
+			EmailJobRepository::STATUS_FAILED     => __( '失敗', 'now-mailer' ),
+			EmailJobRepository::STATUS_SUPPRESSED => __( '已阻擋', 'now-mailer' ),
+			EmailJobRepository::STATUS_UNKNOWN    => __( '結果不明', 'now-mailer' ),
+			EmailJobRepository::STATUS_CANCELLED  => __( '已取消', 'now-mailer' ),
 		);
 
 		return $labels[ $status ] ?? $status;
@@ -135,11 +135,11 @@ final class ContactHistory {
 	 */
 	public static function delivery_label( string $status ): string {
 		$labels = array(
-			EmailJobRepository::DELIVERY_DELIVERED  => __( '已送達', 'now-crm' ),
-			EmailJobRepository::DELIVERY_BOUNCED    => __( '已退信', 'now-crm' ),
-			EmailJobRepository::DELIVERY_COMPLAINED => __( '客訴', 'now-crm' ),
-			EmailJobRepository::DELIVERY_DEFERRED   => __( '暫時退信', 'now-crm' ),
-			''                                      => __( '尚未回條', 'now-crm' ),
+			EmailJobRepository::DELIVERY_DELIVERED  => __( '已送達', 'now-mailer' ),
+			EmailJobRepository::DELIVERY_BOUNCED    => __( '已退信', 'now-mailer' ),
+			EmailJobRepository::DELIVERY_COMPLAINED => __( '客訴', 'now-mailer' ),
+			EmailJobRepository::DELIVERY_DEFERRED   => __( '暫時退信', 'now-mailer' ),
+			''                                      => __( '尚未回條', 'now-mailer' ),
 		);
 
 		return $labels[ $status ] ?? $status;
@@ -161,10 +161,10 @@ final class ContactHistory {
 
 	public static function kind_label( string $kind ): string {
 		$labels = array(
-			'campaign'         => __( '電子報', 'now-crm' ),
-			'cart'             => __( '購物車提醒', 'now-crm' ),
-			'test'             => __( '測試寄送', 'now-crm' ),
-			self::KIND_CUSTOM  => __( '一次性 Email', 'now-crm' ),
+			'campaign'         => __( '電子報', 'now-mailer' ),
+			'cart'             => __( '購物車提醒', 'now-mailer' ),
+			'test'             => __( '測試寄送', 'now-mailer' ),
+			self::KIND_CUSTOM  => __( '一次性 Email', 'now-mailer' ),
 		);
 
 		return $labels[ $kind ] ?? $kind;
@@ -426,13 +426,13 @@ final class ContactHistory {
 		$contact = ( new ContactRepository() )->get( $contact_id );
 
 		if ( ! $contact ) {
-			return new WP_Error( 'nowcrm_contact_not_found', __( '找不到此聯絡人。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_contact_not_found', __( '找不到此聯絡人。', 'now-mailer' ) );
 		}
 
 		$email = (string) ( $contact['email'] ?? '' );
 
 		if ( ! is_email( $email ) ) {
-			return new WP_Error( 'nowcrm_invalid_email', __( '聯絡人 Email 格式不正確。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_email', __( '聯絡人 Email 格式不正確。', 'now-mailer' ) );
 		}
 
 		$reason = $this->send_block_reason( $contact );
@@ -440,21 +440,21 @@ final class ContactHistory {
 		if ( 'not_subscribed' === $reason ) {
 			return new WP_Error(
 				'nowcrm_not_subscribed',
-				__( '只有「已訂閱」聯絡人可排入行銷 Email；本次未建立 Job，聯絡人狀態未變更。', 'now-crm' )
+				__( '只有「已訂閱」聯絡人可排入行銷 Email；本次未建立 Job，聯絡人狀態未變更。', 'now-mailer' )
 			);
 		}
 
 		if ( 'suppressed' === $reason ) {
 			return new WP_Error(
 				'nowcrm_suppressed',
-				__( '此地址在抑制名單中，不能排入 Email；本次未建立 Job。', 'now-crm' )
+				__( '此地址在抑制名單中，不能排入 Email；本次未建立 Job。', 'now-mailer' )
 			);
 		}
 
 		$request_id = strtolower( trim( (string) ( $input['request_id'] ?? '' ) ) );
 
 		if ( ! preg_match( '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/', $request_id ) ) {
-			return new WP_Error( 'nowcrm_invalid_request', __( '表單已失效，請重新整理後再試。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_request', __( '表單已失效，請重新整理後再試。', 'now-mailer' ) );
 		}
 
 		$subject = trim( sanitize_text_field( (string) ( $input['subject'] ?? '' ) ) );
@@ -463,7 +463,7 @@ final class ContactHistory {
 			return new WP_Error(
 				'nowcrm_invalid_subject',
 				/* translators: %d: maximum subject length. */
-				sprintf( __( '主旨不可空白，且最多 %d 個字元。', 'now-crm' ), self::MAX_SUBJECT_CHARS )
+				sprintf( __( '主旨不可空白，且最多 %d 個字元。', 'now-mailer' ), self::MAX_SUBJECT_CHARS )
 			);
 		}
 
@@ -471,7 +471,7 @@ final class ContactHistory {
 		$body = trim( wp_check_invalid_utf8( $body, true ) );
 
 		if ( strlen( $body ) > self::MAX_BODY_BYTES || ! self::has_content( $body ) ) {
-			return new WP_Error( 'nowcrm_invalid_body', __( '請填寫 Email 內容（可含 HTML）。', 'now-crm' ) );
+			return new WP_Error( 'nowcrm_invalid_body', __( '請填寫 Email 內容（可含 HTML）。', 'now-mailer' ) );
 		}
 
 		$template = array(

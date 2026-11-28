@@ -26,12 +26,12 @@ final class DesignTokens {
 	public static function font_families(): array {
 		return array(
 			array(
-				'name'       => __( '黑體（系統）', 'now-crm' ),
+				'name'       => __( '黑體（系統）', 'now-mailer' ),
 				'slug'       => 'sans',
 				'fontFamily' => self::FONT_SANS,
 			),
 			array(
-				'name'       => __( '襯線', 'now-crm' ),
+				'name'       => __( '襯線', 'now-mailer' ),
 				'slug'       => 'serif',
 				'fontFamily' => self::FONT_SERIF,
 			),
@@ -47,32 +47,32 @@ final class DesignTokens {
 	public static function font_sizes(): array {
 		return array(
 			array(
-				'name' => __( '小字', 'now-crm' ),
+				'name' => __( '小字', 'now-mailer' ),
 				'slug' => 'small',
 				'size' => '14px',
 			),
 			array(
-				'name' => __( '正文', 'now-crm' ),
+				'name' => __( '正文', 'now-mailer' ),
 				'slug' => 'medium',
 				'size' => '16px',
 			),
 			array(
-				'name' => __( '大正文', 'now-crm' ),
+				'name' => __( '大正文', 'now-mailer' ),
 				'slug' => 'large',
 				'size' => '20px',
 			),
 			array(
-				'name' => __( '標題', 'now-crm' ),
+				'name' => __( '標題', 'now-mailer' ),
 				'slug' => 'x-large',
 				'size' => '26px',
 			),
 			array(
-				'name' => __( '大標題', 'now-crm' ),
+				'name' => __( '大標題', 'now-mailer' ),
 				'slug' => 'xx-large',
 				'size' => '34px',
 			),
 			array(
-				'name' => __( '主視覺', 'now-crm' ),
+				'name' => __( '主視覺', 'now-mailer' ),
 				'slug' => 'display',
 				'size' => '42px',
 			),
