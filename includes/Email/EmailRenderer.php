@@ -166,7 +166,7 @@ final class EmailRenderer {
 			'manage_url'             => $manage,
 			'manage_subscription_url' => $manage,
 			'web_preview_url'        => (string) ( $context['web_preview_url'] ?? $site_url ),
-			'cart_url'               => (string) ( $context['cart_url'] ?? wc_get_cart_url() ),
+			'cart_url'               => (string) ( $context['cart_url'] ?? ( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/' ) ) ),
 			'recovery_url'           => (string) ( $context['recovery_url'] ?? '' ),
 			'order_id'               => (string) ( $context['order_id'] ?? '' ),
 			'order_total'            => (string) ( $context['order_total'] ?? '' ),

@@ -164,4 +164,47 @@ final class ConditionalContentTest extends NowCrmTestCase {
 		$this->assertStringContainsString( 'Visible in preview', $html );
 		$this->assertStringNotContainsString( 'Hidden in preview', $html );
 	}
+
+	public function test_render_block_escapes_unsafe_inner_html_in_scoped_and_unscoped_modes(): void {
+		$attrs = array(
+			'field'    => 'contact_type',
+			'operator' => 'is',
+			'value'    => 'customer',
+		);
+		$dirty = '<p>Safe</p><script>alert(1)</script><img src="https://example.com/a.png" onerror="alert(2)" />';
+
+		$unscoped = ConditionalContent::render_block( $attrs, $dirty );
+		$this->assertStringContainsString( '<!--nowcrm:if:', $unscoped );
+		$this->assertStringContainsString( '<!--/nowcrm:if-->', $unscoped );
+		$this->assertStringContainsString( '<p>Safe</p>', $unscoped );
+		$this->assertStringNotContainsString( '<script', $unscoped );
+		$this->assertStringNotContainsString( 'onerror', $unscoped );
+
+		$nested_inner = ConditionalContent::render_block(
+			array(
+				'field'    => 'country',
+				'operator' => 'is',
+				'value'    => 'TW',
+			),
+			'<p>Nested TW</p><script>alert(3)</script>'
+		);
+		$nested_outer = ConditionalContent::render_block( $attrs, $nested_inner );
+		$this->assertStringNotContainsString( '<script', $nested_outer );
+
+		$customer_id = $this->make_contact( array( 'contact_type' => 'customer', 'country' => 'TW' ) );
+		$customer    = $this->contacts->get( $customer_id );
+		ConditionalContent::begin( $customer );
+		try {
+			$scoped = ConditionalContent::render_block( $attrs, $dirty );
+			$this->assertStringContainsString( '<p>Safe</p>', $scoped );
+			$this->assertStringNotContainsString( '<script', $scoped );
+			$this->assertStringNotContainsString( 'onerror', $scoped );
+
+			$resolved = ConditionalContent::resolve( $nested_outer );
+			$this->assertStringContainsString( '<p>Nested TW</p>', $resolved );
+			$this->assertStringNotContainsString( '<script', $resolved );
+		} finally {
+			ConditionalContent::end();
+		}
+	}
 }

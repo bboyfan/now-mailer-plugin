@@ -6,6 +6,7 @@
  */
 
 use NowCRM\Support\Installer;
+use NowCRM\Support\Schema;
 
 /**
  * @covers \NowCRM\Support\Installer
@@ -62,5 +63,15 @@ final class LifecycleTest extends NowCrmTestCase {
 				$this->assertStringNotContainsString( 'nowcrm', (string) $hook );
 			}
 		}
+	}
+
+	public function test_activation_produces_no_output_and_creates_all_tables(): void {
+		ob_start();
+		Installer::activate();
+		$output = (string) ob_get_clean();
+
+		$this->assertSame( '', $output );
+		$this->assertTrue( function_exists( 'dbDelta' ) );
+		$this->assertTrue( Schema::tables_exist() );
 	}
 }

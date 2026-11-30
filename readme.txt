@@ -77,6 +77,65 @@ Before you enable sending, configure a mail transport for WordPress. The plugin 
 * Cart restore can fail when a cart contains third-party item data, an unavailable variation, or no stock. The plugin then keeps the current cart.
 * The admin interface and most documentation are in Traditional Chinese. This release does not promise an English admin interface.
 
+= Privacy =
+
+NOW Mailer stores contact and activity data in your WordPress database. This can include email addresses, names, phone numbers, order links, list and tag membership, email events, cart snapshots, form entries, and SES event receipts.
+
+The plugin sends no data to the plugin author. It does not include a hosted service, telemetry, or a remote CRM.
+
+Data handling controls:
+
+* The WordPress personal data exporter includes the contact profile, memberships, status history, order links, email metadata and engagement events, carts, form entries, SES receipts, and suppressions.
+* The `wp nowcrm email retention` command previews or applies retention of historical email payloads.
+* Unsubscribe and suppression states are kept across sync and import. Automated WooCommerce sync does not resubscribe a suppressed contact.
+* Tracking and cart capture are off by default. Before you enable them, tell customers what data you collect, why you collect it, and how long you keep it. Use the site's consent process where required.
+* The plugin is a tool, not legal advice. It does not claim compliance with the GDPR, CAN-SPAM, or any other law.
+
+= External Services =
+
+This plugin uses an external service only when the site operator explicitly enables or configures it. The plugin author operates no remote service and receives no data.
+
+**WordPress mail transport**
+
+* Purpose: Delivers queued campaigns, sequence emails, double opt-in confirmations, preference links, and cart reminders.
+* Trigger: Real email sending is enabled in Settings and a message is queued.
+* Data sent: Recipient address, sender name and address, reply-to address, subject, HTML and plain-text body, and email headers (`List-Unsubscribe`, `X-NowCRM-Job`, `X-SES-MESSAGE-TAGS`, and `X-SES-CONFIGURATION-SET`).
+* Destination: The mail transport configured in WordPress (host mailer, SMTP plugin, transactional email plugin, or Amazon SES).
+* Terms and privacy: The terms of service and privacy policy of your chosen mail provider apply. The plugin has no built-in account with any mail provider.
+
+**Amazon SES event notifications through Amazon SNS (optional)**
+
+* Purpose: Receives bounce, complaint, and delivery status notifications from Amazon SES via Amazon Simple Notification Service (SNS) and verifies SNS message authenticity before updating contact/job status.
+* Trigger: The operator configures an allowed SNS topic ARN in Settings and subscribes the site endpoint `https://example.com/wp-json/nowcrm/v1/ses/sns` to that topic in AWS.
+* Data received: The SNS envelope and SES notification JSON (SES message ID, recipient address, delivery status, bounce type, complaint details, and timestamps).
+* Data sent to AWS: An HTTPS GET to the SNS `SubscribeURL` to confirm a subscription, and an HTTPS GET to fetch the public SNS signing certificate from `https://sns.<region>.amazonaws.com/` (or `.amazonaws.com.cn` for China regions).
+* Credentials: The plugin does not store AWS credentials and does not call the SES sending API.
+* Privacy policy: https://aws.amazon.com/privacy/
+* Terms of service: https://aws.amazon.com/service-terms/
+
+**Outbound webhooks (optional)**
+
+* Purpose: Notifies external systems configured by the site operator when selected CRM, order, cart, email, or term events occur.
+* Trigger: The operator adds a webhook endpoint URL and selects one or more events.
+* Data sent: Signed JSON event payloads (HMAC-SHA256 signature header). The envelope includes a delivery ID, event name, site URL, and timestamp; event objects can include contact details, order details, cart ID, email job metadata, or list/tag details.
+* Destination: Only the URL configured by the operator (HTTPS, or HTTP for local/private networks).
+* Terms and privacy: The terms and privacy policy of your target endpoint operator apply.
+
+**Inbound webhooks (optional)**
+
+* Purpose: Allows authorized external systems to push contact or handler updates into the site.
+* Trigger: The operator generates a scoped API key and points an external system to the inbound route.
+* Data received: JSON payloads containing email addresses, profile values, list/tag names or IDs, or registered handler payloads.
+* Data sent by the plugin: None outbound (responds synchronously to the caller's HTTP POST request).
+* Terms and privacy: The terms and privacy policy of the sending system apply.
+
+**Smart links (optional)**
+
+* Purpose: Applies configured tags/lists to known contacts when they click tracked smart links before redirecting.
+* Trigger: A visitor opens a smart link URL created by the operator.
+* Data sent: None to any third party or the plugin author; redirects the visitor's browser directly to the operator-configured destination URL.
+* Terms and privacy: The terms and privacy policy of the configured destination site apply.
+
 = Build and source =
 
 Source code and build tools: https://github.com/bboyfan/now-mailer-plugin
@@ -140,60 +199,6 @@ No. The plugin provides consent, suppression, unsubscribe, and tracking controls
 = Does uninstalling delete data? =
 
 No. Deactivation and uninstall keep the plugin tables and options. Delete data separately if your policy requires it.
-
-== Privacy ==
-
-NOW Mailer stores contact and activity data in your WordPress database. This can include email addresses, names, phone numbers, order links, list and tag membership, email events, cart snapshots, form entries, and SES event receipts.
-
-The plugin sends no data to the plugin author. It does not include a hosted service, telemetry, or a remote CRM.
-
-Data handling controls:
-
-* The WordPress personal data exporter includes the contact profile, memberships, status history, order links, email metadata and engagement events, carts, form entries, SES receipts, and suppressions.
-* The `wp nowcrm email retention` command previews or applies retention of historical email payloads.
-* Unsubscribe and suppression states are kept across sync and import. Automated WooCommerce sync does not resubscribe a suppressed contact.
-* Tracking and cart capture are off by default. Before you enable them, tell customers what data you collect, why you collect it, and how long you keep it. Use the site's consent process where required.
-* The plugin is a tool, not legal advice. It does not claim compliance with the GDPR, CAN-SPAM, or any other law.
-
-== External Services ==
-
-This plugin uses an external service only when the site operator enables or configures it. The plugin author receives no data.
-
-= WordPress mail transport =
-
-* Trigger: real email sending is enabled and a message is queued.
-* Data sent: recipient address, sender name and address, reply-to address, subject, HTML and text body, and email headers. Headers can include `List-Unsubscribe`, `X-NowCRM-Job`, `X-SES-MESSAGE-TAGS`, and `X-SES-CONFIGURATION-SET`.
-* Destination: the mail transport configured in WordPress. This can be a host mailer, an SMTP plugin, a transactional email plugin, or Amazon SES.
-* Privacy and terms: the policy of your mail provider applies. The plugin has no account with that provider.
-
-= Amazon SES event notifications through Amazon SNS (optional) =
-
-* Trigger: the operator configures an allowed SNS topic ARN and subscribes the site endpoint `https://example.com/wp-json/nowcrm/v1/ses/sns` to that topic in AWS.
-* Data received: the SNS envelope and the SES notification. This can include the SES message ID, recipient address, delivery status, bounce type, complaint details, and timestamps.
-* Data sent to AWS: an HTTPS GET to the SNS `SubscribeURL` to confirm a subscription, and an HTTPS GET to fetch the SNS signing certificate from `https://sns.<region>.amazonaws.com/`.
-* Credentials: the plugin does not store AWS credentials and does not call the SES API. Sending uses the WordPress mail transport.
-* Privacy policy: https://aws.amazon.com/privacy/
-* Terms of service: https://aws.amazon.com/service-terms/
-
-= Outbound webhooks (optional) =
-
-* Trigger: the operator adds a webhook URL and selects one or more events.
-* Data sent: JSON event data. The envelope includes a delivery ID, event name, site URL, and timestamp. Contact events can include contact ID, email, first name, last name, phone, status, source, and timestamps. Order events can include order ID, number, status, total, and currency. Cart and email events can include cart ID, job ID, recipient, transport, and message ID. List and tag events include the term name, slug, and type.
-* Destination: an HTTPS URL configured by the operator. The plugin also permits HTTP for local or private network endpoints. Each request carries an HMAC signature.
-* Privacy and terms: the policy of the endpoint operator applies. The plugin author operates no webhook endpoint.
-
-= Inbound webhooks (optional) =
-
-* Trigger: the operator generates a scoped key and gives the URL to another system. That system sends an HTTP POST.
-* Data received: for the contact route, an email address, profile values, and list or tag names or IDs. A registered generic handler receives the posted JSON in its own WordPress action.
-* Data sent by the plugin: none. The remote system is the sender.
-* Privacy and terms: the policy of the sending system applies.
-
-= Smart links (optional) =
-
-* Trigger: a visitor opens a smart link URL that the operator created.
-* Data sent: none to the plugin author. The site answers with a redirect to the target URL that the operator configured.
-* Privacy and terms: the policy of the target site applies.
 
 == Changelog ==
 

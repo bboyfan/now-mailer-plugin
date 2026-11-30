@@ -23,6 +23,10 @@ final class Installer {
 		}
 
 		if ( version_compare( PHP_VERSION, '8.3', '<' ) ) {
+			if ( ! function_exists( 'deactivate_plugins' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+			}
+
 			deactivate_plugins( plugin_basename( NOWCRM_FILE ) );
 
 			wp_die(

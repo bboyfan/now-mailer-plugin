@@ -278,7 +278,10 @@ final class PreferencePage {
 
 			$config = $this->doi->config_for_lists( array() );
 
-			$this->render_document( __( '確認訂閱', 'now-mailer' ), $result['message'] . $config['after_confirm_message'] );
+			$this->render_document(
+				__( '確認訂閱', 'now-mailer' ),
+				$this->notice( (string) $result['message'], true ) . wp_kses_post( (string) $config['after_confirm_message'] )
+			);
 			return;
 		}
 

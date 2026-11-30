@@ -174,17 +174,20 @@ final class ConditionalContent {
 	 * @return string
 	 */
 	public static function render_block( array $attributes, string $content ): string {
-		$condition = self::condition( $attributes );
+		$condition    = self::condition( $attributes );
+		$safe_content = wp_kses_post( $content );
 
-		if ( null === $condition || '' === trim( $content ) ) {
+		if ( null === $condition || '' === trim( $safe_content ) ) {
 			return '';
 		}
 
 		if ( ! self::$scoped ) {
-			return self::MARKER_OPEN . base64_encode( (string) wp_json_encode( $condition ) ) . '-->' . $content . self::MARKER_CLOSE;
+			$encoded = base64_encode( (string) wp_json_encode( $condition ) );
+
+			return self::MARKER_OPEN . esc_attr( $encoded ) . '-->' . $safe_content . self::MARKER_CLOSE;
 		}
 
-		return self::matches( $condition ) ? $content : '';
+		return self::matches( $condition ) ? $safe_content : '';
 	}
 
 	/**

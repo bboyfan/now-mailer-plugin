@@ -85,6 +85,10 @@ final class Schema {
 	 * Create or update every table. Safe to call repeatedly; never drops data.
 	 */
 	public static function install(): void {
+		if ( ! function_exists( 'dbDelta' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		}
+
 		if ( ! self::acquire_migration_lock() ) {
 			return;
 		}
@@ -102,7 +106,9 @@ final class Schema {
 	private static function install_tables(): void {
 		global $wpdb;
 
-		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		if ( ! function_exists( 'dbDelta' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		}
 
 		$charset = $wpdb->get_charset_collate();
 
@@ -603,6 +609,10 @@ final class Schema {
 			KEY contact_id (contact_id)
 		) {$charset};";
 
+		if ( ! function_exists( 'dbDelta' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		}
+
 		foreach ( $sql as $statement ) {
 			dbDelta( $statement );
 		}
@@ -748,10 +758,31 @@ final class Schema {
 	}
 
 	/**
+	 * Whether the active database driver supports MySQL advisory locks.
+	 */
+	private static function supports_advisory_locks(): bool {
+		global $wpdb;
+
+		if ( defined( 'DB_ENGINE' ) && 'sqlite' === strtolower( (string) DB_ENGINE ) ) {
+			return false;
+		}
+
+		if ( is_object( $wpdb ) && false !== stripos( get_class( $wpdb ), 'sqlite' ) ) {
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
 	 * One writer runs the schema migration at a time.
 	 */
 	private static function acquire_migration_lock(): bool {
 		global $wpdb;
+
+		if ( ! self::supports_advisory_locks() ) {
+			return true;
+		}
 
 		return '1' === (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 10)', self::migration_lock_name() ) );
 	}
@@ -761,6 +792,10 @@ final class Schema {
 	 */
 	private static function release_migration_lock(): void {
 		global $wpdb;
+
+		if ( ! self::supports_advisory_locks() ) {
+			return;
+		}
 
 		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', self::migration_lock_name() ) );
 	}
