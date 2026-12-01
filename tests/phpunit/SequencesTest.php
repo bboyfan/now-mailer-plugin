@@ -463,6 +463,46 @@ final class SequencesTest extends NowCrmTestCase {
 		$this->assertSame( 0, $stats['trackers']['total'] );
 	}
 
+	public function test_admin_handler_saves_a_complete_html_document_and_strips_active_content(): void {
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		$sequence = $this->make_sequence();
+		$document = '<!DOCTYPE html><html><head><style>p > a { color: #654321; }</style></head><body><p>Hello {{first_name}}</p><a href="https://example.test/recover">Recover</a><script>alert(1)</script><img src="x" onerror="alert(2)"><a href="javascript:alert(3)">Bad</a></body></html>';
+
+		$this->post(
+			array(
+				'_wpnonce'      => wp_create_nonce( 'nowcrm_save_sequence' ),
+				'id'            => $sequence,
+				'name'          => 'Full HTML sequence',
+				'status'        => SequenceRepository::STATUS_DRAFT,
+				'audience_type' => 'all',
+				'steps'         => array(
+					array(
+						'name'          => 'One',
+						'subject'       => 'Full HTML step',
+						'preheader'     => '',
+						'mode'          => 'html',
+						'content'       => $document,
+						'delay_seconds' => '0',
+					),
+				),
+			)
+		);
+
+		$redirect = $this->capture_redirect( static fn() => Actions::save_sequence() );
+		$this->assertStringContainsString( 'nowcrm_notice=sequence_saved', $redirect );
+
+		$saved   = $this->sequences->get( $sequence );
+		$content = (string) $saved['steps'][0]['content'];
+		$this->assertStringContainsString( '<!DOCTYPE html>', $content );
+		$this->assertStringContainsString( 'p > a { color: #654321; }', $content );
+		$this->assertStringContainsString( '{{first_name}}', $content );
+		$this->assertStringContainsString( 'https://example.test/recover', $content );
+		$this->assertStringNotContainsString( '<script', $content );
+		$this->assertStringNotContainsString( 'onerror', $content );
+		$this->assertStringNotContainsString( 'javascript:', $content );
+	}
+
 	public function test_admin_handlers_save_enroll_and_cancel(): void {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 

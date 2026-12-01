@@ -109,7 +109,7 @@ final class ContactsPage {
 		$filters        = null;
 
 		if ( 'advanced' === $mode ) {
-			$advanced = ContactAdvancedFilters::parse_request( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
+			$advanced = ContactAdvancedFilters::from_get();
 
 			if ( is_wp_error( $advanced ) ) {
 				$advanced_error = $advanced;
@@ -1110,11 +1110,15 @@ final class ContactsPage {
 	 * @return array<int, mixed>
 	 */
 	private static function query_array( string $key ): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
 		if ( ! isset( $_GET[ $key ] ) || ! is_array( $_GET[ $key ] ) ) {
 			return array();
 		}
 
-		return (array) wp_unslash( $_GET[ $key ] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
+		$values = map_deep( wp_unslash( $_GET[ $key ] ), 'sanitize_text_field' );
+
+		return is_array( $values ) ? $values : array();
 	}
 
 	/**

@@ -216,20 +216,36 @@ final class Recurring {
 		$items = array();
 
 		if ( $total > 0 ) {
-			[ $from, $where, $params ] = self::parent_query( $search );
-
-			if ( 'all' !== $status ) {
-				$where   .= ' AND rs.meta_value = %s';
-				$params[] = $status;
-			}
-
-			$params[] = $per_page;
-			$params[] = ( $page - 1 ) * $per_page;
+			[ $base_params ] = self::parent_base_params( $search );
+			$like           = '' !== $search ? '%' . $wpdb->esc_like( $search ) . '%' : '';
+			$author_only    = $base_params['author_only'];
+			$status_filter  = 'all' !== $status ? $status : '';
 
 			$ids = $wpdb->get_col(
 				$wpdb->prepare(
-					"SELECT p.ID {$from} {$where} ORDER BY p.post_date DESC, p.ID DESC LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Clauses are built from placeholders.
-					$params
+					"SELECT p.ID FROM {$wpdb->posts} p
+					INNER JOIN {$wpdb->postmeta} rs ON rs.post_id = p.ID AND rs.meta_key = %s
+					WHERE p.post_type = %s
+						AND p.post_status IN ('draft', 'publish', 'pending', 'future', %s)
+						AND rs.meta_value IN (%s, %s, %s)
+						AND (%d = 0 OR p.post_author = %d)
+						AND (%s = '' OR p.post_title LIKE %s)
+						AND (%s = '' OR rs.meta_value = %s)
+					ORDER BY p.post_date DESC, p.ID DESC LIMIT %d OFFSET %d",
+					self::META_STATUS,
+					Campaigns::POST_TYPE,
+					$base_params['fifth_status'],
+					self::STATUS_ACTIVE,
+					self::STATUS_PAUSED,
+					self::STATUS_INACTIVE,
+					$author_only,
+					$author_only,
+					$search,
+					$like,
+					$status_filter,
+					$status_filter,
+					$per_page,
+					( $page - 1 ) * $per_page
 				)
 			);
 
@@ -261,18 +277,36 @@ final class Recurring {
 		global $wpdb;
 
 		$counts = array(
-			'all'                  => 0,
-			self::STATUS_ACTIVE    => 0,
-			self::STATUS_PAUSED    => 0,
-			self::STATUS_INACTIVE  => 0,
+			'all'                 => 0,
+			self::STATUS_ACTIVE   => 0,
+			self::STATUS_PAUSED   => 0,
+			self::STATUS_INACTIVE => 0,
 		);
 
-		[ $from, $where, $params ] = self::parent_query( $search );
+		[ $base_params ] = self::parent_base_params( $search );
+		$like           = '' !== $search ? '%' . $wpdb->esc_like( $search ) . '%' : '';
+		$author_only    = $base_params['author_only'];
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT rs.meta_value AS state, COUNT(*) AS total {$from} {$where} GROUP BY rs.meta_value", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Clauses are built from placeholders.
-				$params
+				"SELECT rs.meta_value AS state, COUNT(*) AS total FROM {$wpdb->posts} p
+				INNER JOIN {$wpdb->postmeta} rs ON rs.post_id = p.ID AND rs.meta_key = %s
+				WHERE p.post_type = %s
+					AND p.post_status IN ('draft', 'publish', 'pending', 'future', %s)
+					AND rs.meta_value IN (%s, %s, %s)
+					AND (%d = 0 OR p.post_author = %d)
+					AND (%s = '' OR p.post_title LIKE %s)
+				GROUP BY rs.meta_value",
+				self::META_STATUS,
+				Campaigns::POST_TYPE,
+				$base_params['fifth_status'],
+				self::STATUS_ACTIVE,
+				self::STATUS_PAUSED,
+				self::STATUS_INACTIVE,
+				$author_only,
+				$author_only,
+				$search,
+				$like
 			)
 		);
 
@@ -312,43 +346,22 @@ final class Recurring {
 	}
 
 	/**
-	 * Shared FROM and WHERE for parent listing queries.
+	 * Capability-scoped status and author bounds shared by parent queries.
 	 *
 	 * @param string $search Title fragment.
-	 * @return array{0: string, 1: string, 2: array<int, mixed>}
+	 * @return array{0: array{fifth_status: string, author_only: int}}
 	 */
-	private static function parent_query( string $search ): array {
-		global $wpdb;
+	private static function parent_base_params( string $search ): array {
+		$post_type    = get_post_type_object( Campaigns::POST_TYPE );
+		$fifth_status = ( $post_type && current_user_can( $post_type->cap->edit_private_posts ) ) ? 'private' : 'publish';
+		$author_only  = ( $post_type && ! current_user_can( $post_type->cap->edit_others_posts ) ) ? get_current_user_id() : 0;
 
-		$post_type = get_post_type_object( Campaigns::POST_TYPE );
-		$statuses  = array( 'draft', 'publish', 'pending', 'future' );
-
-		if ( $post_type && current_user_can( $post_type->cap->edit_private_posts ) ) {
-			$statuses[] = 'private';
-		}
-
-		$from  = "FROM {$wpdb->posts} p INNER JOIN {$wpdb->postmeta} rs ON rs.post_id = p.ID AND rs.meta_key = %s";
-		$where = 'WHERE p.post_type = %s'
-			. ' AND p.post_status IN (' . implode( ', ', array_fill( 0, count( $statuses ), '%s' ) ) . ')'
-			. ' AND rs.meta_value IN (' . implode( ', ', array_fill( 0, 3, '%s' ) ) . ')';
-
-		$params = array_merge(
-			array( self::META_STATUS, Campaigns::POST_TYPE ),
-			$statuses,
-			array( self::STATUS_ACTIVE, self::STATUS_PAUSED, self::STATUS_INACTIVE )
+		return array(
+			array(
+				'fifth_status' => $fifth_status,
+				'author_only'  => $author_only,
+			),
 		);
-
-		if ( $post_type && ! current_user_can( $post_type->cap->edit_others_posts ) ) {
-			$where   .= ' AND p.post_author = %d';
-			$params[] = get_current_user_id();
-		}
-
-		if ( '' !== $search ) {
-			$where   .= ' AND p.post_title LIKE %s';
-			$params[] = '%' . $wpdb->esc_like( $search ) . '%';
-		}
-
-		return array( $from, $where, $params );
 	}
 
 	/**

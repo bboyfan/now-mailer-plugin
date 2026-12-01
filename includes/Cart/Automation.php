@@ -139,7 +139,9 @@ final class Automation {
 
 		// Never overwrite an operator-edited body. A default or empty body is
 		// the managed scaffold that the old template used to replace.
-		if ( '' !== $content && trim( Reminder::default_content() ) !== $content ) {
+		$default_body           = trim( Reminder::default_content() );
+		$sanitized_default_body = trim( ( new \NowCRM\Email\EmailRenderer() )->sanitize_raw_html( Reminder::default_content() ) );
+		if ( '' !== $content && $default_body !== $content && $sanitized_default_body !== $content ) {
 			update_option( self::MIGRATED_OPTION, 1, false );
 			return;
 		}
@@ -742,12 +744,12 @@ final class Automation {
 		$table   = Schema::table( 'email_jobs' );
 		$jobs    = new EmailJobRepository();
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, status, payload FROM {$table}
+				'SELECT id, status, payload FROM %i
 				WHERE cart_id = %d AND kind = %s AND status IN (%s, %s, %s, %s)
-				ORDER BY id ASC",
+				ORDER BY id ASC',
+				$table,
 				(int) $cart['id'],
 				'cart',
 				EmailJobRepository::STATUS_QUEUED,
@@ -805,10 +807,10 @@ final class Automation {
 
 		$table = Schema::table( 'automation_runs' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, automation_id, started_at FROM {$table} WHERE source_trigger = %s AND source_ref = %s AND cart_id IS NULL ORDER BY id DESC LIMIT 20",
+				'SELECT id, automation_id, started_at FROM %i WHERE source_trigger = %s AND source_ref = %s AND cart_id IS NULL ORDER BY id DESC LIMIT 20',
+				$table,
 				TriggerRegistry::CART_ABANDONED,
 				'cart:' . $cart_id
 			),

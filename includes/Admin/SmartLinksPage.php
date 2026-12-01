@@ -1148,29 +1148,33 @@ final class SmartLinksPage {
 	 * @return int[]
 	 */
 	private static function post_ids( string $key ): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked before calling.
 		if ( ! isset( $_POST[ $key ] ) || ! is_array( $_POST[ $key ] ) ) {
 			return array();
 		}
 
-		$ids = array();
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked before calling.
+		$values = map_deep( wp_unslash( $_POST[ $key ] ), 'absint' );
+		$ids    = array();
 
-		foreach ( wp_unslash( $_POST[ $key ] ) as $value ) {
-			if ( is_scalar( $value ) ) {
-				$ids[] = absint( (string) $value );
+		foreach ( (array) $values as $value ) {
+			if ( is_int( $value ) && $value > 0 ) {
+				$ids[] = $value;
 			}
 		}
 
-		return array_values( array_filter( array_unique( $ids ) ) );
+		return array_values( array_unique( $ids ) );
 	}
 
 	/**
-	 * Raw unslashed string from the current POST request (arrays ignored).
+	 * Sanitized single-line string from the current POST request (arrays ignored).
 	 */
 	private static function post_raw( string $key ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked before calling.
 		if ( ! isset( $_POST[ $key ] ) || ! is_string( $_POST[ $key ] ) ) {
 			return '';
 		}
 
-		return wp_unslash( $_POST[ $key ] );
+		return sanitize_text_field( wp_unslash( $_POST[ $key ] ) );
 	}
 }

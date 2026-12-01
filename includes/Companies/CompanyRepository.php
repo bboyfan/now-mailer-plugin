@@ -127,9 +127,7 @@ final class CompanyRepository {
 		}
 
 		$table = $this->companies_table();
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, $id ), ARRAY_A );
 
 		return $row ? $this->cast_row( $row ) : null;
 	}
@@ -149,9 +147,7 @@ final class CompanyRepository {
 		}
 
 		$table = $this->companies_table();
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE name = %s", $name ), ARRAY_A );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE name = %s', $table, $name ), ARRAY_A );
 
 		return $row ? $this->cast_row( $row ) : null;
 	}
@@ -226,10 +222,8 @@ final class CompanyRepository {
 		}
 
 		if ( $clear_owner ) {
-			$table = $this->companies_table();
-
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-			$cleared = $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET owner_id = NULL, updated_at = %s WHERE id = %d", $now, $id ) );
+			$table   = $this->companies_table();
+			$cleared = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET owner_id = NULL, updated_at = %s WHERE id = %d', $table, $now, $id ) );
 
 			if ( false === $cleared ) {
 				return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法更新公司。', 'now-mailer' ) );
@@ -297,56 +291,64 @@ final class CompanyRepository {
 
 		$companies = $this->companies_table();
 		$links     = $this->links_table();
+		$like      = '' !== $search ? '%' . $wpdb->esc_like( $search ) . '%' : '';
 
-		$where  = array( '1=1' );
-		$params = array();
-
-		if ( '' !== $search ) {
-			$like    = '%' . $wpdb->esc_like( $search ) . '%';
-			$where[] = '(c.name LIKE %s OR c.email LIKE %s OR c.phone LIKE %s OR c.description LIKE %s)';
-
-			array_push( $params, $like, $like, $like, $like );
-		}
-
-		if ( '' !== $industry ) {
-			$where[]  = 'c.industry = %s';
-			$params[] = $industry;
-		}
-
-		if ( '' !== $type ) {
-			$where[]  = 'c.type = %s';
-			$params[] = $type;
-		}
-
-		if ( $owner_id > 0 ) {
-			$where[]  = 'c.owner_id = %d';
-			$params[] = $owner_id;
-		}
-
-		$where_sql = implode( ' AND ', $where );
-
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table names are trusted, values are placeholders.
 		$total = (int) $wpdb->get_var(
-			$params
-				? $wpdb->prepare( "SELECT COUNT(*) FROM {$companies} c WHERE {$where_sql}", $params )
-				: "SELECT COUNT(*) FROM {$companies} c WHERE {$where_sql}"
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM %i c
+				WHERE (%s = '' OR c.name LIKE %s OR c.email LIKE %s OR c.phone LIKE %s OR c.description LIKE %s)
+				AND (%s = '' OR c.industry = %s)
+				AND (%s = '' OR c.type = %s)
+				AND (%d = 0 OR c.owner_id = %d)",
+				$companies,
+				$search,
+				$like,
+				$like,
+				$like,
+				$like,
+				$industry,
+				$industry,
+				$type,
+				$type,
+				$owner_id,
+				$owner_id
+			)
 		);
 
 		$order_sql = CompanyFields::order_column( $orderby ) . ' ' . $order . ', c.id ' . $order;
+		$offset    = ( $page - 1 ) * $per_page;
 
-		$sql = "SELECT c.*, COALESCE(cc.contact_count, 0) AS contact_count
-			FROM {$companies} c
-			LEFT JOIN (
-				SELECT company_id, COUNT(*) AS contact_count FROM {$links} GROUP BY company_id
-			) cc ON cc.company_id = c.id
-			WHERE {$where_sql} ORDER BY {$order_sql} LIMIT %d OFFSET %d";
-
-		$query_params   = $params;
-		$query_params[] = $per_page;
-		$query_params[] = ( $page - 1 ) * $per_page;
-
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $query_params ), ARRAY_A );
-		// phpcs:enable
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- order_sql comes strictly from CompanyFields::order_column() allowlist.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT c.*, COALESCE(cc.contact_count, 0) AS contact_count
+				FROM %i c
+				LEFT JOIN (
+					SELECT company_id, COUNT(*) AS contact_count FROM %i GROUP BY company_id
+				) cc ON cc.company_id = c.id
+				WHERE (%s = '' OR c.name LIKE %s OR c.email LIKE %s OR c.phone LIKE %s OR c.description LIKE %s)
+				AND (%s = '' OR c.industry = %s)
+				AND (%s = '' OR c.type = %s)
+				AND (%d = 0 OR c.owner_id = %d)
+				ORDER BY {$order_sql} LIMIT %d OFFSET %d",
+				$companies,
+				$links,
+				$search,
+				$like,
+				$like,
+				$like,
+				$like,
+				$industry,
+				$industry,
+				$type,
+				$type,
+				$owner_id,
+				$owner_id,
+				$per_page,
+				$offset
+			),
+			ARRAY_A
+		);
 
 		$items = array();
 
@@ -374,10 +376,7 @@ final class CompanyRepository {
 
 		$limit = max( 1, min( 200, $limit ) );
 		$table = $this->companies_table();
-
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table name is trusted, limit is clamped.
-		$rows = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT industry FROM {$table} WHERE industry <> '' ORDER BY industry ASC LIMIT %d", $limit ) );
-		// phpcs:enable
+		$rows  = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT industry FROM %i WHERE industry <> '' ORDER BY industry ASC LIMIT %d", $table, $limit ) );
 
 		return array_values( array_map( 'strval', (array) $rows ) );
 	}
@@ -421,38 +420,43 @@ final class CompanyRepository {
 
 		$links    = $this->links_table();
 		$contacts = Schema::table( 'contacts' );
+		$like     = '' !== $search ? '%' . $wpdb->esc_like( $search ) . '%' : '';
+		$offset   = ( $page - 1 ) * $per_page;
 
-		$where  = array( 'cc.company_id = %d' );
-		$params = array( $company_id );
-
-		if ( '' !== $search ) {
-			$like    = '%' . $wpdb->esc_like( $search ) . '%';
-			$where[] = '(c.email LIKE %s OR c.first_name LIKE %s OR c.last_name LIKE %s)';
-
-			array_push( $params, $like, $like, $like );
-		}
-
-		$where_sql = implode( ' AND ', $where );
-
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table names are trusted, values are placeholders.
 		$total = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$links} cc INNER JOIN {$contacts} c ON c.id = cc.contact_id WHERE {$where_sql}",
-				$params
+				"SELECT COUNT(*) FROM %i cc INNER JOIN %i c ON c.id = cc.contact_id
+				WHERE cc.company_id = %d AND (%s = '' OR c.email LIKE %s OR c.first_name LIKE %s OR c.last_name LIKE %s)",
+				$links,
+				$contacts,
+				$company_id,
+				$search,
+				$like,
+				$like,
+				$like
 			)
 		);
 
-		$sql = "SELECT c.*, cc.created_at AS attached_at
-			FROM {$links} cc
-			INNER JOIN {$contacts} c ON c.id = cc.contact_id
-			WHERE {$where_sql} ORDER BY {$orderby} {$order} LIMIT %d OFFSET %d";
-
-		$query_params   = $params;
-		$query_params[] = $per_page;
-		$query_params[] = ( $page - 1 ) * $per_page;
-
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $query_params ), ARRAY_A );
-		// phpcs:enable
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- orderby and order come from allowlists above.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT c.*, cc.created_at AS attached_at
+				FROM %i cc
+				INNER JOIN %i c ON c.id = cc.contact_id
+				WHERE cc.company_id = %d AND (%s = '' OR c.email LIKE %s OR c.first_name LIKE %s OR c.last_name LIKE %s)
+				ORDER BY {$orderby} {$order} LIMIT %d OFFSET %d",
+				$links,
+				$contacts,
+				$company_id,
+				$search,
+				$like,
+				$like,
+				$like,
+				$per_page,
+				$offset
+			),
+			ARRAY_A
+		);
 
 		$items = array();
 
@@ -487,32 +491,27 @@ final class CompanyRepository {
 
 		$links    = $this->links_table();
 		$contacts = Schema::table( 'contacts' );
+		$like     = '' !== $search ? '%' . $wpdb->esc_like( $search ) . '%' : '';
 
-		$where  = array( 'NOT EXISTS (SELECT 1 FROM ' . $links . ' cc WHERE cc.company_id = %d AND cc.contact_id = c.id)' );
-		$params = array( $company_id );
-
-		if ( '' !== $search ) {
-			$like    = '%' . $wpdb->esc_like( $search ) . '%';
-			$where[] = '(c.email LIKE %s OR c.first_name LIKE %s OR c.last_name LIKE %s)';
-
-			array_push( $params, $like, $like, $like );
-		}
-
-		$where_sql = implode( ' AND ', $where );
-
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table names are trusted, values are placeholders.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT c.id, c.email, c.first_name, c.last_name
-				FROM {$contacts} c
-				WHERE {$where_sql}
+				FROM %i c
+				WHERE NOT EXISTS (SELECT 1 FROM %i cc WHERE cc.company_id = %d AND cc.contact_id = c.id)
+				AND (%s = '' OR c.email LIKE %s OR c.first_name LIKE %s OR c.last_name LIKE %s)
 				ORDER BY c.id DESC
 				LIMIT %d",
-				array_merge( $params, array( $limit ) )
+				$contacts,
+				$links,
+				$company_id,
+				$search,
+				$like,
+				$like,
+				$like,
+				$limit
 			),
 			ARRAY_A
 		);
-		// phpcs:enable
 
 		$items = array();
 
@@ -557,37 +556,40 @@ final class CompanyRepository {
 		$links     = $this->links_table();
 		$companies = $this->companies_table();
 
-		$where  = array( 'cc.contact_id = %d' );
-		$params = array( $contact_id );
+		$like     = '' !== $search ? '%' . $wpdb->esc_like( $search ) . '%' : '';
+		$offset   = ( $page - 1 ) * $per_page;
 
-		if ( '' !== $search ) {
-			$like    = '%' . $wpdb->esc_like( $search ) . '%';
-			$where[] = '(c.name LIKE %s OR c.email LIKE %s)';
-
-			array_push( $params, $like, $like );
-		}
-
-		$where_sql = implode( ' AND ', $where );
-
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table names are trusted, values are placeholders.
 		$total = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$links} cc INNER JOIN {$companies} c ON c.id = cc.company_id WHERE {$where_sql}",
-				$params
+				"SELECT COUNT(*) FROM %i cc INNER JOIN %i c ON c.id = cc.company_id
+				WHERE cc.contact_id = %d AND (%s = '' OR c.name LIKE %s OR c.email LIKE %s)",
+				$links,
+				$companies,
+				$contact_id,
+				$search,
+				$like,
+				$like
 			)
 		);
 
-		$sql = "SELECT c.*, cc.created_at AS attached_at
-			FROM {$links} cc
-			INNER JOIN {$companies} c ON c.id = cc.company_id
-			WHERE {$where_sql} ORDER BY c.name ASC LIMIT %d OFFSET %d";
-
-		$query_params   = $params;
-		$query_params[] = $per_page;
-		$query_params[] = ( $page - 1 ) * $per_page;
-
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $query_params ), ARRAY_A );
-		// phpcs:enable
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT c.*, cc.created_at AS attached_at
+				FROM %i cc
+				INNER JOIN %i c ON c.id = cc.company_id
+				WHERE cc.contact_id = %d AND (%s = '' OR c.name LIKE %s OR c.email LIKE %s)
+				ORDER BY c.name ASC LIMIT %d OFFSET %d",
+				$links,
+				$companies,
+				$contact_id,
+				$search,
+				$like,
+				$like,
+				$per_page,
+				$offset
+			),
+			ARRAY_A
+		);
 
 		$items = array();
 
@@ -622,32 +624,26 @@ final class CompanyRepository {
 
 		$links     = $this->links_table();
 		$companies = $this->companies_table();
+		$like      = '' !== $search ? '%' . $wpdb->esc_like( $search ) . '%' : '';
 
-		$where  = array( 'NOT EXISTS (SELECT 1 FROM ' . $links . ' cc WHERE cc.contact_id = %d AND cc.company_id = c.id)' );
-		$params = array( $contact_id );
-
-		if ( '' !== $search ) {
-			$like    = '%' . $wpdb->esc_like( $search ) . '%';
-			$where[] = '(c.name LIKE %s OR c.email LIKE %s)';
-
-			array_push( $params, $like, $like );
-		}
-
-		$where_sql = implode( ' AND ', $where );
-
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table names are trusted, values are placeholders.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT c.id, c.name, c.industry, c.type
-				FROM {$companies} c
-				WHERE {$where_sql}
+				FROM %i c
+				WHERE NOT EXISTS (SELECT 1 FROM %i cc WHERE cc.contact_id = %d AND cc.company_id = c.id)
+				AND (%s = '' OR c.name LIKE %s OR c.email LIKE %s)
 				ORDER BY c.name ASC
 				LIMIT %d",
-				array_merge( $params, array( $limit ) )
+				$companies,
+				$links,
+				$contact_id,
+				$search,
+				$like,
+				$like,
+				$limit
 			),
 			ARRAY_A
 		);
-		// phpcs:enable
 
 		$items = array();
 
@@ -698,8 +694,8 @@ final class CompanyRepository {
 
 		$values_sql = implode( ',', $placeholders );
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table name and placeholders are generated above.
-		$result = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$links} (company_id, contact_id, created_at) VALUES {$values_sql}", $params ) );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders are generated above.
+		$result = $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO %i (company_id, contact_id, created_at) VALUES {$values_sql}", array_merge( array( $links ), $params ) ) );
 		// phpcs:enable
 
 		if ( false === $result ) {
@@ -734,11 +730,11 @@ final class CompanyRepository {
 		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 		$links        = $this->links_table();
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table name is trusted, placeholders are generated above.
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders are generated above.
 		$removed = $wpdb->query(
 			$wpdb->prepare(
-				"DELETE FROM {$links} WHERE company_id = %d AND contact_id IN ({$placeholders})",
-				array_merge( array( $company_id ), $ids )
+				"DELETE FROM %i WHERE company_id = %d AND contact_id IN ({$placeholders})",
+				array_merge( array( $links, $company_id ), $ids )
 			)
 		);
 		// phpcs:enable
@@ -749,9 +745,7 @@ final class CompanyRepository {
 
 		if ( null !== $company['owner_id'] && in_array( (int) $company['owner_id'], $ids, true ) ) {
 			$table = $this->companies_table();
-
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-			$wpdb->query( $wpdb->prepare( "UPDATE {$table} SET owner_id = NULL, updated_at = %s WHERE id = %d", gmdate( 'Y-m-d H:i:s' ), $company_id ) );
+			$wpdb->query( $wpdb->prepare( 'UPDATE %i SET owner_id = NULL, updated_at = %s WHERE id = %d', $table, gmdate( 'Y-m-d H:i:s' ), $company_id ) );
 		}
 
 		return (int) $removed;
@@ -779,10 +773,8 @@ final class CompanyRepository {
 		$now = gmdate( 'Y-m-d H:i:s' );
 
 		if ( null === $owner_id ) {
-			$table = $this->companies_table();
-
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-			$updated = $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET owner_id = NULL, updated_at = %s WHERE id = %d", $now, $company_id ) );
+			$table   = $this->companies_table();
+			$updated = $wpdb->query( $wpdb->prepare( 'UPDATE %i SET owner_id = NULL, updated_at = %s WHERE id = %d', $table, $now, $company_id ) );
 		} else {
 			$updated = $wpdb->update(
 				$this->companies_table(),
@@ -924,8 +916,8 @@ final class CompanyRepository {
 		$contacts     = Schema::table( 'contacts' );
 		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table name is trusted, placeholders are generated above.
-		$found = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$contacts} WHERE id IN ({$placeholders})", $ids ) );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders are generated above.
+		$found = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i WHERE id IN ({$placeholders})", array_merge( array( $contacts ), $ids ) ) );
 		// phpcs:enable
 
 		return $found === count( $ids );
@@ -969,8 +961,8 @@ final class CompanyRepository {
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders generated above.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, email, first_name, last_name FROM {$contacts} WHERE id IN ({$placeholders})",
-				$ids
+				"SELECT id, email, first_name, last_name FROM %i WHERE id IN ({$placeholders})",
+				array_merge( array( $contacts ), $ids )
 			),
 			ARRAY_A
 		);

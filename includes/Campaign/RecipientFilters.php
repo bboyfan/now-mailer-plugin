@@ -689,31 +689,34 @@ final class RecipientFilters {
 		$in     = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
 		$scope  = '(j.contact_id = c.id OR (j.contact_id IS NULL AND j.recipient = c.email))';
 		$base   = "j.kind = 'campaign' AND j.status = %s AND j.campaign_id IN ({$in}) AND {$scope}";
-		$params = array_merge( array( EmailJobRepository::STATUS_ACCEPTED ), $ids );
+		$params = array_merge( array( $jobs, EmailJobRepository::STATUS_ACCEPTED ), $ids );
 
 		switch ( $kind ) {
 			case 'sent':
-				$sql = "EXISTS (SELECT 1 FROM {$jobs} j WHERE {$base})";
+				$sql = "EXISTS (SELECT 1 FROM %i j WHERE {$base})";
 
 				return self::fragment( $negative ? 'NOT ' . $sql : $sql, $params );
 
 			case 'received':
-				$bounce = "NOT EXISTS (SELECT 1 FROM {$events} e WHERE e.type = 'bounce'"
+				$bounce   = "NOT EXISTS (SELECT 1 FROM %i e WHERE e.type = 'bounce'"
 					. ' AND (e.job_id = j.id OR (e.contact_id = c.id AND e.campaign_id = j.campaign_id)))';
-				$sql    = "EXISTS (SELECT 1 FROM {$jobs} j WHERE {$base} AND {$bounce})";
+				$sql      = "EXISTS (SELECT 1 FROM %i j WHERE {$base} AND {$bounce})";
+				$params[] = $events;
 
 				return self::fragment( $negative ? 'NOT ' . $sql : $sql, $params );
 
 			case 'opened':
 			case 'clicked':
-				$type  = 'opened' === $kind ? 'open' : 'click';
-				$event = "EXISTS (SELECT 1 FROM {$events} e WHERE e.job_id = j.id AND e.type = '{$type}')";
+				$type     = 'opened' === $kind ? 'open' : 'click';
+				$event    = 'EXISTS (SELECT 1 FROM %i e WHERE e.job_id = j.id AND e.type = %s)';
+				$params[] = $events;
+				$params[] = $type;
 
 				if ( $negative ) {
-					return self::fragment( "EXISTS (SELECT 1 FROM {$jobs} j WHERE {$base} AND NOT {$event})", $params );
+					return self::fragment( "EXISTS (SELECT 1 FROM %i j WHERE {$base} AND NOT {$event})", $params );
 				}
 
-				return self::fragment( "EXISTS (SELECT 1 FROM {$jobs} j WHERE {$base} AND {$event})", $params );
+				return self::fragment( "EXISTS (SELECT 1 FROM %i j WHERE {$base} AND {$event})", $params );
 		}
 
 		return null;
@@ -740,17 +743,15 @@ final class RecipientFilters {
 		switch ( (string) $definition['field'] ) {
 			case 'last_sent':
 				$scope  = '(j.contact_id = c.id OR (j.contact_id IS NULL AND j.recipient = c.email))';
-				$scalar = "SELECT MAX(j.accepted_at) FROM {$jobs} j"
-					. " WHERE j.kind = 'campaign' AND j.status = %s AND {$scope}";
-				$params = array( EmailJobRepository::STATUS_ACCEPTED );
+				$scalar = "SELECT MAX(j.accepted_at) FROM %i j WHERE j.kind = 'campaign' AND j.status = %s AND {$scope}";
+				$params = array( $jobs, EmailJobRepository::STATUS_ACCEPTED );
 				break;
 
 			case 'last_opened':
 			case 'last_clicked':
 				$type   = 'last_opened' === $definition['field'] ? 'open' : 'click';
-				$scalar = "SELECT MAX(e.occurred_at) FROM {$events} e"
-					. " WHERE e.contact_id = c.id AND e.campaign_id IS NOT NULL AND e.type = '{$type}'";
-				$params = array();
+				$scalar = 'SELECT MAX(e.occurred_at) FROM %i e WHERE e.contact_id = c.id AND e.campaign_id IS NOT NULL AND e.type = %s';
+				$params = array( $events, $type );
 				break;
 
 			default:
@@ -789,16 +790,16 @@ final class RecipientFilters {
 				$symbol = '!=' === $operator ? '<>' : $operator;
 
 				return self::fragment(
-					"(SELECT COUNT(*) FROM {$orders} ol WHERE {$counted}) {$symbol} %d",
-					array( (int) $value )
+					"(SELECT COUNT(*) FROM %i ol WHERE {$counted}) {$symbol} %d",
+					array( $orders, (int) $value )
 				);
 
 			case 'first_order_date':
 			case 'last_order_date':
 				$aggregate = 'first_order_date' === $definition['field'] ? 'MIN' : 'MAX';
-				$scalar    = "SELECT {$aggregate}(ol.date_created) FROM {$orders} ol WHERE {$counted}";
+				$scalar    = "SELECT {$aggregate}(ol.date_created) FROM %i ol WHERE {$counted}";
 
-				return self::compile_scalar_date( $scalar, array(), $operator, is_scalar( $value ) ? $value : null );
+				return self::compile_scalar_date( $scalar, array( $orders ), $operator, is_scalar( $value ) ? $value : null );
 
 			default:
 				break;
@@ -819,11 +820,11 @@ final class RecipientFilters {
 		}
 
 		$symbol = '!=' === $operator ? '<>' : $operator;
-		$scalar = "SELECT COALESCE(SUM(ol.net_total), 0) FROM {$orders} ol WHERE {$counted} AND ol.currency = %s";
+		$scalar = "SELECT COALESCE(SUM(ol.net_total), 0) FROM %i ol WHERE {$counted} AND ol.currency = %s";
 
 		return self::fragment(
 			"({$scalar}) {$symbol} CAST(%s AS DECIMAL(20,6))",
-			array( $currency, trim( (string) $value ) )
+			array( $orders, $currency, trim( (string) $value ) )
 		);
 	}
 
@@ -918,11 +919,11 @@ final class RecipientFilters {
 		if ( AdvancedFilters::is_valueless( $operator ) ) {
 			$orders = Schema::table( 'order_links' );
 			$items  = $wpdb->prefix . 'woocommerce_order_items';
-			$sql    = "EXISTS (SELECT 1 FROM {$orders} ol INNER JOIN {$items} oi"
+			$sql    = 'EXISTS (SELECT 1 FROM %i ol INNER JOIN %i oi'
 				. " ON oi.order_id = ol.order_id AND oi.order_item_type = 'coupon'"
 				. ' WHERE ol.contact_id = c.id AND ol.is_counted = 1)';
 
-			return self::fragment( 'not_null' === $operator ? $sql : 'NOT ' . $sql, array() );
+			return self::fragment( 'not_null' === $operator ? $sql : 'NOT ' . $sql, array( $orders, $items ) );
 		}
 
 		$codes = self::clean_codes( $value );
@@ -939,14 +940,14 @@ final class RecipientFilters {
 		$items  = $wpdb->prefix . 'woocommerce_order_items';
 		$in     = implode( ', ', array_fill( 0, count( $codes ), '%s' ) );
 
-		$sql = "EXISTS (SELECT 1 FROM {$orders} ol INNER JOIN {$items} oi"
+		$sql = 'EXISTS (SELECT 1 FROM %i ol INNER JOIN %i oi'
 			. " ON oi.order_id = ol.order_id AND oi.order_item_type = 'coupon'"
 			. " WHERE ol.contact_id = c.id AND ol.is_counted = 1 AND LOWER(oi.order_item_name) IN ({$in}))";
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders and trusted tables only.
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders and %i table names only.
 		return self::fragment(
 			in_array( $operator, array( 'in', '=' ), true ) ? $sql : 'NOT ' . $sql,
-			$codes
+			array_merge( array( $orders, $items ), $codes )
 		);
 	}
 
@@ -990,18 +991,18 @@ final class RecipientFilters {
 
 		if ( in_array( $operator, array( 'in', 'not_in' ), true ) ) {
 			$in  = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
-			$sql = "EXISTS (SELECT 1 FROM {$table} r WHERE r.contact_id = c.id AND r.{$ref} IN ({$in}))";
+			$sql = "EXISTS (SELECT 1 FROM %i r WHERE r.contact_id = c.id AND r.%i IN ({$in}))";
 
-			return self::fragment( 'in' === $operator ? $sql : 'NOT ' . $sql, $ids );
+			return self::fragment( 'in' === $operator ? $sql : 'NOT ' . $sql, array_merge( array( $table, $ref ), $ids ) );
 		}
 
 		if ( ! in_array( $operator, $statuses, true ) || ! $single ) {
 			return null;
 		}
 
-		$sql = "EXISTS (SELECT 1 FROM {$table} r WHERE r.contact_id = c.id AND r.{$ref} = %d AND r.status = %s)";
+		$sql = 'EXISTS (SELECT 1 FROM %i r WHERE r.contact_id = c.id AND r.%i = %d AND r.status = %s)';
 
-		return self::fragment( $sql, array( $ids[0], $operator ) );
+		return self::fragment( $sql, array( $table, $ref, $ids[0], $operator ) );
 	}
 
 	/**
@@ -1021,22 +1022,22 @@ final class RecipientFilters {
 		$params = array();
 
 		if ( array() === $ids ) {
-			$sql = "EXISTS (SELECT 1 FROM {$orders} ol INNER JOIN {$items} oi"
+			$sql = 'EXISTS (SELECT 1 FROM %i ol INNER JOIN %i oi'
 				. ' ON oi.order_id = ol.order_id'
-				. " WHERE ol.contact_id = c.id AND ol.is_counted = 1 AND oi.order_item_type = %s)";
-			$params[] = $type;
+				. ' WHERE ol.contact_id = c.id AND ol.is_counted = 1 AND oi.order_item_type = %s)';
+			$params = array( $orders, $items, $type );
 		} else {
 			$in   = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
-			$sql  = "EXISTS (SELECT 1 FROM {$orders} ol INNER JOIN {$items} oi"
+			$sql  = 'EXISTS (SELECT 1 FROM %i ol INNER JOIN %i oi'
 				. ' ON oi.order_id = ol.order_id'
-				. " INNER JOIN {$meta} pm ON pm.order_item_id = oi.order_item_id AND pm.meta_key = '_product_id'"
-				. " INNER JOIN {$meta} vm ON vm.order_item_id = oi.order_item_id AND vm.meta_key = '_variation_id'"
-				. " WHERE ol.contact_id = c.id AND ol.is_counted = 1 AND oi.order_item_type = %s"
+				. " INNER JOIN %i pm ON pm.order_item_id = oi.order_item_id AND pm.meta_key = '_product_id'"
+				. " INNER JOIN %i vm ON vm.order_item_id = oi.order_item_id AND vm.meta_key = '_variation_id'"
+				. ' WHERE ol.contact_id = c.id AND ol.is_counted = 1 AND oi.order_item_type = %s'
 				. " AND (pm.meta_value IN ({$in}) OR vm.meta_value IN ({$in})))";
-			$params = array_merge( array( $type ), $ids, $ids );
+			$params = array_merge( array( $orders, $items, $meta, $meta, $type ), $ids, $ids );
 		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders and trusted tables only.
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders and %i table names only.
 		return self::fragment( $positive ? $sql : 'NOT ' . $sql, $params );
 	}
 
@@ -1054,7 +1055,7 @@ final class RecipientFilters {
 		$orders = Schema::table( 'order_links' );
 		$items  = $wpdb->prefix . 'woocommerce_order_items';
 		$meta   = $wpdb->prefix . 'woocommerce_order_itemmeta';
-		$params = array( $taxonomy );
+		$params = array( $orders, $items, $meta, $meta, $taxonomy );
 
 		$term_filter = '';
 
@@ -1064,14 +1065,14 @@ final class RecipientFilters {
 			$params      = array_merge( $params, $ids );
 		}
 
-		$sql = "EXISTS (SELECT 1 FROM {$orders} ol INNER JOIN {$items} oi"
+		$sql = 'EXISTS (SELECT 1 FROM %i ol INNER JOIN %i oi'
 			. ' ON oi.order_id = ol.order_id'
-			. " INNER JOIN {$meta} pm ON pm.order_item_id = oi.order_item_id AND pm.meta_key = '_product_id'"
-			. " INNER JOIN {$meta} vm ON vm.order_item_id = oi.order_item_id AND vm.meta_key = '_variation_id'"
+			. " INNER JOIN %i pm ON pm.order_item_id = oi.order_item_id AND pm.meta_key = '_product_id'"
+			. " INNER JOIN %i vm ON vm.order_item_id = oi.order_item_id AND vm.meta_key = '_variation_id'"
 			. " INNER JOIN {$wpdb->term_relationships} tr ON (tr.object_id = pm.meta_value OR tr.object_id = vm.meta_value)"
 			. " INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id"
 			. " AND tt.taxonomy = %s{$term_filter}"
-			. " WHERE ol.contact_id = c.id AND ol.is_counted = 1 AND oi.order_item_type = %s)";
+			. ' WHERE ol.contact_id = c.id AND ol.is_counted = 1 AND oi.order_item_type = %s)';
 		$params[] = 'line_item';
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders and trusted tables only.
@@ -1156,16 +1157,16 @@ final class RecipientFilters {
 		$jobs = Schema::table( 'email_jobs' );
 		$in   = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders and trusted tables only.
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders only; table and status bound cleanly.
 		$rows = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT DISTINCT p.ID FROM {$wpdb->posts} p"
 				. " INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = %s"
-				. " INNER JOIN {$jobs} j ON j.campaign_id = p.ID AND j.kind = 'campaign' AND j.status = %s"
+				. " INNER JOIN %i j ON j.campaign_id = p.ID AND j.kind = 'campaign' AND j.status = %s"
 				. " WHERE p.post_type = %s AND p.post_status NOT IN ('trash', 'auto-draft', 'inherit')"
 				. " AND pm.meta_value <> 'draft' AND p.ID IN ({$in})",
 				array_merge(
-					array( Campaigns::META_STATUS, EmailJobRepository::STATUS_ACCEPTED, Campaigns::POST_TYPE ),
+					array( Campaigns::META_STATUS, $jobs, EmailJobRepository::STATUS_ACCEPTED, Campaigns::POST_TYPE ),
 					$ids
 				)
 			)
@@ -1263,8 +1264,8 @@ final class RecipientFilters {
 
 		$in = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders and trusted table only.
-		$rows = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$table} WHERE id IN ({$in})", $ids ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders only.
+		$rows = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM %i WHERE id IN ({$in})", array_merge( array( $table ), $ids ) ) );
 		$rows = array_map( 'intval', (array) $rows );
 
 		foreach ( $ids as $id ) {
@@ -1411,20 +1412,20 @@ final class RecipientFilters {
 		$seen     = array();
 		$accepted = EmailJobRepository::STATUS_ACCEPTED;
 
-		$select = "SELECT DISTINCT p.ID, p.post_title,"
-			. " EXISTS (SELECT 1 FROM {$jobs} t WHERE t.campaign_id = p.ID AND t.kind = 'test') AS has_test"
+		$select = 'SELECT DISTINCT p.ID, p.post_title,'
+			. " EXISTS (SELECT 1 FROM %i t WHERE t.campaign_id = p.ID AND t.kind = 'test') AS has_test"
 			. " FROM {$wpdb->posts} p"
 			. " INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = %s"
-			. " INNER JOIN {$jobs} j ON j.campaign_id = p.ID AND j.kind = 'campaign' AND j.status = %s"
+			. " INNER JOIN %i j ON j.campaign_id = p.ID AND j.kind = 'campaign' AND j.status = %s"
 			. " WHERE p.post_type = %s AND p.post_status NOT IN ('trash', 'auto-draft', 'inherit')"
 			. ' AND pm.meta_value <> %s';
 
-		$base_params = array( Campaigns::META_STATUS, $accepted, Campaigns::POST_TYPE, 'draft' );
+		$base_params = array( $jobs, Campaigns::META_STATUS, $jobs, $accepted, Campaigns::POST_TYPE, 'draft' );
 
 		if ( array() !== $ids ) {
 			$in = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
 
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders and trusted tables only.
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- fixed select and generated IN placeholders.
 			$found = $wpdb->get_results(
 				$wpdb->prepare( "{$select} AND p.ID IN ({$in}) ORDER BY p.post_title ASC", array_merge( $base_params, $ids ) ),
 				ARRAY_A
@@ -1439,17 +1440,17 @@ final class RecipientFilters {
 		$limit = self::OPTIONS_SEARCH_LIMIT;
 
 		if ( '' === $search ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders, trusted tables and integer only.
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- fixed select and integer limit placeholder.
 			$found = $wpdb->get_results(
-				$wpdb->prepare( "{$select} ORDER BY p.post_title ASC LIMIT {$limit}", $base_params ),
+				$wpdb->prepare( "{$select} ORDER BY p.post_title ASC LIMIT %d", array_merge( $base_params, array( $limit ) ) ),
 				ARRAY_A
 			);
 		} else {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders, trusted tables and integer only.
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- fixed select and placeholders only.
 			$found = $wpdb->get_results(
 				$wpdb->prepare(
-					"{$select} AND p.post_title LIKE %s ORDER BY p.post_title ASC LIMIT {$limit}",
-					array_merge( $base_params, array( '%' . $wpdb->esc_like( $search ) . '%' ) )
+					"{$select} AND p.post_title LIKE %s ORDER BY p.post_title ASC LIMIT %d",
+					array_merge( $base_params, array( '%' . $wpdb->esc_like( $search ) . '%', $limit ) )
 				),
 				ARRAY_A
 			);
@@ -1684,11 +1685,11 @@ final class RecipientFilters {
 		if ( array() !== $codes ) {
 			$in = implode( ', ', array_fill( 0, count( $codes ), '%s' ) );
 
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders and trusted table only.
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders only.
 			$stored = $wpdb->get_col(
 				$wpdb->prepare(
-					"SELECT DISTINCT order_item_name FROM {$items} WHERE order_item_type = 'coupon' AND LOWER(order_item_name) IN ({$in})",
-					$codes
+					"SELECT DISTINCT order_item_name FROM %i WHERE order_item_type = 'coupon' AND LOWER(order_item_name) IN ({$in})",
+					array_merge( array( $items ), $codes )
 				)
 			);
 
@@ -1720,14 +1721,20 @@ final class RecipientFilters {
 		$limit = self::OPTIONS_SEARCH_LIMIT;
 
 		if ( '' === $search ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- trusted table and integer only.
-			$stored = $wpdb->get_col( "SELECT DISTINCT order_item_name FROM {$items} WHERE order_item_type = 'coupon' AND order_item_name <> '' ORDER BY order_item_name ASC LIMIT {$limit}" );
-		} else {
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders, trusted table and integer only.
 			$stored = $wpdb->get_col(
 				$wpdb->prepare(
-					"SELECT DISTINCT order_item_name FROM {$items} WHERE order_item_type = 'coupon' AND order_item_name LIKE %s ORDER BY order_item_name ASC LIMIT {$limit}",
-					'%' . $wpdb->esc_like( $search ) . '%'
+					"SELECT DISTINCT order_item_name FROM %i WHERE order_item_type = 'coupon' AND order_item_name <> '' ORDER BY order_item_name ASC LIMIT %d",
+					$items,
+					$limit
+				)
+			);
+		} else {
+			$stored = $wpdb->get_col(
+				$wpdb->prepare(
+					"SELECT DISTINCT order_item_name FROM %i WHERE order_item_type = 'coupon' AND order_item_name LIKE %s ORDER BY order_item_name ASC LIMIT %d",
+					$items,
+					'%' . $wpdb->esc_like( $search ) . '%',
+					$limit
 				)
 			);
 		}
@@ -1916,10 +1923,8 @@ final class RecipientFilters {
 	private static function currencies(): array {
 		global $wpdb;
 
-		$table = Schema::table( 'order_links' );
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- bounded distinct list for the catalog.
-		$stored = $wpdb->get_col( "SELECT DISTINCT currency FROM {$table} WHERE currency <> '' ORDER BY currency ASC LIMIT 50" );
+		$table  = Schema::table( 'order_links' );
+		$stored = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT currency FROM %i WHERE currency <> '' ORDER BY currency ASC LIMIT 50", $table ) );
 		$codes  = array();
 
 		foreach ( (array) $stored as $code ) {

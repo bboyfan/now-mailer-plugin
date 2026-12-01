@@ -378,25 +378,37 @@ final class PersonalDataExporter {
 		$table = Schema::table( 'email_jobs' );
 
 		if ( $contact_id > 0 ) {
-			$where = '(contact_id = %d OR (contact_id IS NULL AND recipient = %s))';
-			$args  = array( $contact_id, $email );
+			$rows = (array) $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT id, kind, campaign_id, subject, status, attempts, max_attempts,
+						created_at, accepted_at, delivery_status, delivery_at
+					 FROM %i WHERE (contact_id = %d OR (contact_id IS NULL AND recipient = %s))
+					 ORDER BY id ASC LIMIT %d OFFSET %d',
+					$table,
+					$contact_id,
+					$email,
+					self::PER_PAGE + 1,
+					self::offset( $page )
+				),
+				ARRAY_A
+			);
 		} else {
 			$contacts = Schema::table( 'contacts' );
-			$where    = '((contact_id IS NULL OR contact_id NOT IN (SELECT id FROM ' . $contacts . ')) AND recipient = %s)';
-			$args     = array( $email );
+			$rows     = (array) $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT id, kind, campaign_id, subject, status, attempts, max_attempts,
+						created_at, accepted_at, delivery_status, delivery_at
+					 FROM %i WHERE ((contact_id IS NULL OR contact_id NOT IN (SELECT id FROM %i)) AND recipient = %s)
+					 ORDER BY id ASC LIMIT %d OFFSET %d',
+					$table,
+					$contacts,
+					$email,
+					self::PER_PAGE + 1,
+					self::offset( $page )
+				),
+				ARRAY_A
+			);
 		}
-
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is trusted; the clause is fixed and values use placeholders.
-		$rows = (array) $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT id, kind, campaign_id, subject, status, attempts, max_attempts,
-					created_at, accepted_at, delivery_status, delivery_at
-				 FROM {$table} WHERE {$where} ORDER BY id ASC LIMIT %d OFFSET %d",
-				array_merge( $args, array( self::PER_PAGE + 1, self::offset( $page ) ) )
-			),
-			ARRAY_A
-		);
-		// phpcs:enable
 
 		$page_rows = self::bounded_rows( $rows );
 		$items     = array();
@@ -441,27 +453,36 @@ final class PersonalDataExporter {
 		$table = Schema::table( 'email_events' );
 
 		if ( $contact_id > 0 ) {
-			$from  = $table . ' e';
-			$where = 'e.contact_id = %d';
-			$args  = array( $contact_id );
+			$rows = (array) $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT e.id, e.type, e.campaign_id, e.job_id, e.occurred_at FROM %i e
+					 WHERE e.contact_id = %d ORDER BY e.occurred_at ASC, e.id ASC LIMIT %d OFFSET %d',
+					$table,
+					$contact_id,
+					self::PER_PAGE + 1,
+					self::offset( $page )
+				),
+				ARRAY_A
+			);
 		} else {
 			$jobs     = Schema::table( 'email_jobs' );
 			$contacts = Schema::table( 'contacts' );
-			$from     = $table . ' e INNER JOIN ' . $jobs . ' j ON j.id = e.job_id';
-			$where    = '(j.contact_id IS NULL OR j.contact_id NOT IN (SELECT id FROM ' . $contacts . ')) AND j.recipient = %s';
-			$args     = array( $email );
+			$rows     = (array) $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT e.id, e.type, e.campaign_id, e.job_id, e.occurred_at FROM %i e
+					 INNER JOIN %i j ON j.id = e.job_id
+					 WHERE (j.contact_id IS NULL OR j.contact_id NOT IN (SELECT id FROM %i)) AND j.recipient = %s
+					 ORDER BY e.occurred_at ASC, e.id ASC LIMIT %d OFFSET %d',
+					$table,
+					$jobs,
+					$contacts,
+					$email,
+					self::PER_PAGE + 1,
+					self::offset( $page )
+				),
+				ARRAY_A
+			);
 		}
-
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table names are trusted; the clause is fixed and values use placeholders.
-		$rows = (array) $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT e.id, e.type, e.campaign_id, e.job_id, e.occurred_at FROM {$from}
-				 WHERE {$where} ORDER BY e.occurred_at ASC, e.id ASC LIMIT %d OFFSET %d",
-				array_merge( $args, array( self::PER_PAGE + 1, self::offset( $page ) ) )
-			),
-			ARRAY_A
-		);
-		// phpcs:enable
 
 		$page_rows = self::bounded_rows( $rows );
 		$items     = array();

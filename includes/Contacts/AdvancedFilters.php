@@ -783,7 +783,13 @@ final class AdvancedFilters {
 					return self::row_error( 'value_format', '此欄位需要單一文字值。', $groupNo, $rowNo );
 				}
 
-				$value = trim( (string) $value );
+				$value = (string) $value;
+
+				if ( ! preg_match( '//u', $value ) ) {
+					return self::row_error( 'value_encoding', '值含有無效的字元編碼。', $groupNo, $rowNo );
+				}
+
+				$value = sanitize_text_field( $value );
 
 				if ( '' === $value ) {
 					return self::row_error(
@@ -792,10 +798,6 @@ final class AdvancedFilters {
 						$groupNo,
 						$rowNo
 					);
-				}
-
-				if ( ! preg_match( '//u', $value ) ) {
-					return self::row_error( 'value_encoding', '值含有無效的字元編碼。', $groupNo, $rowNo );
 				}
 
 				return $value;

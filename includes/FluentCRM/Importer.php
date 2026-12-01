@@ -201,8 +201,10 @@ final class Importer {
 		$table = Schema::table( 'import_runs' );
 		$limit = max( 1, min( 100, $limit ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table and integer.
-		return (array) $wpdb->get_results( "SELECT * FROM {$table} ORDER BY id DESC LIMIT {$limit}", ARRAY_A );
+		return (array) $wpdb->get_results(
+			$wpdb->prepare( 'SELECT * FROM %i ORDER BY id DESC LIMIT %d', $table, $limit ),
+			ARRAY_A
+		);
 	}
 
 	/**
@@ -337,35 +339,30 @@ final class Importer {
 		$table   = Schema::table( 'legacy_campaigns' );
 		$created = $row['created_at'] ? gmdate( 'Y-m-d H:i:s', (int) strtotime( (string) $row['created_at'] ) ) : '';
 
-		$sql = "INSERT INTO {$table}
-			(remote_id, title, subject, type, status, recipients_count, open_count, click_count, content, meta, remote_created_at, imported_at)
-			VALUES (%d, %s, %s, %s, %s, %d, %d, %d, %s, %s, " . ( '' !== $created ? '%s' : 'NULL' ) . ", %s)
-			ON DUPLICATE KEY UPDATE
-				title = VALUES(title), subject = VALUES(subject), type = VALUES(type), status = VALUES(status),
-				recipients_count = VALUES(recipients_count), open_count = VALUES(open_count), click_count = VALUES(click_count),
-				content = VALUES(content), meta = VALUES(meta), remote_created_at = VALUES(remote_created_at), imported_at = VALUES(imported_at)";
-
-		$params = array(
-			(int) $row['remote_id'],
-			substr( (string) $row['title'], 0, 255 ),
-			substr( (string) $row['subject'], 0, 255 ),
-			substr( (string) $row['type'], 0, 30 ),
-			substr( (string) $row['status'], 0, 30 ),
-			(int) $row['recipients_count'],
-			(int) $row['open_count'],
-			(int) $row['click_count'],
-			(string) $row['content'],
-			(string) $row['meta'],
+		$wpdb->query(
+			$wpdb->prepare(
+				"INSERT INTO %i
+					(remote_id, title, subject, type, status, recipients_count, open_count, click_count, content, meta, remote_created_at, imported_at)
+					VALUES (%d, %s, %s, %s, %s, %d, %d, %d, %s, %s, NULLIF(%s, ''), %s)
+					ON DUPLICATE KEY UPDATE
+						title = VALUES(title), subject = VALUES(subject), type = VALUES(type), status = VALUES(status),
+						recipients_count = VALUES(recipients_count), open_count = VALUES(open_count), click_count = VALUES(click_count),
+						content = VALUES(content), meta = VALUES(meta), remote_created_at = VALUES(remote_created_at), imported_at = VALUES(imported_at)",
+				$table,
+				(int) $row['remote_id'],
+				substr( (string) $row['title'], 0, 255 ),
+				substr( (string) $row['subject'], 0, 255 ),
+				substr( (string) $row['type'], 0, 30 ),
+				substr( (string) $row['status'], 0, 30 ),
+				(int) $row['recipients_count'],
+				(int) $row['open_count'],
+				(int) $row['click_count'],
+				(string) $row['content'],
+				(string) $row['meta'],
+				$created,
+				gmdate( 'Y-m-d H:i:s' )
+			)
 		);
-
-		if ( '' !== $created ) {
-			$params[] = $created;
-		}
-
-		$params[] = gmdate( 'Y-m-d H:i:s' );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- table name is trusted.
-		$wpdb->query( $wpdb->prepare( $sql, $params ) );
 	}
 
 	/**
@@ -413,7 +410,8 @@ final class Importer {
 
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE source = %s AND mode = %s AND status = %s ORDER BY id DESC LIMIT 1",
+				'SELECT * FROM %i WHERE source = %s AND mode = %s AND status = %s ORDER BY id DESC LIMIT 1',
+				$table,
 				'fluentcrm',
 				$mode,
 				'running'

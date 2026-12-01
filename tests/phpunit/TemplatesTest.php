@@ -377,6 +377,38 @@ final class TemplatesTest extends NowCrmTestCase {
 		$this->assertSame( '', $raw['html'] );
 	}
 
+	public function test_template_save_preserves_a_complete_html_document(): void {
+		$id   = $this->make_template();
+		$document = '<!DOCTYPE html><html><head><meta charset="utf-8"><style>p > a { color: #abcdef; }</style></head><body><p>Template</p><a href="https://example.test/template">Open</a><script>alert(1)</script><img src="x" onerror="alert(2)"><a href="javascript:alert(3)">Bad</a></body></html>';
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+
+		$_POST    = array(
+			'_wpnonce'    => wp_create_nonce( 'nowcrm_save_template' ),
+			'template_id' => (string) $id,
+			'name'        => 'Full HTML template',
+			'subject'     => 'Full HTML',
+			'preheader'   => '',
+			'mode'        => Campaigns::MODE_HTML,
+			'blocks'      => '',
+			'html'        => $document,
+			'status'      => TemplateRepository::STATUS_PUBLISH,
+		);
+		$_REQUEST = $_POST;
+
+		$location = $this->capture_redirect( static fn() => TemplatePage::save_template() );
+		$this->assertSame( 'saved', $this->query_args( $location )['nowcrm_notice'] ?? '' );
+
+		$saved = $this->templates->get( $id );
+		$html  = (string) $saved['html'];
+		$this->assertStringContainsString( '<!DOCTYPE html>', $html );
+		$this->assertStringContainsString( 'p > a { color: #abcdef; }', $html );
+		$this->assertStringContainsString( 'https://example.test/template', $html );
+		$this->assertStringNotContainsString( '<script', $html );
+		$this->assertStringNotContainsString( 'onerror', $html );
+		$this->assertStringNotContainsString( 'javascript:', $html );
+	}
+
 	public function test_template_handlers_enforce_capability_nonce_and_permanent_delete(): void {
 		$id = $this->make_template(
 			array(

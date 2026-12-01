@@ -33,7 +33,7 @@ final class TrackerRepository {
 		$table = Schema::table( 'sequence_trackers' );
 		$now   = $now ?: gmdate( 'Y-m-d H:i:s' );
 		$cycle = (int) $wpdb->get_var(
-			$wpdb->prepare( "SELECT MAX(cycle) FROM {$table} WHERE sequence_id = %d AND contact_id = %d", $sequence_id, $contact_id )
+			$wpdb->prepare( 'SELECT MAX(cycle) FROM %i WHERE sequence_id = %d AND contact_id = %d', $table, $sequence_id, $contact_id )
 		) + 1;
 
 		$inserted = $wpdb->insert(
@@ -73,7 +73,7 @@ final class TrackerRepository {
 		global $wpdb;
 
 		$table = Schema::table( 'sequence_trackers' );
-		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, $id ), ARRAY_A );
 
 		return $row ? $this->cast( $row ) : null;
 	}
@@ -89,7 +89,8 @@ final class TrackerRepository {
 		$table = Schema::table( 'sequence_trackers' );
 		$row   = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE sequence_id = %d AND contact_id = %d AND status = %s AND active_key = 1 LIMIT 1",
+				'SELECT * FROM %i WHERE sequence_id = %d AND contact_id = %d AND status = %s AND active_key = 1 LIMIT 1',
+				$table,
 				$sequence_id,
 				$contact_id,
 				self::STATUS_ACTIVE
@@ -111,7 +112,8 @@ final class TrackerRepository {
 		$table = Schema::table( 'sequence_trackers' );
 		$row   = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE sequence_id = %d AND contact_id = %d ORDER BY cycle DESC, id DESC LIMIT 1",
+				'SELECT * FROM %i WHERE sequence_id = %d AND contact_id = %d ORDER BY cycle DESC, id DESC LIMIT 1',
+				$table,
 				$sequence_id,
 				$contact_id
 			),
@@ -146,11 +148,12 @@ final class TrackerRepository {
 		$page  = max( 1, $page );
 		$limit = max( 1, min( 100, $per_page ) );
 		$total = (int) $wpdb->get_var(
-			$wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE sequence_id = %d", $sequence_id )
+			$wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE sequence_id = %d', $table, $sequence_id )
 		);
 		$rows  = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE sequence_id = %d ORDER BY id DESC LIMIT %d OFFSET %d",
+				'SELECT * FROM %i WHERE sequence_id = %d ORDER BY id DESC LIMIT %d OFFSET %d',
+				$table,
 				$sequence_id,
 				$limit,
 				( $page - 1 ) * $limit
@@ -177,9 +180,10 @@ final class TrackerRepository {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table}
+				'SELECT * FROM %i
 				WHERE status = %s AND next_run_at IS NOT NULL AND next_run_at <= %s
-				ORDER BY next_run_at ASC, id ASC LIMIT %d",
+				ORDER BY next_run_at ASC, id ASC LIMIT %d',
+				$table,
 				self::STATUS_ACTIVE,
 				$now,
 				$limit
@@ -200,7 +204,8 @@ final class TrackerRepository {
 
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table} WHERE status = %s AND next_run_at IS NOT NULL AND next_run_at <= %s",
+				'SELECT COUNT(*) FROM %i WHERE status = %s AND next_run_at IS NOT NULL AND next_run_at <= %s',
+				$table,
 				self::STATUS_ACTIVE,
 				$now
 			)
@@ -218,7 +223,8 @@ final class TrackerRepository {
 		$table = Schema::table( 'sequence_trackers' );
 		$rows  = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE sequence_id = %d AND status = %s AND active_key = 1 ORDER BY id ASC",
+				'SELECT * FROM %i WHERE sequence_id = %d AND status = %s AND active_key = 1 ORDER BY id ASC',
+				$table,
 				$sequence_id,
 				self::STATUS_ACTIVE
 			),
@@ -319,10 +325,11 @@ final class TrackerRepository {
 
 		return (int) $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$table}
+				'UPDATE %i
 				SET next_run_at = %s, updated_at = %s
 				WHERE sequence_id = %d AND status = %s AND active_key = 1
-					AND (next_run_at IS NULL OR next_run_at > %s)",
+					AND (next_run_at IS NULL OR next_run_at > %s)',
+				$table,
 				$now,
 				$now,
 				$sequence_id,
@@ -350,7 +357,7 @@ final class TrackerRepository {
 		);
 
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT status, COUNT(*) AS total FROM {$trackers} WHERE sequence_id = %d GROUP BY status", $sequence_id ),
+			$wpdb->prepare( 'SELECT status, COUNT(*) AS total FROM %i WHERE sequence_id = %d GROUP BY status', $trackers, $sequence_id ),
 			ARRAY_A
 		);
 
@@ -378,7 +385,8 @@ final class TrackerRepository {
 		$prefix = 'sequence:' . $sequence_id . ':tracker:%';
 		$rows   = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT status, COUNT(*) AS total FROM {$jobs} WHERE kind = 'sequence' AND job_key LIKE %s GROUP BY status",
+				"SELECT status, COUNT(*) AS total FROM %i WHERE kind = 'sequence' AND job_key LIKE %s GROUP BY status",
+				$jobs,
 				$prefix
 			),
 			ARRAY_A

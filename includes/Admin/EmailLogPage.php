@@ -119,7 +119,7 @@ final class EmailLogPage {
 				return '';
 			}
 
-			return trim( wp_unslash( $query[ $key ] ) );
+			return sanitize_text_field( wp_unslash( $query[ $key ] ) );
 		};
 
 		$filters = array();
@@ -276,9 +276,17 @@ final class EmailLogPage {
 	 * Log list and single-job detail.
 	 */
 	private static function render_log(): void {
-		$repo   = new EmailJobRepository();
-		$parsed = self::filters_from_query( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filters.
-		$error  = (string) $parsed['error'];
+		$repo  = new EmailJobRepository();
+		$query = array();
+		foreach ( array( 'status', 'kind', 'delivery_status', 'campaign_id', 'cart_id', 'email' ) as $param ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filters.
+			if ( isset( $_GET[ $param ] ) && is_string( $_GET[ $param ] ) ) {
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filters.
+				$query[ $param ] = sanitize_text_field( wp_unslash( $_GET[ $param ] ) );
+			}
+		}
+		$parsed  = self::filters_from_query( $query );
+		$error   = (string) $parsed['error'];
 		$filters = (array) $parsed['filters'];
 
 		$detail_id = absint( Menu::query( 'job' ) );

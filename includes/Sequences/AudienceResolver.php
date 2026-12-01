@@ -149,17 +149,20 @@ final class AudienceResolver {
 		global $wpdb;
 
 		$contacts = Schema::table( 'contacts' );
-		$params   = $built['params'];
-		$params[] = $limit;
+		$params   = array_merge( array( $contacts ), $built['params'], array( $limit ) );
 
-		$sql = "SELECT c.id AS contact_id, c.email AS recipient
-			FROM {$contacts} c
-			WHERE {$built['sql']}
-			ORDER BY c.id ASC
-			LIMIT %d";
-
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table names are trusted, values use placeholders.
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- where() returns fixed SQL fragments and matching params.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT c.id AS contact_id, c.email AS recipient
+				FROM %i c
+				WHERE {$built['sql']}
+				ORDER BY c.id ASC
+				LIMIT %d",
+				$params
+			),
+			ARRAY_A
+		);
 		// phpcs:enable
 
 		return array_map(
@@ -195,10 +198,10 @@ final class AudienceResolver {
 		global $wpdb;
 
 		$contacts = Schema::table( 'contacts' );
-		$sql      = "SELECT COUNT(*) FROM {$contacts} c WHERE {$built['sql']}";
+		$params   = array_merge( array( $contacts ), $built['params'] );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table names are trusted, values use placeholders.
-		return (int) ( $built['params'] ? $wpdb->get_var( $wpdb->prepare( $sql, $built['params'] ) ) : $wpdb->get_var( $sql ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- where() returns fixed SQL fragments and matching params.
+		return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i c WHERE {$built['sql']}", $params ) );
 	}
 
 	/**
@@ -208,6 +211,9 @@ final class AudienceResolver {
 	 * @param int                  $after_id Cursor.
 	 * @param bool                 $apply_cursor Whether to add the cursor.
 	 * @return array{sql: string, params: array<int, mixed>}|WP_Error
+	 *
+	 * The SQL fragment is composed only from fixed predicates, %i identifiers,
+	 * and placeholders; values remain in the parallel params array.
 	 */
 	private function where( array $audience, int $after_id, bool $apply_cursor = true ) {
 		$links        = Schema::table( 'contact_terms' );
@@ -216,15 +222,17 @@ final class AudienceResolver {
 
 		$where  = array(
 			'c.status = %s',
-			"NOT EXISTS (SELECT 1 FROM {$suppressions} s WHERE s.email_normalized = c.email_normalized)",
+			'NOT EXISTS (SELECT 1 FROM %i s WHERE s.email_normalized = c.email_normalized)',
 		);
-		$params = array( Status::SUBSCRIBED );
+		$params = array( Status::SUBSCRIBED, $suppressions );
 
 		$type = (string) ( $audience['type'] ?? '' );
 
 		if ( self::TYPE_LIST === $type || self::TYPE_TAG === $type ) {
-			$where[]  = "EXISTS (SELECT 1 FROM {$links} ct INNER JOIN {$terms} t ON t.id = ct.term_id
-				WHERE ct.contact_id = c.id AND t.type = %s AND ct.term_id = %d)";
+			$where[]  = 'EXISTS (SELECT 1 FROM %i ct INNER JOIN %i t ON t.id = ct.term_id
+				WHERE ct.contact_id = c.id AND t.type = %s AND ct.term_id = %d)';
+			$params[] = $links;
+			$params[] = $terms;
 			$params[] = $type;
 			$params[] = (int) $audience['term_id'];
 		} elseif ( self::TYPE_FILTERS === $type ) {

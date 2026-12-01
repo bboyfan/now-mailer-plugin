@@ -673,10 +673,10 @@ final class Schema {
 			return false;
 		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
 		$backfilled = $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$runs} SET entry_key = CONCAT(%s, id) WHERE source_key IS NULL AND entry_key = %s AND source_trigger = %s",
+				'UPDATE %i SET entry_key = CONCAT(%s, id) WHERE source_key IS NULL AND entry_key = %s AND source_trigger = %s',
+				$runs,
 				'legacy-cart:',
 				'',
 				'cart_abandoned'
@@ -688,8 +688,8 @@ final class Schema {
 		}
 
 		if ( self::index_state( $runs, 'automation_contact' ) !== null ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-			$wpdb->query( "ALTER TABLE {$runs} DROP INDEX automation_contact" );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- schema migration for validated plugin table.
+			$wpdb->query( $wpdb->prepare( 'ALTER TABLE %i DROP INDEX automation_contact', $runs ) );
 
 			if ( self::index_state( $runs, 'automation_contact' ) !== null ) {
 				return false;
@@ -716,8 +716,8 @@ final class Schema {
 			return false;
 		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table, index name and columns are trusted.
-		$wpdb->query( "ALTER TABLE {$table} ADD UNIQUE KEY {$name} ({$columns})" );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- index name and column list are static schema constants.
+		$wpdb->query( $wpdb->prepare( "ALTER TABLE %i ADD UNIQUE KEY %i ({$columns})", $table, $name ) );
 
 		return self::index_state( $table, $name ) === true;
 	}
@@ -728,8 +728,7 @@ final class Schema {
 	private static function column_exists( string $table, string $column ): bool {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-		return null !== $wpdb->get_var( $wpdb->prepare( "SHOW COLUMNS FROM {$table} LIKE %s", $column ) );
+		return null !== $wpdb->get_var( $wpdb->prepare( 'SHOW COLUMNS FROM %i LIKE %s', $table, $column ) );
 	}
 
 	/**
@@ -745,8 +744,7 @@ final class Schema {
 	private static function index_state( string $table, string $name ): ?bool {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-		$rows = $wpdb->get_results( "SHOW INDEX FROM {$table}", ARRAY_A );
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SHOW INDEX FROM %i', $table ), ARRAY_A );
 
 		foreach ( (array) $rows as $row ) {
 			if ( $name === (string) $row['Key_name'] ) {

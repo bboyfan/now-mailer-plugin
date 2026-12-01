@@ -36,7 +36,8 @@ final class StepResolver {
 		$table = Schema::table( 'automation_steps' );
 		$row   = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE automation_id = %d AND parent_step_id IS NULL ORDER BY ordinal ASC LIMIT 1",
+				'SELECT * FROM %i WHERE automation_id = %d AND parent_step_id IS NULL ORDER BY ordinal ASC LIMIT 1',
+				$table,
 				$automation_id
 			),
 			ARRAY_A
@@ -56,7 +57,8 @@ final class StepResolver {
 		$table = Schema::table( 'automation_steps' );
 		$row   = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE parent_step_id = %d AND branch = %s ORDER BY ordinal ASC LIMIT 1",
+				'SELECT * FROM %i WHERE parent_step_id = %d AND branch = %s ORDER BY ordinal ASC LIMIT 1',
+				$table,
 				$condition_id,
 				$branch
 			),
@@ -114,28 +116,53 @@ final class StepResolver {
 	private function sibling( int $automation_id, ?int $parent, ?string $branch, int $ordinal ): ?array {
 		global $wpdb;
 
-		$table  = Schema::table( 'automation_steps' );
-		$where  = array( 'automation_id = %d', 'ordinal > %d' );
-		$params = array( $automation_id, $ordinal );
+		$table = Schema::table( 'automation_steps' );
 
-		if ( null === $parent ) {
-			$where[] = 'parent_step_id IS NULL';
+		if ( null === $parent && null === $branch ) {
+			$row = $wpdb->get_row(
+				$wpdb->prepare(
+					'SELECT * FROM %i WHERE automation_id = %d AND ordinal > %d AND parent_step_id IS NULL AND branch IS NULL ORDER BY ordinal ASC LIMIT 1',
+					$table,
+					$automation_id,
+					$ordinal
+				),
+				ARRAY_A
+			);
+		} elseif ( null === $parent ) {
+			$row = $wpdb->get_row(
+				$wpdb->prepare(
+					'SELECT * FROM %i WHERE automation_id = %d AND ordinal > %d AND parent_step_id IS NULL AND branch = %s ORDER BY ordinal ASC LIMIT 1',
+					$table,
+					$automation_id,
+					$ordinal,
+					(string) $branch
+				),
+				ARRAY_A
+			);
+		} elseif ( null === $branch ) {
+			$row = $wpdb->get_row(
+				$wpdb->prepare(
+					'SELECT * FROM %i WHERE automation_id = %d AND ordinal > %d AND parent_step_id = %d AND branch IS NULL ORDER BY ordinal ASC LIMIT 1',
+					$table,
+					$automation_id,
+					$ordinal,
+					$parent
+				),
+				ARRAY_A
+			);
 		} else {
-			$where[]  = 'parent_step_id = %d';
-			$params[] = $parent;
+			$row = $wpdb->get_row(
+				$wpdb->prepare(
+					'SELECT * FROM %i WHERE automation_id = %d AND ordinal > %d AND parent_step_id = %d AND branch = %s ORDER BY ordinal ASC LIMIT 1',
+					$table,
+					$automation_id,
+					$ordinal,
+					$parent,
+					$branch
+				),
+				ARRAY_A
+			);
 		}
-
-		if ( null === $branch ) {
-			$where[] = 'branch IS NULL';
-		} else {
-			$where[]  = 'branch = %s';
-			$params[] = $branch;
-		}
-
-		$sql = "SELECT * FROM {$table} WHERE " . implode( ' AND ', $where ) . ' ORDER BY ordinal ASC LIMIT 1';
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- clause is built from fixed fragments.
-		$row = $wpdb->get_row( $wpdb->prepare( $sql, $params ), ARRAY_A );
 
 		return $row ? $this->cast( $row ) : null;
 	}

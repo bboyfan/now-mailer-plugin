@@ -95,12 +95,12 @@ final class Retention {
 
 		$jobs = Schema::table( 'email_jobs' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is trusted; clauses are fixed and values use placeholders.
 		$rows = (array) $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, payload FROM {$jobs}
+				'SELECT id, payload FROM %i
 				 WHERE status IN (%s, %s) AND updated_at < %s AND payload IS NOT NULL AND payload NOT LIKE %s
-				 ORDER BY id ASC LIMIT %d",
+				 ORDER BY id ASC LIMIT %d',
+				$jobs,
 				'accepted',
 				'cancelled',
 				$cutoff,
@@ -118,12 +118,12 @@ final class Retention {
 
 		$ses = Schema::table( 'ses_events' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is trusted; clauses are fixed and values use placeholders.
 		$rows = (array) $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id FROM {$ses}
+				'SELECT id FROM %i
 				 WHERE processed = 1 AND received_at < %s AND payload IS NOT NULL
-				 ORDER BY id ASC LIMIT %d",
+				 ORDER BY id ASC LIMIT %d',
+				$ses,
 				$cutoff,
 				$batch
 			),
@@ -131,11 +131,11 @@ final class Retention {
 		);
 
 		foreach ( $rows as $row ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is trusted; values use placeholders.
 			$updated = $wpdb->query(
 				$wpdb->prepare(
-					"UPDATE {$ses} SET payload = NULL
-					 WHERE id = %d AND processed = 1 AND received_at < %s AND payload IS NOT NULL",
+					'UPDATE %i SET payload = NULL
+					 WHERE id = %d AND processed = 1 AND received_at < %s AND payload IS NOT NULL',
+					$ses,
 					(int) $row['id'],
 					$cutoff
 				)
@@ -195,11 +195,11 @@ final class Retention {
 
 		$table = Schema::table( 'email_jobs' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is trusted; values use placeholders.
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table}
-				 WHERE status IN (%s, %s) AND updated_at < %s AND payload IS NOT NULL AND payload NOT LIKE %s",
+				'SELECT COUNT(*) FROM %i
+				 WHERE status IN (%s, %s) AND updated_at < %s AND payload IS NOT NULL AND payload NOT LIKE %s',
+				$table,
 				'accepted',
 				'cancelled',
 				$cutoff,
@@ -216,11 +216,11 @@ final class Retention {
 
 		$table = Schema::table( 'ses_events' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is trusted; values use placeholders.
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table}
-				 WHERE processed = 1 AND received_at < %s AND payload IS NOT NULL",
+				'SELECT COUNT(*) FROM %i
+				 WHERE processed = 1 AND received_at < %s AND payload IS NOT NULL',
+				$table,
 				$cutoff
 			)
 		);
@@ -240,11 +240,11 @@ final class Retention {
 		$kept  = $this->keep_job_links( $payload );
 
 		if ( null === $kept ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is trusted; values use placeholders.
 			$updated = $wpdb->query(
 				$wpdb->prepare(
-					"UPDATE {$table} SET payload = NULL
-					 WHERE id = %d AND status IN (%s, %s) AND updated_at < %s AND payload IS NOT NULL AND payload NOT LIKE %s",
+					'UPDATE %i SET payload = NULL
+					 WHERE id = %d AND status IN (%s, %s) AND updated_at < %s AND payload IS NOT NULL AND payload NOT LIKE %s',
+					$table,
 					$id,
 					'accepted',
 					'cancelled',
@@ -253,11 +253,11 @@ final class Retention {
 				)
 			);
 		} else {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is trusted; values use placeholders.
 			$updated = $wpdb->query(
 				$wpdb->prepare(
-					"UPDATE {$table} SET payload = %s
-					 WHERE id = %d AND status IN (%s, %s) AND updated_at < %s AND payload IS NOT NULL AND payload NOT LIKE %s",
+					'UPDATE %i SET payload = %s
+					 WHERE id = %d AND status IN (%s, %s) AND updated_at < %s AND payload IS NOT NULL AND payload NOT LIKE %s',
+					$table,
 					$kept,
 					$id,
 					'accepted',

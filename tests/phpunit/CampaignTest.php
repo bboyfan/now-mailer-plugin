@@ -793,6 +793,35 @@ final class CampaignTest extends NowCrmTestCase {
 		$this->assertSame( $before['draft']['audience'], $after['draft']['audience'], 'Count-only estimates never save the audience.' );
 	}
 
+	public function test_campaign_audience_value_with_percent_survives_queue_prepare(): void {
+		$contact = $this->make_contact( array( 'first_name' => '50%' ) );
+		$id      = $this->make_campaign();
+		$read    = $this->api( 'GET', $id )->get_data();
+		$draft   = $read['draft'];
+
+		$draft['audience'] = array(
+			'scope'   => 'advanced',
+			'include' => array(),
+			'exclude' => array(),
+			'filters' => array(
+				'version' => 1,
+				'groups'  => array(
+					array( array( 'provider' => 'contact', 'field' => 'first_name', 'operator' => '=', 'value' => '50%' ) ),
+				),
+			),
+		);
+
+		$saved = $this->api( 'PUT', $id, '', array( 'draft' => $draft, 'revision' => $read['revision'] ) );
+		$this->assertSame( 200, $saved->get_status() );
+
+		$review = $this->review( $id );
+		$this->assertSame( 1, $review['count'] );
+		$this->assertSame( 200, $this->action( $id, 'confirm', array( 'token' => $review['token'] ) )->get_status() );
+
+		$queued = array_map( 'intval', array_column( $this->jobs->campaign_recipients( $id ), 'contact_id' ) );
+		$this->assertSame( array( $contact ), $queued );
+	}
+
 	public function test_saved_advanced_and_segment_audiences_agree_across_review_queue_and_duplicate(): void {
 		SegmentRepository::register_post_type();
 		$segments = new SegmentRepository();

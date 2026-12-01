@@ -75,7 +75,7 @@ final class Submission {
 		}
 
 		$honeypot = isset( $_POST['nowcrm_form_hp'] )
-			? ( is_string( $_POST['nowcrm_form_hp'] ) ? trim( wp_unslash( $_POST['nowcrm_form_hp'] ) ) : 'bot' )
+			? ( is_string( $_POST['nowcrm_form_hp'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['nowcrm_form_hp'] ) ) ) : 'bot' )
 			: '';
 
 		if ( '' !== $honeypot ) {
@@ -88,7 +88,7 @@ final class Submission {
 		}
 
 		$values = isset( $_POST['nowcrm_fields'] ) && is_array( $_POST['nowcrm_fields'] )
-			? wp_unslash( $_POST['nowcrm_fields'] )
+			? (array) map_deep( wp_unslash( $_POST['nowcrm_fields'] ), 'sanitize_textarea_field' )
 			: array();
 
 		$result = $this->process( $form_id, $values );
@@ -270,7 +270,7 @@ final class Submission {
 	 * Count and enforce the per-IP, per-form window.
 	 */
 	private function is_rate_limited( int $form_id ): bool {
-		$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+		$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( (string) $_SERVER['REMOTE_ADDR'] ) ) : '';
 		$key   = 'nowcrm_form_rate_' . md5( $ip ) . '_' . $form_id;
 		$count = (int) get_transient( $key );
 		$limit = (int) apply_filters( 'nowcrm_form_rate_limit', self::RATE_LIMIT, $form_id );

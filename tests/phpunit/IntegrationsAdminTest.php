@@ -196,6 +196,31 @@ final class IntegrationsAdminTest extends NowCrmTestCase {
 		$this->assertStringContainsString( 'name="public_request_throttle_minutes"', $html );
 	}
 
+	public function test_webhook_save_preserves_valid_percent_encoding(): void {
+		$url = 'https://example.test/hooks/a%2Fb%20c?next=%2Ffoo%3Fbar';
+
+		$_POST    = array(
+			'action' => 'nowcrm_webhook_save',
+			'name'   => 'Encoded endpoint',
+			'url'    => $url,
+			'events' => array( $this->event ),
+			'active' => '1',
+		);
+		$_REQUEST = array( '_wpnonce' => wp_create_nonce( 'nowcrm_webhook_save' ) );
+
+		$location = $this->capture_redirect(
+			static function (): void {
+				WebhooksPage::save();
+			}
+		);
+
+		$this->assertStringContainsString( 'nowcrm_webhook_notice=saved', $location );
+
+		$webhooks = $this->webhooks->all();
+		$this->assertCount( 1, $webhooks );
+		$this->assertSame( $url, reset( $webhooks )['url'] );
+	}
+
 	public function test_failed_webhook_create_returns_to_new_form_with_draft(): void {
 		$_POST    = array(
 			'action' => 'nowcrm_webhook_save',

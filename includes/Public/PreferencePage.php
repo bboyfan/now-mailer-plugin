@@ -68,7 +68,7 @@ final class PreferencePage {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- token is the capability; public request form is rate-limited.
 		if ( isset( $_POST['nowcrm_pref_request'] ) ) {
 			$email = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( (string) $_POST['email'] ) ) : '';
-			$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+			$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( (string) $_SERVER['REMOTE_ADDR'] ) ) : '';
 
 			$this->request_result = $this->prefs->request_link( $email, $ip );
 
@@ -146,7 +146,7 @@ final class PreferencePage {
 		if ( 'request' === $action ) {
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- rate-limited public form.
 			$email = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( (string) $_POST['email'] ) ) : '';
-			$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+			$ip    = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( (string) $_SERVER['REMOTE_ADDR'] ) ) : '';
 
 			$result = $this->prefs->request_link( $email, $ip );
 
@@ -202,7 +202,7 @@ final class PreferencePage {
 	 */
 	private function handle_manage_post( int $contact_id, string $token, string $action ): void {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- token is the capability.
-		$input = $_POST;
+		$input = isset( $_POST ) && is_array( $_POST ) ? (array) map_deep( wp_unslash( $_POST ), 'sanitize_text_field' ) : array();
 
 		if ( 'unsubscribe' === $action ) {
 			$reason = isset( $input['reason'] ) ? sanitize_key( wp_unslash( (string) $input['reason'] ) ) : '';

@@ -356,6 +356,47 @@ final class WebhooksTest extends NowCrmTestCase {
 		$this->assertSame( Status::UNSUBSCRIBED, $contact['status'] );
 	}
 
+	public function test_inbound_payload_cleaning_is_recursive_and_removes_markup(): void {
+		$payload = array(
+			'event'           => 'contact.created',
+			'name <b>tag</b>' => 'ignored',
+			'nested'          => array(
+				'name'   => 'Ada <b>Lovelace</b><script>alert(1)</script>',
+				'note'   => '<style>body{color:red}</style>Plain note',
+				'deeper' => array(
+					'deep <b>key</b>' => 'nested value',
+					'label'           => '<script>alert(2)</script>Safe label',
+				),
+				'count'  => 7,
+				'ratio'  => 2.5,
+				'flag'   => false,
+				'none'   => null,
+			),
+		);
+
+		$method = new \ReflectionMethod( Inbound::class, 'sanitize_payload' );
+		$method->setAccessible( true );
+
+		$clean = $method->invoke( new Inbound(), $payload );
+
+		$this->assertSame( 'contact.created', $clean['event'] );
+		$this->assertArrayHasKey( 'name tag', $clean );
+		$this->assertSame( 'Ada Lovelace', $clean['nested']['name'] );
+		$this->assertSame( 'Plain note', $clean['nested']['note'] );
+		$this->assertSame( 'nested value', $clean['nested']['deeper']['deep key'] );
+		$this->assertSame( 'Safe label', $clean['nested']['deeper']['label'] );
+		$this->assertSame( 7, $clean['nested']['count'] );
+		$this->assertSame( 2.5, $clean['nested']['ratio'] );
+		$this->assertFalse( $clean['nested']['flag'] );
+		$this->assertNull( $clean['nested']['none'] );
+
+		$encoded = (string) wp_json_encode( $clean );
+
+		$this->assertStringNotContainsString( '<', $encoded );
+		$this->assertStringNotContainsString( '>', $encoded );
+		$this->assertStringNotContainsString( 'script', strtolower( $encoded ) );
+	}
+
 	public function test_generic_handler_dispatch_is_scoped_and_has_no_route_oracle(): void {
 		$this->handlers_filter = static fn(): array => array( 'erp' => 'ERP' );
 		add_filter( 'nowcrm_webhook_handlers', $this->handlers_filter );

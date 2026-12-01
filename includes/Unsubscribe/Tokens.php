@@ -71,7 +71,8 @@ final class Tokens {
 
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE token_hash = %s AND expires_at >= %s",
+				'SELECT * FROM %i WHERE token_hash = %s AND expires_at >= %s',
+				$table,
 				hash( 'sha256', $raw_token ),
 				gmdate( 'Y-m-d H:i:s' )
 			),
@@ -100,7 +101,8 @@ final class Tokens {
 
 		$updated = $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$table} SET used_at = %s WHERE id = %d AND used_at IS NULL",
+				'UPDATE %i SET used_at = %s WHERE id = %d AND used_at IS NULL',
+				$table,
 				gmdate( 'Y-m-d H:i:s' ),
 				$id
 			)
@@ -132,7 +134,8 @@ final class Tokens {
 
 		$wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$table} SET used_at = %s WHERE contact_id = %d AND used_at IS NULL",
+				'UPDATE %i SET used_at = %s WHERE contact_id = %d AND used_at IS NULL',
+				$table,
 				gmdate( 'Y-m-d H:i:s' ),
 				$contact_id
 			)

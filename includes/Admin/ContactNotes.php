@@ -64,13 +64,13 @@ final class ContactNotes {
 	public static function save_note(): void {
 		self::guard( self::ACTION_SAVE );
 
-		$contact_id = absint( self::post_raw( 'contact_id' ) );
+		$contact_id = absint( self::post_text( 'contact_id' ) );
 
 		if ( $contact_id <= 0 || ! ( new ContactRepository() )->get( $contact_id ) ) {
 			self::redirect_contacts( 'not_found' );
 		}
 
-		$note_id = absint( self::post_raw( 'note_id' ) );
+		$note_id = absint( self::post_text( 'note_id' ) );
 		$created = self::created_at_from_request();
 
 		if ( false === $created ) {
@@ -78,9 +78,9 @@ final class ContactNotes {
 		}
 
 		$data = array(
-			'kind'      => sanitize_key( self::post_raw( 'kind' ) ),
-			'title'     => self::post_raw( 'title' ),
-			'body'      => self::post_raw( 'body' ),
+			'kind'      => sanitize_key( self::post_text( 'kind' ) ),
+			'title'     => self::post_text( 'title' ),
+			'body'      => self::post_textarea( 'body' ),
 			'author_id' => get_current_user_id(),
 		);
 
@@ -106,13 +106,13 @@ final class ContactNotes {
 	public static function delete_note(): void {
 		self::guard( self::ACTION_DELETE );
 
-		$contact_id = absint( self::post_raw( 'contact_id' ) );
+		$contact_id = absint( self::post_text( 'contact_id' ) );
 
 		if ( $contact_id <= 0 || ! ( new ContactRepository() )->get( $contact_id ) ) {
 			self::redirect_contacts( 'not_found' );
 		}
 
-		$deleted = ( new NoteRepository() )->delete( $contact_id, absint( self::post_raw( 'note_id' ) ) );
+		$deleted = ( new NoteRepository() )->delete( $contact_id, absint( self::post_text( 'note_id' ) ) );
 
 		if ( is_wp_error( $deleted ) ) {
 			self::redirect_contact( $contact_id, self::notice_from_error( $deleted ) );
@@ -127,14 +127,15 @@ final class ContactNotes {
 	public static function bulk_delete_notes(): void {
 		self::guard( self::ACTION_BULK_DELETE );
 
-		$contact_id = absint( self::post_raw( 'contact_id' ) );
+		$contact_id = absint( self::post_text( 'contact_id' ) );
 
 		if ( $contact_id <= 0 || ! ( new ContactRepository() )->get( $contact_id ) ) {
 			self::redirect_contacts( 'not_found' );
 		}
 
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
 		$raw_ids = isset( $_POST['note_ids'] ) && is_array( $_POST['note_ids'] )
-			? wp_unslash( $_POST['note_ids'] )
+			? (array) map_deep( wp_unslash( $_POST['note_ids'] ), 'sanitize_text_field' ) // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			: array();
 
 		if ( count( $raw_ids ) > NoteRepository::BULK_LIMIT ) {
@@ -547,14 +548,27 @@ final class ContactNotes {
 	}
 
 	/**
-	 * Raw unslashed string from the current POST request (arrays ignored).
+	 * Sanitized single-line string from the current POST request (arrays ignored).
 	 */
-	private static function post_raw( string $key ): string {
+	private static function post_text( string $key ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
 		if ( ! isset( $_POST[ $key ] ) || ! is_string( $_POST[ $key ] ) ) {
 			return '';
 		}
 
-		return wp_unslash( $_POST[ $key ] );
+		return sanitize_text_field( wp_unslash( $_POST[ $key ] ) );
+	}
+
+	/**
+	 * Sanitized multi-line string from the current POST request (arrays ignored).
+	 */
+	private static function post_textarea( string $key ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+		if ( ! isset( $_POST[ $key ] ) || ! is_string( $_POST[ $key ] ) ) {
+			return '';
+		}
+
+		return sanitize_textarea_field( wp_unslash( $_POST[ $key ] ) );
 	}
 
 	/**
@@ -564,7 +578,7 @@ final class ContactNotes {
 	 *                            false when the submitted value is invalid.
 	 */
 	private static function created_at_from_request() {
-		$raw = trim( self::post_raw( 'created_at' ) );
+		$raw = trim( self::post_text( 'created_at' ) );
 
 		if ( '' === $raw ) {
 			return null;

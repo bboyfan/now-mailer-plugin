@@ -14,6 +14,7 @@ use NowCRM\Contacts\CustomFieldValues;
 use NowCRM\Contacts\ProfileFields;
 use NowCRM\Contacts\Status;
 use NowCRM\Email\EmailJobRepository;
+use NowCRM\Email\EmailRenderer;
 use NowCRM\Email\Queue;
 use NowCRM\Sequences\Engine as SequenceEngine;
 use NowCRM\Sequences\SequenceRepository;
@@ -261,7 +262,7 @@ final class Actions {
 		self::guard( 'nowcrm_save_settings', Capabilities::MANAGE_SETTINGS );
 
 		$patch = array();
-		$scope = self::post_raw( 'settings_scope', '' );
+		$scope = self::post_key( 'settings_scope' );
 		$scopes = array(
 			'general' => array(
 				'woo_sync_enabled',
@@ -301,10 +302,12 @@ final class Actions {
 		// Reject unreadable input for the SES configuration set before any save.
 		// Settings::cast strips unsupported characters, which would silently
 		// change the name; the operator must see the rejected value instead.
-		if ( 'email' === $scope && array_key_exists( 'ses_configuration_set', $_POST ) ) {
-			$raw_configuration_set = $_POST['ses_configuration_set']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- presence and type only; the patch value is validated below.
+		if ( 'email' === $scope && array_key_exists( 'ses_configuration_set', $_POST ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+			$raw_configuration_set = isset( $_POST['ses_configuration_set'] ) && is_string( $_POST['ses_configuration_set'] )
+				? sanitize_text_field( wp_unslash( $_POST['ses_configuration_set'] ) )
+				: null;
 
-			if ( ! is_string( $raw_configuration_set ) ) {
+			if ( null === $raw_configuration_set ) {
 				self::redirect( Menu::SETTINGS_SLUG, 'settings_invalid_ses_configuration_set', array( 'tab' => 'email' ) );
 			}
 		}
@@ -313,15 +316,15 @@ final class Actions {
 			$default = Settings::DEFAULTS[ $key ];
 
 			if ( is_bool( $default ) ) {
-				$patch[ $key ] = '1' === self::post_raw( $key );
+				$patch[ $key ] = '1' === self::post_text( $key );
 				continue;
 			}
 
-			if ( ! isset( $_POST[ $key ] ) || ! is_string( $_POST[ $key ] ) ) {
+			if ( ! isset( $_POST[ $key ] ) || ! is_string( $_POST[ $key ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
 				continue;
 			}
 
-			$raw = wp_unslash( $_POST[ $key ] );
+			$raw = sanitize_text_field( wp_unslash( $_POST[ $key ] ) );
 
 			$patch[ $key ] = is_int( $default ) ? (int) $raw : $raw;
 		}
@@ -337,14 +340,16 @@ final class Actions {
 			$patch['ses_configuration_set'] = $configuration_set;
 		}
 
-		if ( 'cart' === $scope && array_key_exists( 'cart_automation_id', $_POST ) ) {
-			$raw_selection = $_POST['cart_automation_id']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated below.
+		if ( 'cart' === $scope && array_key_exists( 'cart_automation_id', $_POST ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+			$raw_selection = isset( $_POST['cart_automation_id'] ) && is_string( $_POST['cart_automation_id'] )
+				? sanitize_text_field( wp_unslash( $_POST['cart_automation_id'] ) )
+				: null;
 
-			if ( ! is_string( $raw_selection ) ) {
+			if ( null === $raw_selection ) {
 				self::redirect( Menu::CART_SLUG, 'cart_automation_invalid', array( 'tab' => 'settings' ) );
 			}
 
-			$selection = absint( wp_unslash( $raw_selection ) );
+			$selection = absint( $raw_selection );
 			$valid     = \NowCRM\Cart\Automation::validate_selection( $selection );
 
 			if ( is_wp_error( $valid ) ) {
@@ -393,7 +398,7 @@ final class Actions {
 		self::guard( 'nowcrm_retry_job_' . $job_id, Capabilities::MANAGE_CONTACTS );
 
 		$return = array();
-		if ( $job_id > 0 && '1' === self::post_raw( 'return_job' ) ) {
+		if ( $job_id > 0 && '1' === self::post_text( 'return_job' ) ) {
 			$return['job'] = $job_id;
 		}
 
@@ -438,33 +443,30 @@ final class Actions {
 		self::guard( 'nowcrm_create_contact', Capabilities::MANAGE_CONTACTS );
 
 		$repository = new ContactRepository();
-		$post       = wp_unslash( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
-		$mode       = self::post_raw( 'create_mode', 'profile' );
-		$term_ids   = self::contact_term_ids( $post );
+		$mode       = self::post_key( 'create_mode', 'profile' );
+		$term_ids   = self::post_id_array( 'term_ids' );
 		$custom     = null;
 
 		$draft = array(
-			'email'          => self::post_raw( 'email' ),
-			'first_name'     => self::post_raw( 'first_name' ),
-			'last_name'      => self::post_raw( 'last_name' ),
-			'phone'          => self::post_raw( 'phone' ),
-			'prefix'         => self::post_raw( 'prefix' ),
-			'contact_type'   => self::post_raw( 'contact_type' ),
-			'date_of_birth'  => self::post_raw( 'date_of_birth' ),
-			'timezone'       => self::post_raw( 'timezone' ),
-			'address_line_1' => self::post_raw( 'address_line_1' ),
-			'address_line_2' => self::post_raw( 'address_line_2' ),
-			'city'           => self::post_raw( 'city' ),
-			'state'          => self::post_raw( 'state' ),
-			'postal_code'    => self::post_raw( 'postal_code' ),
-			'country'        => self::post_raw( 'country' ),
-			'status'         => self::post_raw( 'status', Status::SUBSCRIBED ),
+			'email'          => self::post_text( 'email' ),
+			'first_name'     => self::post_text( 'first_name' ),
+			'last_name'      => self::post_text( 'last_name' ),
+			'phone'          => self::post_text( 'phone' ),
+			'prefix'         => self::post_text( 'prefix' ),
+			'contact_type'   => self::post_text( 'contact_type' ),
+			'date_of_birth'  => self::post_text( 'date_of_birth' ),
+			'timezone'       => self::post_text( 'timezone' ),
+			'address_line_1' => self::post_text( 'address_line_1' ),
+			'address_line_2' => self::post_text( 'address_line_2' ),
+			'city'           => self::post_text( 'city' ),
+			'state'          => self::post_text( 'state' ),
+			'postal_code'    => self::post_text( 'postal_code' ),
+			'country'        => self::post_text( 'country' ),
+			'status'         => self::post_key( 'status', Status::SUBSCRIBED ),
 			'term_ids'       => $term_ids,
-			'consent'        => '1' === self::post_raw( 'nowcrm_consent' ),
+			'consent'        => '1' === self::post_text( 'nowcrm_consent' ),
 			'create_mode'    => $mode,
-			'custom_data'    => isset( $post[ CustomFieldValues::FORM_MARKER ] ) && is_array( $post[ CustomFieldValues::FORM_MARKER ] )
-				? CustomFieldValues::parse_request( $post )
-				: array(),
+			'custom_data'    => self::custom_fields_from_post(),
 		);
 
 		$email = sanitize_email( (string) $draft['email'] );
@@ -489,7 +491,7 @@ final class Actions {
 			self::fail_contact_creation( 'invalid_status', $draft, 'status' );
 		}
 
-		$profile = ProfileFields::normalize( $post );
+		$profile = ProfileFields::normalize( $draft );
 
 		if ( is_wp_error( $profile ) ) {
 			$code  = str_replace( 'nowcrm_invalid_', '', (string) $profile->get_error_code() );
@@ -592,36 +594,6 @@ final class Actions {
 	}
 
 	/**
-	 * Validate submitted term IDs and return the unique positive set.
-	 *
-	 * @param array<string, mixed> $post Unslashed POST data.
-	 * @return int[]
-	 */
-	private static function contact_term_ids( array $post ): array {
-		$ids = $post['term_ids'] ?? array();
-
-		if ( ! is_array( $ids ) ) {
-			return array();
-		}
-
-		$clean = array();
-
-		foreach ( $ids as $term_id ) {
-			if ( ! is_scalar( $term_id ) ) {
-				continue;
-			}
-
-			$term_id = absint( $term_id );
-
-			if ( $term_id > 0 ) {
-				$clean[ $term_id ] = $term_id;
-			}
-		}
-
-		return array_values( $clean );
-	}
-
-	/**
 	 * List IDs currently attached to a contact.
 	 *
 	 * @return int[]
@@ -661,13 +633,13 @@ final class Actions {
 	public static function save_contact(): void {
 		self::guard( 'nowcrm_save_contact', Capabilities::MANAGE_CONTACTS );
 
-		$contact_id = absint( self::post_raw( 'contact_id' ) );
+		$contact_id = absint( self::post_text( 'contact_id' ) );
 
 		if ( $contact_id <= 0 ) {
 			self::redirect( Menu::SLUG, 'not_found' );
 		}
 
-		$result = self::persist_contact( $contact_id, wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+		$result = self::persist_contact( $contact_id, self::contact_post_payload() );
 
 		if ( is_wp_error( $result ) ) {
 			self::redirect(
@@ -774,7 +746,7 @@ final class Actions {
 	 * Change the status of one contact and append its audit event.
 	 */
 	public static function change_contact_status(): void {
-		$contact_id = absint( self::post_raw( 'contact_id' ) );
+		$contact_id = absint( self::post_text( 'contact_id' ) );
 
 		if ( $contact_id <= 0 ) {
 			self::redirect( Menu::SLUG, 'not_found' );
@@ -782,11 +754,11 @@ final class Actions {
 
 		self::guard( self::ACTION_STATUS . '_' . $contact_id, Capabilities::MANAGE_CONTACTS );
 
-		$tab    = ContactDetailPage::normalize_tab( self::post_raw( 'tab' ) );
+		$tab    = ContactDetailPage::normalize_tab( self::post_key( 'tab' ) );
 		$result = self::update_contact_status(
 			$contact_id,
-			sanitize_key( self::post_raw( 'status' ) ),
-			sanitize_textarea_field( self::post_raw( 'note' ) )
+			self::post_key( 'status' ),
+			self::post_textarea( 'note' )
 		);
 
 		if ( is_wp_error( $result ) ) {
@@ -835,7 +807,7 @@ final class Actions {
 	 * Attach or detach one term without touching the rest of the membership.
 	 */
 	public static function change_contact_term(): void {
-		$contact_id = absint( self::post_raw( 'contact_id' ) );
+		$contact_id = absint( self::post_text( 'contact_id' ) );
 
 		if ( $contact_id <= 0 ) {
 			self::redirect( Menu::SLUG, 'not_found' );
@@ -843,12 +815,12 @@ final class Actions {
 
 		self::guard( self::ACTION_TERM . '_' . $contact_id, Capabilities::MANAGE_CONTACTS );
 
-		$tab       = ContactDetailPage::normalize_tab( self::post_raw( 'tab' ) );
-		$operation = sanitize_key( self::post_raw( 'operation' ) );
+		$tab       = ContactDetailPage::normalize_tab( self::post_key( 'tab' ) );
+		$operation = self::post_key( 'operation' );
 		$result    = self::update_contact_term(
 			$contact_id,
-			sanitize_key( self::post_raw( 'type' ) ),
-			absint( self::post_raw( 'term_id' ) ),
+			self::post_key( 'type' ),
+			absint( self::post_text( 'term_id' ) ),
 			$operation
 		);
 
@@ -915,7 +887,7 @@ final class Actions {
 	public static function delete_contact(): void {
 		self::guard( 'nowcrm_delete_contact', Capabilities::MANAGE_CONTACTS );
 
-		$contact_id = absint( self::post_raw( 'contact_id' ) );
+		$contact_id = absint( self::post_text( 'contact_id' ) );
 		$repository = new ContactRepository();
 
 		if ( $contact_id <= 0 ) {
@@ -948,7 +920,7 @@ final class Actions {
 	public static function create_term(): void {
 		self::guard( 'nowcrm_create_term', Capabilities::MANAGE_CONTACTS );
 
-		$type = sanitize_key( self::post_raw( 'type' ) );
+		$type = self::post_key( 'type' );
 
 		if ( ! in_array( $type, TermRepository::types(), true ) ) {
 			self::redirect( Menu::LISTS_SLUG, 'invalid_term' );
@@ -960,7 +932,7 @@ final class Actions {
 			self::post_text( 'name' ),
 			array(
 				'slug'        => self::post_text( 'slug' ),
-				'description' => self::post_raw( 'description' ),
+				'description' => self::post_textarea( 'description' ),
 			)
 		);
 
@@ -977,14 +949,14 @@ final class Actions {
 	public static function update_term(): void {
 		self::guard( 'nowcrm_update_term', Capabilities::MANAGE_CONTACTS );
 
-		$type = sanitize_key( self::post_raw( 'type' ) );
+		$type = self::post_key( 'type' );
 
 		if ( ! in_array( $type, TermRepository::types(), true ) ) {
 			self::redirect( Menu::LISTS_SLUG, 'invalid_term' );
 		}
 
 		$page    = self::term_page( $type );
-		$term_id = absint( self::post_raw( 'term_id' ) );
+		$term_id = absint( self::post_text( 'term_id' ) );
 		$terms   = new TermRepository();
 		$term    = $term_id > 0 ? $terms->get( $term_id ) : null;
 
@@ -994,7 +966,7 @@ final class Actions {
 
 		$data = array(
 			'name'        => self::post_text( 'name' ),
-			'description' => self::post_raw( 'description' ),
+			'description' => self::post_textarea( 'description' ),
 		);
 
 		$slug = trim( self::post_text( 'slug' ) );
@@ -1019,14 +991,14 @@ final class Actions {
 	public static function delete_term(): void {
 		self::guard( 'nowcrm_delete_term', Capabilities::MANAGE_CONTACTS );
 
-		$type = sanitize_key( self::post_raw( 'type' ) );
+		$type = self::post_key( 'type' );
 
 		if ( ! in_array( $type, TermRepository::types(), true ) ) {
 			self::redirect( Menu::LISTS_SLUG, 'invalid_term' );
 		}
 
 		$page    = self::term_page( $type );
-		$term_id = absint( self::post_raw( 'term_id' ) );
+		$term_id = absint( self::post_text( 'term_id' ) );
 		$terms   = new TermRepository();
 		$term    = $term_id > 0 ? $terms->get( $term_id ) : null;
 
@@ -1045,32 +1017,15 @@ final class Actions {
 	public static function delete_terms(): void {
 		self::guard( 'nowcrm_delete_terms', Capabilities::MANAGE_CONTACTS );
 
-		$type = sanitize_key( self::post_raw( 'type' ) );
+		$type = self::post_key( 'type' );
 
 		if ( ! in_array( $type, TermRepository::types(), true ) ) {
 			self::redirect( Menu::LISTS_SLUG, 'invalid_term' );
 		}
 
 		$page = self::term_page( $type );
-		$raw  = isset( $_POST['term_ids'] ) && is_array( $_POST['term_ids'] )
-			? wp_unslash( $_POST['term_ids'] )
-			: array();
-
-		$ids = array();
-
-		foreach ( $raw as $term_id ) {
-			if ( ! is_scalar( $term_id ) ) {
-				continue;
-			}
-
-			$term_id = absint( $term_id );
-
-			if ( $term_id > 0 ) {
-				$ids[] = $term_id;
-			}
-		}
-
-		$ids = array_slice( array_values( array_unique( $ids ) ), 0, self::BULK_LIMIT );
+		$ids  = self::post_id_array( 'term_ids' );
+		$ids  = array_slice( $ids, 0, self::BULK_LIMIT );
 
 		if ( array() === $ids ) {
 			self::redirect( $page, 'invalid_term' );
@@ -1087,22 +1042,22 @@ final class Actions {
 	public static function import_terms(): void {
 		self::guard( 'nowcrm_import_terms', Capabilities::MANAGE_CONTACTS );
 
-		$type = sanitize_key( self::post_raw( 'type' ) );
+		$type = self::post_key( 'type' );
 
 		if ( ! in_array( $type, TermRepository::types(), true ) ) {
 			self::redirect( Menu::LISTS_SLUG, 'invalid_term' );
 		}
 
-		$page = self::term_page( $type );
-		$file = isset( $_FILES['nowcrm_terms_csv'] ) && is_array( $_FILES['nowcrm_terms_csv'] )
-			? $_FILES['nowcrm_terms_csv']
-			: array();
+		$page  = self::term_page( $type );
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+		$error = isset( $_FILES['nowcrm_terms_csv']['error'] ) ? (int) $_FILES['nowcrm_terms_csv']['error'] : UPLOAD_ERR_NO_FILE;
+		$size  = isset( $_FILES['nowcrm_terms_csv']['size'] ) ? absint( $_FILES['nowcrm_terms_csv']['size'] ) : 0;
+		$tmp   = isset( $_FILES['nowcrm_terms_csv']['tmp_name'] ) && is_string( $_FILES['nowcrm_terms_csv']['tmp_name'] )
+			? sanitize_text_field( $_FILES['nowcrm_terms_csv']['tmp_name'] )
+			: '';
+		// phpcs:enable
 
-		$error = (int) ( $file['error'] ?? UPLOAD_ERR_NO_FILE );
-		$size  = (int) ( $file['size'] ?? 0 );
-		$tmp   = (string) ( $file['tmp_name'] ?? '' );
-
-		if ( UPLOAD_ERR_OK !== $error || $size > self::IMPORT_MAX_BYTES || ! is_uploaded_file( $tmp ) ) {
+		if ( UPLOAD_ERR_OK !== $error || $size > self::IMPORT_MAX_BYTES || '' === $tmp || ! is_uploaded_file( $tmp ) ) {
 			self::redirect( $page, 'invalid_term' );
 		}
 
@@ -1204,7 +1159,7 @@ final class Actions {
 	public static function create_automation(): void {
 		self::guard( 'nowcrm_create_automation', Capabilities::MANAGE_CONTACTS );
 
-		$trigger = sanitize_key( self::post_raw( 'trigger_key' ) );
+		$trigger = self::post_key( 'trigger_key' );
 
 		if ( ! TriggerRegistry::is_registered( $trigger ) ) {
 			self::redirect( Menu::AUTOMATIONS_SLUG, 'automation_invalid_trigger' );
@@ -1244,7 +1199,7 @@ final class Actions {
 	public static function save_automation(): void {
 		self::guard( 'nowcrm_save_automation', Capabilities::MANAGE_CONTACTS );
 
-		$id = absint( self::post_raw( 'id' ) );
+		$id         = absint( self::post_text( 'id' ) );
 		$repository = new AutomationRepository();
 		$existing   = $repository->get( $id );
 
@@ -1252,13 +1207,14 @@ final class Actions {
 			self::fail_automation_save( __( '找不到自動化。', 'now-mailer' ), 'not_found', Menu::AUTOMATIONS_SLUG, array() );
 		}
 
-		$trigger = sanitize_key( self::post_raw( 'trigger_key' ) );
+		$trigger = self::post_key( 'trigger_key' );
 
 		if ( ! TriggerRegistry::is_registered( $trigger ) ) {
 			self::fail_automation_save( __( '觸發事件不正確。', 'now-mailer' ), 'automation_invalid_trigger', Menu::AUTOMATION_SLUG, array( 'id' => $id ) );
 		}
 
-		$raw_steps = self::post_raw( 'steps_json' );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- JSON payload is decoded and every node sanitized recursively immediately below via sanitize_automation_steps().
+		$raw_steps = isset( $_POST['steps_json'] ) && is_string( $_POST['steps_json'] ) ? wp_unslash( $_POST['steps_json'] ) : '';
 
 		if ( '' === $raw_steps || strlen( $raw_steps ) > 524288 ) {
 			self::fail_automation_save( __( '步驟格式不正確，未儲存。請檢查步驟與條件。', 'now-mailer' ), 'automation_invalid_steps', Menu::AUTOMATION_SLUG, array( 'id' => $id ) );
@@ -1270,10 +1226,12 @@ final class Actions {
 			self::fail_automation_save( __( '步驟格式不正確，未儲存。請檢查步驟與條件。', 'now-mailer' ), 'automation_invalid_steps', Menu::AUTOMATION_SLUG, array( 'id' => $id ) );
 		}
 
+		$steps = self::sanitize_automation_steps( $steps );
+
 		// An ordinary save must not write the status. Pausing and draft
 		// changes use the status action. Only the explicit enable-with-save
 		// button activates, so a stale form cannot restart a paused flow.
-		$status = 'active' === sanitize_key( self::post_raw( 'save_status' ) )
+		$status = 'active' === self::post_key( 'save_status' )
 			? AutomationRepository::STATUS_ACTIVE
 			: null;
 
@@ -1325,7 +1283,7 @@ final class Actions {
 	 * Whether the current save request expects a JSON response.
 	 */
 	private static function wants_json(): bool {
-		return '1' === self::post_raw( 'nowcrm_json' );
+		return '1' === self::post_text( 'nowcrm_json' );
 	}
 
 	/**
@@ -1364,13 +1322,13 @@ final class Actions {
 			$args['filter_search'] = $search;
 		}
 
-		$status = sanitize_key( self::post_raw( 'filter_status' ) );
+		$status = self::post_key( 'filter_status' );
 
 		if ( in_array( $status, array( AutomationRepository::STATUS_DRAFT, AutomationRepository::STATUS_ACTIVE, AutomationRepository::STATUS_PAUSED ), true ) ) {
 			$args['filter_status'] = $status;
 		}
 
-		$paged = absint( self::post_raw( 'filter_paged' ) );
+		$paged = absint( self::post_text( 'filter_paged' ) );
 
 		if ( $paged > 1 ) {
 			$args['filter_paged'] = $paged;
@@ -1385,9 +1343,9 @@ final class Actions {
 	public static function set_automation_status(): void {
 		self::guard( 'nowcrm_set_automation_status', Capabilities::MANAGE_CONTACTS );
 
-		$id     = absint( self::post_raw( 'id' ) );
-		$status = sanitize_key( self::post_raw( 'status' ) );
-		$return = sanitize_key( self::post_raw( 'return' ) );
+		$id     = absint( self::post_text( 'id' ) );
+		$status = self::post_key( 'status' );
+		$return = self::post_key( 'return' );
 
 		$result = ( new AutomationRepository() )->set_status( $id, $status );
 
@@ -1411,7 +1369,7 @@ final class Actions {
 	public static function duplicate_automation(): void {
 		self::guard( 'nowcrm_duplicate_automation', Capabilities::MANAGE_CONTACTS );
 
-		$id         = absint( self::post_raw( 'id' ) );
+		$id         = absint( self::post_text( 'id' ) );
 		$repository = new AutomationRepository();
 		$automation = $repository->get( $id );
 
@@ -1449,7 +1407,7 @@ final class Actions {
 	public static function delete_automation(): void {
 		self::guard( 'nowcrm_delete_automation', Capabilities::MANAGE_CONTACTS );
 
-		$id = absint( self::post_raw( 'id' ) );
+		$id = absint( self::post_text( 'id' ) );
 
 		if ( ! ( new AutomationRepository() )->delete( $id ) ) {
 			self::redirect( Menu::AUTOMATIONS_SLUG, 'not_found', self::automation_list_filters() );
@@ -1501,28 +1459,26 @@ final class Actions {
 	public static function save_sequence(): void {
 		self::guard( 'nowcrm_save_sequence', Capabilities::MANAGE_CONTACTS );
 
-		$id       = absint( self::post_raw( 'id' ) );
+		$id       = absint( self::post_text( 'id' ) );
 		$existing = ( new SequenceRepository() )->get( $id );
 
 		if ( ! $existing ) {
 			self::redirect( Menu::SEQUENCES_SLUG, 'not_found' );
 		}
 
-		$status   = sanitize_key( self::post_raw( 'status' ) );
-		$audience = self::sequence_audience_from_request( sanitize_key( self::post_raw( 'audience_type' ) ) );
+		$status   = self::post_key( 'status' );
+		$audience = self::sequence_audience_from_request( self::post_key( 'audience_type' ) );
 
 		if ( is_wp_error( $audience ) ) {
 			self::redirect( Menu::SEQUENCE_SLUG, 'sequence_audience', array( 'id' => $id ) );
 		}
 
-		$steps = isset( $_POST['steps'] ) && is_array( $_POST['steps'] )
-			? wp_unslash( $_POST['steps'] )
-			: array();
+		$steps = self::sequence_steps_from_post();
 
 		$saved = ( new SequenceRepository() )->update(
 			$id,
 			array(
-				'name'          => self::post_raw( 'name' ),
+				'name'          => self::post_text( 'name' ),
 				'status'        => $status,
 				'audience'      => $audience,
 				'allow_reentry' => ! empty( $_POST['allow_reentry'] ),
@@ -1543,9 +1499,9 @@ final class Actions {
 	public static function set_sequence_status(): void {
 		self::guard( 'nowcrm_set_sequence_status', Capabilities::MANAGE_CONTACTS );
 
-		$id     = absint( self::post_raw( 'id' ) );
-		$status = sanitize_key( self::post_raw( 'status' ) );
-		$return = sanitize_key( self::post_raw( 'return' ) );
+		$id     = absint( self::post_text( 'id' ) );
+		$status = self::post_key( 'status' );
+		$return = self::post_key( 'return' );
 		$result = ( new SequenceRepository() )->set_status( $id, $status );
 		$page   = 'editor' === $return ? Menu::SEQUENCE_SLUG : Menu::SEQUENCES_SLUG;
 		$args   = 'editor' === $return ? array( 'id' => $id ) : array();
@@ -1563,7 +1519,7 @@ final class Actions {
 	public static function duplicate_sequence(): void {
 		self::guard( 'nowcrm_duplicate_sequence', Capabilities::MANAGE_CONTACTS );
 
-		$id   = absint( self::post_raw( 'id' ) );
+		$id   = absint( self::post_text( 'id' ) );
 		$copy = ( new SequenceRepository() )->duplicate( $id );
 
 		if ( is_wp_error( $copy ) ) {
@@ -1579,7 +1535,7 @@ final class Actions {
 	public static function delete_sequence(): void {
 		self::guard( 'nowcrm_delete_sequence', Capabilities::MANAGE_CONTACTS );
 
-		$id     = absint( self::post_raw( 'id' ) );
+		$id     = absint( self::post_text( 'id' ) );
 		$result = ( new SequenceRepository() )->delete( $id, true );
 
 		if ( is_wp_error( $result ) ) {
@@ -1595,8 +1551,8 @@ final class Actions {
 	public static function enroll_sequence(): void {
 		self::guard( 'nowcrm_enroll_sequence', Capabilities::MANAGE_CONTACTS );
 
-		$id     = absint( self::post_raw( 'id' ) );
-		$after  = absint( self::post_raw( 'after_id' ) );
+		$id     = absint( self::post_text( 'id' ) );
+		$after  = absint( self::post_text( 'after_id' ) );
 		$result = ( new SequenceEngine() )->enroll( $id, array(), $after );
 
 		if ( is_wp_error( $result ) ) {
@@ -1627,9 +1583,9 @@ final class Actions {
 	public static function cancel_sequence_enrollment(): void {
 		self::guard( 'nowcrm_cancel_sequence_enrollment', Capabilities::MANAGE_CONTACTS );
 
-		$id         = absint( self::post_raw( 'id' ) );
-		$contact_id = absint( self::post_raw( 'contact_id' ) );
-		$return     = sanitize_key( self::post_raw( 'return' ) );
+		$id         = absint( self::post_text( 'id' ) );
+		$contact_id = absint( self::post_text( 'contact_id' ) );
+		$return     = self::post_key( 'return' );
 
 		if ( ! ( new SequenceRepository() )->get( $id ) ) {
 			self::redirect( Menu::SEQUENCES_SLUG, 'not_found' );
@@ -1655,13 +1611,13 @@ final class Actions {
 		if ( 'list' === $type || 'tag' === $type ) {
 			return array(
 				'type'    => $type,
-				'term_id' => absint( self::post_raw( 'list' === $type ? 'list_term_id' : 'tag_term_id' ) ),
+				'term_id' => absint( self::post_text( 'list' === $type ? 'list_term_id' : 'tag_term_id' ) ),
 			);
 		}
 
 		if ( 'segment' === $type ) {
-			$raw = self::post_raw( 'segment_id' );
-			$ref = preg_match( '/^\d+$/', $raw ) ? (int) $raw : sanitize_text_field( $raw );
+			$raw = self::post_text( 'segment_id' );
+			$ref = preg_match( '/^\d+$/', $raw ) ? (int) $raw : $raw;
 
 			return array(
 				'type'       => 'segment',
@@ -1670,7 +1626,7 @@ final class Actions {
 		}
 
 		if ( 'filters' === $type ) {
-			$plan = ContactAdvancedFilters::parse_request( $_POST );
+			$plan = ContactAdvancedFilters::from_post();
 
 			if ( is_wp_error( $plan ) ) {
 				return new WP_Error( 'nowcrm_sequence_audience', $plan->get_error_message() );
@@ -1692,7 +1648,6 @@ final class Actions {
 	/**
 	 * Trigger filters from the editor form.
 	 *
-	 *
 	 * @return array<string, mixed>
 	 */
 	private static function automation_trigger_config( string $trigger ): array {
@@ -1706,46 +1661,36 @@ final class Actions {
 			true
 		);
 
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
 		$statuses = $status_trigger && isset( $_POST['trigger_statuses'] ) && is_array( $_POST['trigger_statuses'] )
-			? array_map(
-				static fn( $value ) => is_scalar( $value ) ? sanitize_key( (string) $value ) : '',
-				(array) wp_unslash( $_POST['trigger_statuses'] )
-			)
+			? map_deep( wp_unslash( $_POST['trigger_statuses'] ), 'sanitize_key' )
 			: array();
-
-		$statuses = array_values( array_filter( $statuses ) );
+		$statuses = array_values( array_filter( $statuses, static fn( $v ): bool => is_string( $v ) && '' !== $v ) );
 
 		if ( array() !== $statuses ) {
 			$config['statuses'] = $statuses;
 		}
 
 		$term_ids = $term_trigger && isset( $_POST['trigger_term_ids'] ) && is_array( $_POST['trigger_term_ids'] )
-			? array_map(
-				static fn( $value ) => is_scalar( $value ) ? absint( $value ) : 0,
-				(array) wp_unslash( $_POST['trigger_term_ids'] )
-			)
+			? map_deep( wp_unslash( $_POST['trigger_term_ids'] ), 'absint' )
 			: array();
-
-		$term_ids = array_values( array_filter( $term_ids ) );
+		$term_ids = array_values( array_filter( $term_ids, static fn( $v ): bool => is_int( $v ) && $v > 0 ) );
 
 		if ( array() !== $term_ids ) {
 			$config['term_ids'] = $term_ids;
 		}
 
 		$term_types = $term_trigger && isset( $_POST['trigger_term_types'] ) && is_array( $_POST['trigger_term_types'] )
-			? array_map(
-				static fn( $value ) => is_scalar( $value ) ? sanitize_key( (string) $value ) : '',
-				(array) wp_unslash( $_POST['trigger_term_types'] )
-			)
+			? map_deep( wp_unslash( $_POST['trigger_term_types'] ), 'sanitize_key' )
 			: array();
-
-		$term_types = array_values( array_filter( $term_types ) );
+		$term_types = array_values( array_filter( $term_types, static fn( $v ): bool => is_string( $v ) && '' !== $v ) );
+		// phpcs:enable
 
 		if ( array() !== $term_types ) {
 			$config['term_types'] = $term_types;
 		}
 
-		$sources = $source_trigger ? self::post_raw( 'trigger_sources' ) : '';
+		$sources = $source_trigger ? self::post_text( 'trigger_sources' ) : '';
 
 		if ( '' !== trim( $sources ) ) {
 			$config['sources'] = array_values(
@@ -1777,21 +1722,253 @@ final class Actions {
 	}
 
 	/**
-	 * Raw unslashed string from the current POST request (arrays ignored).
+	 * Sanitized single-line text field from the current POST request.
 	 */
-	private static function post_raw( string $key, string $default = '' ): string {
+	private static function post_text( string $key, string $default = '' ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
 		if ( ! isset( $_POST[ $key ] ) || ! is_string( $_POST[ $key ] ) ) {
 			return $default;
 		}
 
-		return wp_unslash( $_POST[ $key ] );
+		return sanitize_text_field( wp_unslash( $_POST[ $key ] ) );
 	}
 
 	/**
-	 * Sanitized single-line text field from the current POST request.
+	 * Sanitized multi-line text field from the current POST request.
 	 */
-	private static function post_text( string $key ): string {
-		return sanitize_text_field( self::post_raw( $key ) );
+	private static function post_textarea( string $key, string $default = '' ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+		if ( ! isset( $_POST[ $key ] ) || ! is_string( $_POST[ $key ] ) ) {
+			return $default;
+		}
+
+		return sanitize_textarea_field( wp_unslash( $_POST[ $key ] ) );
+	}
+
+	/**
+	 * Sanitized key from the current POST request.
+	 */
+	private static function post_key( string $key, string $default = '' ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+		if ( ! isset( $_POST[ $key ] ) || ! is_string( $_POST[ $key ] ) ) {
+			return $default;
+		}
+
+		return sanitize_key( wp_unslash( $_POST[ $key ] ) );
+	}
+
+	/**
+	 * Unique positive integer IDs from a POST array field.
+	 *
+	 * @return int[]
+	 */
+	private static function post_id_array( string $key ): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+		if ( ! isset( $_POST[ $key ] ) || ! is_array( $_POST[ $key ] ) ) {
+			return array();
+		}
+
+		$raw = map_deep( wp_unslash( $_POST[ $key ] ), 'sanitize_text_field' );
+		$ids = array();
+
+		foreach ( $raw as $value ) {
+			if ( ! is_scalar( $value ) ) {
+				continue;
+			}
+
+			$id = absint( $value );
+
+			if ( $id > 0 ) {
+				$ids[ $id ] = $id;
+			}
+		}
+
+		return array_values( $ids );
+	}
+
+	/**
+	 * Sanitized custom-field map parsed from the contact form POST payload.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function custom_fields_from_post(): array {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+		if ( ! isset( $_POST[ CustomFieldValues::FORM_MARKER ] ) || ! is_array( $_POST[ CustomFieldValues::FORM_MARKER ] ) ) {
+			return array();
+		}
+
+		$payload = array(
+			CustomFieldValues::FORM_MARKER => map_deep( wp_unslash( $_POST[ CustomFieldValues::FORM_MARKER ] ), 'sanitize_text_field' ),
+			CustomFieldValues::FORM_FIELD  => isset( $_POST[ CustomFieldValues::FORM_FIELD ] ) && is_array( $_POST[ CustomFieldValues::FORM_FIELD ] )
+				? map_deep( wp_unslash( $_POST[ CustomFieldValues::FORM_FIELD ] ), 'sanitize_textarea_field' )
+				: array(),
+		);
+		// phpcs:enable
+
+		return CustomFieldValues::parse_request( $payload );
+	}
+
+	/**
+	 * Build a sanitized payload matching persist_contact()'s expected array keys.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function contact_post_payload(): array {
+		$post = array(
+			'email'      => self::post_text( 'email' ),
+			'first_name' => self::post_text( 'first_name' ),
+			'last_name'  => self::post_text( 'last_name' ),
+			'phone'      => self::post_text( 'phone' ),
+		);
+
+		foreach ( ProfileFields::keys() as $key ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+			if ( isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ) {
+				$post[ $key ] = self::post_text( $key );
+			}
+		}
+
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+		if ( isset( $_POST[ CustomFieldValues::FORM_MARKER ] ) && is_array( $_POST[ CustomFieldValues::FORM_MARKER ] ) ) {
+			$post[ CustomFieldValues::FORM_MARKER ] = map_deep( wp_unslash( $_POST[ CustomFieldValues::FORM_MARKER ] ), 'sanitize_text_field' );
+			$post[ CustomFieldValues::FORM_FIELD ]  = isset( $_POST[ CustomFieldValues::FORM_FIELD ] ) && is_array( $_POST[ CustomFieldValues::FORM_FIELD ] )
+				? map_deep( wp_unslash( $_POST[ CustomFieldValues::FORM_FIELD ] ), 'sanitize_textarea_field' )
+				: array();
+		}
+		// phpcs:enable
+
+		return $post;
+	}
+
+	/**
+	 * Sanitize decoded automation step graph nodes without stripping email HTML or Gutenberg blocks.
+	 *
+	 * @param array<int|string, mixed> $steps Decoded step tree.
+	 * @return array<int|string, mixed>
+	 */
+	private static function sanitize_automation_steps( array $steps ): array {
+		$clean = array();
+
+		foreach ( $steps as $step ) {
+			if ( ! is_array( $step ) ) {
+				continue;
+			}
+
+			$node = array();
+			$mode = isset( $step['config']['mode'] ) && is_string( $step['config']['mode'] )
+				? sanitize_key( $step['config']['mode'] )
+				: 'html';
+
+			foreach ( $step as $k => $v ) {
+				$key = is_string( $k ) ? sanitize_key( $k ) : (int) $k;
+
+				if ( 'config' === $key && is_array( $v ) ) {
+					$node['config'] = self::sanitize_automation_step_config( $v, $mode );
+				} elseif ( 'children' === $key && is_array( $v ) ) {
+					$node['children'] = self::sanitize_automation_steps( $v );
+				} elseif ( 'branches' === $key && is_array( $v ) ) {
+					$branches = array();
+					foreach ( $v as $bk => $bv ) {
+						$branches[ is_string( $bk ) ? sanitize_key( $bk ) : (int) $bk ] = is_array( $bv )
+							? self::sanitize_automation_steps( $bv )
+							: array();
+					}
+					$node['branches'] = $branches;
+				} elseif ( is_array( $v ) ) {
+					$node[ $key ] = map_deep( $v, 'sanitize_text_field' );
+				} elseif ( is_string( $v ) ) {
+					$node[ $key ] = sanitize_text_field( $v );
+				} elseif ( is_int( $v ) || is_float( $v ) || is_bool( $v ) || null === $v ) {
+					$node[ $key ] = $v;
+				}
+			}
+
+			$clean[] = $node;
+		}
+
+		return $clean;
+	}
+
+	/**
+	 * Sanitize one automation step config map, preserving email block/HTML bodies.
+	 *
+	 * @param array<string, mixed> $config Step config.
+	 * @param string               $mode   Email mode (`blocks` or `html`).
+	 * @return array<string, mixed>
+	 */
+	private static function sanitize_automation_step_config( array $config, string $mode ): array {
+		$clean    = array();
+		$renderer = new EmailRenderer();
+
+		foreach ( $config as $k => $v ) {
+			$key = is_string( $k ) ? sanitize_key( $k ) : (string) $k;
+
+			if ( ( 'content' === $key || 'html' === $key ) && is_string( $v ) ) {
+				$clean[ $key ] = 'blocks' === $mode ? wp_kses_post( $v ) : $renderer->sanitize_raw_html( $v );
+				continue;
+			}
+
+			if ( is_array( $v ) ) {
+				$clean[ $key ] = map_deep(
+					$v,
+					static fn( $item ) => is_string( $item ) ? sanitize_text_field( $item ) : $item
+				);
+			} elseif ( is_string( $v ) ) {
+				$clean[ $key ] = sanitize_text_field( $v );
+			} elseif ( is_int( $v ) || is_float( $v ) || is_bool( $v ) || null === $v ) {
+				$clean[ $key ] = $v;
+			}
+		}
+
+		return $clean;
+	}
+
+	/**
+	 * Read and sanitize sequence steps from POST while preserving Gutenberg blocks and email HTML.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function sequence_steps_from_post(): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+		if ( ! isset( $_POST['steps'] ) || ! is_array( $_POST['steps'] ) ) {
+			return array();
+		}
+
+		$renderer = new EmailRenderer();
+		$clean    = array();
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each scalar field inside every step row is sanitized individually below using context-appropriate sanitizers.
+		foreach ( wp_unslash( $_POST['steps'] ) as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+
+			$mode        = isset( $row['mode'] ) && is_scalar( $row['mode'] ) ? sanitize_key( (string) $row['mode'] ) : 'html';
+			$raw_content = isset( $row['content'] ) && is_string( $row['content'] ) ? $row['content'] : '';
+
+			$clean_row = array(
+				'name'      => isset( $row['name'] ) && is_scalar( $row['name'] ) ? sanitize_text_field( (string) $row['name'] ) : '',
+				'subject'   => isset( $row['subject'] ) && is_scalar( $row['subject'] ) ? sanitize_text_field( (string) $row['subject'] ) : '',
+				'preheader' => isset( $row['preheader'] ) && is_scalar( $row['preheader'] ) ? sanitize_text_field( (string) $row['preheader'] ) : '',
+				'mode'      => $mode,
+				'content'   => 'blocks' === $mode ? wp_kses_post( $raw_content ) : $renderer->sanitize_raw_html( $raw_content ),
+				'uuid'      => isset( $row['uuid'] ) && is_scalar( $row['uuid'] ) ? sanitize_text_field( (string) $row['uuid'] ) : '',
+			);
+
+			foreach ( array( 'delay_value', 'delay_seconds_part', 'delay_seconds' ) as $delay_key ) {
+				if ( isset( $row[ $delay_key ] ) && is_scalar( $row[ $delay_key ] ) ) {
+					$clean_row[ $delay_key ] = sanitize_text_field( (string) $row[ $delay_key ] );
+				}
+			}
+
+			if ( isset( $row['delay_unit'] ) && is_scalar( $row['delay_unit'] ) ) {
+				$clean_row['delay_unit'] = sanitize_key( (string) $row['delay_unit'] );
+			}
+
+			$clean[] = $clean_row;
+		}
+
+		return $clean;
 	}
 
 	/**

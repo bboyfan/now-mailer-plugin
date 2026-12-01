@@ -80,7 +80,7 @@ final class Adapter {
 
 		$suppressed      = $wpdb->suppress_errors( true );
 		$wpdb->last_error = '';
-		$wpdb->get_var( "SELECT 1 FROM {$table} LIMIT 1" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- schema probe.
+		$wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM %i LIMIT 1', $table ) );
 		$error = $wpdb->last_error;
 		$wpdb->suppress_errors( $suppressed );
 
@@ -107,8 +107,7 @@ final class Adapter {
 			return array();
 		}
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted internal table.
-		$rows = $wpdb->get_col( "DESCRIBE {$table}", 0 );
+		$rows = $wpdb->get_col( $wpdb->prepare( 'DESCRIBE %i', $table ), 0 );
 
 		$this->columns[ $name ] = array_map( 'strval', (array) $rows );
 
@@ -136,8 +135,7 @@ final class Adapter {
 
 		$table = $this->table( $name );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted internal table.
-		return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" );
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) );
 	}
 
 	/**
@@ -156,8 +154,7 @@ final class Adapter {
 
 		$table = $this->table( $name );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted internal table.
-		$rows = (array) $wpdb->get_results( "SELECT status, COUNT(*) AS total FROM {$table} GROUP BY status", ARRAY_A );
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT status, COUNT(*) AS total FROM %i GROUP BY status', $table ), ARRAY_A );
 		$out  = array();
 
 		foreach ( $rows as $row ) {
@@ -184,9 +181,8 @@ final class Adapter {
 		$table = $this->table( $name );
 		$limit = max( 1, min( 1000, $limit ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted internal table and integer limit.
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT * FROM {$table} WHERE id > %d ORDER BY id ASC LIMIT {$limit}", $cursor ),
+			$wpdb->prepare( 'SELECT * FROM %i WHERE id > %d ORDER BY id ASC LIMIT %d', $table, $cursor, $limit ),
 			ARRAY_A
 		);
 
@@ -239,10 +235,17 @@ final class Adapter {
 		$title = $this->has_column( $name, 'title' ) ? 'title' : 'name';
 		$slug  = $this->has_column( $name, 'slug' ) ? 'slug' : '';
 
-		$select = 'id, ' . $title . ( $slug ? ', ' . $slug : '' );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- internal columns.
-		$rows = (array) $wpdb->get_results( "SELECT {$select} FROM {$table} ORDER BY id ASC", ARRAY_A );
+		if ( '' !== $slug ) {
+			$rows = (array) $wpdb->get_results(
+				$wpdb->prepare( 'SELECT id, %i, %i FROM %i ORDER BY id ASC', $title, $slug, $table ),
+				ARRAY_A
+			);
+		} else {
+			$rows = (array) $wpdb->get_results(
+				$wpdb->prepare( 'SELECT id, %i FROM %i ORDER BY id ASC', $title, $table ),
+				ARRAY_A
+			);
+		}
 		$out  = array();
 
 		foreach ( $rows as $row ) {
@@ -289,11 +292,11 @@ final class Adapter {
 		if ( '' !== $pivot && $this->has_column( 'subscriber_pivot', 'subscriber_id' ) ) {
 			// FluentCRM 3.x: object_type is the model FQCN
 			// (FluentCrm\App\Models\Lists / Tags), object_id is the term ID.
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- placeholders built.
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders built.
 			$rows = (array) $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT subscriber_id, object_id, object_type FROM {$pivot} WHERE subscriber_id IN ({$placeholders})",
-					$contact_ids
+					"SELECT subscriber_id, object_id, object_type FROM %i WHERE subscriber_id IN ({$placeholders})",
+					array_merge( array( $pivot ), $contact_ids )
 				),
 				ARRAY_A
 			);
@@ -316,11 +319,11 @@ final class Adapter {
 		$relations = $this->table( 'contact_relations' );
 
 		if ( '' !== $relations && $this->has_column( 'contact_relations', 'relation_type' ) ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- placeholders built.
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders built.
 			$rows = (array) $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT contact_id, relation_type, relation_id FROM {$relations} WHERE contact_id IN ({$placeholders})",
-					$contact_ids
+					"SELECT contact_id, relation_type, relation_id FROM %i WHERE contact_id IN ({$placeholders})",
+					array_merge( array( $relations ), $contact_ids )
 				),
 				ARRAY_A
 			);
@@ -352,11 +355,11 @@ final class Adapter {
 			$id_col = $pivot . '_id';
 			$id_col = $this->has_column( 'contact_' . $pivot, $id_col ) ? $id_col : 'term_id';
 
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- placeholders built.
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders built.
 			$rows = (array) $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT contact_id, {$id_col} AS term_id FROM {$table} WHERE contact_id IN ({$placeholders})",
-					$contact_ids
+					"SELECT contact_id, %i AS term_id FROM %i WHERE contact_id IN ({$placeholders})",
+					array_merge( array( $id_col, $table ), $contact_ids )
 				),
 				ARRAY_A
 			);
@@ -369,11 +372,11 @@ final class Adapter {
 		$meta = $this->table( 'contact_meta' );
 
 		if ( '' !== $meta && $this->has_column( 'contact_meta', 'key' ) ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- placeholders built.
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders built.
 			$rows = (array) $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT contact_id, `key`, `value` FROM {$meta} WHERE contact_id IN ({$placeholders}) AND `key` IN ('list_ids','tag_ids')",
-					$contact_ids
+					"SELECT contact_id, `key`, `value` FROM %i WHERE contact_id IN ({$placeholders}) AND `key` IN ('list_ids','tag_ids')",
+					array_merge( array( $meta ), $contact_ids )
 				),
 				ARRAY_A
 			);
@@ -422,17 +425,17 @@ final class Adapter {
 
 		$placeholders = implode( ',', array_fill( 0, count( $campaign_ids ), '%d' ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- placeholders built.
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders built.
 		$rows = (array) $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT campaign_id,
 					SUM(CASE WHEN status = 'sent' THEN 1 ELSE 0 END) AS sent,
 					SUM(CASE WHEN is_open = 1 THEN 1 ELSE 0 END) AS opens,
 					SUM(CASE WHEN click_counter > 0 THEN 1 ELSE 0 END) AS clicks
-				FROM {$table}
+				FROM %i
 				WHERE campaign_id IN ({$placeholders})
 				GROUP BY campaign_id",
-				$campaign_ids
+				array_merge( array( $table ), $campaign_ids )
 			),
 			ARRAY_A
 		);
@@ -466,9 +469,8 @@ final class Adapter {
 
 		$limit = max( 1, min( 500, $limit ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted internal table and integer limit.
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT * FROM {$table} WHERE id > %d ORDER BY id ASC LIMIT {$limit}", $cursor ),
+			$wpdb->prepare( 'SELECT * FROM %i WHERE id > %d ORDER BY id ASC LIMIT %d', $table, $cursor, $limit ),
 			ARRAY_A
 		);
 

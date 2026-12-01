@@ -156,8 +156,7 @@ final class ReportService {
 
 		$new = $this->contact_new_count( $range, $list_id, $tag_id );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table name.
-		$rows = (array) $wpdb->get_results( "SELECT status, COUNT(*) AS total FROM {$table} GROUP BY status", ARRAY_A );
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT status, COUNT(*) AS total FROM %i GROUP BY status', $table ), ARRAY_A );
 
 		$mix = array_fill_keys( Status::all(), 0 );
 
@@ -195,17 +194,19 @@ final class ReportService {
 		$day      = $range->local_day_expression( 'c.created_at' );
 
 		$sql    = "SELECT {$day['sql']} AS local_day, COUNT(*) AS total
-			FROM {$contacts} AS c
+			FROM %i AS c
 			WHERE c.created_at >= %s AND c.created_at < %s";
-		$params = array_merge( $day['params'], array( $range->from_utc, $range->to_utc ) );
+		$params = array_merge( $day['params'], array( $contacts, $range->from_utc, $range->to_utc ) );
 
 		if ( $list_id > 0 ) {
-			$sql     .= " AND EXISTS (SELECT 1 FROM {$links} AS lt WHERE lt.contact_id = c.id AND lt.term_id = %d)";
+			$sql     .= ' AND EXISTS (SELECT 1 FROM %i AS lt WHERE lt.contact_id = c.id AND lt.term_id = %d)';
+			$params[] = $links;
 			$params[] = $list_id;
 		}
 
 		if ( $tag_id > 0 ) {
-			$sql     .= " AND EXISTS (SELECT 1 FROM {$links} AS tt WHERE tt.contact_id = c.id AND tt.term_id = %d)";
+			$sql     .= ' AND EXISTS (SELECT 1 FROM %i AS tt WHERE tt.contact_id = c.id AND tt.term_id = %d)';
+			$params[] = $links;
 			$params[] = $tag_id;
 		}
 
@@ -238,16 +239,18 @@ final class ReportService {
 		$contacts = Schema::table( 'contacts' );
 		$links    = Schema::table( 'contact_terms' );
 
-		$sql    = "SELECT COUNT(*) FROM {$contacts} AS c WHERE c.created_at >= %s AND c.created_at < %s";
-		$params = array( $range->from_utc, $range->to_utc );
+		$sql    = 'SELECT COUNT(*) FROM %i AS c WHERE c.created_at >= %s AND c.created_at < %s';
+		$params = array( $contacts, $range->from_utc, $range->to_utc );
 
 		if ( $list_id > 0 ) {
-			$sql     .= " AND EXISTS (SELECT 1 FROM {$links} AS lt WHERE lt.contact_id = c.id AND lt.term_id = %d)";
+			$sql     .= ' AND EXISTS (SELECT 1 FROM %i AS lt WHERE lt.contact_id = c.id AND lt.term_id = %d)';
+			$params[] = $links;
 			$params[] = $list_id;
 		}
 
 		if ( $tag_id > 0 ) {
-			$sql     .= " AND EXISTS (SELECT 1 FROM {$links} AS tt WHERE tt.contact_id = c.id AND tt.term_id = %d)";
+			$sql     .= ' AND EXISTS (SELECT 1 FROM %i AS tt WHERE tt.contact_id = c.id AND tt.term_id = %d)';
+			$params[] = $links;
 			$params[] = $tag_id;
 		}
 
@@ -273,15 +276,15 @@ final class ReportService {
 
 		$rank_terms = static function ( string $type ) use ( $wpdb, $terms, $links, $limit ): array {
 			$sql = "SELECT t.id, t.name, COUNT(ct.contact_id) AS total
-				FROM {$terms} AS t
-				INNER JOIN {$links} AS ct ON ct.term_id = t.id
+				FROM %i AS t
+				INNER JOIN %i AS ct ON ct.term_id = t.id
 				WHERE t.type = %s
 				GROUP BY t.id, t.name
 				ORDER BY total DESC, t.name ASC
 				LIMIT %d";
 
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed query with placeholders.
-			$rows = (array) $wpdb->get_results( $wpdb->prepare( $sql, $type, $limit ), ARRAY_A );
+			$rows = (array) $wpdb->get_results( $wpdb->prepare( $sql, $terms, $links, $type, $limit ), ARRAY_A );
 
 			return array_map(
 				static function ( array $row ): array {
@@ -295,11 +298,11 @@ final class ReportService {
 			);
 		};
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table name.
 		$countries = (array) $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT country, COUNT(*) AS total FROM {$contact}
+				"SELECT country, COUNT(*) AS total FROM %i
 				WHERE country <> '' GROUP BY country ORDER BY total DESC, country ASC LIMIT %d",
+				$contact,
 				$limit
 			),
 			ARRAY_A
@@ -330,25 +333,25 @@ final class ReportService {
 
 		$table = Schema::table( 'order_links' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table name.
 		$rows = (array) $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT currency, COUNT(*) AS orders, COALESCE(SUM(net_total), 0) AS revenue
-				FROM {$table}
+				FROM %i
 				WHERE is_counted = 1 AND date_created IS NOT NULL AND date_created >= %s AND date_created < %s
 				GROUP BY currency
 				ORDER BY revenue DESC, currency ASC",
+				$table,
 				$range->from_utc,
 				$range->to_utc
 			),
 			ARRAY_A
 		);
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table name.
 		$customers = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(DISTINCT contact_id) FROM {$table}
+				"SELECT COUNT(DISTINCT contact_id) FROM %i
 				WHERE is_counted = 1 AND date_created IS NOT NULL AND date_created >= %s AND date_created < %s",
+				$table,
 				$range->from_utc,
 				$range->to_utc
 			)
@@ -394,12 +397,12 @@ final class ReportService {
 		$day   = $range->local_day_expression( 'date_created' );
 
 		$sql = "SELECT {$day['sql']} AS local_day, COUNT(*) AS total
-			FROM {$table}
+			FROM %i
 			WHERE is_counted = 1 AND date_created IS NOT NULL
 				AND date_created >= %s AND date_created < %s
 			GROUP BY local_day ORDER BY local_day ASC";
 
-		$params = array_merge( $day['params'], array( $range->from_utc, $range->to_utc ) );
+		$params = array_merge( $day['params'], array( $table, $range->from_utc, $range->to_utc ) );
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- only placeholders were appended.
 		$rows = (array) $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
@@ -445,14 +448,15 @@ final class ReportService {
 		$events = Schema::table( 'cart_events' );
 		$carts  = Schema::table( 'carts' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table names.
 		$rows = (array) $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT carts.status AS status, COUNT(DISTINCT events.cart_id) AS total
-				FROM {$events} AS events
-				INNER JOIN {$carts} AS carts ON carts.id = events.cart_id
+				FROM %i AS events
+				INNER JOIN %i AS carts ON carts.id = events.cart_id
 				WHERE events.type = %s AND events.occurred_at >= %s AND events.occurred_at < %s
 				GROUP BY carts.status",
+				$events,
+				$carts,
 				'abandoned',
 				$range->from_utc,
 				$range->to_utc
@@ -486,21 +490,23 @@ final class ReportService {
 		// Legacy rows have no recovery_source and stay eligible when recovered.
 		$links = Schema::table( 'order_links' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table names.
 		$value_rows = (array) $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT links.currency AS currency, COUNT(*) AS orders, COALESCE(SUM(links.net_total), 0) AS value
-				FROM {$links} AS links
+				FROM %i AS links
 				INNER JOIN (
 					SELECT DISTINCT carts.recovered_order_id AS order_id
-					FROM {$events} AS events
-					INNER JOIN {$carts} AS carts ON carts.id = events.cart_id
+					FROM %i AS events
+					INNER JOIN %i AS carts ON carts.id = events.cart_id
 					WHERE events.type = %s AND events.occurred_at >= %s AND events.occurred_at < %s
 						AND carts.status = %s AND carts.recovered_order_id > 0
 						AND ( carts.recovery_source = %s OR carts.recovery_source IS NULL OR carts.recovery_source = '' )
 				) AS cohort ON cohort.order_id = links.order_id
 				WHERE links.is_counted = 1 AND links.date_paid IS NOT NULL
 				GROUP BY links.currency",
+				$links,
+				$events,
+				$carts,
 				'abandoned',
 				$range->from_utc,
 				$range->to_utc,
@@ -536,13 +542,13 @@ final class ReportService {
 
 		$event_placeholders = implode( ', ', array_fill( 0, count( $event_types ), '%s' ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table name and generated placeholders.
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- generated placeholders.
 		$event_rows = (array) $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT type, COUNT(*) AS total FROM {$events}
+				"SELECT type, COUNT(*) AS total FROM %i
 				WHERE type IN ({$event_placeholders}) AND occurred_at >= %s AND occurred_at < %s
 				GROUP BY type",
-				array_merge( $event_types, array( $range->from_utc, $range->to_utc ) )
+				array_merge( array( $events ), $event_types, array( $range->from_utc, $range->to_utc ) )
 			),
 			ARRAY_A
 		);
@@ -588,11 +594,11 @@ final class ReportService {
 		$day   = $range->local_day_expression( 'occurred_at' );
 
 		$sql = "SELECT {$day['sql']} AS local_day, COUNT(DISTINCT cart_id) AS total
-			FROM {$table}
+			FROM %i
 			WHERE type = %s AND occurred_at >= %s AND occurred_at < %s
 			GROUP BY local_day ORDER BY local_day ASC";
 
-		$params = array_merge( $day['params'], array( 'abandoned', $range->from_utc, $range->to_utc ) );
+		$params = array_merge( $day['params'], array( $table, 'abandoned', $range->from_utc, $range->to_utc ) );
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- only placeholders were appended.
 		$rows = (array) $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
@@ -716,10 +722,10 @@ final class ReportService {
 		$dayEv  = $range->local_day_expression( 'occurred_at' );
 
 		$job_sql    = "SELECT campaign_id, {$dayJob['sql']} AS local_day, COUNT(DISTINCT id) AS total
-			FROM {$jobs}
+			FROM %i
 			WHERE kind = %s AND status = %s AND campaign_id > 0
 				AND accepted_at IS NOT NULL AND accepted_at >= %s AND accepted_at < %s";
-		$job_params = array_merge( $dayJob['params'], array( 'campaign', 'accepted', $range->from_utc, $range->to_utc ) );
+		$job_params = array_merge( $dayJob['params'], array( $jobs, 'campaign', 'accepted', $range->from_utc, $range->to_utc ) );
 
 		if ( $campaign_id > 0 ) {
 			$job_sql     .= ' AND campaign_id = %d';
@@ -732,7 +738,7 @@ final class ReportService {
 				COUNT(DISTINCT CASE WHEN type = %s THEN COALESCE(NULLIF(contact_id, 0), NULLIF(job_id, 0), id) END) AS opens,
 				COUNT(DISTINCT CASE WHEN type = %s THEN COALESCE(NULLIF(job_id, 0), NULLIF(contact_id, 0), id) END) AS clicks,
 				COUNT(DISTINCT CASE WHEN type = %s THEN COALESCE(NULLIF(contact_id, 0), NULLIF(job_id, 0), id) END) AS unsubscribes
-			FROM {$events}
+			FROM %i
 			WHERE campaign_id > 0 AND occurred_at >= %s AND occurred_at < %s
 				AND type IN (%s, %s, %s)";
 		$event_params = array_merge(
@@ -741,6 +747,7 @@ final class ReportService {
 				'open',
 				'click',
 				'unsubscribe',
+				$events,
 				$range->from_utc,
 				$range->to_utc,
 				'open',
@@ -830,22 +837,24 @@ final class ReportService {
 
 		$sql    = "SELECT e.campaign_id, e.url,
 				COUNT(DISTINCT CASE WHEN e.job_id > 0 THEN e.job_id ELSE COALESCE(NULLIF(e.contact_id, 0), e.id) END) AS recipients
-			FROM {$table} AS e
+			FROM %i AS e
 			WHERE e.type = %s AND e.url <> '' AND e.campaign_id > 0
 				AND e.occurred_at >= %s AND e.occurred_at < %s";
-		$params = array( 'click', $range->from_utc, $range->to_utc );
+		$params = array( $table, 'click', $range->from_utc, $range->to_utc );
 
 		if ( '' !== $status ) {
 			// Apply the current campaign state before grouping and LIMIT, so a
 			// filtered scope cannot lose its real rows behind 50 excluded groups.
 			$sql .= " AND EXISTS (
-					SELECT 1 FROM {$wpdb->posts} AS p
+					SELECT 1 FROM %i AS p
 					WHERE p.ID = e.campaign_id
 						AND p.post_type = %s
 						AND p.post_status NOT IN ('trash', 'auto-draft')
-						AND COALESCE((SELECT pm.meta_value FROM {$wpdb->postmeta} AS pm WHERE pm.post_id = p.ID AND pm.meta_key = %s LIMIT 1), %s) = %s
+						AND COALESCE((SELECT pm.meta_value FROM %i AS pm WHERE pm.post_id = p.ID AND pm.meta_key = %s LIMIT 1), %s) = %s
 				)";
+			$params[] = $wpdb->posts;
 			$params[] = Campaigns::POST_TYPE;
+			$params[] = $wpdb->postmeta;
 			$params[] = Campaigns::META_STATUS;
 			$params[] = Campaigns::STATUS_DRAFT;
 			$params[] = $status;
@@ -901,11 +910,11 @@ final class ReportService {
 
 		$runs = Schema::table( 'automation_runs' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table name.
 		$totals = (array) $wpdb->get_row(
 			$wpdb->prepare(
 				"SELECT COUNT(*) AS total, COUNT(DISTINCT automation_id) AS automations
-				FROM {$runs} WHERE started_at >= %s AND started_at < %s",
+				FROM %i WHERE started_at >= %s AND started_at < %s",
+				$runs,
 				$range->from_utc,
 				$range->to_utc
 			),
@@ -915,7 +924,6 @@ final class ReportService {
 		$total       = (int) ( $totals['total'] ?? 0 );
 		$automations = (int) ( $totals['automations'] ?? 0 );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table name.
 		$rows = (array) $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT automation_id, COUNT(*) AS total,
@@ -923,7 +931,7 @@ final class ReportService {
 					SUM(status = %s) AS completed, SUM(status = %s) AS cancelled,
 					SUM(status = %s) AS failed,
 					MIN(started_at) AS first_start, MAX(started_at) AS last_start
-				FROM {$runs}
+				FROM %i
 				WHERE started_at >= %s AND started_at < %s
 				GROUP BY automation_id
 				ORDER BY total DESC, automation_id ASC
@@ -933,6 +941,7 @@ final class ReportService {
 				'completed',
 				'cancelled',
 				'failed',
+				$runs,
 				$range->from_utc,
 				$range->to_utc
 			),
@@ -946,9 +955,9 @@ final class ReportService {
 			$table        = Schema::table( 'automations' );
 			$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- trusted table and generated placeholders.
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- generated placeholders.
 			$names_rows = (array) $wpdb->get_results(
-				$wpdb->prepare( "SELECT id, name FROM {$table} WHERE id IN ({$placeholders})", $ids ),
+				$wpdb->prepare( "SELECT id, name FROM %i WHERE id IN ({$placeholders})", array_merge( array( $table ), $ids ) ),
 				ARRAY_A
 			);
 
@@ -997,11 +1006,11 @@ final class ReportService {
 		$day   = $range->local_day_expression( 'started_at' );
 
 		$sql = "SELECT {$day['sql']} AS local_day, COUNT(*) AS total
-			FROM {$table}
+			FROM %i
 			WHERE started_at >= %s AND started_at < %s
 			GROUP BY local_day ORDER BY local_day ASC";
 
-		$params = array_merge( $day['params'], array( $range->from_utc, $range->to_utc ) );
+		$params = array_merge( $day['params'], array( $table, $range->from_utc, $range->to_utc ) );
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- only placeholders were appended.
 		$rows = (array) $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
@@ -1058,9 +1067,8 @@ final class ReportService {
 
 		$table = Schema::table( 'terms' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table name.
 		return (bool) $wpdb->get_var(
-			$wpdb->prepare( "SELECT 1 FROM {$table} WHERE id = %d AND type = %s", $id, $type )
+			$wpdb->prepare( 'SELECT 1 FROM %i WHERE id = %d AND type = %s', $table, $id, $type )
 		);
 	}
 
@@ -1105,14 +1113,14 @@ final class ReportService {
 
 		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- trusted tables and generated placeholders.
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- generated placeholders.
 		$rows = (array) $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT p.ID, p.post_title, p.post_status,
-					COALESCE((SELECT pm.meta_value FROM {$wpdb->postmeta} AS pm WHERE pm.post_id = p.ID AND pm.meta_key = %s LIMIT 1), '') AS state
-				FROM {$wpdb->posts} AS p
+					COALESCE((SELECT pm.meta_value FROM %i AS pm WHERE pm.post_id = p.ID AND pm.meta_key = %s LIMIT 1), '') AS state
+				FROM %i AS p
 				WHERE p.ID IN ({$placeholders}) AND p.post_type = %s",
-				array_merge( array( Campaigns::META_STATUS ), $ids, array( Campaigns::POST_TYPE ) )
+				array_merge( array( $wpdb->postmeta, Campaigns::META_STATUS, $wpdb->posts ), $ids, array( Campaigns::POST_TYPE ) )
 			),
 			ARRAY_A
 		);
@@ -1164,10 +1172,10 @@ final class ReportService {
 
 		$table  = Schema::table( 'email_jobs' );
 		$sql    = "SELECT campaign_id, COUNT(DISTINCT id) AS accepted
-			FROM {$table}
+			FROM %i
 			WHERE kind = %s AND status = %s AND campaign_id > 0
 				AND accepted_at IS NOT NULL AND accepted_at >= %s AND accepted_at < %s";
-		$params = array( 'campaign', 'accepted', $range->from_utc, $range->to_utc );
+		$params = array( $table, 'campaign', 'accepted', $range->from_utc, $range->to_utc );
 
 		if ( $campaign_id > 0 ) {
 			$sql     .= ' AND campaign_id = %d';
@@ -1208,7 +1216,7 @@ final class ReportService {
 				COUNT(DISTINCT CASE WHEN type = %s THEN COALESCE(NULLIF(contact_id, 0), NULLIF(job_id, 0), id) END) AS bounces,
 				COUNT(DISTINCT CASE WHEN type = %s THEN COALESCE(NULLIF(contact_id, 0), NULLIF(job_id, 0), id) END) AS complaints,
 				COUNT(DISTINCT CASE WHEN type = %s THEN COALESCE(NULLIF(contact_id, 0), NULLIF(job_id, 0), id) END) AS unsubscribes
-			FROM {$table}
+			FROM %i
 			WHERE campaign_id > 0 AND occurred_at >= %s AND occurred_at < %s
 				AND type IN (%s, %s, %s, %s, %s)";
 
@@ -1218,6 +1226,7 @@ final class ReportService {
 			'bounce',
 			'complaint',
 			'unsubscribe',
+			$table,
 			$range->from_utc,
 			$range->to_utc,
 			'open',
@@ -1261,16 +1270,16 @@ final class ReportService {
 
 		$table = Schema::table( 'email_events' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table name.
 		$rows = (array) $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT url, COUNT(DISTINCT CASE WHEN job_id > 0 THEN job_id ELSE id END) AS recipients
-				FROM {$table}
+				FROM %i
 				WHERE campaign_id = %d AND type = %s AND url <> ''
 					AND occurred_at >= %s AND occurred_at < %s
 				GROUP BY url
 				ORDER BY recipients DESC, url ASC
 				LIMIT 20",
+				$table,
 				$campaign_id,
 				'click',
 				$range->from_utc,
@@ -1301,14 +1310,14 @@ final class ReportService {
 
 		$table = Schema::table( 'email_events' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table name.
 		$rows = (array) $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT type, url, contact_id, job_id, occurred_at
-				FROM {$table}
+				FROM %i
 				WHERE campaign_id = %d AND occurred_at >= %s AND occurred_at < %s
 				ORDER BY occurred_at DESC, id DESC
 				LIMIT 50",
+				$table,
 				$campaign_id,
 				$range->from_utc,
 				$range->to_utc

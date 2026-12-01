@@ -240,6 +240,30 @@ final class AutomationTest extends NowCrmTestCase {
 		$this->assertTrue( $this->has_term( $contact, $tag ) );
 	}
 
+	public function test_advance_without_last_next_or_due_clears_pointers_and_marks_waiting(): void {
+		$contact = $this->make_contact();
+
+		$automation = $this->make_automation(
+			array(
+				array( 'kind' => 'wait', 'delay_seconds' => 3600 ),
+				array( 'kind' => 'end' ),
+			)
+		);
+
+		$run = $this->start_run( $automation, $contact );
+
+		$this->assertTrue(
+			$this->runs->advance( (int) $run['id'], null, null, RunRepository::STATUS_WAITING, null )
+		);
+
+		$stored = $this->runs->get( (int) $run['id'] );
+
+		$this->assertSame( RunRepository::STATUS_WAITING, $stored['status'] );
+		$this->assertNull( $stored['last_completed_step_id'] );
+		$this->assertNull( $stored['next_step_id'] );
+		$this->assertNull( $stored['next_run_at'] );
+	}
+
 	public function test_yes_and_no_branches_and_branch_exhaustion(): void {
 		$yes_tag = $this->make_tag( 'Yes tag' );
 		$no_tag  = $this->make_tag( 'No tag' );

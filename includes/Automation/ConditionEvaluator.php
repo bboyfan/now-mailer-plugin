@@ -53,10 +53,10 @@ final class ConditionEvaluator {
 		$compiled = AdvancedFilters::compile( $plan );
 		$table    = Schema::table( 'contacts' );
 
-		$sql = "SELECT c.id FROM {$table} c WHERE c.id = %d AND {$compiled['sql']} LIMIT 1";
-		$params = array_merge( array( $contact_id ), $compiled['params'] );
+		$sql    = "SELECT c.id FROM %i c WHERE c.id = %d AND {$compiled['sql']} LIMIT 1";
+		$params = array_merge( array( $table, $contact_id ), $compiled['params'] );
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- table is trusted and the compiler returns placeholders only.
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- compiler returns placeholdered fragments and matching params.
 		$found = $wpdb->get_var( $wpdb->prepare( $sql, $params ) );
 		// phpcs:enable
 

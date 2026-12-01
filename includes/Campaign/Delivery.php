@@ -74,7 +74,6 @@ final class Delivery {
 		$jobs = Schema::table( 'email_jobs' );
 		$events = Schema::table( 'email_events' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- trusted table names, values use placeholders.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT variant,
@@ -84,11 +83,11 @@ final class Delivery {
 					COUNT(DISTINCT CASE WHEN events.type = %s THEN events.job_id END) AS unsubscribed
 				FROM (
 					SELECT id, CASE WHEN JSON_UNQUOTE(JSON_EXTRACT(payload, '$.ab')) = 'b' THEN 'b' ELSE 'a' END AS variant
-					FROM {$jobs} WHERE campaign_id = %d AND kind = 'campaign' AND status = %s
+					FROM %i WHERE campaign_id = %d AND kind = 'campaign' AND status = %s
 				) jobs
-				LEFT JOIN {$events} events ON events.job_id = jobs.id AND events.type IN (%s, %s, %s)
+				LEFT JOIN %i events ON events.job_id = jobs.id AND events.type IN (%s, %s, %s)
 				GROUP BY variant",
-				array( 'open', 'click', 'unsubscribe', $id, EmailJobRepository::STATUS_ACCEPTED, 'open', 'click', 'unsubscribe' )
+				array( 'open', 'click', 'unsubscribe', $jobs, $id, EmailJobRepository::STATUS_ACCEPTED, $events, 'open', 'click', 'unsubscribe' )
 			),
 			ARRAY_A
 		);
@@ -243,13 +242,14 @@ final class Delivery {
 						SELECT 1 FROM {$wpdb->postmeta} due
 						WHERE due.post_id = state.post_id AND due.meta_key = %s AND due.meta_value <= %s
 					)) OR (state.meta_value IN (%s, %s) AND NOT EXISTS (
-						SELECT 1 FROM {$jobs} job
+						SELECT 1 FROM %i job
 						WHERE job.campaign_id = state.post_id AND job.kind = 'campaign' AND job.status IN ('queued', 'sending')
 					))
 				)
 				ORDER BY state.post_id LIMIT 50",
 				Campaigns::POST_TYPE, Campaigns::META_STATUS,
-				Campaigns::STATUS_SCHEDULED, Campaigns::META_SCHEDULE, gmdate( 'Y-m-d H:i:s' ), Campaigns::STATUS_SENDING, Campaigns::STATUS_PAUSED
+				Campaigns::STATUS_SCHEDULED, Campaigns::META_SCHEDULE, gmdate( 'Y-m-d H:i:s' ), Campaigns::STATUS_SENDING, Campaigns::STATUS_PAUSED,
+				$jobs
 			)
 		);
 

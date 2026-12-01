@@ -329,7 +329,7 @@ final class FormEditorPage {
 		$doi     = ! empty( $_POST['double_opt_in'] );
 
 		$fields = isset( $_POST['fields'] ) && is_array( $_POST['fields'] )
-			? wp_unslash( $_POST['fields'] )
+			? (array) map_deep( wp_unslash( $_POST['fields'] ), 'sanitize_text_field' )
 			: array();
 		$lists  = isset( $_POST['lists'] ) && is_array( $_POST['lists'] )
 			? array_map( 'absint', wp_unslash( $_POST['lists'] ) )

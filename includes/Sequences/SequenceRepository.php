@@ -10,6 +10,8 @@
 
 namespace NowCRM\Sequences;
 
+use NowCRM\Campaign\Campaigns;
+use NowCRM\Email\EmailRenderer;
 use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
@@ -691,6 +693,19 @@ final class SequenceRepository {
 
 			if ( strlen( $content ) > self::MAX_CONTENT ) {
 				return new WP_Error( 'nowcrm_sequence_content', __( '步驟內容過長。', 'now-mailer' ) );
+			}
+
+			if ( 'blocks' === $mode ) {
+				$content = Campaigns::sanitize_blocks( $content );
+				if ( is_wp_error( $content ) ) {
+					return $content;
+				}
+			} else {
+				$content = ( new EmailRenderer() )->sanitize_raw_html( $content );
+			}
+
+			if ( '' === trim( $content ) ) {
+				return new WP_Error( 'nowcrm_sequence_content', __( '步驟內容不能空白。', 'now-mailer' ) );
 			}
 
 			$delay = $this->normalize_delay( $row );

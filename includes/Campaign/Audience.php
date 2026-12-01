@@ -211,14 +211,18 @@ final class Audience {
 		return is_array( $groups ) && array() === $groups;
 	}
 
-	/** Recipient selection with positional SQL parameters. */
+	/**
+	 * Recipient selection with positional SQL parameters.
+	 *
+	 * The returned clause contains only fixed SQL fragments, %i identifiers,
+	 * and placeholders; every request-derived value stays in the parallel
+	 * parameter list and is passed to prepare() exactly once by the caller.
+	 */
 	public static function selection( array $audience ): array {
-		$contacts = Schema::table( 'contacts' );
-		$links = Schema::table( 'contact_terms' );
-		$terms = Schema::table( 'terms' );
+		$contacts     = Schema::table( 'contacts' );
 		$suppressions = Schema::table( 'suppressions' );
-		$where = array( 'c.status = %s', "NOT EXISTS (SELECT 1 FROM {$suppressions} s WHERE s.email_normalized = c.email_normalized)" );
-		$params = array( Status::SUBSCRIBED );
+		$where        = array( 'c.status = %s', 'NOT EXISTS (SELECT 1 FROM %i s WHERE s.email_normalized = c.email_normalized)' );
+		$params       = array( $contacts, Status::SUBSCRIBED, $suppressions );
 
 		$population = self::population_sql( $audience );
 
@@ -244,7 +248,7 @@ final class Audience {
 			}
 		}
 
-		return array( "FROM {$contacts} c WHERE " . implode( ' AND ', $where ), $params );
+		return array( 'FROM %i c WHERE ' . implode( ' AND ', $where ), $params );
 	}
 
 	/**
@@ -348,8 +352,10 @@ final class Audience {
 		foreach ( array( 'list', 'tag' ) as $type ) {
 			$id = isset( $row[ $type ] ) ? (int) $row[ $type ] : 0;
 			if ( $id > 0 ) {
-				$conditions[] = "EXISTS (SELECT 1 FROM {$links} ct INNER JOIN {$terms} t ON t.id = ct.term_id
-					WHERE ct.contact_id = c.id AND t.type = %s AND ct.term_id = %d)";
+				$conditions[] = 'EXISTS (SELECT 1 FROM %i ct INNER JOIN %i t ON t.id = ct.term_id
+					WHERE ct.contact_id = c.id AND t.type = %s AND ct.term_id = %d)';
+				$params[] = $links;
+				$params[] = $terms;
 				$params[] = $type;
 				$params[] = $id;
 			}

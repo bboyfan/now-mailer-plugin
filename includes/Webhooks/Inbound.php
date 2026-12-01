@@ -529,25 +529,50 @@ final class Inbound {
 		}
 
 		if ( '' === $raw ) {
-			$data = isset( $_POST ) && is_array( $_POST ) ? wp_unslash( $_POST ) : array();
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- scoped webhook key is verified before processing.
+			$data = isset( $_POST ) && is_array( $_POST ) ? (array) map_deep( wp_unslash( $_POST ), 'sanitize_textarea_field' ) : array();
 
-			return is_array( $data ) ? $data : array();
+			return $this->sanitize_payload( $data );
 		}
 
-		$content_type = isset( $_SERVER['CONTENT_TYPE'] ) ? strtolower( (string) $_SERVER['CONTENT_TYPE'] ) : '';
+		$content_type = isset( $_SERVER['CONTENT_TYPE'] ) ? strtolower( sanitize_text_field( wp_unslash( (string) $_SERVER['CONTENT_TYPE'] ) ) ) : '';
 		$data         = json_decode( $raw, true );
 
 		if ( JSON_ERROR_NONE === json_last_error() && is_array( $data ) ) {
-			return $data;
+			return $this->sanitize_payload( $data );
 		}
 
 		if ( str_contains( $content_type, 'application/x-www-form-urlencoded' ) ) {
 			parse_str( $raw, $parsed );
 
-			return is_array( $parsed ) ? wp_unslash( $parsed ) : array();
+			return is_array( $parsed ) ? $this->sanitize_payload( wp_unslash( $parsed ) ) : array();
 		}
 
 		return new WP_Error( 'invalid_json', '', array( 'status' => 400 ) );
+	}
+
+	/**
+	 * Recursively sanitize decoded webhook payload keys and scalar strings.
+	 *
+	 * @param array<int|string, mixed> $data Decoded request data.
+	 * @return array<int|string, mixed>
+	 */
+	private function sanitize_payload( array $data ): array {
+		$clean = array();
+
+		foreach ( $data as $key => $value ) {
+			$clean_key = is_string( $key ) ? sanitize_text_field( $key ) : $key;
+
+			if ( is_array( $value ) ) {
+				$clean[ $clean_key ] = $this->sanitize_payload( $value );
+			} elseif ( is_string( $value ) ) {
+				$clean[ $clean_key ] = sanitize_textarea_field( $value );
+			} elseif ( is_int( $value ) || is_float( $value ) || is_bool( $value ) || null === $value ) {
+				$clean[ $clean_key ] = $value;
+			}
+		}
+
+		return $clean;
 	}
 
 	/**

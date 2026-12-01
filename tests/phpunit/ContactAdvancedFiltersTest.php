@@ -912,6 +912,29 @@ final class ContactAdvancedFiltersTest extends NowCrmTestCase {
 		$this->assertSame( array( $list ), AdvancedFilters::to_query( $plan )[1][0]['value'] );
 	}
 
+	public function test_from_get_unslashes_once_and_keeps_backslashes_quotes_and_percent(): void {
+		$value = "50% C:\\Temp\\O'Brien";
+		$_GET  = array(
+			'nowcrm_adv' => array(
+				array(
+					array(
+						'provider' => 'contact',
+						'field'    => 'city',
+						'operator' => 'contains',
+						'value'    => wp_slash( $value ),
+					),
+				),
+			),
+		);
+
+		$plan = ContactAdvancedFilters::from_get();
+
+		$_GET = array();
+
+		$this->assertNotWPError( $plan );
+		$this->assertSame( $value, $plan['groups'][0][0]['value'] );
+	}
+
 	public function test_export_screen_carries_and_validates_the_plan(): void {
 		$method = new \ReflectionMethod( \NowCRM\Admin\ContactCsvPage::class, 'render_export' );
 		$method->setAccessible( true );
@@ -975,7 +998,7 @@ final class ContactAdvancedFiltersTest extends NowCrmTestCase {
 			array(
 				array(
 					array( 'provider' => 'segment', 'field' => 'tags', 'operator' => 'in', 'value' => array( $tag ) ),
-					array( 'provider' => 'contact', 'field' => 'city', 'operator' => '=', 'value' => '<script>alert(1)</script>' ),
+					array( 'provider' => 'contact', 'field' => 'city', 'operator' => '=', 'value' => 'Taipei "East" & <script>alert(1)</script>' ),
 				),
 			)
 		);
@@ -996,9 +1019,20 @@ final class ContactAdvancedFiltersTest extends NowCrmTestCase {
 		$this->assertStringContainsString( 'name="nowcrm_adv_remove"', $html );
 		$this->assertStringContainsString( '或 (OR)', $html );
 
-		// A submitted value is escaped, never emitted as markup.
-		$this->assertStringNotContainsString( '<script>alert(1)</script>', $html );
-		$this->assertStringContainsString( '&lt;script&gt;alert(1)', $html );
+		// Submitted values are sanitized and escaped, never emitted as markup.
+		$this->assertStringNotContainsString( '<script>', $html );
+		$this->assertStringContainsString( 'Taipei &quot;East&quot; &amp;', $html );
+
+		$stripped_empty = AdvancedFilters::normalize(
+			array(
+				array(
+					array( 'provider' => 'contact', 'field' => 'city', 'operator' => '=', 'value' => '<script>alert(1)</script>' ),
+				),
+			)
+		);
+		$this->assertWPError( $stripped_empty );
+		$this->assertSame( 'nowcrm_advanced_filter_invalid', $stripped_empty->get_error_code() );
+		$this->assertSame( 'empty_value', $stripped_empty->get_error_data()['reason'] ?? '' );
 
 		$error = ContactAdvancedFilters::parse_request(
 			array(

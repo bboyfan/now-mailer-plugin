@@ -353,9 +353,8 @@ final class TriggerRegistry {
 		if ( $user_id > 0 ) {
 			$table = Schema::table( 'contacts' );
 
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
 			$id = $wpdb->get_var(
-				$wpdb->prepare( "SELECT id FROM {$table} WHERE wp_user_id = %d ORDER BY id ASC LIMIT 1", $user_id )
+				$wpdb->prepare( 'SELECT id FROM %i WHERE wp_user_id = %d ORDER BY id ASC LIMIT 1', $table, $user_id )
 			);
 
 			if ( $id ) {
@@ -452,10 +451,10 @@ final class TriggerRegistry {
 
 		$table = Schema::table( 'contacts' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
 		$ids = $wpdb->get_col(
 			$wpdb->prepare(
-				"SELECT id FROM {$table} WHERE date_of_birth IS NOT NULL AND MONTH(date_of_birth) = %d AND DAYOFMONTH(date_of_birth) = %d AND id > %d ORDER BY id ASC LIMIT %d",
+				'SELECT id FROM %i WHERE date_of_birth IS NOT NULL AND MONTH(date_of_birth) = %d AND DAYOFMONTH(date_of_birth) = %d AND id > %d ORDER BY id ASC LIMIT %d',
+				$table,
 				$month,
 				$day,
 				$after_id,

@@ -143,4 +143,47 @@ final class EmailBlocksTest extends NowCrmTestCase {
 		);
 		$this->assertSame( array( 'untouched' ), $unchanged['fontSizes'] );
 	}
+
+	public function test_paragraph_sanitizes_active_content_and_keeps_nested_formatting(): void {
+		$blocks = '<!-- wp:paragraph -->'
+			. '<p>Intro <strong>bold</strong> <a href="https://example.test/story" onclick="alert(1)">link</a> '
+			. '<script>alert(2)</script><span onmouseover="alert(3)">hover</span> '
+			. '<a href="javascript:alert(4)">unsafe</a></p>'
+			. '<!-- /wp:paragraph -->';
+
+		$html = $this->render_blocks( $blocks );
+
+		$this->assertStringContainsString( '<strong>bold</strong>', $html );
+		$this->assertStringContainsString( 'href="https://example.test/story"', $html );
+		$this->assertStringContainsString( '>link</a>', $html );
+		$this->assertStringContainsString( '>hover</span>', $html );
+		$this->assertStringNotContainsString( '<script', strtolower( $html ) );
+		$this->assertStringNotContainsString( 'onclick', strtolower( $html ) );
+		$this->assertStringNotContainsString( 'onmouseover', strtolower( $html ) );
+		$this->assertStringNotContainsString( 'javascript:', strtolower( $html ) );
+	}
+
+	public function test_complete_document_keeps_doctype_css_child_selector_and_structure(): void {
+		$document = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+			. '<style>.outer > .inner{color:#123456;} .outer > .inner > strong{font-weight:bold;}</style>'
+			. '<script>alert("head")</script></head>'
+			. '<body class="mail"><div class="outer"><div class="inner"><strong>Hello</strong>'
+			. '<script>alert("body")</script></div></div></body></html>';
+
+		$html = ( new EmailRenderer() )->render(
+			array(
+				'mode'    => 'html',
+				'content' => $document,
+			),
+			array( 'email' => 'test@example.test', 'unsubscribe_url' => 'https://example.test/u' )
+		)['html'];
+
+		$this->assertStringContainsString( '<!DOCTYPE html>', $html );
+		$this->assertStringContainsString( '.outer > .inner{color:#123456;}', $html );
+		$this->assertStringContainsString( '.outer > .inner > strong{font-weight:bold;}', $html );
+		$this->assertStringContainsString( '<body class="mail">', $html );
+		$this->assertStringContainsString( '<div class="outer"><div class="inner"><strong>Hello</strong>', $html );
+		$this->assertStringNotContainsString( '<script', strtolower( $html ) );
+		$this->assertStringNotContainsString( 'alert(', $html );
+	}
 }

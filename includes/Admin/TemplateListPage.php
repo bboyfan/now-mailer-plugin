@@ -393,7 +393,8 @@ final class TemplateListPage {
 	}
 
 	private static function post_string( string $key ): string {
-		return isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? wp_unslash( $_POST[ $key ] ) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+		return isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
 	}
 
 	/**

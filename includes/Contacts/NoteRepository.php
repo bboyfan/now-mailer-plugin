@@ -157,10 +157,10 @@ final class NoteRepository {
 
 		$table = Schema::table( self::TABLE );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE id = %d AND contact_id = %d",
+				'SELECT * FROM %i WHERE id = %d AND contact_id = %d',
+				$table,
 				$note_id,
 				$contact_id
 			),
@@ -330,12 +330,12 @@ final class NoteRepository {
 
 		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 		$table        = Schema::table( self::TABLE );
-		$params       = array_merge( array( $contact_id ), $ids );
+		$params       = array_merge( array( $table, $contact_id ), $ids );
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders generated above.
 		$deleted = $wpdb->query(
 			$wpdb->prepare(
-				"DELETE FROM {$table} WHERE contact_id = %d AND id IN ({$placeholders})",
+				"DELETE FROM %i WHERE contact_id = %d AND id IN ({$placeholders})",
 				$params
 			)
 		);
@@ -376,39 +376,36 @@ final class NoteRepository {
 			$kind = '';
 		}
 
-		$where  = array( 'contact_id = %d' );
-		$params = array( $contact_id );
+		$table      = Schema::table( self::TABLE );
+		$like       = '' !== $search ? '%' . $wpdb->esc_like( $search ) . '%' : '';
+		$offset     = ( $page - 1 ) * $per_page;
 
-		if ( '' !== $search ) {
-			$where[]  = 'title LIKE %s';
-			$params[] = '%' . $wpdb->esc_like( $search ) . '%';
-		}
-
-		if ( '' !== $kind ) {
-			$where[]  = 'kind = %s';
-			$params[] = $kind;
-		}
-
-		$where_sql = implode( ' AND ', $where );
-		$table     = Schema::table( self::TABLE );
-
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table name is trusted, values are placeholders.
 		$total = (int) $wpdb->get_var(
-			$wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE {$where_sql}", $params )
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM %i WHERE contact_id = %d AND (%s = '' OR title LIKE %s) AND (%s = '' OR kind = %s)",
+				$table,
+				$contact_id,
+				$search,
+				$like,
+				$kind,
+				$kind
+			)
 		);
-
-		$query_params   = $params;
-		$query_params[] = $per_page;
-		$query_params[] = ( $page - 1 ) * $per_page;
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE {$where_sql} ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d",
-				$query_params
+				"SELECT * FROM %i WHERE contact_id = %d AND (%s = '' OR title LIKE %s) AND (%s = '' OR kind = %s) ORDER BY created_at DESC, id DESC LIMIT %d OFFSET %d",
+				$table,
+				$contact_id,
+				$search,
+				$like,
+				$kind,
+				$kind,
+				$per_page,
+				$offset
 			),
 			ARRAY_A
 		);
-		// phpcs:enable
 
 		$items = array();
 

@@ -472,8 +472,9 @@ final class Engine {
 
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table}
+				"SELECT COUNT(*) FROM %i
 				WHERE kind = 'sequence' AND job_key LIKE %s AND status IN (%s, %s)",
+				$table,
 				$prefix,
 				EmailJobRepository::STATUS_QUEUED,
 				EmailJobRepository::STATUS_SENDING
@@ -492,9 +493,10 @@ final class Engine {
 
 		return (int) $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$table}
+				"UPDATE %i
 				SET status = %s, last_error = %s, updated_at = %s
 				WHERE kind = 'sequence' AND job_key LIKE %s AND status = %s",
+				$table,
 				EmailJobRepository::STATUS_CANCELLED,
 				substr( $reason, 0, 1000 ),
 				$now,

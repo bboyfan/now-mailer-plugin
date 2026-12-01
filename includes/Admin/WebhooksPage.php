@@ -581,9 +581,17 @@ final class WebhooksPage {
 		self::guard( 'nowcrm_webhook_save', Capabilities::MANAGE_SETTINGS );
 
 		$id   = self::post_text( 'id' );
+		// Do not pass the endpoint through sanitize_text_field(): it strips
+		// valid percent-encoded octets before esc_url_raw() can preserve them.
+		$url = '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+		if ( isset( $_POST['url'] ) && is_string( $_POST['url'] ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+			$url = esc_url_raw( wp_unslash( $_POST['url'] ), array( 'http', 'https' ) );
+		}
 		$data = array(
 			'name'   => self::post_text( 'name' ),
-			'url'    => self::post_raw( 'url' ),
+			'url'    => $url,
 			'events' => self::post_array( 'events' ),
 			'active' => ! empty( $_POST['active'] ),
 		);
@@ -886,17 +894,9 @@ final class WebhooksPage {
 	 * Unslashed sanitized POST string.
 	 */
 	private static function post_text( string $key ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
 		return isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] )
 			? sanitize_text_field( wp_unslash( $_POST[ $key ] ) )
-			: '';
-	}
-
-	/**
-	 * Unslashed raw POST string.
-	 */
-	private static function post_raw( string $key ): string {
-		return isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] )
-			? trim( (string) wp_unslash( $_POST[ $key ] ) )
 			: '';
 	}
 
@@ -906,15 +906,18 @@ final class WebhooksPage {
 	 * @return string[]
 	 */
 	private static function post_array( string $key ): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
 		if ( ! isset( $_POST[ $key ] ) || ! is_array( $_POST[ $key ] ) ) {
 			return array();
 		}
 
+		$sanitized = map_deep( wp_unslash( $_POST[ $key ] ), 'sanitize_text_field' );
+
 		return array_values(
 			array_filter(
 				array_map(
-					static fn( $value ): string => is_string( $value ) ? sanitize_text_field( wp_unslash( $value ) ) : '',
-					(array) $_POST[ $key ]
+					static fn( $value ): string => is_string( $value ) ? $value : '',
+					(array) $sanitized
 				)
 			)
 		);

@@ -61,10 +61,10 @@ final class StatusHistoryRepository {
 		$limit = max( 1, min( 500, $limit ) );
 		$table = Schema::table( 'contact_status_events' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is built from $wpdb->prefix.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE contact_id = %d ORDER BY occurred_at DESC, id DESC LIMIT %d",
+				'SELECT * FROM %i WHERE contact_id = %d ORDER BY occurred_at DESC, id DESC LIMIT %d',
+				$table,
 				$contact_id,
 				$limit
 			),

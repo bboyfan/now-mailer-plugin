@@ -919,7 +919,7 @@ final class SegmentsPage {
 			'key'         => self::post_text( 'key' ),
 			'description' => self::post_textarea( 'description' ),
 		);
-		$plan  = ContactAdvancedFilters::parse_request( $_POST ); // phpcs:ignore WordPress.Security.NonceVerification.Missing -- guarded above.
+		$plan  = ContactAdvancedFilters::from_post();
 		$back  = $id > 0 ? array( 'edit' => $id ) : array( 'new' => '1' );
 
 		$groups = is_wp_error( $plan )

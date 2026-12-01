@@ -674,25 +674,26 @@ final class ContactBulkActions {
 	 * @return array<string, mixed>
 	 */
 	private static function page_args(): array {
-		$search   = sanitize_text_field( self::post_raw( 'filter_search' ) );
-		$status   = sanitize_key( self::post_raw( 'filter_status' ) );
-		$term     = absint( self::post_raw( 'filter_term' ) );
-		$paged    = max( 1, absint( self::post_raw( 'filter_paged' ) ) );
-		$mode     = sanitize_key( self::post_raw( 'filter_mode' ) );
-		$per_page = absint( self::post_raw( 'filter_per_page' ) );
-		$orderby  = sanitize_key( self::post_raw( 'filter_orderby' ) );
-		$order    = 'ASC' === strtoupper( self::post_raw( 'filter_order' ) ) ? 'ASC' : 'DESC';
+		$search   = self::post_text( 'filter_search' );
+		$status   = sanitize_key( self::post_text( 'filter_status' ) );
+		$term     = absint( self::post_text( 'filter_term' ) );
+		$paged    = max( 1, absint( self::post_text( 'filter_paged' ) ) );
+		$mode     = sanitize_key( self::post_text( 'filter_mode' ) );
+		$per_page = absint( self::post_text( 'filter_per_page' ) );
+		$orderby  = sanitize_key( self::post_text( 'filter_orderby' ) );
+		$order    = 'ASC' === strtoupper( self::post_text( 'filter_order' ) ) ? 'ASC' : 'DESC';
 		$lists    = self::post_ids( 'filter_lists' );
 		$tags     = self::post_ids( 'filter_tags' );
 
 		$statuses = array();
 
-		foreach ( (array) ( $_POST['filter_statuses'] ?? array() ) as $slug ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- guarded by the bulk nonce before this runs.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- guarded by the bulk nonce before this runs.
+		$raw_statuses = isset( $_POST['filter_statuses'] ) && is_array( $_POST['filter_statuses'] ) ? map_deep( wp_unslash( $_POST['filter_statuses'] ), 'sanitize_key' ) : array();
+
+		foreach ( (array) $raw_statuses as $slug ) {
 			if ( ! is_string( $slug ) ) {
 				continue;
 			}
-
-			$slug = sanitize_key( wp_unslash( $slug ) );
 
 			if ( Status::is_valid( $slug ) && ! in_array( $slug, $statuses, true ) ) {
 				$statuses[] = $slug;
@@ -738,7 +739,7 @@ final class ContactBulkActions {
 			$args['paged'] = $paged;
 		}
 
-		$advanced = AdvancedFilters::from_json( self::post_raw( ContactAdvancedFilters::TRANSPORT ) );
+		$advanced = AdvancedFilters::from_json( self::post_text( ContactAdvancedFilters::TRANSPORT ) );
 
 		if ( 'simple' === $mode ) {
 			// The compact controls stay compact; the validated plan stays in
@@ -758,14 +759,15 @@ final class ContactBulkActions {
 	}
 
 	/**
-	 * Raw unslashed string from POST (arrays ignored).
+	 * Sanitized single-line string from POST (arrays ignored).
 	 */
-	private static function post_raw( string $key ): string {
+	private static function post_text( string $key ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- guarded by the bulk nonce before this runs.
 		if ( ! isset( $_POST[ $key ] ) || ! is_string( $_POST[ $key ] ) ) {
 			return '';
 		}
 
-		return wp_unslash( $_POST[ $key ] );
+		return sanitize_text_field( wp_unslash( $_POST[ $key ] ) );
 	}
 
 	/**
@@ -774,13 +776,16 @@ final class ContactBulkActions {
 	 * @return int[]
 	 */
 	private static function post_ids( string $key ): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- guarded by the bulk nonce before this runs.
 		if ( ! isset( $_POST[ $key ] ) || ! is_array( $_POST[ $key ] ) ) {
 			return array();
 		}
 
-		$ids = array();
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- guarded by the bulk nonce before this runs.
+		$values = map_deep( wp_unslash( $_POST[ $key ] ), 'sanitize_text_field' );
+		$ids    = array();
 
-		foreach ( wp_unslash( $_POST[ $key ] ) as $value ) {
+		foreach ( (array) $values as $value ) {
 			if ( ! is_scalar( $value ) ) {
 				continue;
 			}

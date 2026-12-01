@@ -179,19 +179,18 @@ final class TemplatePage {
 			? sanitize_key( wp_unslash( $_POST['status'] ) )
 			: TemplateRepository::STATUS_DRAFT;
 
-		$repo   = new TemplateRepository();
-		$result = $repo->update(
-			$id,
-			array(
-				'name'      => self::post_string( 'name' ),
-				'subject'   => self::post_string( 'subject' ),
-				'preheader' => self::post_string( 'preheader' ),
-				'mode'      => self::post_string( 'mode' ),
-				'blocks'    => self::post_string( 'blocks' ),
-				'html'      => self::post_string( 'html' ),
-				'status'    => $status,
-			)
+		$fields = array(
+			'name'      => self::post_text( 'name' ),
+			'subject'   => self::post_text( 'subject' ),
+			'preheader' => self::post_text( 'preheader' ),
+			'mode'      => self::post_key( 'mode' ),
+			'blocks'    => self::post_blocks( 'blocks' ),
+			'html'      => self::post_html( 'html' ),
+			'status'    => $status,
 		);
+
+		$repo   = new TemplateRepository();
+		$result = $repo->update( $id, $fields );
 
 		if ( is_wp_error( $result ) ) {
 			$code = str_replace( 'nowcrm_template_', '', (string) $result->get_error_code() );
@@ -199,15 +198,7 @@ final class TemplatePage {
 			if ( ! in_array( $code, array( 'not_found', 'forbidden' ), true ) ) {
 				set_transient(
 					self::draft_key( $id ),
-					array(
-						'name'      => self::post_string( 'name' ),
-						'subject'   => self::post_string( 'subject' ),
-						'preheader' => self::post_string( 'preheader' ),
-						'mode'      => self::post_string( 'mode' ),
-						'blocks'    => self::post_string( 'blocks' ),
-						'html'      => self::post_string( 'html' ),
-						'status'    => $status,
-					),
+					$fields,
 					15 * MINUTE_IN_SECONDS
 				);
 			}
@@ -254,7 +245,25 @@ final class TemplatePage {
 		return 'nowcrm_template_draft_' . get_current_user_id() . '_' . $id;
 	}
 
-	private static function post_string( string $key ): string {
-		return isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? wp_unslash( $_POST[ $key ] ) : '';
+	private static function post_text( string $key ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by save_template().
+		return isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
+	}
+
+	private static function post_key( string $key ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by save_template().
+		return isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? sanitize_key( wp_unslash( $_POST[ $key ] ) ) : '';
+	}
+
+	private static function post_blocks( string $key ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by save_template().
+		return isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? wp_kses_post( wp_unslash( $_POST[ $key ] ) ) : '';
+	}
+
+	private static function post_html( string $key ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by save_template().
+		return isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] )
+			? ( new \NowCRM\Email\EmailRenderer() )->sanitize_raw_html( wp_unslash( $_POST[ $key ] ) )
+			: '';
 	}
 }

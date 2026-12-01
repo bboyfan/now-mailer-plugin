@@ -448,7 +448,8 @@ final class RecurringListPage {
 	 * @param string $key Field name.
 	 */
 	private static function post_string( string $key ): string {
-		return isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? wp_unslash( $_POST[ $key ] ) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked before calling.
+		return isset( $_POST[ $key ] ) && is_string( $_POST[ $key ] ) ? sanitize_text_field( wp_unslash( $_POST[ $key ] ) ) : '';
 	}
 
 	/**
@@ -458,13 +459,16 @@ final class RecurringListPage {
 	 * @return int[]
 	 */
 	private static function posted_ids( string $field ): array {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked before calling.
 		if ( ! isset( $_POST[ $field ] ) || ! is_array( $_POST[ $field ] ) ) {
 			return array();
 		}
 
-		$ids = array();
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked before calling.
+		$values = map_deep( wp_unslash( $_POST[ $field ] ), 'sanitize_text_field' );
+		$ids    = array();
 
-		foreach ( wp_unslash( $_POST[ $field ] ) as $value ) {
+		foreach ( (array) $values as $value ) {
 			if ( ! is_scalar( $value ) ) {
 				continue;
 			}

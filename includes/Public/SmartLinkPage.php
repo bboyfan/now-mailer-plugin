@@ -65,6 +65,7 @@ final class SmartLinkPage {
 			);
 		}
 
+		// phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- intentional redirect to external smart link target validated by SmartLinkRepository::sanitize_target().
 		wp_redirect( (string) $result['location'], 307 );
 		exit;
 	}

@@ -630,11 +630,13 @@ final class Menu {
 	 * @param string $default Fallback value.
 	 */
 	public static function query( string $key, string $default = '' ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only navigation parameter.
 		if ( ! isset( $_GET[ $key ] ) || ! is_string( $_GET[ $key ] ) ) {
 			return $default;
 		}
 
-		return wp_unslash( $_GET[ $key ] );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only navigation parameter.
+		return sanitize_text_field( wp_unslash( $_GET[ $key ] ) );
 	}
 
 	/**

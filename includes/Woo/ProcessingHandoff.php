@@ -88,7 +88,8 @@ final class ProcessingHandoff {
 			$this->redirect( 'woo_processing_unavailable' );
 		}
 
-		$enable = isset( $_POST['enabled'] ) && '1' === (string) wp_unslash( $_POST['enabled'] );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by check_admin_referer above.
+		$enable = isset( $_POST['enabled'] ) && is_scalar( $_POST['enabled'] ) && '1' === sanitize_text_field( wp_unslash( (string) $_POST['enabled'] ) );
 
 		if ( $enable ) {
 			if ( self::FLUENT_CONFLICT === $status['fluent_state'] ) {
@@ -116,7 +117,8 @@ final class ProcessingHandoff {
 	 * Whether one explicit acknowledgement checkbox was posted.
 	 */
 	private function acknowledged( string $field ): bool {
-		return isset( $_POST[ $field ] ) && '1' === (string) wp_unslash( $_POST[ $field ] );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by toggle() before calling.
+		return isset( $_POST[ $field ] ) && is_scalar( $_POST[ $field ] ) && '1' === sanitize_text_field( wp_unslash( (string) $_POST[ $field ] ) );
 	}
 
 	/**
@@ -174,7 +176,8 @@ final class ProcessingHandoff {
 		$wpdb->last_error = '';
 		$count            = $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table} WHERE type = %s AND trigger_name = %s AND status = %s",
+				'SELECT COUNT(*) FROM %i WHERE type = %s AND trigger_name = %s AND status = %s',
+				$table,
 				'funnels',
 				'woocommerce_order_status_processing',
 				'published'
@@ -217,7 +220,7 @@ final class ProcessingHandoff {
 
 		$suppressed       = $wpdb->suppress_errors( true );
 		$wpdb->last_error = '';
-		$wpdb->get_var( "SELECT 1 FROM {$candidate} LIMIT 1" ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- schema probe.
+		$wpdb->get_var( $wpdb->prepare( 'SELECT 1 FROM %i LIMIT 1', $candidate ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- schema probe.
 		$error = $wpdb->last_error;
 		$wpdb->suppress_errors( $suppressed );
 

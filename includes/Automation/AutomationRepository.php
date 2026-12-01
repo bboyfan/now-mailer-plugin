@@ -83,7 +83,7 @@ final class AutomationRepository {
 		global $wpdb;
 
 		$table = Schema::table( 'automations' );
-		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, $id ), ARRAY_A );
 
 		return $row ? $this->cast( $row ) : null;
 	}
@@ -99,7 +99,8 @@ final class AutomationRepository {
 		$table = Schema::table( 'automations' );
 		$rows  = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE status = %s AND trigger_key = %s ORDER BY id ASC",
+				'SELECT * FROM %i WHERE status = %s AND trigger_key = %s ORDER BY id ASC',
+				$table,
 				self::STATUS_ACTIVE,
 				$trigger_key
 			),
@@ -118,7 +119,7 @@ final class AutomationRepository {
 		$table = Schema::table( 'automations' );
 
 		return (bool) $wpdb->get_var(
-			$wpdb->prepare( "SELECT 1 FROM {$table} WHERE status = %s LIMIT 1", self::STATUS_ACTIVE )
+			$wpdb->prepare( 'SELECT 1 FROM %i WHERE status = %s LIMIT 1', $table, self::STATUS_ACTIVE )
 		);
 	}
 
@@ -131,36 +132,28 @@ final class AutomationRepository {
 	public function all( array $args = array() ): array {
 		global $wpdb;
 
-		$table  = Schema::table( 'automations' );
-		$where  = array( '1=1' );
-		$params = array();
-
-		$status = sanitize_key( (string) ( $args['status'] ?? '' ) );
-
-		if ( in_array( $status, array( self::STATUS_DRAFT, self::STATUS_ACTIVE, self::STATUS_PAUSED ), true ) ) {
-			$where[]  = 'status = %s';
-			$params[] = $status;
-		}
-
+		$table   = Schema::table( 'automations' );
+		$status  = sanitize_key( (string) ( $args['status'] ?? '' ) );
+		$status  = in_array( $status, array( self::STATUS_DRAFT, self::STATUS_ACTIVE, self::STATUS_PAUSED ), true ) ? $status : '';
 		$trigger = (string) ( $args['trigger_key'] ?? '' );
+		$limit   = max( 1, min( 200, (int) ( $args['limit'] ?? 50 ) ) );
+		$offset  = max( 0, (int) ( $args['offset'] ?? 0 ) );
 
-		if ( '' !== $trigger ) {
-			$where[]  = 'trigger_key = %s';
-			$params[] = $trigger;
-		}
-
-		$limit  = max( 1, min( 200, (int) ( $args['limit'] ?? 50 ) ) );
-		$offset = max( 0, (int) ( $args['offset'] ?? 0 ) );
-
-		$clause = implode( ' AND ', $where );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- clause is built from fixed fragments.
-		$sql      = "SELECT * FROM {$table} WHERE {$clause} ORDER BY id DESC LIMIT %d OFFSET %d";
-		$params[] = $limit;
-		$params[] = $offset;
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- clause is built from fixed fragments.
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM %i
+				 WHERE (%s = '' OR status = %s) AND (%s = '' OR trigger_key = %s)
+				 ORDER BY id DESC LIMIT %d OFFSET %d",
+				$table,
+				$status,
+				$status,
+				$trigger,
+				$trigger,
+				$limit,
+				$offset
+			),
+			ARRAY_A
+		);
 
 		return array_map( array( $this, 'cast' ), (array) $rows );
 	}
@@ -185,26 +178,23 @@ final class AutomationRepository {
 		$search   = trim( $search );
 		$status   = sanitize_key( $status );
 		$per_page = max( 1, min( 100, $per_page ) );
-		$where    = array( '1=1' );
-		$params   = array();
-
-		if ( '' !== $search ) {
-			$where[]  = 'name LIKE %s';
-			$params[] = '%' . $wpdb->esc_like( $search ) . '%';
-		}
-
-		$clause = implode( ' AND ', $where );
-		$counts = array(
-			'all'    => 0,
+		$like     = '' !== $search ? '%' . $wpdb->esc_like( $search ) . '%' : '';
+		$counts   = array(
+			'all'               => 0,
 			self::STATUS_DRAFT  => 0,
 			self::STATUS_ACTIVE => 0,
 			self::STATUS_PAUSED => 0,
 		);
 
-		$sql = "SELECT status, COUNT(*) AS total FROM {$table} WHERE {$clause} GROUP BY status";
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- clause is built from fixed fragments.
-		$rows = array() === $params ? $wpdb->get_results( $sql, ARRAY_A ) : $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT status, COUNT(*) AS total FROM %i WHERE (%s = '' OR name LIKE %s) GROUP BY status",
+				$table,
+				$search,
+				$like
+			),
+			ARRAY_A
+		);
 
 		foreach ( (array) $rows as $row ) {
 			$key = (string) $row['status'];
@@ -233,19 +223,21 @@ final class AutomationRepository {
 			$page = 1;
 		}
 
-		if ( '' !== $status ) {
-			$where[]  = 'status = %s';
-			$params[] = $status;
-		}
+		$offset = ( $page - 1 ) * $per_page;
 
-		$clause   = implode( ' AND ', $where );
-		$params[] = $per_page;
-		$params[] = ( $page - 1 ) * $per_page;
-
-		$sql  = "SELECT * FROM {$table} WHERE {$clause} ORDER BY id DESC LIMIT %d OFFSET %d";
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- clause is built from fixed fragments; table name is trusted and values use placeholders.
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT * FROM %i WHERE (%s = '' OR name LIKE %s) AND (%s = '' OR status = %s) ORDER BY id DESC LIMIT %d OFFSET %d",
+				$table,
+				$search,
+				$like,
+				$status,
+				$status,
+				$per_page,
+				$offset
+			),
+			ARRAY_A
+		);
 
 		return array(
 			'items'  => array_map( array( $this, 'cast' ), (array) $rows ),
@@ -267,7 +259,8 @@ final class AutomationRepository {
 		$table = Schema::table( 'automation_steps' );
 		$rows  = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE automation_id = %d ORDER BY ordinal ASC",
+				'SELECT * FROM %i WHERE automation_id = %d ORDER BY ordinal ASC',
+				$table,
 				$automation_id
 			),
 			ARRAY_A
@@ -312,7 +305,7 @@ final class AutomationRepository {
 		global $wpdb;
 
 		$table = Schema::table( 'automation_steps' );
-		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, $id ), ARRAY_A );
 
 		return $row ? $this->cast_step( $row ) : null;
 	}
@@ -384,7 +377,7 @@ final class AutomationRepository {
 
 		$table = Schema::table( 'automation_runs' );
 		$rows  = $wpdb->get_results(
-			$wpdb->prepare( "SELECT status, COUNT(*) AS total FROM {$table} WHERE automation_id = %d GROUP BY status", $automation_id ),
+			$wpdb->prepare( 'SELECT status, COUNT(*) AS total FROM %i WHERE automation_id = %d GROUP BY status', $table, $automation_id ),
 			ARRAY_A
 		);
 
@@ -414,14 +407,15 @@ final class AutomationRepository {
 		$runs        = Schema::table( 'automation_runs' );
 		$automations = Schema::table( 'automations' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table names.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT r.status, COUNT(*) AS total
-				FROM {$runs} AS r
-				INNER JOIN {$automations} AS a ON a.id = r.automation_id
+				'SELECT r.status, COUNT(*) AS total
+				FROM %i AS r
+				INNER JOIN %i AS a ON a.id = r.automation_id
 				WHERE a.status = %s
-				GROUP BY r.status",
+				GROUP BY r.status',
+				$runs,
+				$automations,
 				$automation_status
 			),
 			ARRAY_A
@@ -723,8 +717,7 @@ final class AutomationRepository {
 
 		$wpdb->query( 'START TRANSACTION' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are trusted.
-		$wpdb->query( $wpdb->prepare( "DELETE e FROM {$events} e INNER JOIN {$runs} r ON r.id = e.run_id WHERE r.automation_id = %d", $id ) );
+		$wpdb->query( $wpdb->prepare( 'DELETE e FROM %i e INNER JOIN %i r ON r.id = e.run_id WHERE r.automation_id = %d', $events, $runs, $id ) );
 		$wpdb->delete( $runs, array( 'automation_id' => $id ), array( '%d' ) );
 		$wpdb->delete( $steps, array( 'automation_id' => $id ), array( '%d' ) );
 		$deleted = $wpdb->delete( $table, array( 'id' => $id ), array( '%d' ) );
@@ -892,12 +885,14 @@ final class AutomationRepository {
 		} elseif ( self::KIND_EMAIL === $kind ) {
 			$content = (string) ( $raw['content'] ?? $raw['html'] ?? '' );
 			$subject = trim( (string) ( $raw['subject'] ?? '' ) );
+			$mode    = 'blocks' === ( $raw['mode'] ?? 'html' ) ? 'blocks' : 'html';
+			$content = 'blocks' === $mode
+				? wp_kses_post( $content )
+				: ( new \NowCRM\Email\EmailRenderer() )->sanitize_raw_html( $content );
 
 			if ( '' === trim( $content ) || '' === $subject ) {
 				return new WP_Error( 'nowcrm_automation_email', __( 'Email 步驟需要主旨與內容。', 'now-mailer' ) );
 			}
-
-			$mode = 'blocks' === ( $raw['mode'] ?? 'html' ) ? 'blocks' : 'html';
 
 			$config = array(
 				'subject'   => mb_substr( sanitize_text_field( $subject ), 0, 255 ),
@@ -1236,7 +1231,8 @@ final class AutomationRepository {
 		$steps = Schema::table( 'automation_steps' );
 		$rows  = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, next_step_id, last_completed_step_id FROM {$runs} WHERE automation_id = %d",
+				'SELECT id, next_step_id, last_completed_step_id FROM %i WHERE automation_id = %d',
+				$runs,
 				$automation_id
 			),
 			ARRAY_A
@@ -1254,7 +1250,7 @@ final class AutomationRepository {
 				$step_id = (int) $row[ $column ];
 
 				if ( $step_id > 0 ) {
-					$ordinal = $wpdb->get_var( $wpdb->prepare( "SELECT ordinal FROM {$steps} WHERE id = %d", $step_id ) );
+					$ordinal = $wpdb->get_var( $wpdb->prepare( 'SELECT ordinal FROM %i WHERE id = %d', $steps, $step_id ) );
 
 					if ( null !== $ordinal ) {
 						$pointers[ $key ] = (int) $ordinal;
@@ -1284,7 +1280,7 @@ final class AutomationRepository {
 		$steps = Schema::table( 'automation_steps' );
 
 		$new = $wpdb->get_results(
-			$wpdb->prepare( "SELECT id, ordinal FROM {$steps} WHERE automation_id = %d ORDER BY ordinal ASC", $automation_id ),
+			$wpdb->prepare( 'SELECT id, ordinal FROM %i WHERE automation_id = %d ORDER BY ordinal ASC', $steps, $automation_id ),
 			ARRAY_A
 		);
 
@@ -1297,7 +1293,7 @@ final class AutomationRepository {
 		$first = array() === $by_ordinal ? null : (int) reset( $by_ordinal );
 
 		foreach ( $old as $run_id => $pointers ) {
-			$run = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$runs} WHERE id = %d", $run_id ), ARRAY_A );
+			$run = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $runs, $run_id ), ARRAY_A );
 
 			if ( ! $run ) {
 				continue;
@@ -1429,10 +1425,10 @@ final class AutomationRepository {
 
 		$table = Schema::table( 'automation_runs' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table.
 		return (bool) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT 1 FROM {$table} WHERE automation_id = %d AND status IN (%s, %s) AND (cart_id IS NOT NULL OR source_key IS NOT NULL) LIMIT 1",
+				'SELECT 1 FROM %i WHERE automation_id = %d AND status IN (%s, %s) AND (cart_id IS NOT NULL OR source_key IS NOT NULL) LIMIT 1',
+				$table,
 				$automation_id,
 				RunRepository::STATUS_ACTIVE,
 				RunRepository::STATUS_WAITING

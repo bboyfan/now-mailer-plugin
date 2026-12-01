@@ -126,9 +126,9 @@ final class CheckoutOptin {
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies its own checkout nonce.
-		$value = wp_unslash( $_POST[ self::FIELD_NAME ] );
+		$value = is_string( $_POST[ self::FIELD_NAME ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_NAME ] ) ) : '';
 
-		return is_string( $value ) && '1' === $value;
+		return '1' === $value;
 	}
 
 	/**

@@ -138,9 +138,7 @@ final class ContactRepository {
 		global $wpdb;
 
 		$table = Schema::table( 'contacts' );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, $id ), ARRAY_A );
 
 		return $row ? $this->cast_row( $row ) : null;
 	}
@@ -160,10 +158,8 @@ final class ContactRepository {
 		}
 
 		$table = Schema::table( 'contacts' );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-		$row = $wpdb->get_row(
-			$wpdb->prepare( "SELECT * FROM {$table} WHERE email_normalized = %s", $normalized ),
+		$row   = $wpdb->get_row(
+			$wpdb->prepare( 'SELECT * FROM %i WHERE email_normalized = %s', $table, $normalized ),
 			ARRAY_A
 		);
 
@@ -381,7 +377,7 @@ final class ContactRepository {
 		}
 
 		$links = Schema::table( 'order_links' );
-		$count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM {$links} WHERE contact_id = %d", $id ) );
+		$count = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE contact_id = %d', $links, $id ) );
 
 		if ( $count > 0 ) {
 			return new WP_Error(
@@ -396,8 +392,7 @@ final class ContactRepository {
 		$wpdb->delete( Schema::table( 'company_contacts' ), array( 'contact_id' => $id ), array( '%d' ) );
 		$companies_table = Schema::table( 'companies' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-		$wpdb->query( $wpdb->prepare( "UPDATE {$companies_table} SET owner_id = NULL, updated_at = %s WHERE owner_id = %d", gmdate( 'Y-m-d H:i:s' ), $id ) );
+		$wpdb->query( $wpdb->prepare( 'UPDATE %i SET owner_id = NULL, updated_at = %s WHERE owner_id = %d', $companies_table, gmdate( 'Y-m-d H:i:s' ), $id ) );
 		( new CustomFieldValues() )->delete_for_contact( $id );
 		( new NoteRepository() )->delete_for_contact( $id );
 		$this->history()->delete_for_contact( $id );
@@ -458,14 +453,15 @@ final class ContactRepository {
 
 		list( $where_sql, $params ) = $this->search_where( $args );
 
-		$count_sql = "SELECT COUNT(*) FROM {$table} c WHERE {$where_sql}";
+		$count_sql    = "SELECT COUNT(*) FROM %i c WHERE {$where_sql}";
+		$count_params = array_merge( array( $table ), $params );
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table names are trusted, values are placeholders.
-		$total = (int) $wpdb->get_var( $params ? $wpdb->prepare( $count_sql, $params ) : $count_sql );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- where_sql and order_sql are built from allowlisted columns and placeholders.
+		$total = (int) $wpdb->get_var( $wpdb->prepare( $count_sql, $count_params ) );
 
-		$sql = "SELECT c.* FROM {$table} c WHERE {$where_sql} ORDER BY {$order_sql} LIMIT %d OFFSET %d";
+		$sql = "SELECT c.* FROM %i c WHERE {$where_sql} ORDER BY {$order_sql} LIMIT %d OFFSET %d";
 
-		$query_params   = $params;
+		$query_params   = array_merge( array( $table ), $params );
 		$query_params[] = $per_page;
 		$query_params[] = ( $page - 1 ) * $per_page;
 
@@ -503,14 +499,13 @@ final class ContactRepository {
 
 		list( $where_sql, $params ) = $this->search_where( $args );
 
-		$sql = "SELECT COUNT(*) AS matching, COALESCE(MAX(c.id), 0) AS max_id
-			FROM {$table} c
+		$sql    = "SELECT COUNT(*) AS matching, COALESCE(MAX(c.id), 0) AS max_id
+			FROM %i c
 			WHERE {$where_sql}";
+		$query_params = array_merge( array( $table ), $params );
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table name is trusted, values use placeholders.
-		$row = $params
-			? $wpdb->get_row( $wpdb->prepare( $sql, $params ), ARRAY_A )
-			: $wpdb->get_row( $sql, ARRAY_A );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- where_sql is built from fixed clauses and placeholders.
+		$row = $wpdb->get_row( $wpdb->prepare( $sql, $query_params ), ARRAY_A );
 		// phpcs:enable
 
 		return array(
@@ -540,9 +535,8 @@ final class ContactRepository {
 
 		list( $where_sql, $params ) = $this->search_where( $args );
 
-		$sql = "SELECT c.id FROM {$table} c WHERE {$where_sql} AND c.id > %d";
-
-		$params[] = max( 0, $after_id );
+		$sql    = "SELECT c.id FROM %i c WHERE {$where_sql} AND c.id > %d";
+		$params = array_merge( array( $table ), $params, array( max( 0, $after_id ) ) );
 
 		if ( $max_id > 0 ) {
 			$sql     .= ' AND c.id <= %d';
@@ -552,7 +546,7 @@ final class ContactRepository {
 		$sql     .= ' ORDER BY c.id ASC LIMIT %d';
 		$params[] = $limit;
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table name is trusted, values use placeholders.
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- where_sql is built from fixed clauses and placeholders.
 		$ids = $wpdb->get_col( $wpdb->prepare( $sql, $params ) );
 		// phpcs:enable
 
@@ -577,9 +571,9 @@ final class ContactRepository {
 		$table        = Schema::table( 'contacts' );
 		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table name is trusted, placeholders are generated above.
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders are generated above.
 		$found = $wpdb->get_col(
-			$wpdb->prepare( "SELECT id FROM {$table} WHERE id IN ({$placeholders})", $ids )
+			$wpdb->prepare( "SELECT id FROM %i WHERE id IN ({$placeholders})", array_merge( array( $table ), $ids ) )
 		);
 		// phpcs:enable
 
@@ -605,13 +599,12 @@ final class ContactRepository {
 		}
 
 		$table = Schema::table( 'contacts' );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-		$row = $wpdb->get_row(
+		$row   = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT MIN(CASE WHEN id > %d THEN id END) AS previous_id, MAX(CASE WHEN id < %d THEN id END) AS next_id FROM {$table}",
+				'SELECT MIN(CASE WHEN id > %d THEN id END) AS previous_id, MAX(CASE WHEN id < %d THEN id END) AS next_id FROM %i',
 				$id,
-				$id
+				$id,
+				$table
 			),
 			ARRAY_A
 		);
@@ -664,7 +657,8 @@ final class ContactRepository {
 		}
 
 		if ( $term_id > 0 ) {
-			$where[]  = "EXISTS (SELECT 1 FROM {$links} ct WHERE ct.contact_id = c.id AND ct.term_id = %d)";
+			$where[]  = 'EXISTS (SELECT 1 FROM %i ct WHERE ct.contact_id = c.id AND ct.term_id = %d)';
+			$params[] = $links;
 			$params[] = $term_id;
 		}
 
@@ -696,9 +690,7 @@ final class ContactRepository {
 		global $wpdb;
 
 		$table = Schema::table( 'contacts' );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-		$rows = $wpdb->get_results( "SELECT status, COUNT(*) AS total FROM {$table} GROUP BY status", ARRAY_A );
+		$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT status, COUNT(*) AS total FROM %i GROUP BY status', $table ), ARRAY_A );
 
 		$counts = array_fill_keys( Status::all(), 0 );
 
@@ -719,17 +711,16 @@ final class ContactRepository {
 		global $wpdb;
 
 		$table = Schema::table( 'order_links' );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-		$row = $wpdb->get_row(
+		$row   = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT COUNT(*) AS order_count,
+				'SELECT COUNT(*) AS order_count,
 					COALESCE(SUM(net_total), 0) AS total_spent,
 					MIN(date_created) AS first_order_at,
 					MAX(date_created) AS last_order_at,
 					MAX(currency) AS currency
-				FROM {$table}
-				WHERE contact_id = %d AND is_counted = 1",
+				FROM %i
+				WHERE contact_id = %d AND is_counted = 1',
+				$table,
 				$contact_id
 			),
 			ARRAY_A
@@ -775,7 +766,7 @@ final class ContactRepository {
 
 		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table name is trusted, placeholders are generated above.
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders are generated above.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT contact_id,
@@ -784,10 +775,10 @@ final class ContactRepository {
 					MIN(date_created) AS first_order_at,
 					MAX(date_created) AS last_order_at,
 					MAX(currency) AS currency
-				FROM {$table}
+				FROM %i
 				WHERE contact_id IN ({$placeholders}) AND is_counted = 1
 				GROUP BY contact_id",
-				$ids
+				array_merge( array( $table ), $ids )
 			),
 			ARRAY_A
 		);
@@ -858,11 +849,11 @@ final class ContactRepository {
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT ct.contact_id, t.id, t.type, t.name, t.slug
-				FROM {$links} ct
-				INNER JOIN {$terms} t ON t.id = ct.term_id
+				FROM %i ct
+				INNER JOIN %i t ON t.id = ct.term_id
 				WHERE ct.contact_id IN ({$placeholders})
 				ORDER BY t.type ASC, t.name ASC",
-				$ids
+				array_merge( array( $links, $terms ), $ids )
 			),
 			ARRAY_A
 		);

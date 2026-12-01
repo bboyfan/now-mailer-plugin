@@ -46,18 +46,16 @@ final class SuppressionRepository {
 		$now   = gmdate( 'Y-m-d H:i:s' );
 		$table = Schema::table( 'suppressions' );
 
-		$sql = "INSERT INTO {$table} (email_normalized, reason, source, contact_id, created_at, updated_at)
-			VALUES (%s, %s, %s, %d, %s, %s)
-			ON DUPLICATE KEY UPDATE
-				reason = VALUES(reason),
-				source = VALUES(source),
-				contact_id = COALESCE(VALUES(contact_id), contact_id),
-				updated_at = VALUES(updated_at)";
-
-		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- table name is trusted and every value uses a prepare() placeholder.
-		$result = $wpdb->query(
+		$inserted = $wpdb->query(
 			$wpdb->prepare(
-				$sql,
+				'INSERT INTO %i (email_normalized, reason, source, contact_id, created_at, updated_at)
+				VALUES (%s, %s, %s, NULLIF(%d, 0), %s, %s)
+				ON DUPLICATE KEY UPDATE
+					reason = VALUES(reason),
+					source = VALUES(source),
+					contact_id = COALESCE(VALUES(contact_id), contact_id),
+					updated_at = VALUES(updated_at)',
+				$table,
 				$normalized,
 				substr( sanitize_key( $reason ), 0, 30 ),
 				substr( sanitize_text_field( $source ), 0, 191 ),
@@ -66,9 +64,8 @@ final class SuppressionRepository {
 				$now
 			)
 		);
-		// phpcs:enable
 
-		return false !== $result;
+		return false !== $inserted;
 	}
 
 	/**
@@ -92,7 +89,7 @@ final class SuppressionRepository {
 
 		$table = Schema::table( 'suppressions' );
 		$found = $wpdb->get_var(
-			$wpdb->prepare( "SELECT id FROM {$table} WHERE email_normalized = %s", $this->normalize( $email ) )
+			$wpdb->prepare( 'SELECT id FROM %i WHERE email_normalized = %s', $table, $this->normalize( $email ) )
 		);
 
 		return null !== $found;
@@ -109,7 +106,7 @@ final class SuppressionRepository {
 		$table = Schema::table( 'suppressions' );
 
 		$row = $wpdb->get_row(
-			$wpdb->prepare( "SELECT * FROM {$table} WHERE email_normalized = %s", $this->normalize( $email ) ),
+			$wpdb->prepare( 'SELECT * FROM %i WHERE email_normalized = %s', $table, $this->normalize( $email ) ),
 			ARRAY_A
 		);
 
@@ -127,8 +124,10 @@ final class SuppressionRepository {
 		$table = Schema::table( 'suppressions' );
 		$limit = max( 1, min( 500, $limit ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table.
-		return (array) $wpdb->get_results( "SELECT * FROM {$table} ORDER BY updated_at DESC LIMIT {$limit}", ARRAY_A );
+		return (array) $wpdb->get_results(
+			$wpdb->prepare( 'SELECT * FROM %i ORDER BY updated_at DESC LIMIT %d', $table, $limit ),
+			ARRAY_A
+		);
 	}
 
 	/**
@@ -140,9 +139,7 @@ final class SuppressionRepository {
 		global $wpdb;
 
 		$table = Schema::table( 'suppressions' );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table.
-		$rows = (array) $wpdb->get_results( "SELECT reason, COUNT(*) AS total FROM {$table} GROUP BY reason", ARRAY_A );
+		$rows  = (array) $wpdb->get_results( $wpdb->prepare( 'SELECT reason, COUNT(*) AS total FROM %i GROUP BY reason', $table ), ARRAY_A );
 
 		$counts = array();
 

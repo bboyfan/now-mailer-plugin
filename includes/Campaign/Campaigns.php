@@ -252,7 +252,7 @@ final class Campaigns {
 	 * @return string|\WP_Error
 	 */
 	public static function sanitize_blocks( string $blocks ) {
-		$blocks = current_user_can( 'unfiltered_html' ) ? $blocks : wp_kses_post( $blocks );
+		$blocks = wp_kses_post( $blocks );
 
 		return self::allowed_blocks( parse_blocks( $blocks ) )
 			? $blocks

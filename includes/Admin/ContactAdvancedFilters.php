@@ -42,6 +42,28 @@ final class ContactAdvancedFilters {
 	public const TRANSPORT = 'filter_advanced';
 
 	/**
+	 * Read and parse advanced filters cleanly from $_GET.
+	 *
+	 * @return array{version: int, groups: array<int, array<int, array<string, mixed>>>}|WP_Error|null
+	 */
+	public static function from_get() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter state.
+		return self::parse_request( $_GET );
+	}
+
+	/**
+	 * Read and parse advanced filters cleanly from $_POST.
+	 *
+	 * Callers must already have verified capabilities and nonces.
+	 *
+	 * @return array{version: int, groups: array<int, array<int, array<string, mixed>>>}|WP_Error|null
+	 */
+	public static function from_post() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- caller verifies nonce before calling.
+		return self::parse_request( $_POST );
+	}
+
+	/**
 	 * Parse the submitted controls into a typed plan.
 	 *
 	 * Fully blank rows and groups are dropped. A partially filled row is kept so
@@ -49,13 +71,17 @@ final class ContactAdvancedFilters {
 	 * dropped before validation. An invalid plan is a WP_Error that carries the
 	 * submitted rows in its data, so the form can show them again.
 	 *
-	 * @param array<string, mixed> $request GET or POST data.
+	 * The input is the raw WordPress request array. This method performs the
+	 * single wp_unslash() at that boundary; callers with already-normalized
+	 * values should use AdvancedFilters::normalize() instead.
+	 *
+	 * @param array<string, mixed> $request Raw GET or POST data.
 	 * @return array{version: int, groups: array<int, array<int, array<string, mixed>>>}|WP_Error|null Null means no advanced filter.
 	 */
 	public static function parse_request( array $request ) {
 		$raw    = $request[ self::INPUT ] ?? null;
 		$remove = isset( $request[ self::REMOVE ] ) && is_scalar( $request[ self::REMOVE ] )
-			? (string) $request[ self::REMOVE ]
+			? sanitize_text_field( wp_unslash( (string) $request[ self::REMOVE ] ) )
 			: '';
 
 		if ( null === $raw && '' === $remove ) {
@@ -69,7 +95,7 @@ final class ContactAdvancedFilters {
 			);
 		}
 
-		$raw = null === $raw ? array() : (array) wp_unslash( $raw );
+		$raw = null === $raw ? array() : (array) map_deep( wp_unslash( $raw ), 'sanitize_text_field' );
 
 		if ( '' !== $remove && preg_match( '/^(\d{1,3}):(\d{1,3})$/', $remove, $match ) ) {
 			unset( $raw[ (int) $match[1] ][ (int) $match[2] ] );
@@ -227,21 +253,29 @@ final class ContactAdvancedFilters {
 
 		foreach ( array( 'provider', 'field', 'property', 'operator' ) as $key ) {
 			if ( isset( $row[ $key ] ) && is_scalar( $row[ $key ] ) ) {
-				$clean[ $key ] = (string) $row[ $key ];
+				$clean[ $key ] = sanitize_text_field( (string) $row[ $key ] );
 			}
 		}
 
 		if ( isset( $row['source'] ) && is_array( $row['source'] ) && 2 === count( $row['source'] ) ) {
-			$clean['source'] = array_values( $row['source'] );
+			$clean['source'] = array_map(
+				static fn( $part ) => is_scalar( $part ) ? sanitize_text_field( (string) $part ) : '',
+				array_values( $row['source'] )
+			);
 		}
 
 		if ( array_key_exists( 'value', $row ) ) {
 			$value = $row['value'];
 
 			if ( is_array( $value ) ) {
-				$clean['value'] = array_values( array_filter( $value, 'is_scalar' ) );
+				$clean['value'] = array_values(
+					array_map(
+						static fn( $item ): string => sanitize_text_field( (string) $item ),
+						array_filter( $value, 'is_scalar' )
+					)
+				);
 			} elseif ( is_scalar( $value ) ) {
-				$clean['value'] = (string) $value;
+				$clean['value'] = sanitize_text_field( (string) $value );
 			}
 		}
 

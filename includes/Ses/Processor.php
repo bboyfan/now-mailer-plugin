@@ -544,9 +544,10 @@ final class Processor {
 
 		$inserted = $wpdb->query(
 			$wpdb->prepare(
-				"INSERT IGNORE INTO {$table}
+				'INSERT IGNORE INTO %i
 				(sns_message_id, event_key, event_type, ses_message_id, email_normalized, payload, received_at)
-				VALUES (%s, %s, %s, %s, %s, %s, %s)",
+				VALUES (%s, %s, %s, %s, %s, %s, %s)',
+				$table,
 				substr( (string) ( $sns['MessageId'] ?? '' ), 0, 100 ),
 				$event_key,
 				substr( $type, 0, 30 ),
@@ -575,7 +576,8 @@ final class Processor {
 		$table = Schema::table( 'ses_events' );
 		$row   = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT id, processed, status FROM {$table} WHERE event_key = %s OR sns_message_id = %s ORDER BY id ASC LIMIT 1",
+				'SELECT id, processed, status FROM %i WHERE event_key = %s OR sns_message_id = %s ORDER BY id ASC LIMIT 1',
+				$table,
 				$event_key,
 				substr( $sns_message_id, 0, 100 )
 			),
@@ -680,10 +682,11 @@ final class Processor {
 					COALESCE(SUM(CASE WHEN status = %s THEN 1 ELSE 0 END), 0) AS failed,
 					COALESCE(SUM(CASE WHEN status IN ('', 'ignored', 'legacy') THEN 1 ELSE 0 END), 0) AS ignored,
 					MAX(received_at) AS last_received_at
-				FROM {$table}",
+				FROM %i",
 				'matched',
 				'unmatched',
-				'failed'
+				'failed',
+				$table
 			),
 			ARRAY_A
 		);

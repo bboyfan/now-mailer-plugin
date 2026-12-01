@@ -191,16 +191,17 @@ final class ConsentSettings {
 			wp_die( esc_html__( '您沒有權限變更設定。', 'now-mailer' ), '', array( 'response' => 403 ) );
 		}
 
-		$patch = array(
-			'double_optin_enabled'            => isset( $_POST['double_optin_enabled'] ) && '1' === (string) $_POST['double_optin_enabled'],
+		$allowed_html = \NowCRM\Email\EmailRenderer::allowed_email_html();
+		$patch        = array(
+			'double_optin_enabled'            => isset( $_POST['double_optin_enabled'] ) && '1' === sanitize_text_field( wp_unslash( (string) $_POST['double_optin_enabled'] ) ),
 			'public_lists_mode'               => isset( $_POST['public_lists_mode'] ) ? sanitize_key( (string) wp_unslash( $_POST['public_lists_mode'] ) ) : 'none',
-			'footer_text'                     => isset( $_POST['footer_text'] ) ? wp_unslash( (string) $_POST['footer_text'] ) : '',
-			'public_request_throttle_minutes' => isset( $_POST['public_request_throttle_minutes'] ) ? (int) $_POST['public_request_throttle_minutes'] : 5,
+			'footer_text'                     => isset( $_POST['footer_text'] ) ? sanitize_textarea_field( wp_unslash( (string) $_POST['footer_text'] ) ) : '',
+			'public_request_throttle_minutes' => isset( $_POST['public_request_throttle_minutes'] ) ? absint( wp_unslash( (string) $_POST['public_request_throttle_minutes'] ) ) : 5,
 			'double_optin'                    => array(
-				'email_subject'           => isset( $_POST['double_optin_email_subject'] ) ? wp_unslash( (string) $_POST['double_optin_email_subject'] ) : '',
-				'email_body'              => isset( $_POST['double_optin_email_body'] ) ? wp_unslash( (string) $_POST['double_optin_email_body'] ) : '',
-				'after_confirm_message'   => isset( $_POST['double_optin_after_confirm_message'] ) ? wp_unslash( (string) $_POST['double_optin_after_confirm_message'] ) : '',
-				'resend_throttle_minutes' => isset( $_POST['double_optin_resend_throttle_minutes'] ) ? (int) $_POST['double_optin_resend_throttle_minutes'] : 5,
+				'email_subject'           => isset( $_POST['double_optin_email_subject'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['double_optin_email_subject'] ) ) : '',
+				'email_body'              => isset( $_POST['double_optin_email_body'] ) ? wp_kses( wp_unslash( (string) $_POST['double_optin_email_body'] ), $allowed_html ) : '',
+				'after_confirm_message'   => isset( $_POST['double_optin_after_confirm_message'] ) ? wp_kses_post( wp_unslash( (string) $_POST['double_optin_after_confirm_message'] ) ) : '',
+				'resend_throttle_minutes' => isset( $_POST['double_optin_resend_throttle_minutes'] ) ? absint( wp_unslash( (string) $_POST['double_optin_resend_throttle_minutes'] ) ) : 5,
 			),
 		);
 
@@ -212,9 +213,9 @@ final class ConsentSettings {
 
 		Config::update( $patch );
 
-		$modes    = isset( $_POST['list_mode'] ) && is_array( $_POST['list_mode'] ) ? wp_unslash( $_POST['list_mode'] ) : array();
-		$subjects = isset( $_POST['list_subject'] ) && is_array( $_POST['list_subject'] ) ? wp_unslash( $_POST['list_subject'] ) : array();
-		$bodies   = isset( $_POST['list_body'] ) && is_array( $_POST['list_body'] ) ? wp_unslash( $_POST['list_body'] ) : array();
+		$modes    = isset( $_POST['list_mode'] ) && is_array( $_POST['list_mode'] ) ? (array) map_deep( wp_unslash( $_POST['list_mode'] ), 'sanitize_key' ) : array();
+		$subjects = isset( $_POST['list_subject'] ) && is_array( $_POST['list_subject'] ) ? (array) map_deep( wp_unslash( $_POST['list_subject'] ), 'sanitize_text_field' ) : array();
+		$bodies   = isset( $_POST['list_body'] ) && is_array( $_POST['list_body'] ) ? (array) map_deep( wp_unslash( $_POST['list_body'] ), 'wp_kses_post' ) : array();
 
 		foreach ( $modes as $id => $mode ) {
 			$id = (int) $id;

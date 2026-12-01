@@ -66,52 +66,32 @@ final class EmailJobRepository {
 		$run_id      = absint( $job['run_id'] ?? 0 );
 		$source_key  = substr( (string) ( $job['source_key'] ?? '' ), 0, 191 );
 
-		$sql = "INSERT INTO {$table}
-			(job_key, kind, campaign_id, cart_id, contact_id, run_id, source_key, recipient, recipient_name, subject, payload, status, priority, available_at, max_attempts, created_at, updated_at)
-			VALUES (%s, %s, " . ( $campaign_id ? '%d' : 'NULL' ) . ', ' . ( $cart_id ? '%d' : 'NULL' ) . ', ' . ( $contact_id ? '%d' : 'NULL' ) . ', ' . ( $run_id ? '%d' : 'NULL' ) . ', ' . ( '' !== $source_key ? '%s' : 'NULL' ) . ", %s, %s, %s, %s, %s, %d, %s, %d, %s, %s)
-			ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)";
-
-		$params = array(
-			$job_key,
-			substr( sanitize_key( (string) ( $job['kind'] ?? 'campaign' ) ), 0, 30 ),
-			substr( (string) $recipient, 0, 191 ),
-			substr( sanitize_text_field( (string) ( $job['recipient_name'] ?? '' ) ), 0, 191 ),
-			substr( sanitize_text_field( (string) ( $job['subject'] ?? '' ) ), 0, 255 ),
-			wp_json_encode( $payload ),
-			self::STATUS_QUEUED,
-			(int) ( $job['priority'] ?? 10 ),
-			$available,
-			$max_attempts,
-			$now,
-			$now,
+		$result = $wpdb->query(
+			$wpdb->prepare(
+				"INSERT INTO %i
+					(job_key, kind, campaign_id, cart_id, contact_id, run_id, source_key, recipient, recipient_name, subject, payload, status, priority, available_at, max_attempts, created_at, updated_at)
+					VALUES (%s, %s, NULLIF(%d, 0), NULLIF(%d, 0), NULLIF(%d, 0), NULLIF(%d, 0), NULLIF(%s, ''), %s, %s, %s, %s, %s, %d, %s, %d, %s, %s)
+					ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)",
+				$table,
+				$job_key,
+				substr( sanitize_key( (string) ( $job['kind'] ?? 'campaign' ) ), 0, 30 ),
+				$campaign_id,
+				$cart_id,
+				$contact_id,
+				$run_id,
+				$source_key,
+				substr( (string) $recipient, 0, 191 ),
+				substr( sanitize_text_field( (string) ( $job['recipient_name'] ?? '' ) ), 0, 191 ),
+				substr( sanitize_text_field( (string) ( $job['subject'] ?? '' ) ), 0, 255 ),
+				wp_json_encode( $payload ),
+				self::STATUS_QUEUED,
+				(int) ( $job['priority'] ?? 10 ),
+				$available,
+				$max_attempts,
+				$now,
+				$now
+			)
 		);
-
-		if ( $campaign_id ) {
-			array_splice( $params, 2, 0, array( $campaign_id ) );
-		}
-
-		if ( $cart_id ) {
-			$offset = $campaign_id ? 3 : 2;
-			array_splice( $params, $offset, 0, array( $cart_id ) );
-		}
-
-		if ( $contact_id ) {
-			$offset = 2 + ( $campaign_id ? 1 : 0 ) + ( $cart_id ? 1 : 0 );
-			array_splice( $params, $offset, 0, array( $contact_id ) );
-		}
-
-		if ( $run_id ) {
-			$offset = 2 + ( $campaign_id ? 1 : 0 ) + ( $cart_id ? 1 : 0 ) + ( $contact_id ? 1 : 0 );
-			array_splice( $params, $offset, 0, array( $run_id ) );
-		}
-
-		if ( '' !== $source_key ) {
-			$offset = 2 + ( $campaign_id ? 1 : 0 ) + ( $cart_id ? 1 : 0 ) + ( $contact_id ? 1 : 0 ) + ( $run_id ? 1 : 0 );
-			array_splice( $params, $offset, 0, array( $source_key ) );
-		}
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- table and NULL tokens are generated above.
-		$result = $wpdb->query( $wpdb->prepare( $sql, $params ) );
 
 		if ( false === $result ) {
 			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法建立 Email Job。', 'now-mailer' ) );
@@ -146,11 +126,12 @@ final class EmailJobRepository {
 		$table = Schema::table( 'email_jobs' );
 		$limit = max( 1, min( 50, $limit ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table and integer limit.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE job_key LIKE %s ORDER BY id ASC LIMIT {$limit}",
-				$wpdb->esc_like( $prefix ) . '%'
+				'SELECT * FROM %i WHERE job_key LIKE %s ORDER BY id ASC LIMIT %d',
+				$table,
+				$wpdb->esc_like( $prefix ) . '%',
+				$limit
 			),
 			ARRAY_A
 		);
@@ -173,11 +154,12 @@ final class EmailJobRepository {
 		$table = Schema::table( 'email_jobs' );
 		$limit = max( 1, min( 100, $limit ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table and integer limit.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE cart_id = %d ORDER BY id DESC LIMIT {$limit}",
-				$cart_id
+				'SELECT * FROM %i WHERE cart_id = %d ORDER BY id DESC LIMIT %d',
+				$table,
+				$cart_id,
+				$limit
 			),
 			ARRAY_A
 		);
@@ -204,7 +186,8 @@ final class EmailJobRepository {
 		if ( '' !== $source_key ) {
 			return (int) $wpdb->get_var(
 				$wpdb->prepare(
-					"SELECT COUNT(*) FROM {$table} WHERE cart_id = %d AND status = %s AND (source_key = %s OR (source_key IS NULL AND kind = 'cart'))",
+					"SELECT COUNT(*) FROM %i WHERE cart_id = %d AND status = %s AND (source_key = %s OR (source_key IS NULL AND kind = 'cart'))",
+					$table,
 					$cart_id,
 					self::STATUS_ACCEPTED,
 					$source_key
@@ -214,7 +197,8 @@ final class EmailJobRepository {
 
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table} WHERE cart_id = %d AND status = %s",
+				"SELECT COUNT(*) FROM %i WHERE cart_id = %d AND status = %s",
+				$table,
 				$cart_id,
 				self::STATUS_ACCEPTED
 			)
@@ -238,7 +222,8 @@ final class EmailJobRepository {
 
 		$payload = $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT payload FROM {$table} WHERE source_key = %s ORDER BY id ASC LIMIT 1",
+				'SELECT payload FROM %i WHERE source_key = %s ORDER BY id ASC LIMIT 1',
+				$table,
 				$source_key
 			)
 		);
@@ -258,7 +243,8 @@ final class EmailJobRepository {
 
 		return 1 === (int) $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$table} SET status = %s, last_error = %s, updated_at = %s WHERE id = %d AND status = %s",
+				'UPDATE %i SET status = %s, last_error = %s, updated_at = %s WHERE id = %d AND status = %s',
+				$table,
 				self::STATUS_CANCELLED,
 				substr( $reason ?: __( 'Cart source invalidated.', 'now-mailer' ), 0, 1000 ),
 				gmdate( 'Y-m-d H:i:s' ),
@@ -285,8 +271,9 @@ final class EmailJobRepository {
 
 		return (int) $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$table} SET status = %s, last_error = %s, updated_at = %s
+				"UPDATE %i SET status = %s, last_error = %s, updated_at = %s
 				WHERE cart_id = %d AND status = %s AND source_key IS NOT NULL AND source_key <> %s",
+				$table,
 				self::STATUS_CANCELLED,
 				substr( $reason ?: __( 'Cart source invalidated.', 'now-mailer' ), 0, 1000 ),
 				gmdate( 'Y-m-d H:i:s' ),
@@ -306,7 +293,7 @@ final class EmailJobRepository {
 		global $wpdb;
 
 		$table = Schema::table( 'email_jobs' );
-		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, $id ), ARRAY_A );
 
 		return $row ? $this->cast( $row ) : null;
 	}
@@ -320,7 +307,7 @@ final class EmailJobRepository {
 		global $wpdb;
 
 		$table = Schema::table( 'email_jobs' );
-		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE job_key = %s", $job_key ), ARRAY_A );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE job_key = %s', $table, $job_key ), ARRAY_A );
 
 		return $row ? $this->cast( $row ) : null;
 	}
@@ -330,7 +317,7 @@ final class EmailJobRepository {
 		global $wpdb;
 		$table = Schema::table( 'email_jobs' );
 		[ $selection, $params ] = Audience::selection( $audience );
-		$now = gmdate( 'Y-m-d H:i:s' );
+		$now                    = gmdate( 'Y-m-d H:i:s' );
 
 		$subject_a = mb_substr( (string) ( $snapshot['subject'] ?? '' ), 0, 255 );
 		$ab        = isset( $snapshot['ab'] ) && is_array( $snapshot['ab'] ) ? $snapshot['ab'] : array();
@@ -338,29 +325,33 @@ final class EmailJobRepository {
 		$subject_b = $split ? mb_substr( (string) $ab['subject_b'], 0, 255 ) : $subject_a;
 
 		// One stable hash per contact and campaign: MOD(CRC32(...), 2) is 50/50
-		// and never changes when the campaign is enqueued again.
-		$variant    = "MOD(CRC32(CONCAT(%d, ':', c.email_normalized)), 2)";
-		$subject    = $split ? "CASE WHEN {$variant} = 0 THEN %s ELSE %s END" : '%s';
-		$payload    = $split ? "CASE WHEN {$variant} = 0 THEN %s ELSE %s END" : '%s';
-		$values     = array( $id, $id );
+		// and never changes when the campaign is enqueued again. The CASE is
+		// repeated so no SQL expression is assembled outside the query.
+		$values = array( $id, $id );
 
 		if ( $split ) {
 			$values = array_merge( $values, array( $id, $subject_a, $subject_b, $id, '{"ab":"a"}', '{"ab":"b"}' ) );
 		} else {
-			$values = array_merge( $values, array( $subject_a, '' ) );
+			$values = array_merge( $values, array( $id, $subject_a, $subject_a, $id, '', '' ) );
 		}
 
 		$values = array_merge( $values, array( $id, $seconds, $due, Settings::int( 'email_max_attempts' ), $now, $now ) );
 
+		// $selection is a fixed fragment from Audience::selection() with its
+		// own placeholders; $params is appended so prepare() runs exactly once.
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- $selection is generated by Audience::selection() from allowlisted fragments and placeholders, never from request text.
 		return $wpdb->query(
 			$wpdb->prepare(
-				"INSERT INTO {$table}
+				"INSERT INTO %i
 					(job_key, kind, campaign_id, contact_id, recipient, recipient_name, subject, payload, status, priority, available_at, max_attempts, created_at, updated_at)
 				 SELECT CONCAT('campaign:', %d, ':contact:', c.id), 'campaign', %d, c.id, c.email,
-					LEFT(TRIM(CONCAT(c.first_name, ' ', c.last_name)), 191), {$subject}, {$payload}, 'queued', 10,
+					LEFT(TRIM(CONCAT(c.first_name, ' ', c.last_name)), 191),
+					CASE WHEN MOD(CRC32(CONCAT(%d, ':', c.email_normalized)), 2) = 0 THEN %s ELSE %s END,
+					CASE WHEN MOD(CRC32(CONCAT(%d, ':', c.email_normalized)), 2) = 0 THEN %s ELSE %s END,
+					'queued', 10,
 					TIMESTAMPADD(SECOND, MOD(CRC32(CONCAT(%d, ':', c.id)), %d), %s), %d, %s, %s
 				 {$selection}",
-				array_merge( $values, $params )
+				array_merge( array( $table ), $values, $params )
 			)
 		);
 	}
@@ -370,7 +361,7 @@ final class EmailJobRepository {
 		global $wpdb;
 		$table = Schema::table( 'email_jobs' );
 		return $wpdb->get_results(
-			$wpdb->prepare( "SELECT contact_id, recipient FROM {$table} WHERE campaign_id = %d AND kind = 'campaign' ORDER BY contact_id", $id ),
+			$wpdb->prepare( "SELECT contact_id, recipient FROM %i WHERE campaign_id = %d AND kind = 'campaign' ORDER BY contact_id", $table, $id ),
 			ARRAY_A
 		);
 	}
@@ -381,15 +372,23 @@ final class EmailJobRepository {
 		return false !== $wpdb->delete( Schema::table( 'email_jobs' ), array( 'campaign_id' => $id, 'kind' => 'campaign' ) );
 	}
 
-	private function campaign_gate( string $table ): string {
+	/**
+	 * Campaign gate predicate. A campaign job runs only while its post meta
+	 * status is sending; every other job passes.
+	 *
+	 * @return array{0: string, 1: array<int, mixed>} SQL with placeholders and its params.
+	 */
+	private function campaign_gate(): array {
 		global $wpdb;
-		return $wpdb->prepare(
-			"({$table}.kind <> 'campaign' OR {$table}.campaign_id IS NULL OR EXISTS (
-				SELECT 1 FROM {$wpdb->postmeta} state
-				WHERE state.post_id = {$table}.campaign_id AND state.meta_key = %s AND state.meta_value = %s
+
+		$table = Schema::table( 'email_jobs' );
+
+		return array(
+			"(%i.kind <> 'campaign' OR %i.campaign_id IS NULL OR EXISTS (
+				SELECT 1 FROM %i state
+				WHERE state.post_id = %i.campaign_id AND state.meta_key = %s AND state.meta_value = %s
 			))",
-			Campaigns::META_STATUS,
-			Campaigns::STATUS_SENDING
+			array( $table, $table, $wpdb->postmeta, $table, Campaigns::META_STATUS, Campaigns::STATUS_SENDING ),
 		);
 	}
 
@@ -409,8 +408,8 @@ final class EmailJobRepository {
 		$lease = gmdate( 'Y-m-d H:i:s', time() + ( max( 1, (int) \NowCRM\Support\Settings::int( 'email_lease_minutes' ) ) * MINUTE_IN_SECONDS ) );
 		$table = Schema::table( 'email_jobs' );
 
-		$gate = $this->campaign_gate( $table );
-		$sql = "UPDATE {$table}
+		[ $gate, $gate_params ] = $this->campaign_gate();
+		$sql = "UPDATE %i
 			SET status = %s, claim_token = %s, claimed_at = %s, lease_expires_at = %s,
 				attempts = attempts + 1,
 				ses_correlation = CONCAT(id, '-', SUBSTRING(SHA2(CONCAT(%s, '-', id), 256), 1, 32)),
@@ -419,21 +418,14 @@ final class EmailJobRepository {
 			ORDER BY priority ASC, available_at ASC, id ASC
 			LIMIT %d";
 
-		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- SQL is built in this method and every value uses a prepare() placeholder.
-		$updated = $wpdb->query(
-			$wpdb->prepare(
-				$sql,
-				self::STATUS_SENDING,
-				$claim_token,
-				$now,
-				$lease,
-				$claim_token,
-				$now,
-				self::STATUS_QUEUED,
-				$now,
-				$limit
-			)
+		$params = array_merge(
+			array( $table, self::STATUS_SENDING, $claim_token, $now, $lease, $claim_token, $now, self::STATUS_QUEUED, $now ),
+			$gate_params,
+			array( $limit )
 		);
+
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- SQL is built in this method and every value uses a prepare() placeholder.
+		$updated = $wpdb->query( $wpdb->prepare( $sql, $params ) );
 		// phpcs:enable
 
 		if ( false === $updated ) {
@@ -448,7 +440,8 @@ final class EmailJobRepository {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE claim_token = %s AND status = %s ORDER BY priority ASC, id ASC",
+				'SELECT * FROM %i WHERE claim_token = %s AND status = %s ORDER BY priority ASC, id ASC',
+				$table,
 				$claim_token,
 				self::STATUS_SENDING
 			),
@@ -517,15 +510,13 @@ final class EmailJobRepository {
 		$delay     = min( HOUR_IN_SECONDS, 60 * ( 2 ** max( 0, (int) $job['attempts'] - 1 ) ) );
 		$available = gmdate( 'Y-m-d H:i:s', time() + $delay );
 
-		$sql = "UPDATE {$table}
-			SET status = %s, last_error = %s, claim_token = NULL, claimed_at = NULL, lease_expires_at = NULL,
-				ses_correlation = NULL, available_at = %s, updated_at = %s
-			WHERE id = %d AND claim_token = %s AND status = %s";
-
-		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- table name is trusted and every value uses a prepare() placeholder.
 		return (bool) $wpdb->query(
 			$wpdb->prepare(
-				$sql,
+				'UPDATE %i
+				SET status = %s, last_error = %s, claim_token = NULL, claimed_at = NULL, lease_expires_at = NULL,
+					ses_correlation = NULL, available_at = %s, updated_at = %s
+				WHERE id = %d AND claim_token = %s AND status = %s',
+				$table,
 				$can_retry ? self::STATUS_QUEUED : self::STATUS_FAILED,
 				substr( $error, 0, 1000 ),
 				$available,
@@ -535,7 +526,6 @@ final class EmailJobRepository {
 				self::STATUS_SENDING
 			)
 		);
-		// phpcs:enable
 	}
 
 	/**
@@ -551,10 +541,11 @@ final class EmailJobRepository {
 
 		return (bool) $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$table}
+				'UPDATE %i
 				SET status = %s, available_at = %s, claim_token = NULL, claimed_at = NULL,
 					lease_expires_at = NULL, ses_correlation = NULL, last_error = %s, attempts = GREATEST(0, attempts - 1), updated_at = %s
-				WHERE id = %d AND claim_token = %s AND status = %s",
+				WHERE id = %d AND claim_token = %s AND status = %s',
+				$table,
 				self::STATUS_QUEUED,
 				$when,
 				substr( $reason, 0, 1000 ),
@@ -575,15 +566,20 @@ final class EmailJobRepository {
 		$table = Schema::table( 'email_jobs' );
 		$now   = gmdate( 'Y-m-d H:i:s' );
 
-		$sql = "UPDATE {$table}
-			SET status = %s, last_error = %s, claim_token = NULL, claimed_at = NULL, lease_expires_at = NULL, ses_correlation = NULL, updated_at = %s
-			WHERE id = %d AND claim_token = %s AND status = %s";
-
-		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- table name is trusted and every value uses a prepare() placeholder.
 		return (bool) $wpdb->query(
-			$wpdb->prepare( $sql, self::STATUS_SUPPRESSED, substr( $reason, 0, 1000 ), $now, $id, $claim_token, self::STATUS_SENDING )
+			$wpdb->prepare(
+				'UPDATE %i
+				SET status = %s, last_error = %s, claim_token = NULL, claimed_at = NULL, lease_expires_at = NULL, ses_correlation = NULL, updated_at = %s
+				WHERE id = %d AND claim_token = %s AND status = %s',
+				$table,
+				self::STATUS_SUPPRESSED,
+				substr( $reason, 0, 1000 ),
+				$now,
+				$id,
+				$claim_token,
+				self::STATUS_SENDING
+			)
 		);
-		// phpcs:enable
 	}
 
 	/**
@@ -599,15 +595,20 @@ final class EmailJobRepository {
 		// per-attempt correlation must survive: a later signed bounce or
 		// complaint still needs it to bind to this exact job. Explicit retry
 		// rotates it and lease expiry keeps it already.
-		$sql = "UPDATE {$table}
-			SET status = %s, last_error = %s, claim_token = NULL, claimed_at = NULL, lease_expires_at = NULL, updated_at = %s
-			WHERE id = %d AND claim_token = %s AND status = %s";
-
-		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- table name is trusted and every value uses a prepare() placeholder.
 		return (bool) $wpdb->query(
-			$wpdb->prepare( $sql, self::STATUS_UNKNOWN, substr( $error, 0, 1000 ), $now, $id, $claim_token, self::STATUS_SENDING )
+			$wpdb->prepare(
+				'UPDATE %i
+				SET status = %s, last_error = %s, claim_token = NULL, claimed_at = NULL, lease_expires_at = NULL, updated_at = %s
+				WHERE id = %d AND claim_token = %s AND status = %s',
+				$table,
+				self::STATUS_UNKNOWN,
+				substr( $error, 0, 1000 ),
+				$now,
+				$id,
+				$claim_token,
+				self::STATUS_SENDING
+			)
 		);
-		// phpcs:enable
 	}
 
 	/**
@@ -623,9 +624,10 @@ final class EmailJobRepository {
 
 		return (int) $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$table}
+				'UPDATE %i
 				SET status = %s, last_error = %s, claim_token = NULL, claimed_at = NULL, lease_expires_at = NULL, updated_at = %s
-				WHERE status = %s AND lease_expires_at IS NOT NULL AND lease_expires_at < %s",
+				WHERE status = %s AND lease_expires_at IS NOT NULL AND lease_expires_at < %s',
+				$table,
 				self::STATUS_UNKNOWN,
 				__( 'Worker lease expired; delivery result unknown.', 'now-mailer' ),
 				$now,
@@ -645,9 +647,9 @@ final class EmailJobRepository {
 		$table = Schema::table( 'email_jobs' );
 		return $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$table} SET status = %s, last_error = %s, updated_at = %s
+				"UPDATE %i SET status = %s, last_error = %s, updated_at = %s
 				WHERE campaign_id = %d AND kind = 'campaign' AND status = %s",
-				self::STATUS_CANCELLED, $reason, gmdate( 'Y-m-d H:i:s' ), $campaign_id, self::STATUS_QUEUED
+				$table, self::STATUS_CANCELLED, $reason, gmdate( 'Y-m-d H:i:s' ), $campaign_id, self::STATUS_QUEUED
 			)
 		);
 	}
@@ -665,8 +667,9 @@ final class EmailJobRepository {
 
 		return (int) $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$table} SET status = %s, last_error = %s, updated_at = %s
-				WHERE cart_id = %d AND status = %s",
+				'UPDATE %i SET status = %s, last_error = %s, updated_at = %s
+				WHERE cart_id = %d AND status = %s',
+				$table,
 				self::STATUS_CANCELLED,
 				substr( $reason ?: __( 'Cart no longer eligible.', 'now-mailer' ), 0, 1000 ),
 				gmdate( 'Y-m-d H:i:s' ),
@@ -687,8 +690,9 @@ final class EmailJobRepository {
 
 		return (int) $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$table} SET status = %s, last_error = %s, updated_at = %s
-				WHERE recipient = %s AND status IN (%s, %s)",
+				'UPDATE %i SET status = %s, last_error = %s, updated_at = %s
+				WHERE recipient = %s AND status IN (%s, %s)',
+				$table,
 				self::STATUS_SUPPRESSED,
 				substr( $reason, 0, 1000 ),
 				gmdate( 'Y-m-d H:i:s' ),
@@ -725,11 +729,12 @@ final class EmailJobRepository {
 
 		return (bool) $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$table}
+				"UPDATE %i
 				SET status = %s, attempts = 0, available_at = %s, claim_token = NULL, claimed_at = NULL,
 					lease_expires_at = NULL, ses_correlation = NULL, last_error = NULL, delivery_status = '', delivery_at = NULL,
 					delivery_error = NULL, updated_at = %s
 				WHERE id = %d AND (kind <> 'campaign' OR campaign_id IS NULL) AND status IN (%s, %s, %s) AND delivery_status = ''",
+				$table,
 				self::STATUS_QUEUED,
 				$now,
 				$now,
@@ -794,50 +799,36 @@ final class EmailJobRepository {
 		$table = Schema::table( 'email_jobs' );
 		$now   = gmdate( 'Y-m-d H:i:s' );
 
-		$guard = '';
-
-		if ( $attempt > 0 ) {
-			$guard .= ' AND attempts = %d';
-		}
-
-		if ( '' !== $correlation ) {
-			$guard .= ' AND ses_correlation = %s';
-		}
-
-		$sql = "UPDATE {$table}
-			SET delivery_status = %s, delivery_at = %s, delivery_error = %s, updated_at = %s
-			WHERE id = %d
-				AND status IN (%s, %s, %s)
-				AND ( delivery_status = '' OR FIELD(delivery_status, %s, %s, %s, %s) < %d OR delivery_status = %s )" . $guard;
-
-		$params = array(
-			$status,
-			$now,
-			$error,
-			$now,
-			$id,
-			self::STATUS_ACCEPTED,
-			self::STATUS_SENDING,
-			self::STATUS_UNKNOWN,
-			self::DELIVERY_DEFERRED,
-			self::DELIVERY_DELIVERED,
-			self::DELIVERY_BOUNCED,
-			self::DELIVERY_COMPLAINED,
-			$ranks[ $status ],
-			$status,
+		$result = $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE %i
+				SET delivery_status = %s, delivery_at = %s, delivery_error = %s, updated_at = %s
+				WHERE id = %d
+					AND status IN (%s, %s, %s)
+					AND ( delivery_status = '' OR FIELD(delivery_status, %s, %s, %s, %s) < %d OR delivery_status = %s )
+					AND (%d = 0 OR attempts = %d)
+					AND (%s = '' OR ses_correlation = %s)",
+				$table,
+				$status,
+				$now,
+				$error,
+				$now,
+				$id,
+				self::STATUS_ACCEPTED,
+				self::STATUS_SENDING,
+				self::STATUS_UNKNOWN,
+				self::DELIVERY_DEFERRED,
+				self::DELIVERY_DELIVERED,
+				self::DELIVERY_BOUNCED,
+				self::DELIVERY_COMPLAINED,
+				$ranks[ $status ],
+				$status,
+				$attempt,
+				$attempt,
+				$correlation,
+				$correlation
+			)
 		);
-
-		if ( $attempt > 0 ) {
-			$params[] = $attempt;
-		}
-
-		if ( '' !== $correlation ) {
-			$params[] = $correlation;
-		}
-
-		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- table name is trusted and every value uses a prepare() placeholder.
-		$result = $wpdb->query( $wpdb->prepare( $sql, $params ) );
-		// phpcs:enable
 
 		if ( false === $result ) {
 			// A real write failure must not look like a rank-loss no-op, or the
@@ -862,12 +853,12 @@ final class EmailJobRepository {
 
 		$table = Schema::table( 'email_jobs' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT status, delivery_status, COUNT(*) AS total FROM {$table}
+				"SELECT status, delivery_status, COUNT(*) AS total FROM %i
 				WHERE delivery_status <> '' OR status = %s
 				GROUP BY status, delivery_status",
+				$table,
 				self::STATUS_ACCEPTED
 			),
 			ARRAY_A
@@ -909,9 +900,7 @@ final class EmailJobRepository {
 		global $wpdb;
 
 		$table = Schema::table( 'email_jobs' );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table.
-		$rows = $wpdb->get_results( "SELECT status, COUNT(*) AS total FROM {$table} GROUP BY status", ARRAY_A );
+		$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT status, COUNT(*) AS total FROM %i GROUP BY status', $table ), ARRAY_A );
 
 		$stats = array(
 			self::STATUS_QUEUED     => 0,
@@ -941,10 +930,8 @@ final class EmailJobRepository {
 		global $wpdb;
 
 		$table = Schema::table( 'email_jobs' );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table.
-		$rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT status, COUNT(*) AS total FROM {$table} WHERE campaign_id = %d AND kind = 'campaign' GROUP BY status", $campaign_id ),
+		$rows  = $wpdb->get_results(
+			$wpdb->prepare( "SELECT status, COUNT(*) AS total FROM %i WHERE campaign_id = %d AND kind = 'campaign' GROUP BY status", $table, $campaign_id ),
 			ARRAY_A
 		);
 
@@ -977,64 +964,75 @@ final class EmailJobRepository {
 	public function search( array $args = array() ): array {
 		global $wpdb;
 
-		$table  = Schema::table( 'email_jobs' );
-		$where  = array( '1=1' );
-		$params = array();
+		$table       = Schema::table( 'email_jobs' );
+		$status      = ! empty( $args['status'] ) ? sanitize_key( (string) $args['status'] ) : '';
+		$raw_deliv   = ! empty( $args['delivery_status'] ) ? sanitize_key( (string) $args['delivery_status'] ) : '';
+		$valid_deliv = array( 'none', self::DELIVERY_DELIVERED, self::DELIVERY_BOUNCED, self::DELIVERY_COMPLAINED, self::DELIVERY_DEFERRED );
+		$delivery    = in_array( $raw_deliv, $valid_deliv, true ) ? $raw_deliv : '';
+		$kind        = ! empty( $args['kind'] ) ? sanitize_key( (string) $args['kind'] ) : '';
+		$campaign_id = ! empty( $args['campaign_id'] ) ? absint( $args['campaign_id'] ) : 0;
+		$cart_id     = ! empty( $args['cart_id'] ) ? absint( $args['cart_id'] ) : 0;
+		$email       = ! empty( $args['email'] ) ? mb_strtolower( trim( (string) $args['email'] ), 'UTF-8' ) : '';
 
-		if ( ! empty( $args['status'] ) ) {
-			$where[]  = 'status = %s';
-			$params[] = sanitize_key( (string) $args['status'] );
-		}
-
-		if ( ! empty( $args['delivery_status'] ) ) {
-			$delivery = sanitize_key( (string) $args['delivery_status'] );
-
-			if ( 'none' === $delivery ) {
-				$where[]  = "delivery_status = '' AND status = %s";
-				$params[] = self::STATUS_ACCEPTED;
-			} elseif ( in_array( $delivery, array( self::DELIVERY_DELIVERED, self::DELIVERY_BOUNCED, self::DELIVERY_COMPLAINED, self::DELIVERY_DEFERRED ), true ) ) {
-				$where[]  = 'delivery_status = %s';
-				$params[] = $delivery;
-			}
-		}
-
-		if ( ! empty( $args['kind'] ) ) {
-			$where[]  = 'kind = %s';
-			$params[] = sanitize_key( (string) $args['kind'] );
-		}
-
-		if ( ! empty( $args['campaign_id'] ) ) {
-			$where[]  = 'campaign_id = %d';
-			$params[] = absint( $args['campaign_id'] );
-		}
-
-		if ( ! empty( $args['cart_id'] ) ) {
-			$where[]  = 'cart_id = %d';
-			$params[] = absint( $args['cart_id'] );
-		}
-
-		if ( ! empty( $args['email'] ) ) {
-			$where[]  = 'recipient = %s';
-			$params[] = mb_strtolower( trim( (string) $args['email'] ), 'UTF-8' );
-		}
-
-		$clause = implode( ' AND ', $where );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- clause is built from fixed fragments.
-		$count_sql = $params
-			? $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE {$clause}", $params )
-			: "SELECT COUNT(*) FROM {$table} WHERE {$clause}";
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- clause is built from fixed fragments; table name is trusted and values use placeholders.
-		$total     = (int) $wpdb->get_var( $count_sql );
+		$total = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM %i
+				WHERE (%s = '' OR status = %s)
+					AND (%s = '' OR (%s = 'none' AND delivery_status = '' AND status = %s) OR (%s <> 'none' AND delivery_status = %s))
+					AND (%s = '' OR kind = %s)
+					AND (%d = 0 OR campaign_id = %d)
+					AND (%d = 0 OR cart_id = %d)
+					AND (%s = '' OR recipient = %s)",
+				$table,
+				$status,
+				$status,
+				$delivery,
+				$delivery,
+				self::STATUS_ACCEPTED,
+				$delivery,
+				$delivery,
+				$kind,
+				$kind,
+				$campaign_id,
+				$campaign_id,
+				$cart_id,
+				$cart_id,
+				$email,
+				$email
+			)
+		);
 
 		$limit  = max( 1, min( 200, (int) ( $args['limit'] ?? 50 ) ) );
 		$offset = max( 0, (int) ( $args['offset'] ?? 0 ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- clause is built from fixed fragments.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE {$clause} ORDER BY id DESC LIMIT %d OFFSET %d",
-				array_merge( $params, array( $limit, $offset ) )
+				"SELECT * FROM %i
+				WHERE (%s = '' OR status = %s)
+					AND (%s = '' OR (%s = 'none' AND delivery_status = '' AND status = %s) OR (%s <> 'none' AND delivery_status = %s))
+					AND (%s = '' OR kind = %s)
+					AND (%d = 0 OR campaign_id = %d)
+					AND (%d = 0 OR cart_id = %d)
+					AND (%s = '' OR recipient = %s)
+				ORDER BY id DESC LIMIT %d OFFSET %d",
+				$table,
+				$status,
+				$status,
+				$delivery,
+				$delivery,
+				self::STATUS_ACCEPTED,
+				$delivery,
+				$delivery,
+				$kind,
+				$kind,
+				$campaign_id,
+				$campaign_id,
+				$cart_id,
+				$cart_id,
+				$email,
+				$email,
+				$limit,
+				$offset
 			),
 			ARRAY_A
 		);
@@ -1056,11 +1054,12 @@ final class EmailJobRepository {
 		$table = Schema::table( 'email_jobs' );
 		$limit = max( 1, min( 100, $limit ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table and integer limit.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE recipient = %s ORDER BY id DESC LIMIT {$limit}",
-				mb_strtolower( trim( $email ), 'UTF-8' )
+				'SELECT * FROM %i WHERE recipient = %s ORDER BY id DESC LIMIT %d',
+				$table,
+				mb_strtolower( trim( $email ), 'UTF-8' ),
+				$limit
 			),
 			ARRAY_A
 		);
@@ -1074,11 +1073,24 @@ final class EmailJobRepository {
 	public function due_count(): int {
 		global $wpdb;
 		$table = Schema::table( 'email_jobs' );
-		$gate = $this->campaign_gate( $table );
+
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$table} WHERE status = %s AND available_at <= %s AND attempts < max_attempts AND {$gate}",
-				self::STATUS_QUEUED, gmdate( 'Y-m-d H:i:s' )
+				"SELECT COUNT(*) FROM %i
+				WHERE status = %s AND available_at <= %s AND attempts < max_attempts
+					AND (%i.kind <> 'campaign' OR %i.campaign_id IS NULL OR EXISTS (
+						SELECT 1 FROM %i state
+						WHERE state.post_id = %i.campaign_id AND state.meta_key = %s AND state.meta_value = %s
+					))",
+				$table,
+				self::STATUS_QUEUED,
+				gmdate( 'Y-m-d H:i:s' ),
+				$table,
+				$table,
+				$wpdb->postmeta,
+				$table,
+				Campaigns::META_STATUS,
+				Campaigns::STATUS_SENDING
 			)
 		);
 	}
@@ -1104,7 +1116,7 @@ final class EmailJobRepository {
 		global $wpdb;
 		$table = Schema::table( 'email_jobs' );
 		$row = $wpdb->get_row(
-			$wpdb->prepare( "SELECT * FROM {$table} WHERE recipient = %s AND message_id = %s ORDER BY id DESC LIMIT 1", $recipient, $message_id ),
+			$wpdb->prepare( 'SELECT * FROM %i WHERE recipient = %s AND message_id = %s ORDER BY id DESC LIMIT 1', $table, $recipient, $message_id ),
 			ARRAY_A
 		);
 		return $row ? $this->cast( $row ) : null;
@@ -1126,7 +1138,8 @@ final class EmailJobRepository {
 		$table = Schema::table( 'email_jobs' );
 		$row   = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE ses_correlation = %s AND recipient = %s ORDER BY id DESC LIMIT 1",
+				'SELECT * FROM %i WHERE ses_correlation = %s AND recipient = %s ORDER BY id DESC LIMIT 1',
+				$table,
 				$correlation,
 				mb_strtolower( trim( $recipient ), 'UTF-8' )
 			),

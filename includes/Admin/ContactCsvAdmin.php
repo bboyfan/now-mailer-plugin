@@ -98,9 +98,21 @@ final class ContactCsvAdmin {
 	public function upload(): void {
 		$this->guard( self::NONCE_UPLOAD );
 
-		$file = isset( $_FILES['nowcrm_csv_file'] ) && is_array( $_FILES['nowcrm_csv_file'] )
-			? $_FILES['nowcrm_csv_file']
-			: array();
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+		$file = array(
+			'error'    => isset( $_FILES['nowcrm_csv_file']['error'] ) ? (int) $_FILES['nowcrm_csv_file']['error'] : UPLOAD_ERR_NO_FILE,
+			'size'     => isset( $_FILES['nowcrm_csv_file']['size'] ) ? absint( $_FILES['nowcrm_csv_file']['size'] ) : 0,
+			'tmp_name' => isset( $_FILES['nowcrm_csv_file']['tmp_name'] ) && is_string( $_FILES['nowcrm_csv_file']['tmp_name'] )
+				? sanitize_text_field( $_FILES['nowcrm_csv_file']['tmp_name'] )
+				: '',
+			'name'     => isset( $_FILES['nowcrm_csv_file']['name'] ) && is_string( $_FILES['nowcrm_csv_file']['name'] )
+				? sanitize_file_name( $_FILES['nowcrm_csv_file']['name'] )
+				: '',
+			'type'     => isset( $_FILES['nowcrm_csv_file']['type'] ) && is_string( $_FILES['nowcrm_csv_file']['type'] )
+				? sanitize_mime_type( $_FILES['nowcrm_csv_file']['type'] )
+				: '',
+		);
+		// phpcs:enable
 
 		$valid = CsvImport::validate_upload( $file );
 
@@ -108,7 +120,7 @@ final class ContactCsvAdmin {
 			$this->redirect( array( 'tab' => 'import', 'nowcrm_csv_notice' => self::notice( $valid ) ) );
 		}
 
-		$delimiter = sanitize_key( $this->post_raw( 'delimiter', 'comma' ) );
+		$delimiter = sanitize_key( $this->post_text( 'delimiter', 'comma' ) );
 		$state     = ( new CsvImport() )->prepare(
 			(string) $file['tmp_name'],
 			$delimiter,
@@ -134,9 +146,11 @@ final class ContactCsvAdmin {
 	public function start(): void {
 		$this->guard( self::NONCE_START );
 
-		$token   = CsvStorage::clean_token( $this->post_raw( 'token' ) );
-		$mapping = isset( $_POST['mapping'] ) && is_array( $_POST['mapping'] ) ? (array) wp_unslash( $_POST['mapping'] ) : array();
-		$options = isset( $_POST['options'] ) && is_array( $_POST['options'] ) ? (array) wp_unslash( $_POST['options'] ) : array();
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+		$token   = CsvStorage::clean_token( $this->post_text( 'token' ) );
+		$mapping = isset( $_POST['mapping'] ) && is_array( $_POST['mapping'] ) ? (array) map_deep( wp_unslash( $_POST['mapping'] ), 'sanitize_text_field' ) : array();
+		$options = isset( $_POST['options'] ) && is_array( $_POST['options'] ) ? (array) map_deep( wp_unslash( $_POST['options'] ), 'sanitize_text_field' ) : array();
+		// phpcs:enable
 
 		if ( '' === $token ) {
 			$this->redirect( array( 'tab' => 'import', 'nowcrm_csv_notice' => 'expired' ) );
@@ -173,7 +187,7 @@ final class ContactCsvAdmin {
 	public function batch(): void {
 		$this->guard( self::NONCE_BATCH );
 
-		$token = CsvStorage::clean_token( $this->post_raw( 'token' ) );
+		$token = CsvStorage::clean_token( $this->post_text( 'token' ) );
 
 		if ( '' === $token ) {
 			$this->redirect( array( 'tab' => 'import', 'nowcrm_csv_notice' => 'expired' ) );
@@ -208,21 +222,23 @@ final class ContactCsvAdmin {
 	public function export(): void {
 		$this->guard( self::NONCE_EXPORT );
 
-		$ids = preg_split( '/[\s,]+/', $this->post_raw( 'contact_ids' ), -1, PREG_SPLIT_NO_EMPTY );
+		$ids = preg_split( '/[\s,]+/', $this->post_text( 'contact_ids' ), -1, PREG_SPLIT_NO_EMPTY );
 
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
 		$plan = ( new CsvExport() )->plan(
 			array(
-				'scope'         => sanitize_key( $this->post_raw( 'scope', 'filtered' ) ),
-				'search'        => sanitize_text_field( $this->post_raw( 'search' ) ),
-				'status'        => sanitize_key( $this->post_raw( 'status' ) ),
-				'term_id'       => absint( $this->post_raw( 'term_id' ) ),
-				'segment'       => sanitize_text_field( $this->post_raw( 'segment' ) ),
-				'filters'       => $this->post_raw( ContactAdvancedFilters::TRANSPORT ),
+				'scope'         => sanitize_key( $this->post_text( 'scope', 'filtered' ) ),
+				'search'        => $this->post_text( 'search' ),
+				'status'        => sanitize_key( $this->post_text( 'status' ) ),
+				'term_id'       => absint( $this->post_text( 'term_id' ) ),
+				'segment'       => $this->post_text( 'segment' ),
+				'filters'       => $this->post_text( ContactAdvancedFilters::TRANSPORT ),
 				'ids'           => is_array( $ids ) ? $ids : array(),
-				'columns'       => isset( $_POST['columns'] ) && is_array( $_POST['columns'] ) ? (array) wp_unslash( $_POST['columns'] ) : array(),
-				'custom_fields' => isset( $_POST['custom_fields'] ) && is_array( $_POST['custom_fields'] ) ? (array) wp_unslash( $_POST['custom_fields'] ) : array(),
+				'columns'       => isset( $_POST['columns'] ) && is_array( $_POST['columns'] ) ? (array) map_deep( wp_unslash( $_POST['columns'] ), 'sanitize_text_field' ) : array(),
+				'custom_fields' => isset( $_POST['custom_fields'] ) && is_array( $_POST['custom_fields'] ) ? (array) map_deep( wp_unslash( $_POST['custom_fields'] ), 'sanitize_text_field' ) : array(),
 			)
 		);
+		// phpcs:enable
 
 		if ( is_wp_error( $plan ) ) {
 			$this->redirect( array( 'tab' => 'export', 'nowcrm_csv_notice' => self::notice( $plan ) ) );
@@ -330,13 +346,14 @@ final class ContactCsvAdmin {
 	}
 
 	/**
-	 * Raw unslashed string from POST (arrays ignored).
+	 * Sanitized single-line string from POST (arrays ignored).
 	 */
-	private function post_raw( string $key, string $default = '' ): string {
+	private function post_text( string $key, string $default = '' ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
 		if ( ! isset( $_POST[ $key ] ) || ! is_string( $_POST[ $key ] ) ) {
 			return $default;
 		}
 
-		return wp_unslash( $_POST[ $key ] );
+		return sanitize_text_field( wp_unslash( $_POST[ $key ] ) );
 	}
 }

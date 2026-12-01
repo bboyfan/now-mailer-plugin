@@ -43,9 +43,10 @@ final class StepStats {
 					"SELECT SUBSTRING_INDEX(job_key, ':step:', -1) AS step_key,
 						COALESCE(NULLIF(CASE WHEN JSON_VALID(payload) THEN JSON_UNQUOTE(JSON_EXTRACT(payload, '$.step_uuid')) ELSE '' END, ''), '') AS step_uuid,
 						status, COUNT(*) AS total
-					FROM {$jobs}
+					FROM %i
 					WHERE kind = 'sequence' AND job_key LIKE %s
 					GROUP BY step_key, step_uuid, status",
+					$jobs,
 					$prefix
 				),
 				ARRAY_A
@@ -125,12 +126,14 @@ final class StepStats {
 					COALESCE(NULLIF(CASE WHEN JSON_VALID(j.payload) THEN JSON_UNQUOTE(JSON_EXTRACT(j.payload, '$.step_uuid')) ELSE '' END, ''), '') AS step_uuid,
 					COUNT(DISTINCT CASE WHEN e.type = %s THEN e.job_id END) AS opens,
 					COUNT(DISTINCT CASE WHEN e.type = %s THEN e.job_id END) AS clicks
-				FROM {$jobs} j
-				INNER JOIN {$events} e ON e.job_id = j.id
+				FROM %i j
+				INNER JOIN %i e ON e.job_id = j.id
 				WHERE j.kind = 'sequence' AND j.job_key LIKE %s AND j.status = %s AND e.type IN (%s, %s)
 				GROUP BY step_key, step_uuid",
 				$open,
 				$click,
+				$jobs,
+				$events,
 				$prefix,
 				$accepted,
 				$open,

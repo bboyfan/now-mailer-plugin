@@ -179,25 +179,48 @@ final class ContactHistory {
 	public function search( int $contact_id, string $email, array $args = array() ): array {
 		global $wpdb;
 
-		$table = Schema::table( 'email_jobs' );
+		$table      = Schema::table( 'email_jobs' );
+		$normalized = $this->normalize( $email );
+		$status     = sanitize_key( (string) ( $args['status'] ?? '' ) );
+		$status     = ( '' !== $status && self::is_status( $status ) ) ? $status : '';
+		$kind       = sanitize_key( (string) ( $args['kind'] ?? '' ) );
+		$kind       = ( '' !== $kind && self::is_kind( $kind ) ) ? $kind : '';
 
-		[ $clause, $params ] = $this->scope( $contact_id, $email, $args );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- clause is built from fixed fragments.
-		$total_sql = $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE {$clause}", $params );
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- clause is built from fixed fragments; table name is trusted and values use placeholders.
-		$total     = (int) $wpdb->get_var( $total_sql );
+		$total = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM %i
+				 WHERE (contact_id = %d OR (contact_id IS NULL AND recipient = %s))
+				 AND (%s = '' OR status = %s) AND (%s = '' OR kind = %s)",
+				$table,
+				absint( $contact_id ),
+				$normalized,
+				$status,
+				$status,
+				$kind,
+				$kind
+			)
+		);
 
 		$per_page = max( 1, min( self::MAX_PER_PAGE, (int) ( $args['per_page'] ?? self::PER_PAGE ) ) );
 		$pages    = (int) ceil( $total / $per_page );
 		$page     = max( 1, min( max( 1, $pages ), (int) ( $args['page'] ?? 1 ) ) );
 		$offset   = ( $page - 1 ) * $per_page;
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- clause is built from fixed fragments.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE {$clause} ORDER BY id DESC LIMIT %d OFFSET %d",
-				array_merge( $params, array( $per_page, $offset ) )
+				"SELECT * FROM %i
+				 WHERE (contact_id = %d OR (contact_id IS NULL AND recipient = %s))
+				 AND (%s = '' OR status = %s) AND (%s = '' OR kind = %s)
+				 ORDER BY id DESC LIMIT %d OFFSET %d",
+				$table,
+				absint( $contact_id ),
+				$normalized,
+				$status,
+				$status,
+				$kind,
+				$kind,
+				$per_page,
+				$offset
 			),
 			ARRAY_A
 		);
@@ -221,11 +244,15 @@ final class ContactHistory {
 
 		$table = Schema::table( 'email_jobs' );
 
-		[ $clause, $params ] = $this->scope( $contact_id, $email, array() );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- clause is built from fixed fragments.
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT status, COUNT(*) AS total FROM {$table} WHERE {$clause} GROUP BY status", $params ),
+			$wpdb->prepare(
+				'SELECT status, COUNT(*) AS total FROM %i
+				 WHERE (contact_id = %d OR (contact_id IS NULL AND recipient = %s))
+				 GROUP BY status',
+				$table,
+				absint( $contact_id ),
+				$this->normalize( $email )
+			),
 			ARRAY_A
 		);
 
@@ -266,13 +293,13 @@ final class ContactHistory {
 		$table        = Schema::table( 'email_events' );
 		$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- placeholders and trusted table only.
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders only; table and IDs bound cleanly.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT job_id, type, COUNT(*) AS total, MAX(occurred_at) AS last_at
-				 FROM {$table} WHERE job_id IN ({$placeholders}) AND type IN ('open', 'click')
+				 FROM %i WHERE job_id IN ({$placeholders}) AND type IN ('open', 'click')
 				 GROUP BY job_id, type",
-				$ids
+				array_merge( array( $table ), $ids )
 			),
 			ARRAY_A
 		);
@@ -307,8 +334,9 @@ final class ContactHistory {
 		$table = Schema::table( 'email_jobs' );
 		$row   = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$table}
-				 WHERE id = %d AND (contact_id = %d OR (contact_id IS NULL AND recipient = %s))",
+				'SELECT * FROM %i
+				 WHERE id = %d AND (contact_id = %d OR (contact_id IS NULL AND recipient = %s))',
+				$table,
 				$job_id,
 				$contact_id,
 				$this->normalize( $email )
@@ -469,6 +497,7 @@ final class ContactHistory {
 
 		$body = str_replace( "\0", '', (string) ( $input['body'] ?? '' ) );
 		$body = trim( wp_check_invalid_utf8( $body, true ) );
+		$body = $this->renderer->sanitize_raw_html( $body );
 
 		if ( strlen( $body ) > self::MAX_BODY_BYTES || ! self::has_content( $body ) ) {
 			return new WP_Error( 'nowcrm_invalid_body', __( '請填寫 Email 內容（可含 HTML）。', 'now-mailer' ) );
@@ -512,31 +541,6 @@ final class ContactHistory {
 		Queue::schedule( 1 );
 
 		return (int) $result;
-	}
-
-	/**
-	 * Shared WHERE scope plus validated status/kind filters.
-	 *
-	 * @param array<string, mixed> $args status, kind.
-	 * @return array{0: string, 1: array<int, mixed>}
-	 */
-	private function scope( int $contact_id, string $email, array $args ): array {
-		$where  = array( '(contact_id = %d OR (contact_id IS NULL AND recipient = %s))' );
-		$params = array( absint( $contact_id ), $this->normalize( $email ) );
-
-		$status = sanitize_key( (string) ( $args['status'] ?? '' ) );
-		if ( '' !== $status && self::is_status( $status ) ) {
-			$where[]  = 'status = %s';
-			$params[] = $status;
-		}
-
-		$kind = sanitize_key( (string) ( $args['kind'] ?? '' ) );
-		if ( '' !== $kind && self::is_kind( $kind ) ) {
-			$where[]  = 'kind = %s';
-			$params[] = $kind;
-		}
-
-		return array( implode( ' AND ', $where ), $params );
 	}
 
 	/**

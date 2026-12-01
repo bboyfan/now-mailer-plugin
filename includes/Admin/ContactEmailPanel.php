@@ -65,7 +65,7 @@ final class ContactEmailPanel {
 	public static function send_one_off(): void {
 		self::guard( self::ACTION_SEND );
 
-		$contact_id = absint( self::post_raw( 'contact_id' ) );
+		$contact_id = absint( self::post_text( 'contact_id' ) );
 
 		if ( $contact_id <= 0 || ! ( new ContactRepository() )->get( $contact_id ) ) {
 			self::redirect_contacts( 'not_found' );
@@ -74,9 +74,9 @@ final class ContactEmailPanel {
 		$result = ( new ContactHistory() )->queue_one_off(
 			$contact_id,
 			array(
-				'subject'    => self::post_raw( 'subject' ),
-				'body'       => self::post_raw( 'body' ),
-				'request_id' => sanitize_text_field( self::post_raw( 'request_id' ) ),
+				'subject'    => self::post_text( 'subject' ),
+				'body'       => self::post_html( 'body' ),
+				'request_id' => self::post_text( 'request_id' ),
 			),
 			get_current_user_id()
 		);
@@ -505,14 +505,27 @@ final class ContactEmailPanel {
 	}
 
 	/**
-	 * Raw unslashed string from the current POST request (arrays ignored).
+	 * Sanitized single-line text field from the current POST request (arrays ignored).
 	 */
-	private static function post_raw( string $key ): string {
+	private static function post_text( string $key ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
 		if ( ! isset( $_POST[ $key ] ) || ! is_string( $_POST[ $key ] ) ) {
 			return '';
 		}
 
-		return wp_unslash( $_POST[ $key ] );
+		return sanitize_text_field( wp_unslash( $_POST[ $key ] ) );
+	}
+
+	/**
+	 * Sanitized HTML field from the current POST request (arrays ignored).
+	 */
+	private static function post_html( string $key ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+		if ( ! isset( $_POST[ $key ] ) || ! is_string( $_POST[ $key ] ) ) {
+			return '';
+		}
+
+		return wp_kses( wp_unslash( $_POST[ $key ] ), \NowCRM\Email\EmailRenderer::allowed_email_html() );
 	}
 
 	/**

@@ -139,14 +139,25 @@ final class WorkflowEmail {
 			return new WP_Error( 'nowcrm_workflow_nonce', __( '工作階段已過期，請重新整理頁面。', 'now-mailer' ), array( 'status' => 403 ) );
 		}
 
+		$mode = isset( $_POST['mode'] ) && is_string( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : '';
+
+		if ( isset( $_POST['content'] ) && is_string( $_POST['content'] ) ) {
+			$raw     = wp_unslash( $_POST['content'] );
+			$content = Campaigns::MODE_BLOCKS === $mode
+				? wp_kses_post( $raw )
+				: ( new EmailRenderer() )->sanitize_raw_html( $raw );
+		} else {
+			$content = '';
+		}
+
 		return array(
 			'source'      => isset( $_POST['source'] ) && is_string( $_POST['source'] ) ? sanitize_key( wp_unslash( $_POST['source'] ) ) : '',
 			'source_id'   => isset( $_POST['source_id'] ) && is_scalar( $_POST['source_id'] ) ? absint( wp_unslash( (string) $_POST['source_id'] ) ) : 0,
 			'template_id' => isset( $_POST['template_id'] ) && is_scalar( $_POST['template_id'] ) ? absint( wp_unslash( (string) $_POST['template_id'] ) ) : 0,
 			'subject'     => isset( $_POST['subject'] ) && is_string( $_POST['subject'] ) ? sanitize_text_field( wp_unslash( $_POST['subject'] ) ) : '',
 			'preheader'   => isset( $_POST['preheader'] ) && is_string( $_POST['preheader'] ) ? sanitize_text_field( wp_unslash( $_POST['preheader'] ) ) : '',
-			'mode'        => isset( $_POST['mode'] ) && is_string( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : '',
-			'content'     => isset( $_POST['content'] ) && is_string( $_POST['content'] ) ? (string) wp_unslash( $_POST['content'] ) : '',
+			'mode'        => $mode,
+			'content'     => $content,
 			'confirm'     => isset( $_POST['confirm'] ) && is_scalar( $_POST['confirm'] ) ? sanitize_key( wp_unslash( (string) $_POST['confirm'] ) ) : '',
 		);
 	}
@@ -392,6 +403,8 @@ final class WorkflowEmail {
 	 * @return string|WP_Error
 	 */
 	private static function validate_blocks( string $content ) {
+		$content = wp_kses_post( $content );
+
 		return self::blocks_allowed( parse_blocks( $content ) )
 			? $content
 			: self::error( 'unsupported_block', __( '正文內含不支援電子報的區塊。', 'now-mailer' ) );

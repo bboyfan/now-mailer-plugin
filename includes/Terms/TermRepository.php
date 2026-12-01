@@ -257,12 +257,12 @@ final class TermRepository {
 
 		$table        = Schema::table( 'terms' );
 		$placeholders = implode( ',', array_fill( 0, count( $slugs ), '%s' ) );
-		$params       = array_merge( array( $type ), $slugs );
+		$params       = array_merge( array( $table, $type ), $slugs );
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table name is trusted; placeholders are generated above.
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders are generated above.
 		$found = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, slug FROM {$table} WHERE type = %s AND slug IN ({$placeholders})",
+				"SELECT id, slug FROM %i WHERE type = %s AND slug IN ({$placeholders})",
 				$params
 			),
 			ARRAY_A
@@ -305,9 +305,7 @@ final class TermRepository {
 		global $wpdb;
 
 		$table = Schema::table( 'terms' );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, $id ), ARRAY_A );
 
 		if ( ! $row ) {
 			return null;
@@ -327,10 +325,8 @@ final class TermRepository {
 		global $wpdb;
 
 		$table = Schema::table( 'terms' );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-		$row = $wpdb->get_row(
-			$wpdb->prepare( "SELECT * FROM {$table} WHERE type = %s AND slug = %s", $type, $slug ),
+		$row   = $wpdb->get_row(
+			$wpdb->prepare( 'SELECT * FROM %i WHERE type = %s AND slug = %s', $table, $type, $slug ),
 			ARRAY_A
 		);
 
@@ -351,29 +347,25 @@ final class TermRepository {
 	public function all( ?string $type = null ): array {
 		global $wpdb;
 
-		$table = Schema::table( 'terms' );
-		$links = Schema::table( 'contact_terms' );
+		$table    = Schema::table( 'terms' );
+		$links    = Schema::table( 'contact_terms' );
+		$type_val = ( null !== $type && in_array( $type, self::types(), true ) ) ? $type : '';
 
-		$where  = '1=1';
-		$params = array();
-
-		if ( null !== $type && in_array( $type, self::types(), true ) ) {
-			$where    = 't.type = %s';
-			$params[] = $type;
-		}
-
-		$sql = "SELECT t.*, COUNT(ct.contact_id) AS contact_count
-			FROM {$table} t
-			LEFT JOIN {$links} ct ON ct.term_id = t.id
-			WHERE {$where}
-			GROUP BY t.id
-			ORDER BY t.type ASC, t.name ASC";
-
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- table names are trusted.
-		$rows = $params
-			? $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A )
-			: $wpdb->get_results( $sql, ARRAY_A );
-		// phpcs:enable
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT t.*, COUNT(ct.contact_id) AS contact_count
+				FROM %i t
+				LEFT JOIN %i ct ON ct.term_id = t.id
+				WHERE (%s = '' OR t.type = %s)
+				GROUP BY t.id
+				ORDER BY t.type ASC, t.name ASC",
+				$table,
+				$links,
+				$type_val,
+				$type_val
+			),
+			ARRAY_A
+		);
 
 		return array_map(
 			static function ( array $row ): array {
@@ -431,45 +423,53 @@ final class TermRepository {
 		$table    = Schema::table( 'terms' );
 		$links    = Schema::table( 'contact_terms' );
 		$contacts = Schema::table( 'contacts' );
+		$type_val = null !== $type ? $type : '';
+		$like     = '' !== $search ? '%' . $wpdb->esc_like( $search ) . '%' : '';
 
-		$where  = array( '1=1' );
-		$params = array();
+		$total = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM %i t
+				WHERE (%s = '' OR t.type = %s)
+				AND (%s = '' OR t.name LIKE %s OR t.slug LIKE %s OR t.description LIKE %s)",
+				$table,
+				$type_val,
+				$type_val,
+				$search,
+				$like,
+				$like,
+				$like
+			)
+		);
 
-		if ( null !== $type ) {
-			$where[]  = 't.type = %s';
-			$params[] = $type;
-		}
-
-		if ( '' !== $search ) {
-			$like = '%' . $wpdb->esc_like( $search ) . '%';
-
-			$where[] = '(t.name LIKE %s OR t.slug LIKE %s OR t.description LIKE %s)';
-			array_push( $params, $like, $like, $like );
-		}
-
-		$where_sql = implode( ' AND ', $where );
-
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table names are trusted, values are placeholders.
-		$count_sql = "SELECT COUNT(*) FROM {$table} t WHERE {$where_sql}";
-		$total     = (int) ( $params ? $wpdb->get_var( $wpdb->prepare( $count_sql, $params ) ) : $wpdb->get_var( $count_sql ) );
-
-		$sql = "SELECT t.*,
-				COUNT(ct.contact_id) AS contact_count,
-				SUM(CASE WHEN c.status = %s THEN 1 ELSE 0 END) AS subscribed_count
-			FROM {$table} t
-			LEFT JOIN {$links} ct ON ct.term_id = t.id
-			LEFT JOIN {$contacts} c ON c.id = ct.contact_id
-			WHERE {$where_sql}
-			GROUP BY t.id
-			ORDER BY {$orderby} {$order}, t.id ASC
-			LIMIT %d OFFSET %d";
-
-		$query_params   = array_merge( array( Status::SUBSCRIBED ), $params );
-		$query_params[] = $per_page;
-		$query_params[] = ( $page - 1 ) * $per_page;
-
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $query_params ), ARRAY_A );
-		// phpcs:enable
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- orderby and order come strictly from allowlists above.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT t.*,
+					COUNT(ct.contact_id) AS contact_count,
+					SUM(CASE WHEN c.status = %s THEN 1 ELSE 0 END) AS subscribed_count
+				FROM %i t
+				LEFT JOIN %i ct ON ct.term_id = t.id
+				LEFT JOIN %i c ON c.id = ct.contact_id
+				WHERE (%s = '' OR t.type = %s)
+				AND (%s = '' OR t.name LIKE %s OR t.slug LIKE %s OR t.description LIKE %s)
+				GROUP BY t.id
+				ORDER BY {$orderby} {$order}, t.id ASC
+				LIMIT %d OFFSET %d",
+				Status::SUBSCRIBED,
+				$table,
+				$links,
+				$contacts,
+				$type_val,
+				$type_val,
+				$search,
+				$like,
+				$like,
+				$like,
+				$per_page,
+				( $page - 1 ) * $per_page
+			),
+			ARRAY_A
+		);
 
 		$items = array_map(
 			static function ( array $row ): array {
@@ -616,12 +616,12 @@ final class TermRepository {
 
 		foreach ( array_chunk( $ids, 200 ) as $chunk ) {
 			$placeholders = implode( ',', array_fill( 0, count( $chunk ), '%d' ) );
-			$params       = array_merge( array( $type ), $chunk );
+			$params       = array_merge( array( $table, $type ), $chunk );
 
-			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table names are trusted; placeholders are generated above.
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders are generated above.
 			$matched = $wpdb->get_col(
 				$wpdb->prepare(
-					"SELECT id FROM {$table} WHERE type = %s AND id IN ({$placeholders})",
+					"SELECT id FROM %i WHERE type = %s AND id IN ({$placeholders})",
 					$params
 				)
 			);
@@ -637,18 +637,18 @@ final class TermRepository {
 
 			$id_placeholders = implode( ',', array_fill( 0, count( $matched ), '%d' ) );
 
-			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table names are trusted; placeholders are generated above.
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders are generated above.
 			$wpdb->query(
 				$wpdb->prepare(
-					"DELETE FROM {$links} WHERE term_id IN ({$id_placeholders})",
-					$matched
+					"DELETE FROM %i WHERE term_id IN ({$id_placeholders})",
+					array_merge( array( $links ), $matched )
 				)
 			);
 
 			$removed = $wpdb->query(
 				$wpdb->prepare(
-					"DELETE FROM {$table} WHERE type = %s AND id IN ({$id_placeholders})",
-					array_merge( array( $type ), $matched )
+					"DELETE FROM %i WHERE type = %s AND id IN ({$id_placeholders})",
+					array_merge( array( $table, $type ), $matched )
 				)
 			);
 			// phpcs:enable
@@ -682,16 +682,15 @@ final class TermRepository {
 			return false;
 		}
 
-		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name comes from Schema::table() and every value uses a prepare() placeholder.
 		$wpdb->query(
 			$wpdb->prepare(
-				'INSERT IGNORE INTO ' . Schema::table( 'contact_terms' ) . ' (contact_id, term_id, created_at) VALUES (%d, %d, %s)',
+				'INSERT IGNORE INTO %i (contact_id, term_id, created_at) VALUES (%d, %d, %s)',
+				Schema::table( 'contact_terms' ),
 				$contact_id,
 				$term_id,
 				gmdate( 'Y-m-d H:i:s' )
 			)
 		);
-		// phpcs:enable
 
 		if ( 1 === (int) $wpdb->rows_affected ) {
 			$term = $this->get( $term_id );
@@ -739,7 +738,7 @@ final class TermRepository {
 		$table = Schema::table( 'contact_terms' );
 
 		if ( array() === $keep ) {
-			$removed = $wpdb->get_col( $wpdb->prepare( "SELECT term_id FROM {$table} WHERE contact_id = %d", $contact_id ) );
+			$removed = $wpdb->get_col( $wpdb->prepare( 'SELECT term_id FROM %i WHERE contact_id = %d', $table, $contact_id ) );
 			$wpdb->delete( $table, array( 'contact_id' => $contact_id ), array( '%d' ) );
 
 			foreach ( (array) $removed as $term_id ) {
@@ -752,19 +751,19 @@ final class TermRepository {
 		}
 
 		$placeholders = implode( ',', array_fill( 0, count( $keep ), '%d' ) );
-		$params       = array_merge( array( $contact_id ), $keep );
+		$params       = array_merge( array( $table, $contact_id ), $keep );
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- placeholders generated above.
 		$removed = $wpdb->get_col(
 			$wpdb->prepare(
-				"SELECT term_id FROM {$table} WHERE contact_id = %d AND term_id NOT IN ({$placeholders})",
+				"SELECT term_id FROM %i WHERE contact_id = %d AND term_id NOT IN ({$placeholders})",
 				$params
 			)
 		);
 
 		$wpdb->query(
 			$wpdb->prepare(
-				"DELETE FROM {$table} WHERE contact_id = %d AND term_id NOT IN ({$placeholders})",
+				"DELETE FROM %i WHERE contact_id = %d AND term_id NOT IN ({$placeholders})",
 				$params
 			)
 		);
@@ -792,16 +791,16 @@ final class TermRepository {
 		$links = Schema::table( 'contact_terms' );
 		$terms = Schema::table( 'terms' );
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are trusted.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT t.* FROM {$links} ct INNER JOIN {$terms} t ON t.id = ct.term_id
-				WHERE ct.contact_id = %d ORDER BY t.type ASC, t.name ASC",
+				'SELECT t.* FROM %i ct INNER JOIN %i t ON t.id = ct.term_id
+				WHERE ct.contact_id = %d ORDER BY t.type ASC, t.name ASC',
+				$links,
+				$terms,
 				$contact_id
 			),
 			ARRAY_A
 		);
-		// phpcs:enable
 
 		return array_map(
 			static function ( array $row ): array {
@@ -822,9 +821,7 @@ final class TermRepository {
 		global $wpdb;
 
 		$links = Schema::table( 'contact_terms' );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-		$ids = $wpdb->get_col( $wpdb->prepare( "SELECT contact_id FROM {$links} WHERE term_id = %d", $term_id ) );
+		$ids   = $wpdb->get_col( $wpdb->prepare( 'SELECT contact_id FROM %i WHERE term_id = %d', $links, $term_id ) );
 
 		return array_map( 'intval', (array) $ids );
 	}

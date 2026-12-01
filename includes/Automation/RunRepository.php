@@ -43,7 +43,7 @@ final class RunRepository {
 		global $wpdb;
 
 		$table = Schema::table( 'automation_runs' );
-		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, $id ), ARRAY_A );
 
 		return $row ? $this->cast( $row ) : null;
 	}
@@ -63,7 +63,8 @@ final class RunRepository {
 		$table = Schema::table( 'automation_runs' );
 		$row   = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE automation_id = %d AND contact_id = %d AND entry_key = %s AND source_trigger <> %s ORDER BY id DESC LIMIT 1",
+				'SELECT * FROM %i WHERE automation_id = %d AND contact_id = %d AND entry_key = %s AND source_trigger <> %s ORDER BY id DESC LIMIT 1',
+				$table,
 				$automation_id,
 				$contact_id,
 				'',
@@ -89,7 +90,7 @@ final class RunRepository {
 
 		$table = Schema::table( 'automation_runs' );
 		$row   = $wpdb->get_row(
-			$wpdb->prepare( "SELECT * FROM {$table} WHERE source_key = %s ORDER BY id ASC LIMIT 1", $source_key ),
+			$wpdb->prepare( 'SELECT * FROM %i WHERE source_key = %s ORDER BY id ASC LIMIT 1', $table, $source_key ),
 			ARRAY_A
 		);
 
@@ -115,19 +116,18 @@ final class RunRepository {
 		$table = Schema::table( 'automation_runs' );
 		$limit = max( 1, min( 100, $limit ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
 		$rows = $wpdb->get_results(
-			$wpdb->prepare( "SELECT * FROM {$table} WHERE cart_id = %d ORDER BY id DESC LIMIT %d", $cart_id, $limit ),
+			$wpdb->prepare( 'SELECT * FROM %i WHERE cart_id = %d ORDER BY id DESC LIMIT %d', $table, $cart_id, $limit ),
 			ARRAY_A
 		);
 
 		$rows = (array) $rows;
 
 		if ( count( $rows ) < $limit ) {
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
 			$legacy = $wpdb->get_results(
 				$wpdb->prepare(
-					"SELECT * FROM {$table} WHERE cart_id IS NULL AND source_trigger = %s AND source_ref = %s ORDER BY id DESC LIMIT %d",
+					'SELECT * FROM %i WHERE cart_id IS NULL AND source_trigger = %s AND source_ref = %s ORDER BY id DESC LIMIT %d',
+					$table,
 					'cart_abandoned',
 					'cart:' . $cart_id,
 					$limit - count( $rows )
@@ -165,13 +165,13 @@ final class RunRepository {
 
 		$table = Schema::table( 'automation_runs' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table}
+				'SELECT * FROM %i
 				WHERE status IN (%s, %s)
 					AND ( cart_id = %d OR ( cart_id IS NULL AND source_trigger = %s AND source_ref = %s ) )
-				ORDER BY id ASC",
+				ORDER BY id ASC',
+				$table,
 				self::STATUS_ACTIVE,
 				self::STATUS_WAITING,
 				$cart_id,
@@ -219,7 +219,8 @@ final class RunRepository {
 
 		return (bool) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT 1 FROM {$table} WHERE automation_id = %d AND contact_id = %d LIMIT 1",
+				'SELECT 1 FROM %i WHERE automation_id = %d AND contact_id = %d LIMIT 1',
+				$table,
 				$automation_id,
 				$contact_id
 			)
@@ -237,7 +238,8 @@ final class RunRepository {
 		$table = Schema::table( 'automation_runs' );
 		$row   = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE automation_id = %d AND contact_id = %d ORDER BY id DESC LIMIT 1",
+				'SELECT * FROM %i WHERE automation_id = %d AND contact_id = %d ORDER BY id DESC LIMIT 1',
+				$table,
 				$automation_id,
 				$contact_id
 			),
@@ -264,12 +266,13 @@ final class RunRepository {
 		$offset   = ( $page - 1 ) * $per_page;
 
 		$total = (int) $wpdb->get_var(
-			$wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE automation_id = %d", $automation_id )
+			$wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE automation_id = %d', $table, $automation_id )
 		);
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE automation_id = %d ORDER BY id DESC LIMIT %d OFFSET %d",
+				'SELECT * FROM %i WHERE automation_id = %d ORDER BY id DESC LIMIT %d OFFSET %d',
+				$table,
 				$automation_id,
 				$per_page,
 				$offset
@@ -306,31 +309,28 @@ final class RunRepository {
 		$search   = trim( (string) ( $args['search'] ?? '' ) );
 		$page     = max( 1, (int) ( $args['page'] ?? 1 ) );
 		$per_page = max( 1, min( 100, (int) ( $args['per_page'] ?? 25 ) ) );
-		$where    = array( 'r.automation_id = %d' );
-		$params   = array( $automation_id );
 
-		if ( in_array( $status, array( self::STATUS_ACTIVE, self::STATUS_WAITING, self::STATUS_COMPLETED, self::STATUS_CANCELLED, self::STATUS_FAILED ), true ) ) {
-			$where[]  = 'r.status = %s';
-			$params[] = $status;
-		} else {
+		if ( ! in_array( $status, array( self::STATUS_ACTIVE, self::STATUS_WAITING, self::STATUS_COMPLETED, self::STATUS_CANCELLED, self::STATUS_FAILED ), true ) ) {
 			$status = '';
 		}
 
-		if ( '' !== $search ) {
-			$like     = '%' . $wpdb->esc_like( $search ) . '%';
-			$where[]  = '(c.email LIKE %s OR c.first_name LIKE %s OR c.last_name LIKE %s)';
-			$params[] = $like;
-			$params[] = $like;
-			$params[] = $like;
-		}
+		$like = '' !== $search ? '%' . $wpdb->esc_like( $search ) . '%' : '';
 
-		$clause = implode( ' AND ', $where );
-
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- table names are trusted and the clause uses placeholders.
 		$total = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$runs} r LEFT JOIN {$contacts} c ON c.id = r.contact_id WHERE {$clause}",
-				$params
+				"SELECT COUNT(*) FROM %i r LEFT JOIN %i c ON c.id = r.contact_id
+				 WHERE r.automation_id = %d
+				   AND (%s = '' OR r.status = %s)
+				   AND (%s = '' OR c.email LIKE %s OR c.first_name LIKE %s OR c.last_name LIKE %s)",
+				$runs,
+				$contacts,
+				$automation_id,
+				$status,
+				$status,
+				$search,
+				$like,
+				$like,
+				$like
 			)
 		);
 
@@ -344,17 +344,29 @@ final class RunRepository {
 			$page = 1;
 		}
 
-		$params[] = $per_page;
-		$params[] = ( $page - 1 ) * $per_page;
+		$offset = ( $page - 1 ) * $per_page;
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT r.* FROM {$runs} r LEFT JOIN {$contacts} c ON c.id = r.contact_id WHERE {$clause} ORDER BY r.id DESC LIMIT %d OFFSET %d",
-				$params
+				"SELECT r.* FROM %i r LEFT JOIN %i c ON c.id = r.contact_id
+				 WHERE r.automation_id = %d
+				   AND (%s = '' OR r.status = %s)
+				   AND (%s = '' OR c.email LIKE %s OR c.first_name LIKE %s OR c.last_name LIKE %s)
+				 ORDER BY r.id DESC LIMIT %d OFFSET %d",
+				$runs,
+				$contacts,
+				$automation_id,
+				$status,
+				$status,
+				$search,
+				$like,
+				$like,
+				$like,
+				$per_page,
+				$offset
 			),
 			ARRAY_A
 		);
-		// phpcs:enable
 
 		return array(
 			'items' => array_map( array( $this, 'cast' ), (array) $rows ),
@@ -545,16 +557,17 @@ final class RunRepository {
 
 		$step_ids     = array_keys( $splits );
 		$placeholders = implode( ',', array_fill( 0, count( $step_ids ), '%d' ) );
+		$events_table = Schema::table( 'automation_run_events' );
+		$runs_table   = Schema::table( 'automation_runs' );
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table name is trusted and the placeholders are generated.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT e.id, e.run_id, e.step_id, e.payload FROM " . Schema::table( 'automation_run_events' ) . " e INNER JOIN " . Schema::table( 'automation_runs' ) . " r ON r.id = e.run_id WHERE r.automation_id = %d AND e.step_id IN ({$placeholders}) ORDER BY e.id ASC",
-				array_merge( array( $automation_id ), $step_ids )
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- dynamic %d placeholder list generated by array_fill().
+				"SELECT e.id, e.run_id, e.step_id, e.payload FROM %i e INNER JOIN %i r ON r.id = e.run_id WHERE r.automation_id = %d AND e.step_id IN ({$placeholders}) ORDER BY e.id ASC",
+				array_merge( array( $events_table, $runs_table, $automation_id ), $step_ids )
 			),
 			ARRAY_A
 		);
-		// phpcs:enable
 
 		$entries = array();
 		$run_ids = array();
@@ -581,18 +594,17 @@ final class RunRepository {
 			return $stats;
 		}
 
-		$run_list     = array_keys( $run_ids );
+		$run_list         = array_keys( $run_ids );
 		$run_placeholders = implode( ',', array_fill( 0, count( $run_list ), '%d' ) );
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table name is trusted and the placeholders are generated.
 		$event_rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, run_id, step_id FROM " . Schema::table( 'automation_run_events' ) . " WHERE run_id IN ({$run_placeholders}) ORDER BY id ASC",
-				$run_list
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- dynamic %d placeholder list generated by array_fill().
+				"SELECT id, run_id, step_id FROM %i WHERE run_id IN ({$run_placeholders}) ORDER BY id ASC",
+				array_merge( array( $events_table ), $run_list )
 			),
 			ARRAY_A
 		);
-		// phpcs:enable
 
 		$events_by_run = array();
 
@@ -644,15 +656,14 @@ final class RunRepository {
 		$table        = Schema::table( 'automation_run_events' );
 		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table name is trusted, placeholders are generated.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE run_id IN ({$placeholders}) ORDER BY id ASC",
-				$ids
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- dynamic %d placeholder list generated by array_fill().
+				"SELECT * FROM %i WHERE run_id IN ({$placeholders}) ORDER BY id ASC",
+				array_merge( array( $table ), $ids )
 			),
 			ARRAY_A
 		);
-		// phpcs:enable
 
 		$grouped = array();
 
@@ -920,7 +931,8 @@ final class RunRepository {
 		$table = Schema::table( 'automation_runs' );
 		$row   = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE automation_id = %d AND contact_id = %d AND entry_key = %s ORDER BY id ASC LIMIT 1",
+				'SELECT * FROM %i WHERE automation_id = %d AND contact_id = %d AND entry_key = %s ORDER BY id ASC LIMIT 1',
+				$table,
 				$automation_id,
 				$contact_id,
 				$entry_key
@@ -945,9 +957,11 @@ final class RunRepository {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT r.* FROM {$runs} r INNER JOIN {$automations} a ON a.id = r.automation_id
+				'SELECT r.* FROM %i r INNER JOIN %i a ON a.id = r.automation_id
 				WHERE a.status = %s AND r.status IN (%s, %s) AND r.next_run_at IS NOT NULL AND r.next_run_at <= %s
-				ORDER BY r.next_run_at ASC, r.id ASC LIMIT %d",
+				ORDER BY r.next_run_at ASC, r.id ASC LIMIT %d',
+				$runs,
+				$automations,
 				AutomationRepository::STATUS_ACTIVE,
 				self::STATUS_ACTIVE,
 				self::STATUS_WAITING,
@@ -971,8 +985,10 @@ final class RunRepository {
 
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$runs} r INNER JOIN {$automations} a ON a.id = r.automation_id
-				WHERE a.status = %s AND r.status IN (%s, %s) AND r.next_run_at IS NOT NULL AND r.next_run_at <= %s",
+				'SELECT COUNT(*) FROM %i r INNER JOIN %i a ON a.id = r.automation_id
+				WHERE a.status = %s AND r.status IN (%s, %s) AND r.next_run_at IS NOT NULL AND r.next_run_at <= %s',
+				$runs,
+				$automations,
 				AutomationRepository::STATUS_ACTIVE,
 				self::STATUS_ACTIVE,
 				self::STATUS_WAITING,
@@ -1000,13 +1016,16 @@ final class RunRepository {
 
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT r.id, r.automation_id, r.contact_id, s.id AS goal_step_id, s.config AS goal_config
-				FROM {$runs} r
-				INNER JOIN {$automations} a ON a.id = r.automation_id
-				INNER JOIN {$steps} s ON s.id = r.last_completed_step_id
+				'SELECT r.id, r.automation_id, r.contact_id, s.id AS goal_step_id, s.config AS goal_config
+				FROM %i r
+				INNER JOIN %i a ON a.id = r.automation_id
+				INNER JOIN %i s ON s.id = r.last_completed_step_id
 				WHERE r.contact_id = %d AND r.status = %s
 					AND a.status = %s AND s.kind = %s
-				ORDER BY r.id ASC",
+				ORDER BY r.id ASC',
+				$runs,
+				$automations,
+				$steps,
 				$contact_id,
 				self::STATUS_WAITING,
 				AutomationRepository::STATUS_ACTIVE,
@@ -1053,20 +1072,21 @@ final class RunRepository {
 		$runs   = Schema::table( 'automation_runs' );
 		$events = Schema::table( 'automation_run_events' );
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- table names are trusted and every value is a placeholder.
 		$updated = $wpdb->query(
 			$wpdb->prepare(
-				"UPDATE {$runs} r INNER JOIN {$events} e
+				'UPDATE %i r INNER JOIN %i e
 					ON e.run_id = r.id AND e.step_id = r.last_completed_step_id
 				SET r.status = %s, r.next_run_at = %s, r.updated_at = %s,
 					e.status = %s, e.payload = %s
 				WHERE r.id = %d AND r.status = %s AND r.last_completed_step_id = %d
-					AND e.status = %s AND ( r.next_run_at IS NULL OR r.next_run_at > %s )",
+					AND e.status = %s AND ( r.next_run_at IS NULL OR r.next_run_at > %s )',
+				$runs,
+				$events,
 				self::STATUS_ACTIVE,
 				$now,
 				$now,
 				self::EVENT_COMPLETED,
-				wp_json_encode( $payload ),
+				(string) wp_json_encode( $payload ),
 				$run_id,
 				self::STATUS_WAITING,
 				$step_id,
@@ -1074,7 +1094,6 @@ final class RunRepository {
 				$now
 			)
 		);
-		// phpcs:enable
 
 		return (int) $updated > 0;
 	}
@@ -1129,13 +1148,14 @@ final class RunRepository {
 
 		$created = $wpdb->query(
 			$wpdb->prepare(
-				"INSERT IGNORE INTO {$table} (run_id, step_id, contact_id, status, payload, occurred_at)
-				VALUES (%d, %d, %d, %s, %s, %s)",
+				'INSERT IGNORE INTO %i (run_id, step_id, contact_id, status, payload, occurred_at)
+				VALUES (%d, %d, %d, %s, %s, %s)',
+				$table,
 				$run_id,
 				$step_id,
 				$contact_id,
 				$status,
-				wp_json_encode( $payload ),
+				(string) wp_json_encode( $payload ),
 				$now
 			)
 		);
@@ -1253,7 +1273,7 @@ final class RunRepository {
 
 		$table = Schema::table( 'automation_run_events' );
 		$row   = $wpdb->get_row(
-			$wpdb->prepare( "SELECT * FROM {$table} WHERE run_id = %d AND step_id = %d", $run_id, $step_id ),
+			$wpdb->prepare( 'SELECT * FROM %i WHERE run_id = %d AND step_id = %d', $table, $run_id, $step_id ),
 			ARRAY_A
 		);
 
@@ -1270,7 +1290,7 @@ final class RunRepository {
 
 		$table = Schema::table( 'automation_run_events' );
 		$rows  = $wpdb->get_results(
-			$wpdb->prepare( "SELECT * FROM {$table} WHERE run_id = %d ORDER BY id ASC", $run_id ),
+			$wpdb->prepare( 'SELECT * FROM %i WHERE run_id = %d ORDER BY id ASC', $table, $run_id ),
 			ARRAY_A
 		);
 
@@ -1287,19 +1307,37 @@ final class RunRepository {
 	 * @param string|null        $due_at   Next run time in UTC SQL.
 	 */
 	public function advance( int $run_id, ?int $last_id, ?array $next, string $status, ?string $due_at ): bool {
-		$now = gmdate( 'Y-m-d H:i:s' );
+		global $wpdb;
 
-		return $this->update_open(
-			$run_id,
-			array(
-				'status'                 => $status,
-				'last_completed_step_id' => $last_id,
-				'next_step_id'           => $next ? (int) $next['id'] : null,
-				'next_run_at'            => $next ? $due_at : null,
-				'last_error'             => null,
-				'updated_at'             => $now,
+		$table        = Schema::table( 'automation_runs' );
+		$now          = gmdate( 'Y-m-d H:i:s' );
+		$last_id_val  = null === $last_id ? 0 : max( 0, $last_id );
+		$next_id_val  = $next ? max( 0, (int) $next['id'] ) : 0;
+		$next_due_val = ( $next && null !== $due_at ) ? (string) $due_at : '';
+
+		$updated = $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE %i
+				SET status = %s,
+					last_completed_step_id = NULLIF(%d, 0),
+					next_step_id = NULLIF(%d, 0),
+					next_run_at = NULLIF(%s, ''),
+					last_error = NULL,
+					updated_at = %s
+				WHERE id = %d AND status IN (%s, %s)",
+				$table,
+				$status,
+				$last_id_val,
+				$next_id_val,
+				$next_due_val,
+				$now,
+				$run_id,
+				self::STATUS_ACTIVE,
+				self::STATUS_WAITING
 			)
 		);
+
+		return $this->confirm_open_update( $run_id, $updated );
 	}
 
 	/**
@@ -1313,38 +1351,67 @@ final class RunRepository {
 	 * @param string $due_at  Due time in UTC SQL.
 	 */
 	public function park_until( int $run_id, int $last_id, string $due_at ): bool {
-		$now = gmdate( 'Y-m-d H:i:s' );
+		global $wpdb;
 
-		return $this->update_open(
-			$run_id,
-			array(
-				'status'                 => self::STATUS_WAITING,
-				'last_completed_step_id' => $last_id,
-				'next_step_id'           => null,
-				'next_run_at'            => $due_at,
-				'last_error'             => null,
-				'updated_at'             => $now,
+		$table = Schema::table( 'automation_runs' );
+		$now   = gmdate( 'Y-m-d H:i:s' );
+
+		$updated = $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i
+				SET status = %s,
+					last_completed_step_id = %d,
+					next_step_id = NULL,
+					next_run_at = %s,
+					last_error = NULL,
+					updated_at = %s
+				WHERE id = %d AND status IN (%s, %s)',
+				$table,
+				self::STATUS_WAITING,
+				$last_id,
+				$due_at,
+				$now,
+				$run_id,
+				self::STATUS_ACTIVE,
+				self::STATUS_WAITING
 			)
 		);
+
+		return $this->confirm_open_update( $run_id, $updated );
 	}
 
 	/**
 	 * Mark a run complete.
 	 */
 	public function complete( int $run_id, ?int $last_id = null ): bool {
-		$now = gmdate( 'Y-m-d H:i:s' );
+		global $wpdb;
 
-		return $this->update_open(
-			$run_id,
-			array(
-				'status'                 => self::STATUS_COMPLETED,
-				'last_completed_step_id' => $last_id,
-				'next_step_id'           => null,
-				'next_run_at'            => null,
-				'finished_at'            => $now,
-				'updated_at'             => $now,
+		$table       = Schema::table( 'automation_runs' );
+		$now         = gmdate( 'Y-m-d H:i:s' );
+		$last_id_val = null === $last_id ? 0 : max( 0, $last_id );
+
+		$updated = $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i
+				SET status = %s,
+					last_completed_step_id = NULLIF(%d, 0),
+					next_step_id = NULL,
+					next_run_at = NULL,
+					finished_at = %s,
+					updated_at = %s
+				WHERE id = %d AND status IN (%s, %s)',
+				$table,
+				self::STATUS_COMPLETED,
+				$last_id_val,
+				$now,
+				$now,
+				$run_id,
+				self::STATUS_ACTIVE,
+				self::STATUS_WAITING
 			)
 		);
+
+		return $this->confirm_open_update( $run_id, $updated );
 	}
 
 	/**
@@ -1365,63 +1432,49 @@ final class RunRepository {
 	 * Where one run stands.
 	 */
 	private function finish( int $run_id, string $status, string $reason ): bool {
-		$now = gmdate( 'Y-m-d H:i:s' );
+		global $wpdb;
 
-		return $this->update_open(
-			$run_id,
-			array(
-				'status'      => $status,
-				'next_run_at' => null,
-				'last_error'  => substr( $reason, 0, 1000 ),
-				'finished_at' => $now,
-				'updated_at'  => $now,
+		$table = Schema::table( 'automation_runs' );
+		$now   = gmdate( 'Y-m-d H:i:s' );
+
+		$updated = $wpdb->query(
+			$wpdb->prepare(
+				'UPDATE %i
+				SET status = %s,
+					next_run_at = NULL,
+					last_error = %s,
+					finished_at = %s,
+					updated_at = %s
+				WHERE id = %d AND status IN (%s, %s)',
+				$table,
+				$status,
+				substr( $reason, 0, 1000 ),
+				$now,
+				$now,
+				$run_id,
+				self::STATUS_ACTIVE,
+				self::STATUS_WAITING
 			)
 		);
+
+		return $this->confirm_open_update( $run_id, $updated );
 	}
 
 	/**
-	 * Update one open run and never rewrite a terminal run.
+	 * Confirm the result of updating an open run.
 	 *
-	 * A run that a worker already read can be cancelled or completed by another
-	 * request. The status predicate makes exactly one transition win, so a
-	 * cancelled run cannot be moved forward again.
-	 *
-	 * @param array<string, mixed> $data Column => value. A null value clears the column.
+	 * @param int|bool $updated Result from $wpdb->query().
 	 */
-	private function update_open( int $run_id, array $data ): bool {
+	private function confirm_open_update( int $run_id, $updated ): bool {
 		global $wpdb;
-
-		$set    = array();
-		$params = array();
-
-		foreach ( $data as $column => $value ) {
-			if ( null === $value ) {
-				$set[] = $column . ' = NULL';
-			} elseif ( is_int( $value ) ) {
-				$set[]    = $column . ' = %d';
-				$params[] = $value;
-			} else {
-				$set[]    = $column . ' = %s';
-				$params[] = (string) $value;
-			}
-		}
-
-		$params[] = $run_id;
-		$params[] = self::STATUS_ACTIVE;
-		$params[] = self::STATUS_WAITING;
-
-		$table = Schema::table( 'automation_runs' );
-		$sql   = 'UPDATE ' . $table . ' SET ' . implode( ', ', $set ) . ' WHERE id = %d AND status IN (%s, %s)';
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- column names are fixed fragments of this class.
-		$updated = $wpdb->query( $wpdb->prepare( $sql, $params ) );
 
 		if ( false === $updated ) {
 			return false;
 		}
 
 		if ( 0 === (int) $updated ) {
-			$current = $wpdb->get_var( $wpdb->prepare( "SELECT status FROM {$table} WHERE id = %d", $run_id ) );
+			$table   = Schema::table( 'automation_runs' );
+			$current = $wpdb->get_var( $wpdb->prepare( 'SELECT status FROM %i WHERE id = %d', $table, $run_id ) );
 
 			return in_array( (string) $current, array( self::STATUS_ACTIVE, self::STATUS_WAITING ), true );
 		}

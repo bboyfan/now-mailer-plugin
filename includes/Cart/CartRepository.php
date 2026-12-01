@@ -576,7 +576,7 @@ final class CartRepository {
 		global $wpdb;
 
 		$table = Schema::table( 'carts' );
-		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, $id ), ARRAY_A );
 
 		return $row ? $this->cast( $row ) : null;
 	}
@@ -590,7 +590,7 @@ final class CartRepository {
 		global $wpdb;
 
 		$table = Schema::table( 'carts' );
-		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE cart_cycle_key = %s", $cycle ), ARRAY_A );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE cart_cycle_key = %s', $table, $cycle ), ARRAY_A );
 
 		return $row ? $this->cast( $row ) : null;
 	}
@@ -603,16 +603,17 @@ final class CartRepository {
 	public function due_for_abandon( int $idle_minutes, int $limit = 100 ): array {
 		global $wpdb;
 
-		$table   = Schema::table( 'carts' );
-		$cutoff  = gmdate( 'Y-m-d H:i:s', time() - max( 1, $idle_minutes ) * MINUTE_IN_SECONDS );
-		$limit   = max( 1, min( 500, $limit ) );
+		$table  = Schema::table( 'carts' );
+		$cutoff = gmdate( 'Y-m-d H:i:s', time() - max( 1, $idle_minutes ) * MINUTE_IN_SECONDS );
+		$limit  = max( 1, min( 500, $limit ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table and integer limit.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE status = %s AND item_count > 0 AND last_activity_at <= %s ORDER BY last_activity_at ASC LIMIT {$limit}",
+				'SELECT * FROM %i WHERE status = %s AND item_count > 0 AND last_activity_at <= %s ORDER BY last_activity_at ASC LIMIT %d',
+				$table,
 				self::STATUS_ACTIVE,
-				$cutoff
+				$cutoff,
+				$limit
 			),
 			ARRAY_A
 		);
@@ -632,14 +633,15 @@ final class CartRepository {
 		$now   = gmdate( 'Y-m-d H:i:s' );
 		$limit = max( 1, min( 500, $limit ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table and integer limit.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table}
+				'SELECT * FROM %i
 				WHERE status = %s AND item_count > 0 AND reminder_due_at IS NOT NULL AND reminder_due_at <= %s
-				ORDER BY reminder_due_at ASC LIMIT {$limit}",
+				ORDER BY reminder_due_at ASC LIMIT %d',
+				$table,
 				self::STATUS_ABANDONED,
-				$now
+				$now,
+				$limit
 			),
 			ARRAY_A
 		);
@@ -659,12 +661,13 @@ final class CartRepository {
 		$cutoff = gmdate( 'Y-m-d H:i:s', time() - max( 1, $lost_days ) * DAY_IN_SECONDS );
 		$limit  = max( 1, min( 500, $limit ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table and integer limit.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE status = %s AND item_count > 0 AND abandoned_at IS NOT NULL AND abandoned_at <= %s ORDER BY abandoned_at ASC LIMIT {$limit}",
+				'SELECT * FROM %i WHERE status = %s AND item_count > 0 AND abandoned_at IS NOT NULL AND abandoned_at <= %s ORDER BY abandoned_at ASC LIMIT %d',
+				$table,
 				self::STATUS_ABANDONED,
-				$cutoff
+				$cutoff,
+				$limit
 			),
 			ARRAY_A
 		);
@@ -697,28 +700,44 @@ final class CartRepository {
 			return false;
 		}
 
-		$table = Schema::table( 'carts' );
-		$now   = gmdate( 'Y-m-d H:i:s' );
-		$sql   = "UPDATE {$table}
-			SET status = %s, abandoned_at = %s, reminder_due_at = %s, updated_at = %s
-			WHERE id = %d AND status = %s AND version = %d";
-		$args  = array(
-			self::STATUS_ABANDONED,
-			$now,
-			gmdate( 'Y-m-d H:i:s', time() + \NowCRM\Support\Settings::int( 'cart_reminder_delay_minutes' ) * MINUTE_IN_SECONDS ),
-			$now,
-			$id,
-			self::STATUS_ACTIVE,
-			$version,
-		);
+		$table        = Schema::table( 'carts' );
+		$now          = gmdate( 'Y-m-d H:i:s' );
+		$reminder_due = gmdate( 'Y-m-d H:i:s', time() + \NowCRM\Support\Settings::int( 'cart_reminder_delay_minutes' ) * MINUTE_IN_SECONDS );
 
 		if ( '' !== $cutoff ) {
-			$sql   .= ' AND last_activity_at <= %s';
-			$args[] = $cutoff;
+			$updated = $wpdb->query(
+				$wpdb->prepare(
+					'UPDATE %i
+					SET status = %s, abandoned_at = %s, reminder_due_at = %s, updated_at = %s
+					WHERE id = %d AND status = %s AND version = %d AND last_activity_at <= %s',
+					$table,
+					self::STATUS_ABANDONED,
+					$now,
+					$reminder_due,
+					$now,
+					$id,
+					self::STATUS_ACTIVE,
+					$version,
+					$cutoff
+				)
+			);
+		} else {
+			$updated = $wpdb->query(
+				$wpdb->prepare(
+					'UPDATE %i
+					SET status = %s, abandoned_at = %s, reminder_due_at = %s, updated_at = %s
+					WHERE id = %d AND status = %s AND version = %d',
+					$table,
+					self::STATUS_ABANDONED,
+					$now,
+					$reminder_due,
+					$now,
+					$id,
+					self::STATUS_ACTIVE,
+					$version
+				)
+			);
 		}
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed table and placeholders.
-		$updated = $wpdb->query( $wpdb->prepare( $sql, $args ) );
 
 		if ( 1 !== (int) $updated ) {
 			return false;
@@ -756,12 +775,12 @@ final class CartRepository {
 				$table = Schema::table( 'carts' );
 				$now   = gmdate( 'Y-m-d H:i:s' );
 
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed table and placeholders.
 				$updated = $wpdb->query(
 					$wpdb->prepare(
-						"UPDATE {$table}
+						'UPDATE %i
 						SET status = %s, lost_at = %s, reminder_due_at = NULL, updated_at = %s
-						WHERE id = %d AND status = %s AND version = %d",
+						WHERE id = %d AND status = %s AND version = %d',
+						$table,
 						self::STATUS_LOST,
 						$now,
 						$now,
@@ -853,7 +872,8 @@ final class CartRepository {
 
 		$row = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE recovery_token_hash = %s AND recovery_token_expires >= %s",
+				'SELECT * FROM %i WHERE recovery_token_hash = %s AND recovery_token_expires >= %s',
+				$table,
 				hash( 'sha256', $raw ),
 				gmdate( 'Y-m-d H:i:s' )
 			),
@@ -911,13 +931,13 @@ final class CartRepository {
 				$table = Schema::table( 'carts' );
 				$now   = gmdate( 'Y-m-d H:i:s' );
 
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed table and placeholders.
 				$updated = $wpdb->query(
 					$wpdb->prepare(
-						"UPDATE {$table}
+						'UPDATE %i
 						SET status = %s, recovered_order_id = %d, recovery_source = %s,
 							reminder_due_at = NULL, version = %d, updated_at = %s
-						WHERE id = %d AND status = %s AND version = %d",
+						WHERE id = %d AND status = %s AND version = %d',
+						$table,
 						self::STATUS_ORDER_PENDING,
 						$order_id,
 						$source,
@@ -1010,13 +1030,13 @@ final class CartRepository {
 				$now   = gmdate( 'Y-m-d H:i:s' );
 				$state = 'email_click' === $source ? self::STATUS_RECOVERED : self::STATUS_COMPLETED;
 
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed table and placeholders.
 				$updated = $wpdb->query(
 					$wpdb->prepare(
-						"UPDATE {$table}
+						'UPDATE %i
 						SET status = %s, recovered_order_id = %d, recovery_source = %s,
 							reminder_due_at = NULL, version = %d, updated_at = %s
-						WHERE id = %d AND status = %s AND version = %d",
+						WHERE id = %d AND status = %s AND version = %d',
+						$table,
 						$state,
 						$order_id,
 						$source,
@@ -1163,14 +1183,14 @@ final class CartRepository {
 				$now     = gmdate( 'Y-m-d H:i:s' );
 				$version = (int) $current['version'];
 
-				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed table and placeholders.
 				$updated = $wpdb->query(
 					$wpdb->prepare(
-						"UPDATE {$table}
+						'UPDATE %i
 						SET status = %s, session_key = %s, version = %d,
 							abandoned_at = NULL, reminder_due_at = NULL, lost_at = NULL,
 							last_activity_at = %s, activity_order_ms = %d, updated_at = %s
-						WHERE id = %d AND status = %s AND version = %d",
+						WHERE id = %d AND status = %s AND version = %d',
+						$table,
 						self::STATUS_ACTIVE,
 						$session_key,
 						$version + 1,
@@ -1225,7 +1245,7 @@ final class CartRepository {
 		$table = Schema::table( 'cart_events' );
 
 		return (bool) $wpdb->get_var(
-			$wpdb->prepare( "SELECT 1 FROM {$table} WHERE cart_id = %d AND type = %s LIMIT 1", $id, $type )
+			$wpdb->prepare( 'SELECT 1 FROM %i WHERE cart_id = %d AND type = %s LIMIT 1', $table, $id, $type )
 		);
 	}
 
@@ -1265,11 +1285,12 @@ final class CartRepository {
 		$table = Schema::table( 'cart_events' );
 		$limit = max( 1, min( 200, $limit ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table and integer limit.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, cart_id, type, occurred_at FROM {$table} WHERE cart_id = %d ORDER BY occurred_at DESC, id DESC LIMIT {$limit}",
-				$cart_id
+				'SELECT id, cart_id, type, occurred_at FROM %i WHERE cart_id = %d ORDER BY occurred_at DESC, id DESC LIMIT %d',
+				$table,
+				$cart_id,
+				$limit
 			),
 			ARRAY_A
 		);
@@ -1297,35 +1318,32 @@ final class CartRepository {
 		global $wpdb;
 
 		$table  = Schema::table( 'carts' );
-		$where  = array( '1=1' );
-		$params = array();
-
-		if ( ! empty( $args['status'] ) ) {
-			$where[]  = 'status = %s';
-			$params[] = sanitize_key( (string) $args['status'] );
-		}
-
-		if ( ! empty( $args['email'] ) ) {
-			$where[]  = 'email_normalized = %s';
-			$params[] = mb_strtolower( trim( (string) $args['email'] ), 'UTF-8' );
-		}
-
-		$clause = implode( ' AND ', $where );
-
-		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- clause is built from fixed fragments; table name is trusted and values use placeholders.
-		$total = (int) $wpdb->get_var(
-			$params ? $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE {$clause}", $params ) : "SELECT COUNT(*) FROM {$table} WHERE {$clause}"
-		);
-		// phpcs:enable
-
+		$status = ! empty( $args['status'] ) ? sanitize_key( (string) $args['status'] ) : '';
+		$email  = ! empty( $args['email'] ) ? mb_strtolower( trim( (string) $args['email'] ), 'UTF-8' ) : '';
 		$limit  = max( 1, min( 200, (int) ( $args['limit'] ?? 50 ) ) );
 		$offset = max( 0, (int) ( $args['offset'] ?? 0 ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- fixed fragments.
+		$total = (int) $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT COUNT(*) FROM %i WHERE (%s = '' OR status = %s) AND (%s = '' OR email_normalized = %s)",
+				$table,
+				$status,
+				$status,
+				$email,
+				$email
+			)
+		);
+
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE {$clause} ORDER BY id DESC LIMIT %d OFFSET %d",
-				array_merge( $params, array( $limit, $offset ) )
+				"SELECT * FROM %i WHERE (%s = '' OR status = %s) AND (%s = '' OR email_normalized = %s) ORDER BY id DESC LIMIT %d OFFSET %d",
+				$table,
+				$status,
+				$status,
+				$email,
+				$email,
+				$limit,
+				$offset
 			),
 			ARRAY_A
 		);
@@ -1346,8 +1364,10 @@ final class CartRepository {
 
 		$table = Schema::table( 'carts' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- trusted table.
-		$rows = $wpdb->get_results( "SELECT status, COUNT(*) AS total FROM {$table} GROUP BY status", ARRAY_A );
+		$rows = $wpdb->get_results(
+			$wpdb->prepare( 'SELECT status, COUNT(*) AS total FROM %i GROUP BY status', $table ),
+			ARRAY_A
+		);
 
 		$stats = array(
 			self::STATUS_ACTIVE    => 0,
@@ -1376,7 +1396,8 @@ final class CartRepository {
 
 		$value = $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT MAX(last_reminder_at) FROM {$table} WHERE email_normalized = %s",
+				'SELECT MAX(last_reminder_at) FROM %i WHERE email_normalized = %s',
+				$table,
 				mb_strtolower( trim( $email ), 'UTF-8' )
 			)
 		);

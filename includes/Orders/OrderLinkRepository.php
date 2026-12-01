@@ -41,57 +41,42 @@ final class OrderLinkRepository {
 
 		// Missing dates and consent must be stored as SQL NULL: binding null or ''
 		// through %s produces a zero date, which MySQL in strict mode rejects.
-		$optin_sql = null === $optin ? 'NULL' : '%d';
-		$date_sql  = array();
-
-		foreach ( $dates as $date ) {
-			$date_sql[] = $date ? '%s' : 'NULL';
-		}
-
-		$sql = "INSERT INTO {$table}
-			(order_id, contact_id, billing_email, status, total, net_total, currency, is_counted, marketing_optin, date_created, date_paid, date_completed, synced_at, sync_version)
-			VALUES (%d, %d, %s, %s, %f, %f, %s, %d, {$optin_sql}, {$date_sql[0]}, {$date_sql[1]}, {$date_sql[2]}, %s, 1)
-			ON DUPLICATE KEY UPDATE
-				contact_id = VALUES(contact_id),
-				billing_email = VALUES(billing_email),
-				status = VALUES(status),
-				total = VALUES(total),
-				net_total = VALUES(net_total),
-				currency = VALUES(currency),
-				is_counted = VALUES(is_counted),
-				marketing_optin = VALUES(marketing_optin),
-				date_created = VALUES(date_created),
-				date_paid = VALUES(date_paid),
-				date_completed = VALUES(date_completed),
-				synced_at = VALUES(synced_at),
-				sync_version = sync_version + 1";
-
-		$params = array(
-			$order_id,
-			$contact_id,
-			substr( (string) ( $data['billing_email'] ?? '' ), 0, 191 ),
-			substr( (string) ( $data['status'] ?? '' ), 0, 50 ),
-			(float) ( $data['total'] ?? 0 ),
-			(float) ( $data['net_total'] ?? 0 ),
-			substr( (string) ( $data['currency'] ?? '' ), 0, 3 ),
-			! empty( $data['is_counted'] ) ? 1 : 0,
+		$result = $wpdb->query(
+			$wpdb->prepare(
+				'INSERT INTO %i
+				(order_id, contact_id, billing_email, status, total, net_total, currency, is_counted, marketing_optin, date_created, date_paid, date_completed, synced_at, sync_version)
+				VALUES (%d, %d, %s, %s, %f, %f, %s, %d, CASE WHEN %d = 1 THEN %d ELSE NULL END, NULLIF(%s, \'\'), NULLIF(%s, \'\'), NULLIF(%s, \'\'), %s, 1)
+				ON DUPLICATE KEY UPDATE
+					contact_id = VALUES(contact_id),
+					billing_email = VALUES(billing_email),
+					status = VALUES(status),
+					total = VALUES(total),
+					net_total = VALUES(net_total),
+					currency = VALUES(currency),
+					is_counted = VALUES(is_counted),
+					marketing_optin = VALUES(marketing_optin),
+					date_created = VALUES(date_created),
+					date_paid = VALUES(date_paid),
+					date_completed = VALUES(date_completed),
+					synced_at = VALUES(synced_at),
+					sync_version = sync_version + 1',
+				$table,
+				$order_id,
+				$contact_id,
+				substr( (string) ( $data['billing_email'] ?? '' ), 0, 191 ),
+				substr( (string) ( $data['status'] ?? '' ), 0, 50 ),
+				(float) ( $data['total'] ?? 0 ),
+				(float) ( $data['net_total'] ?? 0 ),
+				substr( (string) ( $data['currency'] ?? '' ), 0, 3 ),
+				! empty( $data['is_counted'] ) ? 1 : 0,
+				null !== $optin ? 1 : 0,
+				null !== $optin ? (int) $optin : 0,
+				$dates['date_created'] ? (string) $dates['date_created'] : '',
+				$dates['date_paid'] ? (string) $dates['date_paid'] : '',
+				$dates['date_completed'] ? (string) $dates['date_completed'] : '',
+				gmdate( 'Y-m-d H:i:s' )
+			)
 		);
-
-		if ( null !== $optin ) {
-			$params[] = (int) $optin;
-		}
-
-		foreach ( $dates as $date ) {
-			if ( $date ) {
-				$params[] = $date;
-			}
-		}
-
-		$params[] = gmdate( 'Y-m-d H:i:s' );
-
-		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- table name and NULL tokens are generated above, values use placeholders.
-		$result = $wpdb->query( $wpdb->prepare( $sql, $params ) );
-		// phpcs:enable
 
 		if ( false === $result ) {
 			return new WP_Error( 'nowcrm_db_error', $wpdb->last_error ?: __( '無法寫入訂單關聯。', 'now-mailer' ) );
@@ -109,9 +94,7 @@ final class OrderLinkRepository {
 		global $wpdb;
 
 		$table = Schema::table( 'order_links' );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE order_id = %d", $order_id ), ARRAY_A );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE order_id = %d', $table, $order_id ), ARRAY_A );
 
 		return $row ? $this->cast( $row ) : null;
 	}
@@ -126,11 +109,10 @@ final class OrderLinkRepository {
 
 		$limit = max( 1, min( 200, $limit ) );
 		$table = Schema::table( 'order_links' );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-		$rows = $wpdb->get_results(
+		$rows  = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE contact_id = %d ORDER BY date_created DESC, order_id DESC LIMIT %d",
+				'SELECT * FROM %i WHERE contact_id = %d ORDER BY date_created DESC, order_id DESC LIMIT %d',
+				$table,
 				$contact_id,
 				$limit
 			),
@@ -157,13 +139,11 @@ final class OrderLinkRepository {
 
 		$table = Schema::table( 'order_links' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-		$sql = $counted_only
-			? "SELECT COUNT(*) FROM {$table} WHERE is_counted = 1"
-			: "SELECT COUNT(*) FROM {$table}";
+		if ( $counted_only ) {
+			return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i WHERE is_counted = 1', $table ) );
+		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- table name is trusted and the query has no user input.
-		return (int) $wpdb->get_var( $sql );
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(*) FROM %i', $table ) );
 	}
 
 	/**
@@ -174,8 +154,7 @@ final class OrderLinkRepository {
 
 		$table = Schema::table( 'order_links' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-		return (int) $wpdb->get_var( "SELECT COUNT(DISTINCT contact_id) FROM {$table} WHERE is_counted = 1" );
+		return (int) $wpdb->get_var( $wpdb->prepare( 'SELECT COUNT(DISTINCT contact_id) FROM %i WHERE is_counted = 1', $table ) );
 	}
 
 	/**
@@ -186,8 +165,7 @@ final class OrderLinkRepository {
 
 		$table = Schema::table( 'order_links' );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted.
-		return (float) $wpdb->get_var( "SELECT COALESCE(SUM(net_total), 0) FROM {$table} WHERE is_counted = 1" );
+		return (float) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(net_total), 0) FROM %i WHERE is_counted = 1', $table ) );
 	}
 
 	/**

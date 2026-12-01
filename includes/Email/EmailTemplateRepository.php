@@ -24,7 +24,7 @@ final class EmailTemplateRepository {
 		global $wpdb;
 
 		$table = Schema::table( 'email_templates' );
-		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE id = %d", $id ), ARRAY_A );
+		$row   = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, $id ), ARRAY_A );
 
 		return $row ? $this->cast( $row ) : null;
 	}
@@ -39,7 +39,7 @@ final class EmailTemplateRepository {
 
 		$table = Schema::table( 'email_templates' );
 		$row   = $wpdb->get_row(
-			$wpdb->prepare( "SELECT * FROM {$table} WHERE kind = %s ORDER BY id ASC LIMIT 1", sanitize_key( $kind ) ),
+			$wpdb->prepare( 'SELECT * FROM %i WHERE kind = %s ORDER BY id ASC LIMIT 1', $table, sanitize_key( $kind ) ),
 			ARRAY_A
 		);
 

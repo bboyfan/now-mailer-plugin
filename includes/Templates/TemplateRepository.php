@@ -385,7 +385,7 @@ final class TemplateRepository {
 			: (string) ( $existing['html'] ?? '' );
 
 		$renderer = new EmailRenderer();
-		$blocks   = current_user_can( 'unfiltered_html' ) ? $blocks : wp_kses_post( $blocks );
+		$blocks   = wp_kses_post( $blocks );
 		$html     = $renderer->sanitize_raw_html( $html );
 
 		if ( ! self::allowed_blocks( parse_blocks( $blocks ) ) ) {

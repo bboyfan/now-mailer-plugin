@@ -212,6 +212,50 @@ final class WorkflowEmailTest extends NowCrmTestCase {
 		$this->assertSame( '<!-- wp:paragraph --><p>Stored</p><!-- /wp:paragraph -->', $this->templates->get( $id )['blocks'], 'Preview must not save.' );
 	}
 
+	public function test_full_html_request_preview_and_test_send_keep_the_document(): void {
+		$id = $this->make_template( array( 'mode' => Campaigns::MODE_HTML, 'html' => '<p>Stored</p>' ) );
+		$document = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Full</title><style>p > a { color: #123456; }</style></head><body><p>Hello {{first_name}}</p><p><a href="https://example.test/recover">Recover</a></p><script>alert(1)</script><img src="x" onerror="alert(2)"><a href="javascript:alert(3)">Bad</a></body></html>';
+
+		$_POST    = array(
+			'source'    => 'template',
+			'source_id' => (string) $id,
+			'subject'   => 'Full HTML',
+			'preheader' => '',
+			'mode'      => Campaigns::MODE_HTML,
+			'content'   => $document,
+			'confirm'   => '1',
+			'nonce'     => wp_create_nonce( WorkflowEmail::NONCE ),
+		);
+		$_REQUEST = $_POST;
+
+		$request = WorkflowEmail::request();
+		$this->assertIsArray( $request );
+		$content = (string) $request['content'];
+		$this->assertStringContainsString( '<!DOCTYPE html>', $content );
+		$this->assertStringContainsString( 'p > a { color: #123456; }', $content );
+		$this->assertStringContainsString( 'https://example.test/recover', $content );
+		$this->assertStringContainsString( '{{first_name}}', $content );
+		$this->assertStringNotContainsString( '<script', $content );
+		$this->assertStringNotContainsString( 'onerror', $content );
+		$this->assertStringNotContainsString( 'javascript:', $content );
+
+		$preview = WorkflowEmail::preview_payload( $request );
+		$this->assertNotWPError( $preview );
+		$this->assertStringContainsString( 'p > a { color: #123456; }', (string) $preview['html'] );
+		$this->assertStringNotContainsString( '<script', (string) $preview['html'] );
+
+		$result = WorkflowEmail::test_payload( $request );
+		$this->assertNotWPError( $result );
+		$job = ( new EmailJobRepository() )->get( (int) $result['job_id'] );
+		$this->assertSame( $content, $job['payload']['template']['content'], 'The queue snapshot must retain the sanitized complete document.' );
+
+		( new Queue() )->run();
+		$log = get_option( EmailDispatcher::CAPTURE_OPTION, array() );
+		$this->assertCount( 1, $log );
+		$this->assertStringContainsString( 'p > a { color: #123456; }', (string) $log[0]['html'] );
+		$this->assertStringNotContainsString( '<script', (string) $log[0]['html'] );
+	}
+
 	public function test_test_send_enqueues_one_snapshot_for_the_current_user_only(): void {
 		$id = $this->make_template(
 			array(

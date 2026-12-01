@@ -464,7 +464,7 @@ final class ContactCsvPage {
 
 		// The contact list hands its normalized plan to this screen in the URL.
 		// An invalid plan blocks the whole export instead of widening it.
-		$advanced       = ContactAdvancedFilters::parse_request( $_GET ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
+		$advanced       = ContactAdvancedFilters::from_get();
 		$advanced_error = is_wp_error( $advanced ) ? $advanced : null;
 
 		if ( null !== $advanced_error ) {
@@ -473,9 +473,11 @@ final class ContactCsvPage {
 
 		// Compact list filters arrive as grouped query fields. Compile them
 		// with the same validator the list uses, so export and list match.
-		$raw_lists    = isset( $_GET['lists'] ) && is_array( $_GET['lists'] ) ? (array) wp_unslash( $_GET['lists'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
-		$raw_tags     = isset( $_GET['tags'] ) && is_array( $_GET['tags'] ) ? (array) wp_unslash( $_GET['tags'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
-		$raw_statuses = isset( $_GET['statuses'] ) && is_array( $_GET['statuses'] ) ? (array) wp_unslash( $_GET['statuses'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only filter.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only filter.
+		$raw_lists    = isset( $_GET['lists'] ) && is_array( $_GET['lists'] ) ? (array) map_deep( wp_unslash( $_GET['lists'] ), 'absint' ) : array();
+		$raw_tags     = isset( $_GET['tags'] ) && is_array( $_GET['tags'] ) ? (array) map_deep( wp_unslash( $_GET['tags'] ), 'absint' ) : array();
+		$raw_statuses = isset( $_GET['statuses'] ) && is_array( $_GET['statuses'] ) ? (array) map_deep( wp_unslash( $_GET['statuses'] ), 'sanitize_key' ) : array();
+		// phpcs:enable
 
 		if ( null === $advanced && ( array() !== $raw_lists || array() !== $raw_tags || array() !== $raw_statuses ) ) {
 			$simple_statuses = array();

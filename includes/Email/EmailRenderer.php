@@ -124,10 +124,97 @@ final class EmailRenderer {
 	}
 
 	/**
+	 * Allowed HTML tags and attributes for administrator-supplied email HTML.
+	 *
+	 * Extends post kses tags with email document and table layout elements
+	 * while excluding scripts, forms, iframes, and active event handlers.
+	 *
+	 * @return array<string, array<string, bool>>
+	 */
+	public static function allowed_email_html(): array {
+		$allowed = wp_kses_allowed_html( 'post' );
+
+		$allowed['html'] = array(
+			'lang'  => true,
+			'dir'   => true,
+			'xmlns' => true,
+		);
+		$allowed['head']  = array();
+		$allowed['title'] = array();
+		$allowed['meta']  = array(
+			'charset'    => true,
+			'name'       => true,
+			'content'    => true,
+			'http-equiv' => true,
+		);
+		$allowed['style'] = array(
+			'type'  => true,
+			'media' => true,
+		);
+		$allowed['body']  = array(
+			'style'        => true,
+			'bgcolor'      => true,
+			'background'   => true,
+			'class'        => true,
+			'width'        => true,
+			'marginwidth'  => true,
+			'marginheight' => true,
+			'leftmargin'   => true,
+			'topmargin'    => true,
+		);
+		$allowed['center'] = array(
+			'style' => true,
+			'class' => true,
+		);
+		$allowed['font'] = array(
+			'color' => true,
+			'face'  => true,
+			'size'  => true,
+			'style' => true,
+		);
+
+		$email_attrs = array(
+			'bgcolor'     => true,
+			'background'  => true,
+			'cellpadding' => true,
+			'cellspacing' => true,
+			'border'      => true,
+			'align'       => true,
+			'valign'      => true,
+			'width'       => true,
+			'height'      => true,
+			'role'        => true,
+			'style'       => true,
+			'class'       => true,
+			'id'          => true,
+		);
+
+		foreach ( array( 'table', 'thead', 'tbody', 'tfoot', 'tr', 'td', 'th', 'img', 'div', 'span', 'p', 'a' ) as $tag ) {
+			$existing        = isset( $allowed[ $tag ] ) && is_array( $allowed[ $tag ] ) ? $allowed[ $tag ] : array();
+			$allowed[ $tag ] = array_merge( $existing, $email_attrs );
+		}
+
+		return $allowed;
+	}
+
+	/**
+	 * Sanitize Gutenberg block markup for emails without breaking block comments.
+	 */
+	public static function sanitize_blocks_html( string $blocks ): string {
+		return wp_kses_post( $blocks );
+	}
+
+	/**
 	 * Strip active content from administrator-supplied HTML while keeping email
-	 * layout (tables, styles, images, inline attributes).
+	 * layout (documents, styles, tables, images, inline attributes).
 	 */
 	public function sanitize_raw_html( string $html ): string {
+		$doctype = '';
+		if ( preg_match( '/^\s*(<!DOCTYPE\s+html(?:\s+[^>]*)?>\s*)/i', $html, $match ) ) {
+			$doctype = $match[1];
+			$html    = (string) substr( $html, strlen( $match[0] ) );
+		}
+
 		// <meta charset>/<viewport> and <link> are part of a complete email
 		// document; only navigation-capable tags are removed.
 		$html = (string) preg_replace( '#<base\b[^>]*>#is', '', $html );
@@ -140,7 +227,34 @@ final class EmailRenderer {
 		$html = (string) preg_replace( '#javascript\s*:#i', '', $html );
 		$html = (string) preg_replace( '#expression\s*\(#i', '', $html );
 
-		return $html;
+		$style_tokens = array();
+		$prefix       = 'NOWCRMSTYLE' . substr( hash( 'sha256', $html ), 0, 12 ) . 'IDX';
+		$html         = (string) preg_replace_callback(
+			'#<style\b([^>]*)>(.*?)</style>#is',
+			static function ( array $m ) use ( &$style_tokens, $prefix ): string {
+				$attrs = preg_match( '#\btype\s*=\s*(["\'])(.*?)\1#is', $m[1], $t )
+					? ' type="' . esc_attr( $t[2] ) . '"'
+					: '';
+				$css   = str_replace( '&gt;', '>', $m[2] );
+				$css   = (string) preg_replace( '#<\s*/\s*style\b#i', '', $css );
+				$css   = (string) preg_replace( '#javascript\s*:#i', '', $css );
+				$css   = (string) preg_replace( '#expression\s*\(#i', '', $css );
+				$css   = (string) preg_replace( '#@import\b[^;\r\n]*;?#i', '', $css );
+				$css   = (string) preg_replace( '#behavior\s*:#i', '', $css );
+				$token = $prefix . count( $style_tokens ) . 'END';
+				$style_tokens[ $token ] = '<style' . $attrs . '>' . $css . '</style>';
+				return $token;
+			},
+			$html
+		);
+
+		$html = wp_kses( $html, self::allowed_email_html() );
+
+		if ( array() !== $style_tokens ) {
+			$html = strtr( $html, $style_tokens );
+		}
+
+		return $doctype . $html;
 	}
 
 	/**

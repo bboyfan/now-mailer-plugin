@@ -61,10 +61,10 @@ final class SegmentResolver {
 		global $wpdb;
 
 		$table  = Schema::table( 'contacts' );
-		$params = array_merge( array( max( 0, $contact_id ) ), $resolved['params'] );
-		$sql    = "SELECT 1 FROM {$table} c WHERE c.id = %d AND ({$resolved['sql']}) LIMIT 1";
+		$params = array_merge( array( $table, max( 0, $contact_id ) ), $resolved['params'] );
+		$sql    = "SELECT 1 FROM %i c WHERE c.id = %d AND ({$resolved['sql']}) LIMIT 1";
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table name is trusted, values use placeholders.
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- compiled segment predicate contains only trusted column/table expressions and placeholders.
 		return (bool) $wpdb->get_var( $wpdb->prepare( $sql, $params ) );
 	}
 
@@ -174,15 +174,12 @@ final class SegmentResolver {
 
 		global $wpdb;
 
-		$table   = Schema::table( 'contacts' );
-		$supp    = Schema::table( 'suppressions' );
-		$params  = $resolved['params'];
-		$params[] = Status::SUBSCRIBED;
+		$table    = Schema::table( 'contacts' );
+		$supp     = Schema::table( 'suppressions' );
+		$params   = array_merge( array( $table ), $resolved['params'], array( Status::SUBSCRIBED, $supp, max( 0, $after_id ) ) );
 		$where    = "({$resolved['sql']}) AND c.status = %s
-			AND NOT EXISTS (SELECT 1 FROM {$supp} s WHERE s.email_normalized = c.email_normalized)
+			AND NOT EXISTS (SELECT 1 FROM %i s WHERE s.email_normalized = c.email_normalized)
 			AND c.id > %d";
-
-		$params[] = max( 0, $after_id );
 
 		if ( $max_id > 0 ) {
 			$where   .= ' AND c.id <= %d';
@@ -192,10 +189,10 @@ final class SegmentResolver {
 		$limit    = max( 1, min( self::MAX_PAGE, $limit ) );
 		$params[] = $limit;
 
-		$sql = "SELECT c.id AS contact_id, c.email AS recipient FROM {$table} c
+		$sql = "SELECT c.id AS contact_id, c.email AS recipient FROM %i c
 			WHERE {$where} ORDER BY c.id ASC LIMIT %d";
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table names are trusted, values use placeholders.
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- compiled segment predicate contains only trusted column/table expressions and placeholders.
 		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
 		// phpcs:enable
 
@@ -227,12 +224,11 @@ final class SegmentResolver {
 
 		$table  = Schema::table( 'contacts' );
 		$supp   = Schema::table( 'suppressions' );
-		$params = $resolved['params'];
-		$params[] = Status::SUBSCRIBED;
-		$sql    = "SELECT COUNT(*) FROM {$table} c WHERE ({$resolved['sql']}) AND c.status = %s
-			AND NOT EXISTS (SELECT 1 FROM {$supp} s WHERE s.email_normalized = c.email_normalized)";
+		$params = array_merge( array( $table ), $resolved['params'], array( Status::SUBSCRIBED, $supp ) );
+		$sql    = "SELECT COUNT(*) FROM %i c WHERE ({$resolved['sql']}) AND c.status = %s
+			AND NOT EXISTS (SELECT 1 FROM %i s WHERE s.email_normalized = c.email_normalized)";
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table names are trusted, values use placeholders.
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- compiled segment predicate contains only trusted column/table expressions and placeholders.
 		return (int) $wpdb->get_var( $wpdb->prepare( $sql, $params ) );
 	}
 
@@ -279,8 +275,8 @@ final class SegmentResolver {
 
 			return array(
 				'segment' => $segment,
-				'sql'     => "EXISTS (SELECT 1 FROM {$orders} ol WHERE ol.contact_id = c.id AND ol.is_counted = 1)",
-				'params'  => array(),
+				'sql'     => 'EXISTS (SELECT 1 FROM %i ol WHERE ol.contact_id = c.id AND ol.is_counted = 1)',
+				'params'  => array( $orders ),
 				'args'    => null,
 			);
 		}
@@ -315,10 +311,11 @@ final class SegmentResolver {
 		if ( null === $resolved['args'] ) {
 			global $wpdb;
 
-			$table = Schema::table( 'contacts' );
+			$table  = Schema::table( 'contacts' );
+			$params = array_merge( array( $table ), $resolved['params'] );
 
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is trusted, predicate has no values.
-			return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} c WHERE {$resolved['sql']}" );
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- compiled segment predicate contains only trusted expressions and placeholders.
+			return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM %i c WHERE {$resolved['sql']}", $params ) );
 		}
 
 		return (int) $this->contacts->search_bounds( $resolved['args'] )['matching'];
@@ -343,8 +340,8 @@ final class SegmentResolver {
 		global $wpdb;
 
 		$table  = Schema::table( 'contacts' );
-		$sql    = "SELECT c.id FROM {$table} c WHERE {$resolved['sql']} AND c.id > %d";
-		$params = array_merge( $resolved['params'], array( max( 0, $after_id ) ) );
+		$sql    = "SELECT c.id FROM %i c WHERE {$resolved['sql']} AND c.id > %d";
+		$params = array_merge( array( $table ), $resolved['params'], array( max( 0, $after_id ) ) );
 
 		if ( $max_id > 0 ) {
 			$sql     .= ' AND c.id <= %d';
@@ -354,7 +351,7 @@ final class SegmentResolver {
 		$sql     .= ' ORDER BY c.id ASC LIMIT %d';
 		$params[] = $limit;
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders -- table name is trusted, values use placeholders.
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- compiled segment predicate contains only trusted expressions and placeholders.
 		$ids = $wpdb->get_col( $wpdb->prepare( $sql, $params ) );
 
 		return array_map( 'intval', (array) $ids );

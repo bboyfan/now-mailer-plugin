@@ -102,11 +102,11 @@ final class AutomationWorkflowActions {
 
 		check_admin_referer( self::NONCE );
 
-		$run_id        = absint( self::post_raw( 'run_id' ) );
-		$automation_id = absint( self::post_raw( 'automation_id' ) );
-		$paged         = max( 1, absint( self::post_raw( 'paged' ) ) );
-		$status        = sanitize_key( self::post_raw( 'run_status' ) );
-		$search        = sanitize_text_field( self::post_raw( 'run_search' ) );
+		$run_id        = absint( self::post_text( 'run_id' ) );
+		$automation_id = absint( self::post_text( 'automation_id' ) );
+		$paged         = max( 1, absint( self::post_text( 'paged' ) ) );
+		$status        = sanitize_key( self::post_text( 'run_status' ) );
+		$search        = self::post_text( 'run_search' );
 
 		$runs = new RunRepository();
 		$run  = $run_id > 0 ? $runs->get( $run_id ) : null;
@@ -160,13 +160,14 @@ final class AutomationWorkflowActions {
 	}
 
 	/**
-	 * Raw unslashed string from the current POST request (arrays ignored).
+	 * Sanitized single-line string from the current POST request (arrays ignored).
 	 */
-	private static function post_raw( string $key ): string {
+	private static function post_text( string $key ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- nonce is checked before calling.
 		if ( ! isset( $_POST[ $key ] ) || ! is_string( $_POST[ $key ] ) ) {
 			return '';
 		}
 
-		return wp_unslash( $_POST[ $key ] );
+		return sanitize_text_field( wp_unslash( $_POST[ $key ] ) );
 	}
 }

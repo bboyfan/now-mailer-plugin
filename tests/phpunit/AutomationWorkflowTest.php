@@ -553,6 +553,48 @@ final class AutomationWorkflowTest extends NowCrmTestCase {
 		return (int) $id;
 	}
 
+	public function test_email_step_save_preserves_a_complete_html_document(): void {
+		$automation = $this->make_automation( 'Full HTML automation' );
+		$document   = '<!DOCTYPE html><html><head><style>p > a { color: #fedcba; }</style></head><body><p>Automation {{first_name}}</p><a href="https://example.test/automation">Open</a><script>alert(1)</script><img src="x" onerror="alert(2)"><a href="javascript:alert(3)">Bad</a></body></html>';
+		$graph      = array(
+			array(
+				'kind'   => 'email',
+				'config' => array(
+					'subject'   => 'Full HTML automation',
+					'preheader' => '',
+					'mode'      => 'html',
+					'content'   => $document,
+				),
+			),
+			array( 'kind' => 'end' ),
+		);
+
+		$this->post(
+			array(
+				'action'      => 'nowcrm_save_automation',
+				'id'          => $automation,
+				'name'        => 'Full HTML automation saved',
+				'trigger_key' => TriggerRegistry::ORDER_COMPLETED,
+				'status'      => AutomationRepository::STATUS_DRAFT,
+				'steps_json'  => wp_slash( (string) wp_json_encode( $graph ) ),
+				'_wpnonce'    => wp_create_nonce( 'nowcrm_save_automation' ),
+			)
+		);
+
+		$location = $this->capture_redirect( static fn() => Actions::save_automation() );
+		$this->assertSame( 'automation_saved', $this->query_args( $location )['nowcrm_notice'] ?? '' );
+
+		$saved   = $this->automations->steps( $automation );
+		$content = (string) ( $saved[0]['config']['content'] ?? '' );
+		$this->assertStringContainsString( '<!DOCTYPE html>', $content );
+		$this->assertStringContainsString( 'p > a { color: #fedcba; }', $content );
+		$this->assertStringContainsString( '{{first_name}}', $content );
+		$this->assertStringContainsString( 'https://example.test/automation', $content );
+		$this->assertStringNotContainsString( '<script', $content );
+		$this->assertStringNotContainsString( 'onerror', $content );
+		$this->assertStringNotContainsString( 'javascript:', $content );
+	}
+
 	public function test_metadata_only_save_keeps_step_ids_and_run_identity(): void {
 		global $wpdb;
 
