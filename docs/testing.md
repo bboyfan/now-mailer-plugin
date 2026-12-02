@@ -119,6 +119,7 @@ tests/bin/run-tests.sh --filter TermsTest
 tests/bin/run-tests.sh --filter EmailQueueTest
 tests/bin/run-tests.sh --filter CartAutomationIntegrationTest
 tests/bin/run-tests.sh --filter SecurityTest
+tests/bin/run-tests.sh --filter McpTest
 tests/bin/run-tests.sh --hpos --filter HposOrderTest
 tests/bin/run-tests.sh --multisite --filter MultisiteTest
 ```
@@ -139,6 +140,7 @@ tests/bin/run-tests.sh --multisite --filter MultisiteTest
 | 同意與隱私 | `ConsentTest`、`ConsentSettingsTest`、`UnsubscribeTest`、`PrivacyExportTest` |
 | 整合 | `SesTest`、`WebhooksTest`、`FormsTest`、`SmartLinksTest` |
 | 權限與站台 | `SecurityTest`、`MultisiteTest` |
+| MCP | `McpTest`（工具目錄、唯讀過濾、權限、contact、campaign token、設定頁） |
 
 `WooSyncTest` 包含升級回歸：預先建立舊版顧客名單，再同步新訂單，確認聯絡人加入原名單、
 名單沒有改名，且沒有建立第二個顧客名單。
@@ -157,7 +159,8 @@ tests/bin/run-tests.sh --multisite --filter MultisiteTest
    合成 `date_paid` 不是支付商對帳。
 6. **Schema 升級／降級**：升級需在舊版 fixture 上執行並核對索引與資料保留；不支援原地
    降級。
-7. **靜態分析**：本專案以 `php -l` 與 PHPUnit 為驗收，未引入 PHPCS 或 PHPStan 工具鏈。
+7. **MCP endpoint**：`McpTest` 直接驗證 abilities 與工具契約；完整 Streamable HTTP／Application Password 握手需在已安裝官方 MCP Adapter 的測試站執行。
+8. **靜態分析**：本專案以 `php -l` 與 PHPUnit 為驗收，未引入 PHPCS 或 PHPStan 工具鏈。
 
 ## 7. 清理
 

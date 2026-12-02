@@ -120,22 +120,28 @@ final class Delivery {
 		return $stats;
 	}
 
-	public function confirm( int $id, string $token, string $local_date, string $local_end = '' ) {
+	public function confirm( int $id, string $token, string|\DateTimeImmutable $schedule, string|\DateTimeImmutable $schedule_end = '' ) {
+		if ( Recurring::settings( $id )['enabled'] ) {
+			return self::recurring_parent();
+		}
 		if ( ! Settings::bool( 'email_sending_enabled' ) ) {
 			return self::sending_disabled();
 		}
-		$when = '' === $local_date ? null : self::schedule_time( $local_date );
-		$end = '' === $local_end ? null : self::schedule_time( $local_end );
-		if ( '' !== $local_end && ( ! $when || ! $end || $end <= $when ) ) {
+		$when = '' === $schedule ? null : self::schedule_time( $schedule );
+		$end = '' === $schedule_end ? null : self::schedule_time( $schedule_end );
+		if ( '' !== $schedule_end && ( ! $when || ! $end || $end <= $when ) ) {
 			return Campaigns::error( 'invalid_schedule_range', __( '排程結束時間須晚於開始時間。', 'now-mailer' ) );
 		}
-		if ( '' !== $local_date && ! $when ) {
+		if ( '' !== $schedule && ! $when ) {
 			return Campaigns::error( 'invalid_schedule', __( '請選擇未來的寄送時間。', 'now-mailer' ) );
 		}
 
 		$result = Campaigns::transaction(
 			$id,
 			function ( \WP_Post $post ) use ( $id, $token, $when, $end ) {
+				if ( Recurring::settings( $id )['enabled'] ) {
+					return self::recurring_parent();
+				}
 				if ( Campaigns::STATUS_DRAFT !== Campaigns::state( $id ) ) {
 					return self::invalid_transition();
 				}
@@ -323,12 +329,24 @@ final class Delivery {
 		);
 	}
 
-	private static function schedule_time( string $local ): ?int {
+	private static function schedule_time( string|\DateTimeImmutable $local ): ?int {
+		if ( $local instanceof \DateTimeImmutable ) {
+			return $local->getTimestamp() > time() ? $local->getTimestamp() : null;
+		}
+
 		$date = \DateTimeImmutable::createFromFormat( '!Y-m-d\TH:i', $local, wp_timezone() );
 		if ( ! $date || $local !== $date->format( 'Y-m-d\TH:i' ) || $date->getTimestamp() <= time() ) {
 			return null;
 		}
 		return $date->getTimestamp();
+	}
+
+	private static function recurring_parent(): \WP_Error {
+		return Campaigns::error(
+			'recurring_parent',
+			__( '這封電子報是定期寄送範本，不會直接寄送。請在定期寄送面板產生或調整寄送。', 'now-mailer' ),
+			409
+		);
 	}
 
 	private static function invalid_transition(): \WP_Error {

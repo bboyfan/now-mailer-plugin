@@ -33,6 +33,7 @@ final class Menu {
 	public const EMAIL_SLUG    = 'nowcrm-email';
 	public const WEBHOOKS_SLUG = 'nowcrm-webhooks';
 	public const API_KEYS_SLUG = 'nowcrm-api-keys';
+	public const MCP_SLUG       = 'nowcrm-mcp';
 	public const TOOLS_SLUG    = 'nowcrm-tools';
 
 	/**
@@ -69,6 +70,7 @@ final class Menu {
 			WorkflowCatalog::register();
 			AutomationWorkflowActions::register();
 			ReportsPage::register();
+			McpPage::register();
 		}
 	}
 
@@ -224,6 +226,15 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			self::DASHBOARD_SLUG,
+			__( 'MCP for AI Agents', 'now-mailer' ),
+			__( 'MCP', 'now-mailer' ),
+			Capabilities::MANAGE_SETTINGS,
+			self::MCP_SLUG,
+			array( McpPage::class, 'render' )
+		);
+
+		$this->hooks[] = (string) add_submenu_page(
+			self::DASHBOARD_SLUG,
 			__( '設定', 'now-mailer' ),
 			__( '設定', 'now-mailer' ),
 			Capabilities::MANAGE_SETTINGS,
@@ -355,6 +366,7 @@ final class Menu {
 			ConsentSettings::SLUG,
 			self::WEBHOOKS_SLUG,
 			self::API_KEYS_SLUG,
+			self::MCP_SLUG,
 			self::TOOLS_SLUG,
 			ContactCsvAdmin::SLUG,
 		);

@@ -4,7 +4,7 @@ Tags: email marketing, newsletter, crm, marketing automation, contacts
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.1
+Stable tag: 1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,7 @@ NOW Mailer is a self-hosted email marketing, newsletter, and CRM plugin for Word
 * Hard bounces and complaints can suppress an address. Transient bounces do not permanently block it.
 * Outbound webhooks with HMAC signatures and retry.
 * Inbound contact and handler webhooks with scoped keys.
+* Opt-in MCP server for AI clients, with read-only and write modes. Requires the separate MCP Adapter plugin.
 * WP-CLI commands under `wp nowcrm`.
 
 = Requirements =
@@ -90,6 +91,7 @@ Data handling controls:
 * Unsubscribe and suppression states are kept across sync and import. Automated WooCommerce sync does not resubscribe a suppressed contact.
 * Tracking and cart capture are off by default. Before you enable them, tell customers what data you collect, why you collect it, and how long you keep it. Use the site's consent process where required.
 * The plugin is a tool, not legal advice. It does not claim compliance with the GDPR, CAN-SPAM, or any other law.
+* MCP is off by default. If you enable it, an external AI client may receive CRM data. You choose the client and its terms; revoke the Application Password or disable MCP to stop access.
 
 = External Services =
 
@@ -129,6 +131,16 @@ This plugin uses an external service only when the site operator explicitly enab
 * Data sent by the plugin: None outbound (responds synchronously to the caller's HTTP POST request).
 * Terms and privacy: The terms and privacy policy of the sending system apply.
 
+**MCP for AI Agents (optional)**
+
+* Purpose: Lets an AI client that you configure read or, in write mode, update CRM data through the Model Context Protocol.
+* Trigger: An administrator enables MCP, installs the separate MCP Adapter plugin, and connects a client with a WordPress Application Password.
+* Data sent: CRM data requested by the client, which can include contact profiles, list/tag membership, campaigns, automation runs, sequences, and reports. Write mode can also create or update supported records.
+* Destination: The AI client or MCP host that you configure. The plugin author operates no MCP proxy and receives no data.
+* Credentials: WordPress Application Passwords, managed by WordPress. The plugin stores no MCP credential.
+* Terms and privacy: The terms and privacy policy of your chosen AI client apply.
+* Control: MCP is off by default. The default enabled mode is read-only. Disable MCP or revoke the Application Password to stop access.
+
 **Smart links (optional)**
 
 * Purpose: Applies configured tags/lists to known contacts when they click tracked smart links before redirecting.
@@ -146,7 +158,7 @@ Build the browser assets and the installable ZIP from a clean checkout:
 2. Run `npm run build`.
 3. Run `bash bin/build-zip.sh`.
 
-The build writes `dist/now-mailer-1.1.zip`. The ZIP has one top-level folder named `now-mailer/`. It contains runtime files only: the plugin PHP file, readme, license, PHP includes, in-use CSS and JavaScript, and the built browser assets.
+The build writes `dist/now-mailer-1.2.zip`. The ZIP has one top-level folder named `now-mailer/`. It contains runtime files only: the plugin PHP file, readme, license, PHP includes, in-use CSS and JavaScript, and the built browser assets.
 
 Tests and local fixtures are not part of the plugin ZIP. The repository documents their preparation.
 
@@ -171,6 +183,10 @@ No. Real sending is off on a fresh install. The plugin uses the WordPress mail t
 = Does the plugin call a hosted CRM or a hosted API? =
 
 No. It does not call a hosted CRM. Optional SES event handling and webhooks contact only the endpoints that you configure. See External Services.
+
+= Does the MCP feature send data to the plugin author? =
+
+No. MCP is an endpoint on your site. An AI client connects to it only after you enable MCP and supply an Application Password. The plugin makes no outbound AI request.
 
 = Does the plugin collect telemetry? =
 
@@ -202,6 +218,11 @@ No. Deactivation and uninstall keep the plugin tables and options. Delete data s
 
 == Changelog ==
 
+= 1.2 =
+* Add opt-in MCP for AI Agents with a dedicated endpoint at `/wp-json/nowmailer/mcp`, the `nowmailer/*` ability namespace, read-only and write modes, application-password authentication, and 26 CRM tools.
+* Keep MCP off by default and require the separate MCP Adapter plugin; no adapter is bundled in this plugin.
+* Add a settings screen with adapter status, endpoint, tool count, mode controls, and client snippets.
+
 = 1.1 =
 * Rename the plugin to NOW Mailer – Email Marketing, Newsletter & CRM (slug: `now-mailer`).
 * Enqueue all admin CSS and JavaScript through WordPress asset APIs instead of inline script and style tags.
@@ -224,6 +245,9 @@ No. Deactivation and uninstall keep the plugin tables and options. Delete data s
 * First release candidate.
 
 == Upgrade Notice ==
+
+= 1.2 =
+MCP is opt-in and off by default. Install the separate MCP Adapter plugin before enabling it. Existing settings and data are kept.
 
 = 1.1 =
 Back up the database before you upgrade. Existing customer lists and saved settings are kept.

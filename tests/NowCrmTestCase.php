@@ -35,6 +35,8 @@ abstract class NowCrmTestCase extends WP_UnitTestCase {
 		$this->links    = new OrderLinkRepository();
 
 		Settings::reset();
+		delete_option( 'nowcrm_mcp_enabled' );
+		delete_option( 'nowcrm_mcp_mode' );
 
 		delete_option( 'nowcrm_captured_mail' );
 		wp_clear_scheduled_hook( 'nowcrm_send_batch' );

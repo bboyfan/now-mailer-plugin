@@ -381,15 +381,6 @@ final class Routes {
 	public function delivery( \WP_REST_Request $request ) {
 		$id = self::id( $request );
 
-		// A recurring campaign is a template. Its children carry the sends.
-		if ( 'confirm' === $request['op'] && Recurring::settings( $id )['enabled'] ) {
-			return Campaigns::error(
-				'recurring_parent',
-				__( '這封電子報是定期寄送範本，不會直接寄送。請在定期寄送面板產生或調整寄送。', 'now-mailer' ),
-				409
-			);
-		}
-
 		$delivery = new Delivery();
 		$result = 'confirm' === $request['op']
 			? $delivery->confirm( $id, $request['token'], $request['schedule'], $request['schedule_end'] )

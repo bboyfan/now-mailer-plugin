@@ -38,6 +38,7 @@ Gutenberg 原生套件；Abandoned Cart 用輕量 TypeScript 編譯成一般 JS�
 | 同意與偏好 | `admin.php?page=nowcrm-consent` | `ConsentSettings` | `nowcrm_manage_settings` | 雙重確認、偏好中心名單、個別名單覆寫與合規限制分卡；尚未設定時不公開任何名單 | 儲存不觸發寄送；各來源套用同意政策；名單可見範圍不會改寫退訂或抑制 | 6 |
 | Webhooks | `admin.php?page=nowcrm-webhooks`、`&webhook=<id>&view=detail` | `WebhooksPage` | `nowcrm_manage_settings` | 端點、傳送紀錄、入站分頁；新增與編輯各自開啟，端點詳情列該端點的傳送紀錄 | 簽章密鑰不放在列表；既有 `webhook=<id>` 編輯網址保留 | 6 |
 | API 金鑰 | `admin.php?page=nowcrm-api-keys`、`&view=new` | `ApiKeysPage` | 既有設定與 WordPress 權限 | 先列現有金鑰，按需建立；新值只顯示一次 | 沿用 WordPress Application Passwords 與既有撤銷權限 | 6 |
+| MCP | `admin.php?page=nowcrm-mcp` | `McpPage` | `nowcrm_manage_settings` | Adapter 狀態、開關、唯讀／可寫、endpoint、工具數與 client snippets | 預設關閉；既有 WordPress MCP 可探索 `nowmailer/*` abilities；專用 `/wp-json/nowmailer/mcp` 要求 Application Password 與 CRM 權限 | 7 |
 | 工具 | `admin.php?page=nowcrm-tools`、`&tab=diagnostics`、`&tab=woo` | `ToolsPage` | `nowcrm_manage_settings` | 診斷分頁為預設（SNS 端點、版本、資料表）；Woo 分頁先呈現通知 owner 與已知衝突，再提供確認後的切換。FluentCRM 遷移只在 WP-CLI；舊 `tab=migration` 網址回到診斷 | CSV 沿用聯絡人匯入；Woo 對帳／歷史回填、資料保留與 FluentCRM 遷移留在 CLI | 6 |
 
 五個工作流程列表共用 `WorkflowCatalog` 的標頭、狀態筆數、搜尋、分頁（預設 10 筆）和選取列。
@@ -117,7 +118,7 @@ Gutenberg 原生套件；Abandoned Cart 用輕量 TypeScript 編譯成一般 JS�
 - **聯絡人／表單**：分眾仍在聯絡人分區，因為它是受眾規則，不是另一份聯絡人資料；表單是站上收集入口，保留獨立選單。
 - **電子報**：智慧連結與寄送紀錄跟定期寄送、序列、範本放同一組。Fluent 把 Smart Link 放設定；NOW 放在使用這些連結的郵件工具旁，也讓只有聯絡人權限的使用者找得到。
 - **購物車放棄**：入口先看購物車與結果，不把店家組態擋在列表前。設定頁只管理捕捉與時程；提醒信內容跟 FluentCRM 一樣留在 owner 自動化的 Email 步驟，設定頁只提供連結，報表只統計。
-- **設定／工具**：設定是長期政策（寄送、Woo、自訂欄位、同意與偏好、Webhooks、API 金鑰）；工具是管理員明確觸發的資料表修復與 Woo 切換。FluentCRM 遷移只在 WP-CLI。權限與既有網址不變。
+- **設定／工具**：設定是長期政策（寄送、Woo、自訂欄位、同意與偏好、Webhooks、API 金鑰）；MCP 是獨立的外部存取邊界，預設關閉；工具是管理員明確觸發的資料表修復與 Woo 切換。FluentCRM 遷移只在 WP-CLI。權限與既有 `nowcrm/v1` REST 網址不變；MCP 能力、工具與專用網址統一使用 `nowmailer`。
 
 對照版本為本機 FluentCRM Core + Pro 3.3.1。`AdminMenu.php` 的 Contacts／Emails／Forms／Reports
 分組與 `Settings.js` 的設定分區用於核對入口；寄送紀錄參考 Emails → All Activities，不將 Settings
@@ -125,7 +126,7 @@ Gutenberg 原生套件；Abandoned Cart 用輕量 TypeScript 編譯成一般 JS�
 及 Pro Woo driver，NOW 仍只顯示自己能證實的提醒與訂單歸因。
 
 不等同完整 Fluent 平台：已移除的公司 UI 不復原；不搬入第三方表單編輯器、獨立 Email Patterns
-庫、其他電商／訊息渠道、AI／MCP、授權管理或一鍵清空資料庫。WP roles、NOW capabilities、Woo
+庫、其他電商／訊息渠道、AI 模型託管服務、授權管理或一鍵清空資料庫。MCP 只提供站台 endpoint，不代管 AI 服務。WP roles、NOW capabilities、Woo
 訂單和 NOW 寄送與抑制規則仍是各自的資料來源；不複製 Fluent 的 UI、資產、API 或資料格式。
 
 ### Woo 訂單頁聯絡人面板

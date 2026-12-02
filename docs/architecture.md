@@ -34,6 +34,7 @@ includes/Unsubscribe/       token 與公開退訂頁
 includes/Ses/               SNS 驗簽與事件處理
 includes/FluentCRM/         唯讀 adapter、FluentCRM 匯入
 includes/Admin/             總覽、Campaigns、購物車、佇列、設定、工具
+includes/MCP/               Abilities、MCP server、工具與 MCP 設定
 includes/Cli/               WP-CLI
 src/                        TypeScript 原始碼（cart tracker、Campaign Gutenberg 面板）
 assets/build/               `@wordpress/scripts` 產物與 `.asset.php`（需進版控）

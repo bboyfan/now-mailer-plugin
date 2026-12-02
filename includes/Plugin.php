@@ -75,6 +75,7 @@ final class Plugin {
 			'nowcrm_modules',
 			array(
 				Admin\Menu::class,
+				MCP\MCPInit::class,
 				Admin\OrderContactPanel::class,
 				Admin\ContactCsvAdmin::class,
 				Cli\Commands::class,

@@ -173,20 +173,34 @@ final class Campaigns {
 					return self::storage_error();
 				}
 
-				foreach ( self::FIELDS as $field => $key ) {
-					self::write_meta( $id, $key, $fields[ $field ] );
-				}
-				foreach ( array( 'audience' => self::META_AUDIENCE, 'ab' => self::META_AB, 'tracking' => self::META_TRACKING, 'utm' => self::META_UTM ) as $field => $key ) {
-					self::write_meta( $id, $key, (string) wp_json_encode( $fields[ $field ] ) );
-				}
-				// Callers that omit design keep the stored colours.
-				if ( array_key_exists( 'design', $fields ) ) {
-					self::write_meta( $id, self::META_DESIGN, (string) wp_json_encode( $fields['design'] ) );
+				foreach ( self::draft_meta( $fields ) as $key => $value ) {
+					self::write_meta( $id, $key, $value );
 				}
 
 				return true;
 			}
 		);
+	}
+
+	/** Map validated draft fields to stored metadata. Omitted fields stay untouched. */
+	private static function draft_meta( array $fields ): array {
+		$meta = array();
+		foreach ( self::FIELDS as $field => $key ) {
+			if ( array_key_exists( $field, $fields ) ) {
+				$meta[ $key ] = $fields[ $field ];
+			}
+		}
+		foreach ( array( 'audience' => self::META_AUDIENCE, 'ab' => self::META_AB, 'tracking' => self::META_TRACKING, 'utm' => self::META_UTM, 'design' => self::META_DESIGN ) as $field => $key ) {
+			if ( array_key_exists( $field, $fields ) ) {
+				$json = wp_json_encode( $fields[ $field ] );
+				if ( false === $json ) {
+					throw new \RuntimeException( 'Campaign metadata encoding failed.' );
+				}
+				$meta[ $key ] = $json;
+			}
+		}
+
+		return $meta;
 	}
 
 	private static function sanitize( array $input ) {
@@ -318,9 +332,10 @@ final class Campaigns {
 	 * @param int    $template_id Published template ID, or 0 for a blank draft.
 	 * @param string $subject     Optional initial subject.
 	 * @param string $preheader   Optional initial preheader.
+	 * @param array|null $patch  Draft fields to validate and save during creation.
 	 * @return int|\WP_Error
 	 */
-	public static function create_draft( string $title, string $mode, int $template_id = 0, string $subject = '', string $preheader = '' ) {
+	public static function create_draft( string $title, string $mode, int $template_id = 0, string $subject = '', string $preheader = '', ?array $patch = null ) {
 		$post_type = get_post_type_object( self::POST_TYPE );
 
 		if ( ! Capabilities::can_manage_contacts() || ! $post_type || ! current_user_can( $post_type->cap->create_posts ) ) {
@@ -346,40 +361,68 @@ final class Campaigns {
 			$mode = $template['mode'];
 		}
 
-		$post_id = wp_insert_post(
-			array(
-				'post_type'    => self::POST_TYPE,
-				'post_status'  => 'draft',
-				'post_title'   => wp_slash( $title ),
-				'post_content' => wp_slash( (string) ( $template['blocks'] ?? '' ) ),
-				'post_author'  => get_current_user_id(),
-			),
-			true
+		$fields = array(
+			'title'  => $title,
+			'blocks' => (string) ( $template['blocks'] ?? '' ),
+			'mode'   => $mode,
 		);
 
-		if ( is_wp_error( $post_id ) || ! $post_id ) {
-			return self::storage_error();
-		}
-
-		$post_id = (int) $post_id;
-
-		update_post_meta( $post_id, self::META_MODE, $mode );
-		update_post_meta( $post_id, self::META_STATUS, self::STATUS_DRAFT );
-
 		if ( $template ) {
-			update_post_meta( $post_id, self::META_SUBJECT, wp_slash( (string) $template['subject'] ) );
-			update_post_meta( $post_id, self::META_PREHEADER, wp_slash( (string) $template['preheader'] ) );
-			update_post_meta( $post_id, self::META_HTML, wp_slash( (string) $template['html'] ) );
+			$fields['subject']   = (string) $template['subject'];
+			$fields['preheader'] = (string) $template['preheader'];
+			$fields['html']      = (string) $template['html'];
 		}
-
 		if ( '' !== $subject ) {
-			update_post_meta( $post_id, self::META_SUBJECT, wp_slash( sanitize_text_field( $subject ) ) );
+			$fields['subject'] = sanitize_text_field( $subject );
 		}
 		if ( '' !== $preheader ) {
-			update_post_meta( $post_id, self::META_PREHEADER, wp_slash( sanitize_text_field( $preheader ) ) );
+			$fields['preheader'] = sanitize_text_field( $preheader );
 		}
 
-		return $post_id;
+		if ( null !== $patch ) {
+			$fields = self::sanitize(
+				$patch + $fields + array(
+					'footer_text' => EmailRenderer::default_footer(),
+					'audience'    => Audience::stored( null ),
+				) + array_fill_keys( array_keys( self::FIELDS ), '' )
+			);
+			if ( is_wp_error( $fields ) ) {
+				return $fields;
+			}
+		}
+
+		$post_id = 0;
+		try {
+			return self::atomic(
+				static function () use ( $fields, &$post_id ) {
+					$inserted = wp_insert_post(
+						array(
+							'post_type'    => self::POST_TYPE,
+							'post_status'  => 'draft',
+							'post_title'   => wp_slash( $fields['title'] ),
+							'post_content' => wp_slash( $fields['blocks'] ),
+							'post_author'  => get_current_user_id(),
+						),
+						true
+					);
+					if ( is_wp_error( $inserted ) || ! $inserted ) {
+						return self::storage_error();
+					}
+
+					$post_id = (int) $inserted;
+					foreach ( self::draft_meta( $fields ) + array( self::META_STATUS => self::STATUS_DRAFT ) as $key => $value ) {
+						self::write_meta( $post_id, $key, $value );
+					}
+
+					return $post_id;
+				}
+			);
+		} finally {
+			if ( $post_id > 0 ) {
+				clean_post_cache( $post_id );
+				wp_cache_delete( $post_id, 'post_meta' );
+			}
+		}
 	}
 
 	public static function duplicate( \WP_Post $post ) {
@@ -406,6 +449,30 @@ final class Campaigns {
 	}
 
 	public static function transaction( int $id, callable $operation ) {
+		try {
+			return self::atomic(
+				static function () use ( $id, $operation ) {
+					global $wpdb;
+
+					$locked = (int) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE ID = %d AND post_type = %s FOR UPDATE", $id, self::POST_TYPE ) );
+					wp_cache_delete( $locked, 'posts' );
+					wp_cache_delete( $locked, 'post_meta' );
+					$post = self::get( $locked );
+					if ( ! $post ) {
+						return self::error( 'not_found', __( '找不到電子報。', 'now-mailer' ), 404 );
+					}
+
+					return $operation( $post );
+				}
+			);
+		} finally {
+			if ( $id > 0 ) {
+				clean_post_cache( $id );
+			}
+		}
+	}
+
+	private static function atomic( callable $operation ) {
 		global $wpdb;
 
 		if ( false === $wpdb->query( 'START TRANSACTION' ) ) {
@@ -413,14 +480,7 @@ final class Campaigns {
 		}
 		$committed = false;
 		try {
-			$id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE ID = %d AND post_type = %s FOR UPDATE", $id, self::POST_TYPE ) );
-			wp_cache_delete( $id, 'posts' );
-			wp_cache_delete( $id, 'post_meta' );
-			$post = self::get( $id );
-			if ( ! $post ) {
-				return self::error( 'not_found', __( '找不到電子報。', 'now-mailer' ), 404 );
-			}
-			$result = $operation( $post );
+			$result = $operation();
 			if ( is_wp_error( $result ) ) {
 				return $result;
 			}
@@ -431,9 +491,6 @@ final class Campaigns {
 		} finally {
 			if ( ! $committed ) {
 				$wpdb->query( 'ROLLBACK' );
-			}
-			if ( $id > 0 ) {
-				clean_post_cache( $id );
 			}
 		}
 	}
