@@ -14,6 +14,8 @@ Send newsletters, manage contacts, and automate follow-up from your WordPress si
 
 NOW Mailer brings newsletters, contact management, and email automation into your WordPress dashboard. Your contacts and activity stay in your site's database, and email goes through the mail provider you configure.
 
+[Read the Traditional Chinese (Taiwan) guide](https://github.com/bboyfan/now-mailer-plugin#readme).
+
 = What you can do =
 
 * **Manage contacts.** Organize contacts with lists, tags, segments, and custom fields. Import contacts from a CSV file and keep notes and subscription history.
@@ -57,6 +59,10 @@ A smart link can update a known contact's lists or tags and redirect the visitor
 = Source code =
 
 [Public source code and build instructions](https://github.com/bboyfan/now-mailer-plugin).
+
+= About the developer =
+
+NOW Mailer is built by the team behind [NOW Store](https://nowstore.app/), a platform for creating branded online stores.
 
 == Installation ==
 
