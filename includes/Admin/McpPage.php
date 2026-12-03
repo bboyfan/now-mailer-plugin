@@ -27,7 +27,7 @@ final class McpPage {
 	/**
 	 * Register the admin-post handler.
 	 */
-	public function register(): void {
+	public static function register(): void {
 		add_action( 'admin_post_' . self::ACTION, array( __CLASS__, 'save' ) );
 	}
 

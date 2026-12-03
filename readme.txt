@@ -4,7 +4,7 @@ Tags: email marketing, newsletter, crm, marketing automation, contacts
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.2
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -218,6 +218,9 @@ No. Deactivation and uninstall keep the plugin tables and options. Delete data s
 
 == Changelog ==
 
+= 1.2.1 =
+* Fix a fatal error in WP Admin caused by the MCP settings screen registration.
+
 = 1.2 =
 * Add opt-in MCP for AI Agents with a dedicated endpoint at `/wp-json/nowmailer/mcp`, the `nowmailer/*` ability namespace, read-only and write modes, application-password authentication, and 26 CRM tools.
 * Keep MCP off by default and require the separate MCP Adapter plugin; no adapter is bundled in this plugin.
@@ -245,6 +248,9 @@ No. Deactivation and uninstall keep the plugin tables and options. Delete data s
 * First release candidate.
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+Fixes a WP Admin fatal error introduced in 1.2. Existing settings and data are kept.
 
 = 1.2 =
 MCP is opt-in and off by default. Install the separate MCP Adapter plugin before enabling it. Existing settings and data are kept.

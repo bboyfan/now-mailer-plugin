@@ -182,6 +182,12 @@ final class McpTest extends NowCrmTestCase {
 		$this->assertSame( array(), $this->terms->for_contact( $contact ) );
 	}
 
+	public function test_mcp_settings_hooks_register_statically(): void {
+		McpPage::register();
+
+		$this->assertSame( 10, has_action( 'admin_post_nowcrm_mcp_save', array( McpPage::class, 'save' ) ) );
+	}
+
 	public function test_settings_page_explains_adapter_requirement_and_never_displays_a_password(): void {
 		McpSettings::set_mode( McpSettings::MODE_READ );
 		$_GET = array( 'page' => McpPage::SLUG );
