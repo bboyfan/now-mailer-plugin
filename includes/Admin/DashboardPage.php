@@ -629,7 +629,7 @@ final class DashboardPage {
 							<?php endforeach; ?>
 						</div>
 						<p class="nowcrm-analytics__subtle">
-							<?php esc_html_e( '佇列由 Action Scheduler／WP-Cron 自動推進；此頁不會啟動或重試任何寄送。', 'now-mailer' ); ?>
+							<?php esc_html_e( '站台會依排程處理待寄出的郵件。', 'now-mailer' ); ?>
 						</p>
 					</section>
 

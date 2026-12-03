@@ -1,88 +1,37 @@
-# NOW Mailer – Email Marketing, Newsletter & CRM
+# NOW Mailer
 
-NOW Mailer 是一款自架式 WordPress 電子報、郵件行銷與 CRM 外掛。你可以在同一個後台管理聯絡人、寄送電子報、建立自動化流程與表單。啟用 WooCommerce 後，也能同步訂單、寄送購物車提醒信。
+NOW Mailer 是 WordPress 的自架式電子報與 CRM 外掛。你可以在自己的網站管理訂閱名單、寄送電子報，並安排後續信件。聯絡人與活動紀錄會儲存在自己的 WordPress 資料庫。
 
-CRM 資料儲存在自己的 WordPress 資料庫，不必另外申請雲端 CRM 帳號。外掛不會把使用統計或聯絡人資料回傳給開發者。**目前版號為 `1.2.1`。**
+## 可以用 NOW Mailer 做什麼
 
-## 主要功能
-
-| 功能 | 可以做什麼 |
-| --- | --- |
-| 總覽儀表板 | 可切換聯絡人成長、郵件交付、開信與點擊趨勢圖，整合郵件成效、訂單摘要與啟用中自動化執行數。 |
-| 聯絡人管理 | 用名單、標籤與分眾整理聯絡人。支援 CSV 匯入、自訂欄位、備註與狀態歷程。 |
-| 電子報 | 用 WordPress 區塊編輯器或自訂 HTML 編寫郵件，支援預覽、測試信、排程與定期寄送。 |
-| 範本、序列與自動化 | 重複使用郵件範本、安排多封信的寄送順序，或依事件觸發流程。 |
-| 表單與訂閱 | 建立表單、收集填答，並設定雙重確認訂閱（double opt-in）與一鍵退訂。 |
-| WooCommerce 訂單同步 | 依帳單電子郵件地址連結訂單與聯絡人。支援傳統訂單儲存與高效能訂單儲存（HPOS）。 |
-| 放棄購物車提醒 | 可針對放棄結帳的購物車寄送提醒信。顧客可透過有期限的連結還原購物車；提醒信內容在自動化的 Email 步驟編輯。 |
-| 寄送紀錄與整合 | 透過佇列控管寄送與重試。可選用 Amazon SES／SNS 回報寄送事件，或用 Webhook 與其他系統交換資料。 |
-| MCP for AI Agents | 選用功能。安裝官方 MCP Adapter 後，可用唯讀或可寫模式連接 AI client；能力使用 `nowmailer/*`，專用入口為 `/wp-json/nowmailer/mcp`，預設關閉。 |
-
-## 系統需求
-
-| 項目 | 需求 |
-| --- | --- |
-| WordPress | 6.7 以上 |
-| PHP | 8.3 以上 |
-| WooCommerce | 8.0 以上，僅訂單同步與購物車功能需要 |
-| 郵件傳輸 | 寄送實際郵件時，站台需有可用的 WordPress 郵件傳輸方式 |
-
-沒有安裝 WooCommerce，仍可使用聯絡人、電子報、自動化與表單。Node.js 和 npm 只在從原始碼建置時需要，安裝外掛 ZIP 的站台不需要。
+- **整理聯絡人**：用名單、標籤和分眾找出適合寄送的對象。可匯入 CSV，也能記錄備註、自訂欄位和訂閱狀態。
+- **寄送電子報**：用區塊編輯器或自訂 HTML 編寫郵件。可以預覽、寄測試信、設定排程與定期寄送。
+- **安排後續信件**：建立訂閱表單、設定雙重確認，或依聯絡人與訂單事件啟動自動化流程。
+- **接上 WooCommerce**：同步訂單與聯絡人。啟用購物車提醒後，可讓顧客從有期限的連結還原購物車。
+- **串接其他工具**：用 Webhook 交換資料、接收 Amazon SES 寄送通知，或透過 MCP 連接 AI 工具。
 
 ## 安裝與開始使用
 
-先從原始碼建置安裝 ZIP。請勿直接把 GitHub 的 **Download ZIP** 當成外掛安裝檔。
+1. 在 WordPress 後台的 **外掛 → 安裝外掛** 搜尋 **NOW Mailer**，安裝後啟用。也可從官方外掛頁下載。 [NOW Mailer 外掛頁](https://wordpress.org/plugins/now-mailer/)
+2. 從 **NOW Mailer → 聯絡人** 新增聯絡人，或匯入現有的 CSV 名單。
+3. 到 **電子報** 建立草稿、選擇收件人並預覽。先設定站台的郵件服務，再開啟實際寄送。
 
-```bash
-git clone https://github.com/bboyfan/now-mailer-plugin.git
-cd now-mailer-plugin
-npm ci
-npm run build
-bash bin/build-zip.sh
-```
+需要 WordPress 6.7、PHP 8.3 或更新版本。訂單與購物車功能需要 WooCommerce 8.0 或更新版本。
 
-1. 在 WordPress 後台開啟 **外掛 → 安裝外掛 → 上傳外掛**。
-2. 上傳建置產生的 `dist/now-mailer-1.2.1.zip`，安裝並啟用。
-3. 開啟 **NOW Mailer** 選單。可以先新增一位聯絡人、建立名單，再到 **電子報** 預覽草稿。
+首次啟用時，實際寄送、訂單同步、新顧客自動訂閱、購物車擷取、郵件追蹤和 MCP 都是關閉的。想先確認流程，可以在寄送設定選擇 **本機測試**，只留下寄送紀錄。
 
-啟用時只會建立必要的資料表、預設設定與權限。全新安裝預設不會同步 WooCommerce 訂單、自動將新顧客設為已訂閱、寄送實際郵件、擷取放棄購物車資料或追蹤電子報開信與點擊。
+## 連接 AI 工具
 
-想先測試寄信流程時，可把郵件傳輸設為 **Capture（只寫入本機紀錄，不寄出）**。要正式寄送時，請先確認站台的郵件傳輸可用。`wp_mail()` 回傳成功只表示郵件交給了傳輸系統，不代表已送達收件匣。
+前往 **NOW Mailer → AI 工具連線**。站台須支援 WordPress Abilities API，並安裝 MCP Adapter 0.5.0 或更新版本。啟用後可沿用現有的 WordPress MCP 連線，也可使用畫面上的 NOW Mailer 專用網址。預設為唯讀。 [連線方式與工具說明](docs/mcp.md)
 
-## 資料、隱私與第三方服務
+## 資料與隱私
 
-- **資料儲存與保留：** 聯絡人、訂單關聯、郵件事件、購物車摘要及表單填答都儲存在站台資料庫。支援 WordPress 個人資料匯出，以及透過 `wp nowcrm email retention` 管理歷史郵件內容的保留。停用或刪除外掛不會自動刪除 CRM 資料。
-- **顧客訂閱：** 可選擇在 WooCommerce 結帳頁顯示「訂閱電子報」選項。同步訂單不會變更既有聯絡人的訂閱狀態，匯入舊資料也不等於取得新的行銷同意。
-- **購物車與郵件追蹤：** 啟用購物車擷取後，外掛可在訂單送出前記錄結帳電子郵件地址與購物車內容。啟用相關功能前，請依站台的隱私告知和同意流程處理。郵件服務可能預先載入追蹤像素，因此開信數不等於實際閱讀人數。
-- **外部連線：** 郵件由站台設定的傳輸方式寄出；Amazon SES／SNS 和 Webhook 均須另外設定。MCP 預設關閉；啟用後由你設定的 AI client 透過 Application Password 讀取或寫入 CRM，外掛不會主動呼叫 AI 服務。各項服務的用途、啟用條件、資料項目與適用政策，請見 [`readme.txt`](readme.txt) 的 **External Services**，以及 [`docs/mcp.md`](docs/mcp.md)。
+停用或移除外掛會保留 CRM 資料。NOW Mailer 不向開發者回傳聯絡人或使用統計。郵件服務、Webhook、Amazon SES 和 AI 工具都由站台管理者設定。啟用購物車擷取後，可能在顧客送出訂單前記錄結帳信箱和購物車內容。 [資料與外部服務說明](readme.txt)
 
-外掛提供訂閱、退訂與追蹤控制，不保證符合法規；站台經營者仍須決定如何取得同意、告知用途與保留資料。
+## 開發、建置與支援
 
-## 搬移既有資料
+- 從原始碼建置時，依序執行 `npm ci`、`npm run build `和 `bash bin/build-zip.sh`。安裝用 ZIP 會放在 `dist/`。
+- 從 FluentCRM 搬移資料，或補同步舊訂單，請見 [維運與匯入手冊](docs/operations.md)。測試環境與建置檢查請見 [測試指南](docs/testing.md)。
+- 回報問題時請附上外掛和站台版本、重現步驟與預期結果。 [支援論壇](https://wordpress.org/support/plugin/now-mailer/) · [GitHub Issues](https://github.com/bboyfan/now-mailer-plugin/issues) · [私密漏洞回報](https://github.com/bboyfan/now-mailer-plugin/security/advisories/new)
 
-可透過 WP-CLI 從 FluentCRM 唯讀匯入聯絡人、名單與標籤，也能補齊 WooCommerce 歷史訂單關聯。啟用外掛不會觸發匯入。請先備份，並在測試站執行 `--dry-run` 核對結果，再套用到正式站。操作步驟見[維運與匯入手冊](docs/operations.md)。
-
-## 開發與測試
-
-前端原始碼在 `src/`，使用 `@wordpress/scripts` 建置。修改前端原始碼後，請重新建置並一併提交 `assets/build/` 的變更。
-
-```bash
-npm ci
-npm run check-types
-npm run test:unit
-npm run build
-```
-
-PHP 測試需另外準備 WordPress 測試程式庫、WooCommerce、PHPUnit、Docker 環境及可銷毀的測試資料庫。執行 `tests/bin/run-tests.sh` 前，請先依[測試指南](docs/testing.md)準備環境。資料模型、寄送佇列與 Multisite 支援範圍見[架構說明](docs/architecture.md)。
-
-## 問題回報與貢獻
-
-- 一般問題、功能建議請開 [GitHub Issue](https://github.com/bboyfan/now-mailer-plugin/issues)。回報問題時，請附上 NOW Mailer、WordPress、PHP 與 WooCommerce 版本（如有），以及重現步驟和預期結果。
-- 發現安全問題時，請透過 [GitHub 私密漏洞回報](https://github.com/bboyfan/now-mailer-plugin/security/advisories/new)，不要發在公開 Issue。請勿在公開回報中貼出客戶資料、電子郵件地址或金鑰。
-- 歡迎透過 Pull Request 提交修正。請說明修改原因與驗證方式。
-
-## 授權
-
-NOW Mailer 採 **GPL-2.0-or-later** 授權。詳見 [`LICENSE`](LICENSE)。
-
-Copyright (C) 2026 WENSZU.
+NOW Mailer 採 GPL-2.0-or-later 授權。 [授權條款](LICENSE)

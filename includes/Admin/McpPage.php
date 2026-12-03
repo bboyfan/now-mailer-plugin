@@ -1,6 +1,6 @@
 <?php
 /**
- * MCP for AI Agents settings screen.
+ * MCP settings screen for AI tools.
  *
  * The screen exposes the master switch, read/write mode, adapter status,
  * endpoint, tool count, Application Password link, and client snippets. It
@@ -53,14 +53,14 @@ final class McpPage {
 
 		?>
 		<div class="wrap nowcrm-wrap">
-			<h1 class="wp-heading-inline"><?php esc_html_e( 'MCP for AI Agents', 'now-mailer' ); ?></h1>
+			<h1 class="wp-heading-inline"><?php esc_html_e( 'AI 工具連線（MCP）', 'now-mailer' ); ?></h1>
 			<hr class="wp-header-end" />
 
 			<nav class="nowcrm-settings-crumbs" aria-label="<?php esc_attr_e( '設定位置', 'now-mailer' ); ?>">
 				<p class="description">
 					<a href="<?php echo esc_url( Menu::page_url( Menu::SETTINGS_SLUG ) ); ?>"><?php esc_html_e( '設定', 'now-mailer' ); ?></a>
 					<span aria-hidden="true">/</span>
-					<span aria-current="page"><?php esc_html_e( 'MCP for AI Agents', 'now-mailer' ); ?></span>
+					<span aria-current="page"><?php esc_html_e( 'AI 工具連線（MCP）', 'now-mailer' ); ?></span>
 				</p>
 			</nav>
 
@@ -76,7 +76,7 @@ final class McpPage {
 								<span class="nowcrm-badge nowcrm-badge--success"><?php esc_html_e( '可用', 'now-mailer' ); ?></span>
 							<?php else : ?>
 								<span class="nowcrm-badge nowcrm-badge--danger"><?php esc_html_e( '不可用', 'now-mailer' ); ?></span>
-								<p class="description"><?php esc_html_e( '這個 WordPress 版本沒有 wp_register_ability()。MCP 需要支援 Abilities API 的版本。', 'now-mailer' ); ?></p>
+								<p class="description"><?php esc_html_e( '這個站台目前不支援 MCP。請更新至支援 WordPress Abilities API 的版本。', 'now-mailer' ); ?></p>
 							<?php endif; ?>
 						</td>
 					</tr>
@@ -96,10 +96,10 @@ final class McpPage {
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Endpoint', 'now-mailer' ); ?></th>
+						<th scope="row"><?php esc_html_e( '連線網址', 'now-mailer' ); ?></th>
 						<td>
 							<input type="text" class="large-text code" readonly value="<?php echo esc_attr( $endpoint ); ?>" onclick="this.select();" />
-							<p class="description"><?php esc_html_e( '如果已連線至 WordPress MCP，啟用後可沿用原本的連線探索 nowmailer/* 能力。專用入口的工具名稱使用 nowmailer-*。', 'now-mailer' ); ?></p>
+							<p class="description"><?php esc_html_e( '已連接 WordPress MCP 的工具可以沿用原本的連線。首次連接 NOW Mailer 專用入口時，請複製上方網址。', 'now-mailer' ); ?></p>
 						</td>
 					</tr>
 					<tr>
@@ -107,10 +107,10 @@ final class McpPage {
 						<td><code><?php echo esc_html( (string) $tools ); ?></code></td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Application Passwords', 'now-mailer' ); ?></th>
+						<th scope="row"><?php esc_html_e( '應用程式密碼', 'now-mailer' ); ?></th>
 						<td>
-							<a href="<?php echo esc_url( McpSettings::app_passwords_url() ); ?>"><?php esc_html_e( '前往使用者個人資料建立 Application Password', 'now-mailer' ); ?></a>
-							<p class="description"><?php esc_html_e( '每個 AI client 建議使用獨立密碼；撤銷單一密碼即可斷開該 client。', 'now-mailer' ); ?></p>
+							<a href="<?php echo esc_url( McpSettings::app_passwords_url() ); ?>"><?php esc_html_e( '建立應用程式密碼', 'now-mailer' ); ?></a>
+							<p class="description"><?php esc_html_e( '使用 NOW Mailer 專用網址時，請為各個 AI 工具建立獨立密碼。撤銷密碼即可停止該工具的存取。', 'now-mailer' ); ?></p>
 						</td>
 					</tr>
 				</tbody></table>
@@ -127,7 +127,6 @@ final class McpPage {
 							<input type="checkbox" id="nowcrm-mcp-enabled" name="mcp_enabled" value="1" <?php checked( $enabled ); ?> />
 							<span class="nowcrm-toggle__label"><?php esc_html_e( '啟用 NOW Mailer MCP', 'now-mailer' ); ?></span>
 						</label>
-						<p class="description"><?php esc_html_e( '預設關閉。此開關同時控制通用 WordPress MCP 和 NOW Mailer 專用入口。', 'now-mailer' ); ?></p>
 					</div>
 
 					<fieldset>
@@ -135,12 +134,12 @@ final class McpPage {
 						<p>
 							<label>
 								<input type="radio" name="mcp_mode" value="read" <?php checked( $mode, McpSettings::MODE_READ ); ?> />
-								<?php esc_html_e( '唯讀：只註冊列表、讀取、context、preview', 'now-mailer' ); ?>
+								<?php esc_html_e( '唯讀，可以查看資料和預覽電子報', 'now-mailer' ); ?>
 							</label>
 							<br />
 							<label>
 								<input type="radio" name="mcp_mode" value="write" <?php checked( $mode, McpSettings::MODE_WRITE ); ?> />
-								<?php esc_html_e( '可寫：另外註冊建立、更新、刪除、寄送與 enroll', 'now-mailer' ); ?>
+								<?php esc_html_e( '可寫，可以修改資料、排程和寄送郵件', 'now-mailer' ); ?>
 							</label>
 						</p>
 					</fieldset>
@@ -152,14 +151,13 @@ final class McpPage {
 			</div>
 
 			<div class="nowcrm-panel nowcrm-panel--danger">
-				<h2><?php esc_html_e( '資料邊界', 'now-mailer' ); ?></h2>
-				<p><?php esc_html_e( '啟用 MCP 後，已授權的 AI client 可以讀取聯絡人、郵件內容與 CRM 統計；可寫模式還能修改資料、排程或寄送郵件。請只連線你信任的 client，並使用專用 Application Password。', 'now-mailer' ); ?></p>
-				<p><?php esc_html_e( 'NOW Mailer 不會主動把資料送到 AI 服務；是外部 client 透過 endpoint 讀取。站台管理者可隨時關閉 MCP 或撤銷密碼。', 'now-mailer' ); ?></p>
+				<h2><?php esc_html_e( '資料與隱私', 'now-mailer' ); ?></h2>
+				<p><?php esc_html_e( '連線後，你授權的 AI 工具可讀取聯絡人、郵件內容和統計資料。', 'now-mailer' ); ?></p>
+				<p><?php esc_html_e( '資料由已連線的工具提出請求。關閉 MCP 即可停止所有 AI 工具存取。', 'now-mailer' ); ?></p>
 			</div>
 
 			<div class="nowcrm-panel">
 				<h2><?php esc_html_e( '連線範例', 'now-mailer' ); ?></h2>
-				<p class="description"><?php esc_html_e( '以下範例只含 placeholder，不會保存或顯示 Application Password。', 'now-mailer' ); ?></p>
 
 				<?php foreach ( array( 'claude-code', 'codex', 'cursor', 'claude-desktop', 'generic' ) as $client ) : ?>
 					<?php $snippet = McpSettings::client_snippet( $client ); ?>

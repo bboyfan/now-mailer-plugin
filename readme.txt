@@ -4,219 +4,97 @@ Tags: email marketing, newsletter, crm, marketing automation, contacts
 Requires at least: 6.7
 Tested up to: 7.1
 Requires PHP: 8.3
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Self-hosted email marketing, newsletter, and CRM for WordPress and WooCommerce: contacts, campaigns, automation, forms, and cart recovery.
+Send newsletters, manage contacts, and automate follow-up from your WordPress site. WooCommerce order sync and cart reminders are optional.
 
 == Description ==
 
-NOW Mailer is a self-hosted email marketing, newsletter, and CRM plugin for WordPress and WooCommerce. It uses WordPress and WooCommerce APIs. It does not call a hosted CRM at runtime.
+NOW Mailer brings newsletters, contact management, and email automation into your WordPress dashboard. Your contacts and activity stay in your site's database, and email goes through the mail provider you configure.
 
-= Contacts and lists =
+= What you can do =
 
-* One contact record with email, profile fields, source, and status history.
-* Seven statuses: subscribed, pending, unsubscribed, transactional, bounced, complained, and spammed.
-* Lists, tags, segments, custom fields, notes, and CSV import.
-* WordPress user link and a WordPress personal data exporter.
+* **Manage contacts.** Organize contacts with lists, tags, segments, and custom fields. Import contacts from a CSV file and keep notes and subscription history.
+* **Send newsletters.** Write email in the block editor or use your own HTML. Preview and send a test before scheduling. Reuse templates and set up recurring newsletters.
+* **Automate follow-up.** Send a series of emails over time or start a workflow when an event occurs. Create subscription forms, use double opt-in, and provide unsubscribe links.
+* **Connect WooCommerce.** Sync orders with contacts and send optional abandoned-cart reminders. Customers can use a time-limited link to restore a cart. Order sync supports high-performance order storage (HPOS).
+* **Connect other tools.** Configure webhooks to exchange data, use Amazon SES delivery notifications, or give an AI tool read-only or write access through MCP.
 
-= WooCommerce =
-
-* Optional. Without WooCommerce, contacts and lists still work. Order and cart features stay off.
-* Order sync uses WooCommerce CRUD and supports high-performance order storage (HPOS).
-* New orders, updates, billing email changes, status changes, refunds, and deletes update the contact and order link.
-* A customer list groups WooCommerce contacts. New installs use the neutral name "Customers". An upgrade reuses an existing customer list and does not rename or duplicate it.
-* Checkout consent checkbox and double opt-in are optional and off by default on a fresh install.
-
-= Email and campaigns =
-
-* Persistent email queue with claim, lease, retry, and a pre-send recheck.
-* Campaigns with the block editor or raw HTML, preview, test send, scheduling, pause, resume, and cancel.
-* Recurring campaigns, templates, sequences, and automations.
-* Signed unsubscribe links with single use and one-click POST support.
-* Optional open and click tracking. The site and each campaign start with tracking off. If you turn off site tracking, links already sent still work but stop recording events.
-* Overview dashboard with switchable trend charts (contacts, delivered, opens, clicks), email performance summary, order totals, and active automation runs.
-
-= Forms and cart recovery =
-
-* Native forms with nonce, honeypot, rate limit, validation, and double opt-in handoff.
-* Optional abandoned-cart capture on Classic and block checkout. When enabled, it records checkout email and cart data before order placement.
-* One reminder by default, a signed restore link, and a lost-cart window.
-* The restore link checks products, variations, stock, and coupons before it changes the cart. A failed restore keeps the current cart.
-
-= Delivery events and integrations =
-
-* Optional Amazon SES event handling through Amazon SNS. SNS signature verification and a topic allowlist run before any event is applied.
-* Hard bounces and complaints can suppress an address. Transient bounces do not permanently block it.
-* Outbound webhooks with HMAC signatures and retry.
-* Inbound contact and handler webhooks with scoped keys.
-* Opt-in MCP server for AI clients, with read-only and write modes. Requires the separate MCP Adapter plugin.
-* WP-CLI commands under `wp nowcrm`.
-
-= Requirements =
-
-* PHP 8.3 or later.
-* WordPress 6.7 or later.
-* WooCommerce 8.0 or later for order and cart features. WooCommerce is optional.
-* A working WordPress mail transport for real email.
-
-= First run =
-
-Activation creates the plugin tables, default settings, and capabilities. It does not import data, sync orders, or send email.
-
-A fresh install keeps these features off: WooCommerce order sync, automatic subscription of new WooCommerce contacts, real email sending, abandoned-cart capture, and campaign tracking. Enable only the features you need.
-
-Before you enable sending, configure a mail transport for WordPress. The plugin does not include an SMTP account or mail provider.
-
-= Limits =
-
-* `wp_mail()` returning true means the mail stack accepted the message. It does not prove delivery.
-* Open pixels can be fetched by mailbox providers. Treat opens as a weak signal, not proof that a person read the message.
-* If a worker stops during a send, the queue can mark the job `unknown`. The plugin does not resend it automatically.
-* If WP-Cron is disabled, use a system cron job or the Action Scheduler runner.
-* Cart restore can fail when a cart contains third-party item data, an unavailable variation, or no stock. The plugin then keeps the current cart.
-* The admin interface and most documentation are in Traditional Chinese. This release does not promise an English admin interface.
+The admin interface is in Traditional Chinese. WooCommerce 8.0 or later is required for order and cart features. The other features work independently of WooCommerce.
 
 = Privacy =
 
-NOW Mailer stores contact and activity data in your WordPress database. This can include email addresses, names, phone numbers, order links, list and tag membership, email events, cart snapshots, form entries, and SES event receipts.
+NOW Mailer stores contacts, subscriptions, order links, email activity, cart details, and form entries in your WordPress database. The plugin provides a personal data exporter. Deactivating or deleting the plugin keeps its data.
 
-The plugin sends no data to the plugin author. It does not include a hosted service, telemetry, or a remote CRM.
+Real sending, order sync, automatic WooCommerce subscriptions, cart capture, email tracking, and MCP start off. When enabled, cart capture can record a shopper's email address and cart before checkout is complete. Use your site's privacy notice and consent settings for the data you choose to collect.
 
-Data handling controls:
-
-* The WordPress personal data exporter includes the contact profile, memberships, status history, order links, email metadata and engagement events, carts, form entries, SES receipts, and suppressions.
-* The `wp nowcrm email retention` command previews or applies retention of historical email payloads.
-* Unsubscribe and suppression states are kept across sync and import. Automated WooCommerce sync does not resubscribe a suppressed contact.
-* Tracking and cart capture are off by default. Before you enable them, tell customers what data you collect, why you collect it, and how long you keep it. Use the site's consent process where required.
-* The plugin is a tool, not legal advice. It does not claim compliance with the GDPR, CAN-SPAM, or any other law.
-* MCP is off by default. If you enable it, an external AI client may receive CRM data. You choose the client and its terms; revoke the Application Password or disable MCP to stop access.
+The developer receives no contact or usage data. The external services below are configured by the site administrator.
 
 = External Services =
 
-This plugin uses an external service only when the site operator explicitly enables or configures it. The plugin author operates no remote service and receives no data.
+**WordPress mail provider**
 
-**WordPress mail transport**
+When you enable sending, mail is sent through the provider configured for your site. The provider receives the sender, recipient and reply-to addresses, subject, email body, and delivery headers. The provider's terms and privacy policy apply. You supply the mail provider account.
 
-* Purpose: Delivers queued campaigns, sequence emails, double opt-in confirmations, preference links, and cart reminders.
-* Trigger: Real email sending is enabled in Settings and a message is queued.
-* Data sent: Recipient address, sender name and address, reply-to address, subject, HTML and plain-text body, and email headers (`List-Unsubscribe`, `X-NowCRM-Job`, `X-SES-MESSAGE-TAGS`, and `X-SES-CONFIGURATION-SET`).
-* Destination: The mail transport configured in WordPress (host mailer, SMTP plugin, transactional email plugin, or Amazon SES).
-* Terms and privacy: The terms of service and privacy policy of your chosen mail provider apply. The plugin has no built-in account with any mail provider.
+**Amazon SES and Amazon SNS (optional)**
 
-**Amazon SES event notifications through Amazon SNS (optional)**
+When you connect an SNS topic, the site receives SES delivery, bounce, and complaint notifications with message IDs, recipient addresses, and timestamps. The site confirms the SNS subscription and fetches its public signing certificate from Amazon. [AWS Terms](https://aws.amazon.com/service-terms/) and [AWS Privacy](https://aws.amazon.com/privacy/) apply.
 
-* Purpose: Receives bounce, complaint, and delivery status notifications from Amazon SES via Amazon Simple Notification Service (SNS) and verifies SNS message authenticity before updating contact/job status.
-* Trigger: The operator configures an allowed SNS topic ARN in Settings and subscribes the site endpoint `https://example.com/wp-json/nowcrm/v1/ses/sns` to that topic in AWS.
-* Data received: The SNS envelope and SES notification JSON (SES message ID, recipient address, delivery status, bounce type, complaint details, and timestamps).
-* Data sent to AWS: An HTTPS GET to the SNS `SubscribeURL` to confirm a subscription, and an HTTPS GET to fetch the public SNS signing certificate from `https://sns.<region>.amazonaws.com/` (or `.amazonaws.com.cn` for China regions).
-* Credentials: The plugin does not store AWS credentials and does not call the SES sending API.
-* Privacy policy: https://aws.amazon.com/privacy/
-* Terms of service: https://aws.amazon.com/service-terms/
+**Webhooks (optional)**
 
-**Outbound webhooks (optional)**
+Outbound webhooks send signed event data to the destination you set. Depending on the event, this may include the site address, timestamp, and contact, order, cart, email or list details. Inbound webhooks accept updates authorized with an API key, which may include contact details, list or tag references, or inputs to a registered handler. The connected service's terms and privacy policy apply.
 
-* Purpose: Notifies external systems configured by the site operator when selected CRM, order, cart, email, or term events occur.
-* Trigger: The operator adds a webhook endpoint URL and selects one or more events.
-* Data sent: Signed JSON event payloads (HMAC-SHA256 signature header). The envelope includes a delivery ID, event name, site URL, and timestamp; event objects can include contact details, order details, cart ID, email job metadata, or list/tag details.
-* Destination: Only the URL configured by the operator (HTTPS, or HTTP for local/private networks).
-* Terms and privacy: The terms and privacy policy of your target endpoint operator apply.
+**MCP for AI tools (optional)**
 
-**Inbound webhooks (optional)**
-
-* Purpose: Allows authorized external systems to push contact or handler updates into the site.
-* Trigger: The operator generates a scoped API key and points an external system to the inbound route.
-* Data received: JSON payloads containing email addresses, profile values, list/tag names or IDs, or registered handler payloads.
-* Data sent by the plugin: None outbound (responds synchronously to the caller's HTTP POST request).
-* Terms and privacy: The terms and privacy policy of the sending system apply.
-
-**MCP for AI Agents (optional)**
-
-* Purpose: Lets an AI client that you configure read or, in write mode, update CRM data through the Model Context Protocol.
-* Trigger: An administrator enables MCP, installs the separate MCP Adapter plugin, and connects a client with a WordPress Application Password.
-* Data sent: CRM data requested by the client, which can include contact profiles, list/tag membership, campaigns, automation runs, sequences, and reports. Write mode can also create or update supported records.
-* Destination: The AI client or MCP host that you configure. The plugin author operates no MCP proxy and receives no data.
-* Credentials: WordPress Application Passwords, managed by WordPress. The plugin stores no MCP credential.
-* Terms and privacy: The terms and privacy policy of your chosen AI client apply.
-* Control: MCP is off by default. The default enabled mode is read-only. Disable MCP or revoke the Application Password to stop access.
+When you enable MCP, an AI tool you connect can request CRM data, including contact profiles, list memberships, campaigns, automations, and sequences. Write access also allows supported changes and sends. The dedicated endpoint uses WordPress Application Passwords. An existing WordPress MCP connection uses its existing authentication. The AI provider's terms and privacy policy apply.
 
 **Smart links (optional)**
 
-* Purpose: Applies configured tags/lists to known contacts when they click tracked smart links before redirecting.
-* Trigger: A visitor opens a smart link URL created by the operator.
-* Data sent: None to any third party or the plugin author; redirects the visitor's browser directly to the operator-configured destination URL.
-* Terms and privacy: The terms and privacy policy of the configured destination site apply.
+A smart link can update a known contact's lists or tags and redirect the visitor to the destination you set. The destination site's terms and privacy policy apply.
 
-= Build and source =
+= Source code =
 
-Source code and build tools: https://github.com/bboyfan/now-mailer-plugin
-
-Build the browser assets and the installable ZIP from a clean checkout:
-
-1. Run `npm ci`.
-2. Run `npm run build`.
-3. Run `bash bin/build-zip.sh`.
-
-The build writes `dist/now-mailer-1.2.zip`. The ZIP has one top-level folder named `now-mailer/`. It contains runtime files only: the plugin PHP file, readme, license, PHP includes, in-use CSS and JavaScript, and the built browser assets.
-
-Tests and local fixtures are not part of the plugin ZIP. The repository documents their preparation.
+[Public source code and build instructions](https://github.com/bboyfan/now-mailer-plugin).
 
 == Installation ==
 
-1. In WordPress, open Plugins, then Add New Plugin, then Upload Plugin. Select the ZIP file.
-2. Activate NOW Mailer.
-3. Open the NOW Mailer menu. Enable the features you need in Settings.
-
-You can also extract the ZIP into `wp-content/plugins/` and activate the plugin from the Plugins screen.
+1. In your WordPress dashboard, open Plugins → Add New Plugin and search for NOW Mailer.
+2. Install and activate it, then open NOW Mailer from the dashboard menu.
+3. Add or import contacts and make a newsletter draft. Set up your site's mail provider before enabling real sending.
 
 == Frequently Asked Questions ==
 
-= Does the plugin need WooCommerce? =
+= Does it work without WooCommerce? =
 
-No. Without WooCommerce, order sync and cart features do not run. Contacts, lists, tags, campaigns, and forms still work.
+Yes. Contacts, newsletters, forms, and automations work with a WordPress site. Connect WooCommerce for order sync and abandoned-cart reminders.
 
-= Does the plugin send email by default? =
+= Does activating it send email or import orders? =
 
-No. Real sending is off on a fresh install. The plugin uses the WordPress mail transport that your site already uses.
+Activation prepares the plugin for use. Real sending and order sync are off until you enable them.
 
-= Does the plugin call a hosted CRM or a hosted API? =
+= Which mail provider do I need? =
 
-No. It does not call a hosted CRM. Optional SES event handling and webhooks contact only the endpoints that you configure. See External Services.
+Use the mail provider already configured for your site. In the sending settings, choose the local test mode to record emails without sending them.
 
-= Does the MCP feature send data to the plugin author? =
+= Can I move contacts from an existing list? =
 
-No. MCP is an endpoint on your site. An AI client connects to it only after you enable MCP and supply an Application Password. The plugin makes no outbound AI request.
+Yes. Import a CSV from Contacts. Site administrators can use the documented WP-CLI commands to migrate FluentCRM data or backfill older WooCommerce orders.
 
-= Does the plugin collect telemetry? =
+= How do I connect an AI tool? =
 
-No. It does not send usage data to the plugin author or to WordPress.org.
+In the NOW Mailer menu, open the MCP settings for AI tools. MCP requires a site with the WordPress Abilities API and MCP Adapter 0.5.0 or later. After enabling it, use your existing WordPress MCP connection or the dedicated URL shown in settings. Access starts in read-only mode.
 
-= Does the plugin track email opens and clicks? =
+= What do the sending and open figures mean? =
 
-Only when the site setting and the campaign setting allow it. Fresh installs keep campaign tracking off. Opens are a weak signal because mailbox providers can prefetch the pixel.
-
-= Does the plugin track shopping carts? =
-
-Only when abandoned-cart capture is enabled. The checkout script reads the current WooCommerce session and sends the checkout email to your site. The plugin sets no tracking cookie of its own.
-
-= Can I import existing data? =
-
-Yes, by explicit WP-CLI commands. The plugin can read FluentCRM tables without writing to them, and it can backfill WooCommerce order gaps. Activation and normal requests never import data. Test the import on a copy of the site first.
-
-= Does the plugin work on Multisite? =
-
-On a Multisite network, the plugin runs only on the site IDs returned by the `nowcrm_allowed_site_ids` filter. The default is the main site. Other sites do not create or read CRM data.
-
-= Is the plugin legal compliance guaranteed? =
-
-No. The plugin provides consent, suppression, unsubscribe, and tracking controls. The site operator remains responsible for consent, privacy notices, retention, and local law.
-
-= Does uninstalling delete data? =
-
-No. Deactivation and uninstall keep the plugin tables and options. Delete data separately if your policy requires it.
+A message marked as sent has been accepted by your mail provider. Open counts are estimates because email apps may preload tracking images. Amazon SES delivery notifications can add delivery, bounce, and complaint details.
 
 == Changelog ==
+
+= 1.2.2 =
+* Clarify the plugin directory description and settings, delivery, and AI connection instructions.
+* Add a link to the developer's NOW Store site in the general settings.
 
 = 1.2.1 =
 * Fix a fatal error in WP Admin caused by the MCP settings screen registration.
@@ -248,6 +126,9 @@ No. Deactivation and uninstall keep the plugin tables and options. Delete data s
 * First release candidate.
 
 == Upgrade Notice ==
+
+= 1.2.2 =
+Clearer setup instructions and admin wording.
 
 = 1.2.1 =
 Fixes a WP Admin fatal error introduced in 1.2. Existing settings and data are kept.

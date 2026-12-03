@@ -196,10 +196,9 @@ final class McpTest extends NowCrmTestCase {
 		McpPage::render();
 		$html = (string) ob_get_clean();
 
-		$this->assertStringContainsString( 'MCP for AI Agents', $html );
+		$this->assertStringContainsString( 'AI 工具連線（MCP）', $html );
 		$this->assertStringContainsString( 'nowmailer/mcp', $html );
-		$this->assertStringContainsString( 'nowmailer/*', $html );
-		$this->assertStringContainsString( 'nowmailer-*', $html );
+		$this->assertStringContainsString( '沿用原本的連線', $html );
 		$this->assertStringNotContainsString( 'nowcrm/mcp', $html );
 		$this->assertStringContainsString( 'MCP Adapter', $html );
 		$this->assertStringContainsString( '需要安裝', $html );

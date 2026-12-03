@@ -35,14 +35,14 @@ final class SettingsAdminTest extends NowCrmTestCase {
 
 		$this->assertStringContainsString( 'name="ses_configuration_set"', $html );
 		$this->assertStringContainsString( 'Configuration Set（選填）', $html );
-		$this->assertStringContainsString( 'X-SES-CONFIGURATION-SET', $html );
-		$this->assertStringContainsString( 'SES 可能拒絕寄送', $html );
-		$this->assertStringContainsString( 'Capture 不寄出，也不會帶入', $html );
+		$this->assertStringContainsString( '已在 Amazon SES 建立的 Configuration Set', $html );
+		$this->assertStringContainsString( '填錯名稱可能導致 SES 拒絕寄送', $html );
+		$this->assertStringContainsString( '本機測試只留下紀錄，不會寄出郵件', $html );
 		$this->assertStringContainsString( 'name="ses_topic_arn"', $html );
 		$this->assertStringContainsString( '查看寄送紀錄的診斷', $html );
 		$this->assertStringContainsString( 'page=nowcrm-email&#038;tab=diagnostics', $html );
 		$this->assertStringContainsString( '新郵件最大嘗試次數', $html );
-		$this->assertStringContainsString( '交握結果不明', $html );
+		$this->assertStringContainsString( '手動重試可能讓收件人收到重複郵件', $html );
 
 		$this->assertStringNotContainsString( 'name="ses_region"', $html );
 		$this->assertStringNotContainsString( '>Region<', $html );
@@ -51,10 +51,20 @@ final class SettingsAdminTest extends NowCrmTestCase {
 	public function test_general_tab_distinguishes_no_choice_from_a_decline_and_scopes_doi(): void {
 		$html = $this->render_page( array( 'tab' => 'general' ) );
 
-		$this->assertStringContainsString( '沒有做出選擇，不是拒絕', $html );
-		$this->assertStringContainsString( '勾選是明確同意，取消勾選是明確拒絕', $html );
-		$this->assertStringContainsString( '雙重確認範圍', $html );
-		$this->assertStringContainsString( '維持 transactional', $html );
+		$this->assertStringContainsString( '結帳頁未顯示訂閱選項，且站台未要求雙重確認時，才會自動訂閱新聯絡人', $html );
+		$this->assertStringContainsString( '新顧客勾選即同意訂閱，未勾選就不訂閱', $html );
+		$this->assertStringContainsString( '站台或名單設定要求雙重確認', $html );
+		$this->assertStringContainsString( '確認前只會收到交易相關郵件', $html );
+	}
+
+	public function test_now_store_link_is_limited_to_general_settings(): void {
+		$general = $this->render_page( array( 'tab' => 'general' ) );
+
+		$this->assertSame( 1, substr_count( $general, 'href="https://nowstore.app/"' ) );
+		$this->assertStringContainsString( 'href="https://nowstore.app/" target="_blank" rel="noopener noreferrer"', $general );
+		foreach ( array( 'email', 'fields', 'system' ) as $tab ) {
+			$this->assertStringNotContainsString( 'nowstore.app', $this->render_page( array( 'tab' => $tab ) ) );
+		}
 	}
 
 	public function test_valid_configuration_set_is_trimmed_and_saved(): void {

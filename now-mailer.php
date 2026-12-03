@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       NOW Mailer – Email Marketing, Newsletter & CRM
  * Plugin URI:        https://github.com/bboyfan/now-mailer-plugin
- * Description:       A self-hosted CRM for WordPress and WooCommerce: contacts, lists, tags, campaigns, automation, and abandoned-cart email. WooCommerce is optional.
- * Version:           1.2.1
+ * Description:       Send newsletters, manage contacts, and automate email follow-up from your WordPress dashboard.
+ * Version:           1.2.2
  * Requires at least: 6.7
  * Requires PHP:      8.3
  * Author:            WENSZU
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'NOWCRM_VERSION', '1.2.1' );
+define( 'NOWCRM_VERSION', '1.2.2' );
 define( 'NOWCRM_FILE', __FILE__ );
 define( 'NOWCRM_DIR', __DIR__ );
 

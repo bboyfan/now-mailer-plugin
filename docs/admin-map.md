@@ -38,7 +38,7 @@ Gutenberg 原生套件；Abandoned Cart 用輕量 TypeScript 編譯成一般 JS�
 | 同意與偏好 | `admin.php?page=nowcrm-consent` | `ConsentSettings` | `nowcrm_manage_settings` | 雙重確認、偏好中心名單、個別名單覆寫與合規限制分卡；尚未設定時不公開任何名單 | 儲存不觸發寄送；各來源套用同意政策；名單可見範圍不會改寫退訂或抑制 | 6 |
 | Webhooks | `admin.php?page=nowcrm-webhooks`、`&webhook=<id>&view=detail` | `WebhooksPage` | `nowcrm_manage_settings` | 端點、傳送紀錄、入站分頁；新增與編輯各自開啟，端點詳情列該端點的傳送紀錄 | 簽章密鑰不放在列表；既有 `webhook=<id>` 編輯網址保留 | 6 |
 | API 金鑰 | `admin.php?page=nowcrm-api-keys`、`&view=new` | `ApiKeysPage` | 既有設定與 WordPress 權限 | 先列現有金鑰，按需建立；新值只顯示一次 | 沿用 WordPress Application Passwords 與既有撤銷權限 | 6 |
-| MCP | `admin.php?page=nowcrm-mcp` | `McpPage` | `nowcrm_manage_settings` | Adapter 狀態、開關、唯讀／可寫、endpoint、工具數與 client snippets | 預設關閉；既有 WordPress MCP 可探索 `nowmailer/*` abilities；專用 `/wp-json/nowmailer/mcp` 要求 Application Password 與 CRM 權限 | 7 |
+| AI 工具連線（MCP） | `admin.php?page=nowcrm-mcp` | `McpPage` | `nowcrm_manage_settings` | Adapter 狀態、開關、唯讀／可寫、endpoint、工具數與 client snippets | 預設關閉；既有 WordPress MCP 可探索 `nowmailer/*` abilities；專用 `/wp-json/nowmailer/mcp` 要求 Application Password 與 CRM 權限 | 7 |
 | 工具 | `admin.php?page=nowcrm-tools`、`&tab=diagnostics`、`&tab=woo` | `ToolsPage` | `nowcrm_manage_settings` | 診斷分頁為預設（SNS 端點、版本、資料表）；Woo 分頁先呈現通知 owner 與已知衝突，再提供確認後的切換。FluentCRM 遷移只在 WP-CLI；舊 `tab=migration` 網址回到診斷 | CSV 沿用聯絡人匯入；Woo 對帳／歷史回填、資料保留與 FluentCRM 遷移留在 CLI | 6 |
 
 五個工作流程列表共用 `WorkflowCatalog` 的標頭、狀態筆數、搜尋、分頁（預設 10 筆）和選取列。

@@ -110,13 +110,12 @@ wp nowcrm import status</code></pre>
 
 				<div class="nowcrm-panel">
 					<h2><?php esc_html_e( '寄送診斷', 'now-mailer' ); ?></h2>
-					<p class="description"><?php esc_html_e( '佇列統計、手動 worker 與寄送紀錄在各自頁面；這裡不重複顯示或執行寄送。', 'now-mailer' ); ?></p>
-					<ul class="nowcrm-meta">
+						<ul class="nowcrm-meta">
 						<li><span><?php esc_html_e( '寄送紀錄與抑制名單', 'now-mailer' ); ?></span>
 							<a href="<?php echo esc_url( Menu::page_url( Menu::EMAIL_SLUG ) ); ?>"><?php esc_html_e( '開啟寄送紀錄', 'now-mailer' ); ?></a></li>
 						<li><span><?php esc_html_e( '寄送診斷分頁', 'now-mailer' ); ?></span>
 							<a href="<?php echo esc_url( Menu::page_url( Menu::EMAIL_SLUG, array( 'tab' => EmailLogPage::TAB_DIAGNOSTICS ) ) ); ?>"><?php esc_html_e( '開啟診斷', 'now-mailer' ); ?></a></li>
-						<li><span><?php esc_html_e( '系統狀態與手動 worker', 'now-mailer' ); ?></span>
+						<li><span><?php esc_html_e( '系統狀態與寄送診斷', 'now-mailer' ); ?></span>
 							<a href="<?php echo esc_url( Menu::page_url( Menu::SETTINGS_SLUG, array( 'tab' => 'system' ) ) ); ?>"><?php esc_html_e( '開啟設定 → 系統', 'now-mailer' ); ?></a></li>
 					</ul>
 				</div>

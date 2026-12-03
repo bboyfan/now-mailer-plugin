@@ -10,12 +10,12 @@ MCP gives an authenticated external client access to CRM data. A fresh install k
 
 ## Use an existing WordPress MCP connection
 
-Enable MCP in **NOW Mailer → MCP** and keep the WordPress connection you already use. With the default WordPress MCP Adapter, use its discovery tool to find abilities in the `nowmailer/` namespace. The connection uses its existing WordPress identity. NOW checks the current mode and the user’s CRM permissions for each call.
+Enable MCP in **NOW Mailer → AI 工具連線** and keep the WordPress connection you already use. With the default WordPress MCP Adapter, use its discovery tool to find abilities in the `nowmailer/` namespace. The connection uses its existing WordPress identity. NOW checks the current mode and the user’s CRM permissions for each call.
 
 ## Set up a dedicated connection
 
 1. Install and activate WordPress MCP Adapter 0.5.0 or newer.
-2. Go to **NOW Mailer → MCP**.
+2. Go to **NOW Mailer → AI 工具連線**.
 3. Enable the endpoint.
 4. Choose **read** or **write** mode.
 5. Create a WordPress Application Password from the linked profile screen.

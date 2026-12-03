@@ -226,8 +226,8 @@ final class Menu {
 
 		$this->hooks[] = (string) add_submenu_page(
 			self::DASHBOARD_SLUG,
-			__( 'MCP for AI Agents', 'now-mailer' ),
-			__( 'MCP', 'now-mailer' ),
+			__( 'AI 工具連線（MCP）', 'now-mailer' ),
+			__( 'AI 工具連線', 'now-mailer' ),
 			Capabilities::MANAGE_SETTINGS,
 			self::MCP_SLUG,
 			array( McpPage::class, 'render' )

@@ -500,7 +500,7 @@ final class EmailLogPage {
 				<?php endforeach; ?>
 			</ul>
 			<p class="description">
-				<?php esc_html_e( '以上是佇列狀態：全部是全站 Job 數，「已送出」表示 transport 已接受，還不代表已送達信箱。這些計數不受下方篩選影響。', 'now-mailer' ); ?>
+				<?php esc_html_e( '上方顯示全站統計。「已送出」表示郵件服務已接收這封信；送達結果請見郵件的寄送通知。', 'now-mailer' ); ?>
 			</p>
 			<ul class="nowcrm-meta">
 				<?php foreach ( $order as $key ) : ?>
@@ -900,7 +900,7 @@ final class EmailLogPage {
 						<td><?php echo esc_html( ContactHistory::status_label( (string) $job['status'] ) ); ?></td>
 					</tr>
 					<tr>
-						<th scope="row"><?php esc_html_e( '送出時間（transport 接受）', 'now-mailer' ); ?></th>
+						<th scope="row"><?php esc_html_e( '郵件服務接收時間', 'now-mailer' ); ?></th>
 						<td><?php echo esc_html( Menu::format_datetime( (string) ( $job['accepted_at'] ?? '' ) ) ); ?></td>
 					</tr>
 					<tr>
@@ -935,7 +935,7 @@ final class EmailLogPage {
 			<div class="nowcrm-panel nowcrm-panel--hint">
 				<h2><?php esc_html_e( '技術錯誤', 'now-mailer' ); ?></h2>
 				<pre><?php echo esc_html( $error ); ?></pre>
-				<p class="description"><?php esc_html_e( '這是佇列或 transport 回報的原始文字，僅供排查；不代表已再次嘗試。', 'now-mailer' ); ?></p>
+				<p class="description"><?php esc_html_e( '這是寄送系統回報的錯誤，可用來排查原因。', 'now-mailer' ); ?></p>
 			</div>
 		<?php endif; ?>
 
@@ -1180,7 +1180,7 @@ final class EmailLogPage {
 		$ses_configured = '' !== trim( Settings::string( 'ses_topic_arn' ) );
 		?>
 		<div class="nowcrm-panel">
-			<h2><?php esc_html_e( '佇列與 worker 狀態', 'now-mailer' ); ?></h2>
+			<h2><?php esc_html_e( '寄送佇列與排程', 'now-mailer' ); ?></h2>
 			<ul class="nowcrm-meta">
 				<li>
 					<span><?php esc_html_e( '實際寄送開關', 'now-mailer' ); ?></span>
@@ -1225,37 +1225,37 @@ final class EmailLogPage {
 			</ul>
 
 			<?php if ( ! $sending ) : ?>
-				<p class="description"><?php esc_html_e( '實際寄送關閉時，worker 不處理佇列，也不會更新上次成功時間；排程本身仍可能繼續觸發。', 'now-mailer' ); ?></p>
+				<p class="description"><?php esc_html_e( '實際寄送已關閉。待寄出的郵件會留在佇列。', 'now-mailer' ); ?></p>
 			<?php endif; ?>
 
 			<?php if ( null === $health['next_scheduled_at'] ) : ?>
 				<p class="description">
-					<strong><?php esc_html_e( '找不到已排程的 worker。', 'now-mailer' ); ?></strong>
-					<?php esc_html_e( '重新載入任一 NOW 頁面會嘗試排程；若仍沒有排程，請檢查 Action Scheduler 或 WP-Cron 的設定與失敗紀錄。本頁不會自動補排程。', 'now-mailer' ); ?>
+					<strong><?php esc_html_e( '找不到寄送排程。', 'now-mailer' ); ?></strong>
+					<?php esc_html_e( '請重新載入 NOW Mailer 的其他頁面以重新安排寄送。如果問題持續，請檢查 Action Scheduler 或 WP-Cron。', 'now-mailer' ); ?>
 				</p>
 			<?php elseif ( $health['overdue'] ) : ?>
 				<p class="description">
 					<strong><?php esc_html_e( '下次排程已逾時超過 5 分鐘。', 'now-mailer' ); ?></strong>
-					<?php esc_html_e( 'worker 可能沒有執行；請檢查 Action Scheduler、WP-Cron 或伺服器排程與失敗紀錄。手動處理只執行一批，不會修正排程。', 'now-mailer' ); ?>
+					<?php esc_html_e( '請檢查寄送排程和失敗紀錄。手動執行只處理一批，排程需另外修正。', 'now-mailer' ); ?>
 				</p>
 			<?php endif; ?>
 
 			<?php if ( $health['wp_cron_disabled'] && 'wp-cron' === $health['scheduler'] ) : ?>
 				<p class="description">
 					<strong><?php esc_html_e( 'DISABLE_WP_CRON 已定義。', 'now-mailer' ); ?></strong>
-					<?php esc_html_e( 'WP-Cron 不會由頁面請求觸發，必須由伺服器排程呼叫 wp-cron.php。本頁無法確認伺服器排程是否存在，也不代表作業系統排程已設定。', 'now-mailer' ); ?>
+					<?php esc_html_e( '站台已關閉頁面觸發的 WP-Cron。請確認伺服器有定期執行 wp-cron.php。', 'now-mailer' ); ?>
 				</p>
 			<?php endif; ?>
 
 			<?php if ( $sending && null === $health['last_success_at'] ) : ?>
 				<p class="description">
 					<strong><?php esc_html_e( '寄送已開啟，但尚未記錄成功執行。', 'now-mailer' ); ?></strong>
-					<?php esc_html_e( '若寄送期間沒有成功執行，佇列不會前進；請確認排程來源正在呼叫 worker。', 'now-mailer' ); ?>
+					<?php esc_html_e( '請確認站台的排程能處理待寄出的郵件。', 'now-mailer' ); ?>
 				</p>
 			<?php endif; ?>
 
 			<p class="description">
-				<?php esc_html_e( '此頁需要設定權限。手動執行只處理一批佇列，仍受寄送開關、聯絡人狀態與抑制名單限制；待人工查核為失敗、未知與已抑制的總數，只供查核，不代表每筆都能重試（有回條或購物車 unknown 會阻擋重試）。', 'now-mailer' ); ?>
+				<?php esc_html_e( '手動處理仍會依寄送設定、訂閱狀態與抑制名單判斷能否寄出。請在各筆寄送紀錄查看是否可以重試。', 'now-mailer' ); ?>
 			</p>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="nowcrm_run_queue" />
@@ -1317,14 +1317,14 @@ final class EmailLogPage {
 			<?php if ( (int) $ses['failed'] > 0 ) : ?>
 				<p class="description">
 					<strong><?php esc_html_e( '有事件處理失敗。', 'now-mailer' ); ?></strong>
-					<?php esc_html_e( '請檢查伺服器錯誤記錄；本頁不顯示原始錯誤、payload 或收件者資料。', 'now-mailer' ); ?>
+					<?php esc_html_e( '請查看伺服器的錯誤紀錄。', 'now-mailer' ); ?>
 				</p>
 			<?php endif; ?>
 
 			<?php if ( 'capture' === Settings::string( 'email_transport' ) ) : ?>
 				<p class="description">
-					<strong><?php esc_html_e( '目前 Local transport 是 Capture。', 'now-mailer' ); ?></strong>
-					<?php esc_html_e( 'Capture 不寄出，因此不會有真實 SES 回條；這裡的計數只反映曾收到的通知。', 'now-mailer' ); ?>
+					<strong><?php esc_html_e( '目前使用本機測試模式。', 'now-mailer' ); ?></strong>
+					<?php esc_html_e( '本機測試只留下寄送紀錄。上方統計來自 SES 已送達本站的通知。', 'now-mailer' ); ?>
 				</p>
 			<?php endif; ?>
 

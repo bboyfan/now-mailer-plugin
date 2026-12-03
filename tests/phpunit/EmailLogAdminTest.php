@@ -467,20 +467,20 @@ final class EmailLogAdminTest extends NowCrmTestCase {
 		$html = $this->render_page( array( 'tab' => 'diagnostics' ) );
 
 		$this->assertStringContainsString( '寄送紀錄', $html );
-		$this->assertStringNotContainsString( '佇列與 worker 狀態', $html );
+		$this->assertStringNotContainsString( '寄送佇列與排程', $html );
 		$this->assertStringNotContainsString( 'nowcrm_run_queue', $html );
 
 		$suppression = $this->render_page( array( 'tab' => 'suppression' ) );
 
 		$this->assertStringContainsString( '抑制名單', $suppression );
 		$this->assertStringContainsString( 'aria-current="page"', $suppression );
-		$this->assertStringNotContainsString( '佇列與 worker 狀態', $suppression );
+		$this->assertStringNotContainsString( '寄送佇列與排程', $suppression );
 	}
 
 	public function test_administrator_diagnostics_keeps_worker_action_in_settings_scope(): void {
 		$html = $this->render_page( array( 'tab' => 'diagnostics' ) );
 
-		$this->assertStringContainsString( '佇列與 worker 狀態', $html );
+		$this->assertStringContainsString( '寄送佇列與排程', $html );
 		$this->assertStringContainsString( 'value="nowcrm_run_queue"', $html );
 		$this->assertStringContainsString( '實際寄送開關', $html );
 	}
@@ -497,7 +497,7 @@ final class EmailLogAdminTest extends NowCrmTestCase {
 
 		$html = $this->render_page( array( 'tab' => 'diagnostics' ) );
 
-		$this->assertStringContainsString( '佇列與 worker 狀態', $html );
+		$this->assertStringContainsString( '寄送佇列與排程', $html );
 		$this->assertStringContainsString( '上次成功執行', $html );
 		$this->assertStringContainsString( '尚未記錄', $html );
 		$this->assertStringContainsString( '下次排程', $html );
