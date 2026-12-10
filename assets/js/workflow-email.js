@@ -322,6 +322,10 @@
 			post( config.previewAction, collect( scope ) ).then( function ( result ) {
 				status( scope, '', false );
 				openPreview( result );
+
+				if ( result.warnings && result.warnings.length ) {
+					status( scope, result.warnings.join( ' ' ), false );
+				}
 			} ).catch( function ( error ) {
 				status( scope, error.message, true );
 			} );
@@ -336,8 +340,14 @@
 			status( scope, config.labels.loading, false );
 			var payload = collect( scope );
 			payload.confirm = '1';
-			post( config.testAction, payload ).then( function () {
-				status( scope, config.labels.queued, false );
+			post( config.testAction, payload ).then( function ( result ) {
+				var message = config.labels.queued;
+
+				if ( result.warnings && result.warnings.length ) {
+					message += ' ' + result.warnings.join( ' ' );
+				}
+
+				status( scope, message, false );
 			} ).catch( function ( error ) {
 				status( scope, error.message, true );
 			} );

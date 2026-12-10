@@ -154,10 +154,23 @@ Gutenberg 原生套件；Abandoned Cart 用輕量 TypeScript 編譯成一般 JS�
   「上一個月／季／年」取本期起日所在日曆期的前一個完整期間，不會與本期重疊；相鄰等長比較則使用前一段期間。
 - 聯絡人成長依 `created_at`，名單、標籤篩選使用目前的成員關係，不推測過去的名單組成。
   狀態與分佈快照獨立於日期。電子報以交付與事件各自的時間統計；已交付不等於送達，
-  開信可能是預取。電子報 CSV 匯出本期、目前篩選的完整結果，不只匯出目前頁。
+  開信可能是預取。電子報 CSV 匯出本期、目前篩選的完整結果，不只匯出目前頁。即使 Campaign
+  在期間前寄送、期間內才有歸因訂單，仍會出現在電子報明細、總計與 CSV；寄送／互動計數維持
+  各自的日期語意。
 - 自動化報表的執行依保存中的 `started_at`，結果是現在的狀態；重新進入可能重用同一筆執行，
-  不是完整進入歷史。訂單僅使用已計入的 `order_links`，金額依幣別分組，不推算電子報營收。
+  不是完整進入歷史。沒有當期 Run、但有歸因訂單的自動化仍列入明細，執行與狀態計數為 0；
+  前 50 名 Run 的限制不會在合併營收來源前排除它們。訂單僅使用已計入的 `order_links`，金額
+  依幣別分組；電子報、序列與自動化營收只使用已鎖定的 `attribution_*` 來源，且與 Commerce
+  共用購物車挽回優先條件，不重複計入。沒有可靠來源的訂單不推測補值。
   購物車以目前仍存在且曾在期間內放棄的購物車為群組。郵件建立訂單與已付款成交分列；金額只加總 Woo 標記已付款且計入營收的訂單淨額，不因重複放棄而多計。
+- 電子報寄送報表另有收件人管理：可依全部／已交付／已開信／未開信／已點擊／未點擊／
+  指定連結／失敗／結果不明篩選，並以姓名、歷史寄送地址或目前 Email 搜尋；支援選取目前
+  頁面或全部符合條件、批次加入／移除標籤。開信／點擊篩選依寄送當下實際記錄在 accepted job
+  的 tracking flags；寄送後才開啟設定不會把舊信變成未開信／未點擊，寄送後關閉也不會抹掉
+  當時可判定的分類。舊 job 或混合設定缺少可靠旗標時只顯示既有事件，不提供未開信／未點擊
+  推論。失敗重試只處理已確認未交付的終態失敗；Unknown、Accepted、Sending、已抑制、hard bounce、
+  complaint、退訂、Email 已變更或已有 provider 結果的郵件會略過；原始 campaign 不會被改回
+  sending。
 - 手動驗收：從總覽切換 7 天並開啟報表；切換主題後確認日期仍在。套用自訂比較並展開每日數值；
   由電子報表打開單封、回到同期間、核對 CSV，再以窄視窗確認長表格可橫捲。
 
@@ -319,8 +332,14 @@ Gutenberg 原生套件；Abandoned Cart 用輕量 TypeScript 編譯成一般 JS�
     metadata，不含 SQL。受眾預覽／估算是即時計算，`snapshot` 只在確認成功時凍結。
 - REST（`nowcrm/v1`）：
   - `GET`／`POST /campaigns/{id}/preview`（POST body 僅 `html` 或 `blocks` + 選配 `design`：草稿未儲存內容，唯讀）
-  - `GET /campaigns/{id}/recipient-options?field=<provider.field>&search=&selected=<id,id>`（草稿唯讀；
-    只回 `{options:[{value,label}]}`，未知欄位 422）
+  - `GET /filter-options?field=<provider.field>&search=&selected=<value,value>`（需
+    `nowcrm_manage_contacts`；供聯絡人、分眾、序列、自動化與電子報受眾 UI 共用選項）
+  - `GET /campaigns/{id}/report-recipients?filter=&link=&search=&page=&per_page=`（需 campaign
+    edit 權限；回原始 job 的收件人、counts、可篩選連結、tracking state 與標籤）
+  - `POST /campaigns/{id}/report-recipients/actions`（`add_tag`／`remove_tag`／`retry`；
+    支援 `job_ids` 或 `all_matching` + 固定 ID 上界 `upper` + cursor `after` + `search`；
+    每次請求只處理一個 200 筆批次，前端依 `next_after` 續呼，回 `done`／`next_after`／`upper`；
+    篩選、連結與搜尋會套用到全部符合批次）
   - `POST /campaigns/{id}/recipients`（body `{audience,page?,count_only?}`；草稿唯讀，回
     `{count,page,per_page,recipients:[{id,email,name}]}`，每頁 20 筆並夾到最後一頁）。
     `count_only:true` 只回 `{count}`，不讀名單列；簡單模式（全部／名單／標籤／動態分眾）由前端
@@ -428,8 +447,8 @@ npm run build && npm run check-types
 
 | 類別 | 鍵 |
 |---|---|
-| 觸發 | `contact_created`、`contact_updated`、`contact_status_changed`、`term_attached`、`term_detached`、`csv_imported`、`order_completed`、`order_refunded`、`order_cancelled`、`cart_abandoned`、`contact_birthday`、`wp_login` |
-| 動作 | `apply_list`、`remove_list`、`apply_tag`、`remove_tag`、`set_status`、`add_to_sequence`；`apply_company`／`detach_company` 僅保留給既有已儲存步驟，新步驟不再提供 |
+| 觸發 | `contact_created`、`contact_updated`、`contact_status_changed`、`term_attached`、`term_detached`、`csv_imported`、`order_completed`、`order_status_changed`、`order_refunded`、`order_cancelled`、`cart_abandoned`、`contact_birthday`、`wp_login` |
+| 動作 | `apply_list`、`remove_list`、`apply_tag`、`remove_tag`、`set_status`、`add_to_sequence`、`update_contact`、`add_note`、`cancel_sequence`、`outgoing_webhook`、`create_coupon`、`add_order_note`；`apply_company`／`detach_company` 僅保留給既有已儲存步驟，新步驟不再提供 |
 | 步驟種類 | `action`、`wait`、`email`、`condition`、`split`、`goal`、`end` |
 | 目標事件（goal 用） | `term_attached`、`term_detached`、`status_changed` |
 | 分支 | `yes`、`no`（`condition`）；`a`、`b`（`split`）；`timeout`（`goal`） |
@@ -440,7 +459,8 @@ npm run build && npm run check-types
 [
   'name' => '...', 'status' => 'draft|active|paused',
   'trigger_key' => 'order_completed',
-  'trigger_config' => ['statuses'=>[], 'sources'=>[], 'term_ids'=>[], 'term_types'=>[], 'conditions'=>plan],
+  'trigger_config' => ['statuses'=>[], 'sources'=>[], 'term_ids'=>[], 'term_types'=>[], 'conditions'=>plan,
+                       'order_status_from'=>[], 'order_status_to'=>[], 'order_product_ids'=>[], 'order_category_ids'=>[]],
   'entry_config' => ['run_once'=>false, 'force_run'=>false],
   'steps' => [
     ['kind'=>'action', 'action_key'=>'apply_tag', 'config'=>['term_id'=>12]],
@@ -516,8 +536,21 @@ Admin-post 動作（全部要求 capability＋nonce）：
   `steps_json`，因此基本欄位仍可儲存。
 - 條件編輯器提供欄位、運算子與值的表單，也保留進階 JSON；兩種入口都存同一份
   `AdvancedFilters` plan，後端會重驗。
-- UI 的觸發篩選只暴露狀態、名單／標籤、類型與來源；`trigger_config.conditions`（進階篩選 plan）
-  仍由 repository/API 支援，尚未做專屬 UI。
+- 觸發篩選依 trigger 顯示可用的狀態、名單／標籤、類型、來源，以及訂單相關條件。
+  `order_status_from`／`order_status_to` 只適用於 `order_status_changed`；`order_product_ids`／
+  `order_category_ids` 用當次訂單，與條件步驟的歷史購買 plan 分開。觸發前聯絡人條件以
+  `trigger_conditions_json` 儲存同一份 `AdvancedFilters` plan；留空表示不限制，後端仍以
+  同一目錄重驗。UI 的進階篩選 plan 由 repository/API 重驗，商品與分類選項走共用的
+  filter-options 端點。
+- 新動作使用同一個 step card：更新聯絡人欄位（一般＋自訂）、新增筆記／活動、取消序列、
+  HTTP 請求、建立優惠券、新增私人訂單備註。HTTP 動作重用 `UrlGuard` 的安全網址規則與
+  `wp_safe_remote_request`，不建立第二套 webhook delivery；優惠券與筆記以 Run／Step 標記
+  去重，重試不會重複建立。
+- Smartcodes 由 `Email\Smartcodes` 統一提供；聯絡人、自訂欄位、Woo 客戶統計、當次訂單與
+  優惠券只在具備對應 context 的編輯器出現。已知 token 缺值時輸出空字串或
+  `{{token|fallback}}`，未知 token 保留原字串並在預覽／測試提示。當次訂單以 Run 的
+  `source_ref` 為準，沒有 context 時不回退最近一筆訂單；預覽／測試使用明確標示的範例訂單
+  與優惠券 context。
 - 狀態操作是獨立表單，避免與主編輯表單巢狀。刪除有確認對話框。
 - 列表的執行中、等待中、完成筆數各連到對應的執行狀態；執行紀錄沿用 Contacts 表格，
   窄畫面可橫捲，A/B 摘要置於主要紀錄下方。

@@ -1053,4 +1053,35 @@ final class ContactAdvancedFiltersTest extends NowCrmTestCase {
 		$this->assertStringContainsString( 'notice-error', $error_html );
 		$this->assertStringContainsString( '不支援的篩選欄位', $error_html );
 	}
+
+	public function test_extended_filters_are_available_in_the_contact_builder(): void {
+		$this->assertArrayHasKey( 'woo.order_count', AdvancedFilters::fields() );
+
+		$plan = ContactAdvancedFilters::parse_request(
+			array(
+				'nowcrm_adv' => array(
+					array(
+						array(
+							'property' => 'woo.products',
+							'operator' => 'in',
+							'value'    => array( '123' ),
+						),
+					),
+				),
+			)
+		);
+
+		$this->assertNotWPError( $plan );
+		$this->assertSame( 'woo', $plan['groups'][0][0]['provider'] );
+		$this->assertSame( 'products', $plan['groups'][0][0]['field'] );
+
+		ob_start();
+		ContactAdvancedFilters::render( $plan );
+		$html = (string) ob_get_clean();
+
+		$this->assertStringContainsString( 'WooCommerce 訂購', $html );
+		$this->assertStringContainsString( 'data-nowcrm-lookup', $html );
+		$this->assertStringContainsString( 'data-field="woo.products"', $html );
+	}
+
 }

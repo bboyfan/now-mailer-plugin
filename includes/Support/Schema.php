@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 final class Schema {
 
 	public const VERSION_OPTION = 'nowcrm_schema_version';
-	public const VERSION        = '2.8.0';
+	public const VERSION        = '2.9.0';
 
 	/**
 	 * Every table owned by the plugin, keyed by short name.
@@ -222,11 +222,22 @@ final class Schema {
 			date_completed datetime NULL default NULL,
 			synced_at datetime NOT NULL,
 			sync_version int(10) unsigned NOT NULL default 1,
+			attribution_source varchar(20) NOT NULL default '',
+			attribution_source_id bigint(20) unsigned NULL default NULL,
+			attribution_step varchar(64) NOT NULL default '',
+			attribution_job_id bigint(20) unsigned NULL default NULL,
+			attribution_run_id bigint(20) unsigned NULL default NULL,
+			attribution_model varchar(20) NOT NULL default '',
+			attribution_clicked_at datetime NULL default NULL,
+			attribution_attributed_at datetime NULL default NULL,
+			attribution_window_days smallint(5) unsigned NOT NULL default 0,
 			PRIMARY KEY  (id),
 			UNIQUE KEY order_id (order_id),
 			KEY contact_id (contact_id),
 			KEY is_counted (is_counted),
-			KEY date_created (date_created)
+			KEY date_created (date_created),
+			KEY attribution_source (attribution_source,attribution_source_id),
+			KEY attribution_job (attribution_job_id)
 		) {$charset};";
 
 		$sql[] = "CREATE TABLE {$events} (

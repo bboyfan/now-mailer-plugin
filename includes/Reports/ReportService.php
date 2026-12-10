@@ -8,9 +8,10 @@
  * null when the denominator is zero, so the page can show "—" instead of a
  * fake 0%.
  *
- * Attribution limits are deliberate. order_links has no campaign column, so
- * per-campaign revenue is not reported. Order revenue is grouped by currency
- * and is never summed across currencies.
+ * Attribution comes from the stored order_links attribution columns, which a
+ * click records and the order sync locks. Revenue is always grouped by
+ * currency and is never summed across currencies; a report row can carry one
+ * amount per currency.
  *
  * @package NowCRM
  */
@@ -18,6 +19,7 @@
 namespace NowCRM\Reports;
 
 use NowCRM\Campaign\Campaigns;
+use NowCRM\Cart\CartRepository;
 use NowCRM\Contacts\Status;
 use NowCRM\Support\Schema;
 use NowCRM\Terms\TermRepository;
@@ -39,16 +41,29 @@ final class ReportService {
 		$campaign_id = absint( $filters['campaign_id'] ?? 0 );
 		$state       = sanitize_key( (string) ( $filters['status'] ?? '' ) );
 
-		$accepted = $this->accepted_counts( $range, $campaign_id );
-		$events   = $this->event_counts( $range, $campaign_id );
-		$ids      = array_values( array_unique( array_merge( array_keys( $accepted ), array_keys( $events ) ) ) );
+		$accepted    = $this->accepted_counts( $range, $campaign_id );
+		$events      = $this->event_counts( $range, $campaign_id );
+		$attribution = $this->campaign_attribution( $range );
+		$ids         = array_values(
+			array_unique(
+				array_merge(
+					array_keys( $accepted ),
+					array_keys( $events ),
+					array_keys( $attribution )
+				)
+			)
+		);
+
+		if ( $campaign_id > 0 ) {
+			$ids = array_values( array_intersect( $ids, array( $campaign_id ) ) );
+		}
 
 		if ( ! $ids ) {
 			return array();
 		}
 
 		$posts = $this->campaign_posts( $ids );
-		$rows  = array();
+		$rows        = array();
 
 		foreach ( $ids as $id ) {
 			$id   = (int) $id;
@@ -63,16 +78,18 @@ final class ReportService {
 			}
 
 			$row = array(
-				'campaign_id'      => $id,
-				'name'             => $live ? (string) $post['name'] : ( '#' . $id ),
-				'status'           => $key,
-				'accepted'         => (int) ( $accepted[ $id ] ?? 0 ),
-				'opens'            => (int) ( $events[ $id ]['opens'] ?? 0 ),
-				'clicks'           => (int) ( $events[ $id ]['clicks'] ?? 0 ),
-				'bounces'          => (int) ( $events[ $id ]['bounces'] ?? 0 ),
-				'complaints'       => (int) ( $events[ $id ]['complaints'] ?? 0 ),
-				'unsubscribes'     => (int) ( $events[ $id ]['unsubscribes'] ?? 0 ),
-				'detail_available' => $live,
+				'campaign_id'         => $id,
+				'name'                => $live ? (string) $post['name'] : ( '#' . $id ),
+				'status'              => $key,
+				'accepted'            => (int) ( $accepted[ $id ] ?? 0 ),
+				'opens'               => (int) ( $events[ $id ]['opens'] ?? 0 ),
+				'clicks'              => (int) ( $events[ $id ]['clicks'] ?? 0 ),
+				'bounces'             => (int) ( $events[ $id ]['bounces'] ?? 0 ),
+				'complaints'          => (int) ( $events[ $id ]['complaints'] ?? 0 ),
+				'unsubscribes'        => (int) ( $events[ $id ]['unsubscribes'] ?? 0 ),
+				'attributed_orders'   => (int) ( $attribution[ $id ]['orders'] ?? 0 ),
+				'attributed_revenue'  => (array) ( $attribution[ $id ]['by_currency'] ?? array() ),
+				'detail_available'    => $live,
 			);
 
 			$rows[] = $this->with_rates( $row );
@@ -121,19 +138,28 @@ final class ReportService {
 	 */
 	public function totals( array $rows ): array {
 		$totals = array(
-			'accepted'     => 0,
-			'opens'        => 0,
-			'clicks'       => 0,
-			'bounces'      => 0,
-			'complaints'   => 0,
-			'unsubscribes' => 0,
+			'accepted'          => 0,
+			'opens'             => 0,
+			'clicks'            => 0,
+			'bounces'           => 0,
+			'complaints'        => 0,
+			'unsubscribes'      => 0,
+			'attributed_orders' => 0,
 		);
+
+		$revenue = array();
 
 		foreach ( $rows as $row ) {
 			foreach ( array_keys( $totals ) as $key ) {
 				$totals[ $key ] += (int) ( $row[ $key ] ?? 0 );
 			}
+
+			foreach ( (array) ( $row['attributed_revenue'] ?? array() ) as $currency => $amount ) {
+				$revenue[ (string) $currency ] = (float) ( $revenue[ (string) $currency ] ?? 0 ) + (float) $amount;
+			}
 		}
+
+		$totals['attributed_revenue'] = $revenue;
 
 		return $this->with_rates( $totals );
 	}
@@ -361,8 +387,7 @@ final class ReportService {
 		$orders      = 0;
 
 		foreach ( $rows as $row ) {
-			$currency = strtoupper( (string) $row['currency'] );
-			$label    = '' === $currency ? '—' : $currency;
+			$label    = self::currency_key( (string) $row['currency'] );
 			$count    = (int) $row['orders'];
 			$revenue  = (float) $row['revenue'];
 
@@ -381,6 +406,148 @@ final class ReportService {
 			'average_orders' => self::rate( $orders, $customers ),
 			'by_currency'    => $by_currency,
 		);
+	}
+
+	/**
+	 * Counted orders attributed to each campaign inside the range.
+	 *
+	 * The map is keyed by campaign id. Campaigns without an attributed order
+	 * are absent, so callers fall back to zero. Revenue stays grouped by
+	 * currency and is never summed across currencies.
+	 *
+	 * @return array<int, array{orders: int, by_currency: array<string, float>}>
+	 */
+	public function campaign_attribution( DateRange $range ): array {
+		return $this->attribution_source_map( 'campaign', $range );
+	}
+
+	/**
+	 * Counted sequence-attributed orders grouped by step UUID.
+	 *
+	 * An order without a step UUID lands under the empty-string key. Passing a
+	 * sequence id restricts the result to that sequence.
+	 *
+	 * @return array{orders: int, by_currency: array<string, float>, by_step: array<string, array{orders: int, by_currency: array<string, float>}>}
+	 */
+	public function sequence_attribution( DateRange $range, int $sequence_id = 0 ): array {
+		return $this->attribution_steps( 'sequence', $sequence_id, $range );
+	}
+
+	/**
+	 * All-time sequence attribution grouped by step UUID.
+	 *
+	 * StepStats reports one queue without a date range, so it cannot use the
+	 * ranged contract above. The grouping and source rules are identical.
+	 *
+	 * @return array<string, array{orders: int, by_currency: array<string, float>}>
+	 */
+	public function sequence_step_attribution( int $sequence_id ): array {
+		return $this->attribution_step_map( 'sequence', $sequence_id, null );
+	}
+
+	/**
+	 * Counted automation-attributed orders grouped by automation step id.
+	 *
+	 * @return array{orders: int, by_currency: array<string, float>, by_step: array<string, array{orders: int, by_currency: array<string, float>}>}
+	 */
+	public function automation_attribution( DateRange $range, int $automation_id = 0 ): array {
+		return $this->attribution_steps( 'automation', $automation_id, $range );
+	}
+
+	/**
+	 * Mutually exclusive revenue attribution for counted orders in the range.
+	 *
+	 * A counted order belongs to exactly one category: cart recovery wins over
+	 * email attribution, then a supported email source wins over unattributed.
+	 * Each category keeps revenue per currency. The total is the same counted
+	 * order summary the commerce task already shows, never a second revenue
+	 * source.
+	 *
+	 * @return array{cart_recovered: array{orders: int, by_currency: array<string, float>}, email: array{orders: int, by_currency: array<string, float>}, unattributed: array{orders: int, by_currency: array<string, float>}, total: array{orders: int, customers: int, average_orders: float|null, by_currency: array<string, array{orders: int, revenue: float, average: float|null}>}}
+	 */
+	public function commerce_attribution( DateRange $range ): array {
+		global $wpdb;
+
+		$links    = Schema::table( 'order_links' );
+		$recovery = $this->cart_recovery_join();
+		$sql      = "SELECT links.currency AS currency,
+					COUNT(*) AS orders,
+					COALESCE(SUM(CASE WHEN recovered_cart.order_id IS NOT NULL THEN 1 ELSE 0 END), 0) AS cart_orders,
+					COALESCE(SUM(CASE WHEN recovered_cart.order_id IS NOT NULL THEN links.net_total ELSE 0 END), 0) AS cart_revenue,
+					COALESCE(SUM(CASE WHEN recovered_cart.order_id IS NULL AND links.attribution_source IN (%s, %s, %s) THEN 1 ELSE 0 END), 0) AS email_orders,
+					COALESCE(SUM(CASE WHEN recovered_cart.order_id IS NULL AND links.attribution_source IN (%s, %s, %s) THEN links.net_total ELSE 0 END), 0) AS email_revenue,
+					COALESCE(SUM(CASE WHEN recovered_cart.order_id IS NULL AND links.attribution_source NOT IN (%s, %s, %s) THEN 1 ELSE 0 END), 0) AS other_orders,
+					COALESCE(SUM(CASE WHEN recovered_cart.order_id IS NULL AND links.attribution_source NOT IN (%s, %s, %s) THEN links.net_total ELSE 0 END), 0) AS other_revenue
+				FROM %i AS links
+				{$recovery['sql']}
+				WHERE links.is_counted = 1 AND links.date_created IS NOT NULL
+					AND links.date_created >= %s AND links.date_created < %s
+				GROUP BY links.currency
+				ORDER BY links.currency ASC";
+
+		$params = array_merge(
+			array(
+				'campaign',
+				'sequence',
+				'automation',
+				'campaign',
+				'sequence',
+				'automation',
+				'campaign',
+				'sequence',
+				'automation',
+				'campaign',
+				'sequence',
+				'automation',
+				$links,
+			),
+			$recovery['params'],
+			array( $range->from_utc, $range->to_utc )
+		);
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- only placeholders were appended.
+		$rows = (array) $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
+
+		$categories = array(
+			'cart_recovered' => array(
+				'orders'      => 0,
+				'by_currency' => array(),
+			),
+			'email'          => array(
+				'orders'      => 0,
+				'by_currency' => array(),
+			),
+			'unattributed'   => array(
+				'orders'      => 0,
+				'by_currency' => array(),
+			),
+		);
+
+		foreach ( $rows as $row ) {
+			$currency = self::currency_key( (string) $row['currency'] );
+			$cart     = (int) $row['cart_orders'];
+			$email    = (int) $row['email_orders'];
+			$other    = (int) $row['other_orders'];
+
+			if ( $cart > 0 ) {
+				$categories['cart_recovered']['orders'] += $cart;
+				$categories['cart_recovered']['by_currency'][ $currency ] = (float) ( $categories['cart_recovered']['by_currency'][ $currency ] ?? 0 ) + (float) $row['cart_revenue'];
+			}
+
+			if ( $email > 0 ) {
+				$categories['email']['orders'] += $email;
+				$categories['email']['by_currency'][ $currency ] = (float) ( $categories['email']['by_currency'][ $currency ] ?? 0 ) + (float) $row['email_revenue'];
+			}
+
+			if ( $other > 0 ) {
+				$categories['unattributed']['orders'] += $other;
+				$categories['unattributed']['by_currency'][ $currency ] = (float) ( $categories['unattributed']['by_currency'][ $currency ] ?? 0 ) + (float) $row['other_revenue'];
+			}
+		}
+
+		$categories['total'] = $this->order_summary( $range );
+
+		return $categories;
 	}
 
 	/**
@@ -629,15 +796,17 @@ final class ReportService {
 		$rows = $this->campaign_rows( $range, array( 'campaign_id' => $campaign_id ) );
 		$row  = $rows[0] ?? $this->with_rates(
 			array(
-				'campaign_id'  => $campaign_id,
-				'name'         => $this->campaign_name( $campaign_id, $post ),
-				'status'       => $this->campaign_state( $campaign_id ),
-				'accepted'     => 0,
-				'opens'        => 0,
-				'clicks'       => 0,
-				'bounces'      => 0,
-				'complaints'   => 0,
-				'unsubscribes' => 0,
+				'campaign_id'         => $campaign_id,
+				'name'                => $this->campaign_name( $campaign_id, $post ),
+				'status'              => $this->campaign_state( $campaign_id ),
+				'accepted'            => 0,
+				'opens'               => 0,
+				'clicks'              => 0,
+				'bounces'             => 0,
+				'complaints'          => 0,
+				'unsubscribes'        => 0,
+				'attributed_orders'   => 0,
+				'attributed_revenue'  => array(),
 			)
 		);
 
@@ -897,58 +1066,60 @@ final class ReportService {
 	}
 
 	/**
-	 * Bounded automation run starts grouped by automation and current state.
+	 * Automation run starts grouped by automation and current state.
 	 *
 	 * automation_runs keeps one retained row per automation and contact, so
-	 * this counts starts, not enrollment history. The headline total is a
-	 * separate count so the bounded list cannot understate it.
+	 * this counts starts, not enrollment history. The headline run total is a
+	 * separate count so the bounded detail list cannot understate it. The
+	 * top-50 run list is merged with every automation that has attributed
+	 * revenue, so the LIMIT never hides a revenue source. Attributed-only
+	 * automations keep zero execution counters.
 	 *
-	 * @return array{total: int, rows: array<int, array<string, mixed>>}
+	 * @return array{total: int, automations: int, attributed_orders: int, attributed_revenue: array<string, float>, rows: array<int, array<string, mixed>>}
 	 */
 	public function automation_summary( DateRange $range ): array {
 		global $wpdb;
 
 		$runs = Schema::table( 'automation_runs' );
 
-		$totals = (array) $wpdb->get_row(
+		$total = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) AS total, COUNT(DISTINCT automation_id) AS automations
-				FROM %i WHERE started_at >= %s AND started_at < %s",
+				'SELECT COUNT(*) FROM %i WHERE started_at >= %s AND started_at < %s',
 				$runs,
 				$range->from_utc,
 				$range->to_utc
-			),
-			ARRAY_A
+			)
 		);
 
-		$total       = (int) ( $totals['total'] ?? 0 );
-		$automations = (int) ( $totals['automations'] ?? 0 );
-
-		$rows = (array) $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT automation_id, COUNT(*) AS total,
-					SUM(status = %s) AS active, SUM(status = %s) AS waiting,
-					SUM(status = %s) AS completed, SUM(status = %s) AS cancelled,
-					SUM(status = %s) AS failed,
-					MIN(started_at) AS first_start, MAX(started_at) AS last_start
-				FROM %i
-				WHERE started_at >= %s AND started_at < %s
-				GROUP BY automation_id
-				ORDER BY total DESC, automation_id ASC
-				LIMIT 50",
-				'active',
-				'waiting',
-				'completed',
-				'cancelled',
-				'failed',
-				$runs,
-				$range->from_utc,
-				$range->to_utc
-			),
-			ARRAY_A
+		$run_ids = array_map(
+			'intval',
+			(array) $wpdb->get_col(
+				$wpdb->prepare(
+					'SELECT DISTINCT automation_id FROM %i WHERE started_at >= %s AND started_at < %s',
+					$runs,
+					$range->from_utc,
+					$range->to_utc
+				)
+			)
 		);
 
-		$ids   = array_map( 'intval', array_column( $rows, 'automation_id' ) );
+		$attribution = $this->attribution_source_map( 'automation', $range );
+		$rows        = $this->automation_run_rows( $range, array(), 50 );
+		$row_ids     = array_map( 'intval', array_column( $rows, 'automation_id' ) );
+		$missing     = array_values( array_diff( array_keys( $attribution ), $row_ids ) );
+
+		if ( $missing ) {
+			$rows = array_merge( $rows, $this->automation_run_rows( $range, $missing ) );
+		}
+
+		$by_id = array();
+
+		foreach ( $rows as $row ) {
+			$by_id[ (int) $row['automation_id'] ] = $row;
+		}
+
+		$ids = array_values( array_unique( array_merge( $row_ids, array_keys( $attribution ) ) ) );
+		$ids = array_map( 'intval', $ids );
 		$names = array();
 
 		if ( $ids ) {
@@ -966,30 +1137,104 @@ final class ReportService {
 			}
 		}
 
-		$out = array();
+		$out                = array();
+		$attributed_orders  = 0;
+		$attributed_revenue = array();
 
-		foreach ( $rows as $row ) {
-			$id = (int) $row['automation_id'];
+		foreach ( $attribution as $entry ) {
+			$attributed_orders += (int) $entry['orders'];
+
+			foreach ( $entry['by_currency'] as $currency => $amount ) {
+				$attributed_revenue[ $currency ] = (float) ( $attributed_revenue[ $currency ] ?? 0 ) + (float) $amount;
+			}
+		}
+
+		foreach ( $ids as $id ) {
+			$row = $by_id[ $id ] ?? array();
 
 			$out[] = array(
-				'automation_id' => $id,
-				'name'          => $names[ $id ] ?? ( '#' . $id ),
-				'total'         => (int) $row['total'],
-				'active'        => (int) $row['active'],
-				'waiting'       => (int) $row['waiting'],
-				'completed'     => (int) $row['completed'],
-				'cancelled'     => (int) $row['cancelled'],
-				'failed'        => (int) $row['failed'],
-				'first_start'   => (string) $row['first_start'],
-				'last_start'    => (string) $row['last_start'],
+				'automation_id'      => $id,
+				'name'               => $names[ $id ] ?? ( '#' . $id ),
+				'total'              => (int) ( $row['total'] ?? 0 ),
+				'active'             => (int) ( $row['active'] ?? 0 ),
+				'waiting'            => (int) ( $row['waiting'] ?? 0 ),
+				'completed'          => (int) ( $row['completed'] ?? 0 ),
+				'cancelled'          => (int) ( $row['cancelled'] ?? 0 ),
+				'failed'             => (int) ( $row['failed'] ?? 0 ),
+				'first_start'        => (string) ( $row['first_start'] ?? '' ),
+				'last_start'         => (string) ( $row['last_start'] ?? '' ),
+				'attributed_orders'  => (int) ( $attribution[ $id ]['orders'] ?? 0 ),
+				'attributed_revenue' => (array) ( $attribution[ $id ]['by_currency'] ?? array() ),
 			);
 		}
 
-		return array(
-			'total'       => $total,
-			'automations' => $automations,
-			'rows'        => $out,
+		usort(
+			$out,
+			static function ( array $left, array $right ): int {
+				return ( $right['total'] <=> $left['total'] )
+					?: ( $left['automation_id'] <=> $right['automation_id'] );
+			}
 		);
+
+		return array(
+			'total'              => $total,
+			'automations'        => count( array_unique( array_merge( $run_ids, array_keys( $attribution ) ) ) ),
+			'attributed_orders'  => $attributed_orders,
+			'attributed_revenue' => $attributed_revenue,
+			'rows'               => $out,
+		);
+	}
+
+	/**
+	 * Bounded automation run aggregates for one range.
+	 *
+	 * @param DateRange $range Range to aggregate.
+	 * @param int[]     $ids   Optional automation restriction.
+	 * @param int       $limit Optional SQL limit; zero means no limit.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function automation_run_rows( DateRange $range, array $ids = array(), int $limit = 0 ): array {
+		global $wpdb;
+
+		$runs = Schema::table( 'automation_runs' );
+		$sql  = "SELECT automation_id, COUNT(*) AS total,
+					SUM(status = %s) AS active, SUM(status = %s) AS waiting,
+					SUM(status = %s) AS completed, SUM(status = %s) AS cancelled,
+					SUM(status = %s) AS failed,
+					MIN(started_at) AS first_start, MAX(started_at) AS last_start
+				FROM %i
+				WHERE started_at >= %s AND started_at < %s";
+
+		$params = array(
+			'active',
+			'waiting',
+			'completed',
+			'cancelled',
+			'failed',
+			$runs,
+			$range->from_utc,
+			$range->to_utc,
+		);
+
+		$ids = array_values( array_unique( array_filter( array_map( 'intval', $ids ) ) ) );
+
+		if ( $ids ) {
+			$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+
+			$sql .= " AND automation_id IN ({$placeholders})";
+
+			$params = array_merge( $params, $ids );
+		}
+
+		$sql .= ' GROUP BY automation_id ORDER BY total DESC, automation_id ASC';
+
+		if ( $limit > 0 ) {
+			$sql     .= ' LIMIT %d';
+			$params[] = $limit;
+		}
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- only generated placeholders were appended.
+		return (array) $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
 	}
 
 	/**
@@ -1053,6 +1298,164 @@ final class ReportService {
 		}
 
 		return $days;
+	}
+
+	/**
+	 * Normalized currency key. Empty stored currency keeps the report's dash.
+	 */
+	private static function currency_key( string $currency ): string {
+		$code = strtoupper( trim( $currency ) );
+
+		return '' === $code ? '—' : $code;
+	}
+
+	/**
+	 * Shared cart-recovery precedence join.
+	 *
+	 * A counted order can carry email attribution and also belong to a
+	 * recovered cart. Cart recovery owns that order in every report, so the
+	 * same join is used by commerce categories and by every email-source
+	 * attribution query. The order meta is never changed.
+	 *
+	 * @return array{sql: string, params: array<int, mixed>}
+	 */
+	private function cart_recovery_join(): array {
+		return array(
+			'sql'    => 'LEFT JOIN (
+				SELECT DISTINCT recovered_order_id AS order_id
+				FROM %i
+				WHERE status = %s AND recovered_order_id > 0
+			) AS recovered_cart ON recovered_cart.order_id = links.order_id',
+			'params' => array( Schema::table( 'carts' ), CartRepository::STATUS_RECOVERED ),
+		);
+	}
+
+	/**
+	 * Attribution rows for one source, optionally restricted by source and range.
+	 *
+	 * `attribution_source_id > 0` is deliberate: legacy rows without a source
+	 * attribution key never create a phantom report group. Recovered carts are
+	 * excluded here so source detail reconciles with the commerce email bucket.
+	 *
+	 * @param string         $source    campaign, sequence or automation.
+	 * @param int            $source_id Optional source restriction.
+	 * @param DateRange|null $range     Optional range; null means all time.
+	 * @return array<int, array{source_id: int|string, step: string, currency: string, orders: int|string, revenue: int|string}>
+	 */
+	private function attribution_rows( string $source, int $source_id = 0, ?DateRange $range = null ): array {
+		global $wpdb;
+
+		$table    = Schema::table( 'order_links' );
+		$recovery = $this->cart_recovery_join();
+		$sql      = "SELECT links.attribution_source_id AS source_id, links.attribution_step AS step, links.currency,
+				COUNT(*) AS orders, COALESCE(SUM(links.net_total), 0) AS revenue
+			FROM %i AS links
+			{$recovery['sql']}
+			WHERE links.is_counted = 1 AND links.date_created IS NOT NULL
+				AND links.attribution_source = %s AND links.attribution_source_id > 0
+				AND recovered_cart.order_id IS NULL";
+		$params = array_merge( array( $table ), $recovery['params'], array( $source ) );
+
+		if ( $source_id > 0 ) {
+			$sql     .= ' AND links.attribution_source_id = %d';
+			$params[] = $source_id;
+		}
+
+		if ( null !== $range ) {
+			$sql     .= ' AND links.date_created >= %s AND links.date_created < %s';
+			$params[] = $range->from_utc;
+			$params[] = $range->to_utc;
+		}
+
+		$sql .= ' GROUP BY links.attribution_source_id, links.attribution_step, links.currency ORDER BY links.attribution_source_id ASC, links.attribution_step ASC, links.currency ASC';
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- only placeholders were appended.
+		return (array) $wpdb->get_results( $wpdb->prepare( $sql, $params ), ARRAY_A );
+	}
+
+	/**
+	 * Attribution map keyed by source id.
+	 *
+	 * @return array<int, array{orders: int, by_currency: array<string, float>}>
+	 */
+	private function attribution_source_map( string $source, DateRange $range ): array {
+		$map = array();
+
+		foreach ( $this->attribution_rows( $source, 0, $range ) as $row ) {
+			$id = (int) $row['source_id'];
+
+			if ( $id <= 0 ) {
+				continue;
+			}
+
+			if ( ! isset( $map[ $id ] ) ) {
+				$map[ $id ] = array(
+					'orders'      => 0,
+					'by_currency' => array(),
+				);
+			}
+
+			$currency = self::currency_key( (string) $row['currency'] );
+
+			$map[ $id ]['orders'] += (int) $row['orders'];
+			$map[ $id ]['by_currency'][ $currency ] = (float) ( $map[ $id ]['by_currency'][ $currency ] ?? 0 ) + (float) $row['revenue'];
+		}
+
+		return $map;
+	}
+
+	/**
+	 * Attribution map keyed by step id or UUID, including the empty step.
+	 *
+	 * @return array<string, array{orders: int, by_currency: array<string, float>}>
+	 */
+	private function attribution_step_map( string $source, int $source_id, ?DateRange $range ): array {
+		$steps = array();
+
+		foreach ( $this->attribution_rows( $source, $source_id, $range ) as $row ) {
+			$step = (string) $row['step'];
+
+			if ( ! isset( $steps[ $step ] ) ) {
+				$steps[ $step ] = array(
+					'orders'      => 0,
+					'by_currency' => array(),
+				);
+			}
+
+			$currency = self::currency_key( (string) $row['currency'] );
+
+			$steps[ $step ]['orders'] += (int) $row['orders'];
+			$steps[ $step ]['by_currency'][ $currency ] = (float) ( $steps[ $step ]['by_currency'][ $currency ] ?? 0 ) + (float) $row['revenue'];
+		}
+
+		ksort( $steps );
+
+		return $steps;
+	}
+
+	/**
+	 * Overall attribution plus the per-step map for one source.
+	 *
+	 * @return array{orders: int, by_currency: array<string, float>, by_step: array<string, array{orders: int, by_currency: array<string, float>}>}
+	 */
+	private function attribution_steps( string $source, int $source_id, ?DateRange $range ): array {
+		$by_step = $this->attribution_step_map( $source, $source_id, $range );
+		$orders  = 0;
+		$revenue = array();
+
+		foreach ( $by_step as $data ) {
+			$orders += (int) $data['orders'];
+
+			foreach ( $data['by_currency'] as $currency => $amount ) {
+				$revenue[ $currency ] = (float) ( $revenue[ $currency ] ?? 0 ) + (float) $amount;
+			}
+		}
+
+		return array(
+			'orders'      => $orders,
+			'by_currency' => $revenue,
+			'by_step'     => $by_step,
+		);
 	}
 
 	/**

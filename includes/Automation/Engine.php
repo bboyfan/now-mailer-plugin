@@ -790,10 +790,19 @@ final class Engine {
 		}
 
 		if ( is_wp_error( $result ) ) {
+			$data     = $result->get_error_data();
+			$outcome  = is_array( $data ) && isset( $data['outcome'] ) ? sanitize_key( (string) $data['outcome'] ) : '';
+			$status   = 'unknown' === $outcome ? RunRepository::EVENT_INTERRUPTED : RunRepository::EVENT_FAILED;
+			$payload  = array( 'error' => $result->get_error_message() );
+
+			if ( is_array( $data ) ) {
+				$payload = array_merge( $payload, $data );
+			}
+
 			$this->runs->update_event(
 				(int) $event['event']['id'],
-				array( 'error' => $result->get_error_message() ),
-				RunRepository::EVENT_FAILED
+				$payload,
+				$status
 			);
 			$this->runs->fail( (int) $run['id'], $result->get_error_message() );
 

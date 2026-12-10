@@ -21,6 +21,7 @@ declare global {
 	interface Window {
 		nowcrmCampaignWorkspace: {
 			endpoint: string;
+			filterEndpoint: string;
 			nonce: string;
 			listUrl: string;
 			listLabel: string;
@@ -53,6 +54,38 @@ type Report = Base & {
 	jobs: Record< 'total' | 'queued' | 'sending' | 'accepted' | 'suppressed' | 'failed' | 'unknown' | 'cancelled', number >;
 	metrics: Record< 'opened' | 'clicked' | 'bounce' | 'complaint' | 'unsubscribe', number >;
 };
+type ReportRecipient = {
+	id: number;
+	contact_id: number;
+	email: string;
+	name: string;
+	recipient: string;
+	status: string;
+	delivery_status: string;
+	attempts: number;
+	last_error: string;
+	opened: boolean;
+	clicked: boolean;
+	click_count: number;
+	retryable: boolean;
+};
+type ReportRecipientPage = {
+	items: ReportRecipient[];
+	total: number;
+	page: number;
+	per_page: number;
+	pages: number;
+	filter: string;
+	link: string;
+	search: string;
+	counts: Record< string, number >;
+	filters: Record< string, string >;
+	tracking_enabled: boolean;
+	tracking: { open: boolean; click: boolean; has_open: boolean; has_click: boolean };
+	links: Array<{ url: string; recipients: number }>;
+	tags: Term[];
+};
+type ReportAction = 'add_tag' | 'remove_tag' | 'retry';
 type Workspace = Editing | Report;
 type Review = { count: number; token: string; sender: string; audience: string; ready: boolean; sample: string[]; reply_to: string; preview: EmailPreview };
 type Operation = 'unschedule' | 'pause' | 'resume' | 'cancel';
@@ -124,11 +157,34 @@ function fetchRecipientCount( audience: Audience, signal: AbortSignal ) {
 }
 
 function fetchRecipientOptions( field: string, search: string, selected: string[] ) {
-	return request< { options: RecipientLookup[] } >( '/recipient-options', 'GET', undefined, {
-		field,
-		search,
-		selected: selected.join( ',' ),
+	const url = new URL( config.filterEndpoint );
+	url.searchParams.set( 'field', field );
+	url.searchParams.set( 'search', search );
+	url.searchParams.set( 'selected', selected.join( ',' ) );
+
+	return apiFetch< { options: RecipientLookup[] } >( {
+		url: url.toString(),
+		method: 'GET',
+		cache: 'no-store',
+		headers: { 'X-WP-Nonce': config.nonce },
 	} );
+}
+
+function fetchReportRecipients( params: { filter: string; link: string; search: string; page: number } ) {
+	return request< ReportRecipientPage >( '/report-recipients', 'GET', undefined, {
+		filter: params.filter,
+		link: params.link,
+		search: params.search,
+		page: String( params.page ),
+	} );
+}
+
+function runReportAction( data: Record< string, unknown > ) {
+	return request< { action: string; contacts?: number; changed?: number; retried?: number; skipped?: number; reasons?: Record< string, number >; done: boolean; next_after: number; upper: number } >(
+		'/report-recipients/actions',
+		'POST',
+		data
+	);
 }
 
 function WorkspaceApp() {
@@ -914,6 +970,319 @@ function WorkspaceApp() {
 	);
 }
 
+function RecipientReportPanel( { data }: { data: Report } ) {
+	const [ page, setPage ] = useState( 1 );
+	const [ filter, setFilter ] = useState( 'all' );
+	const [ link, setLink ] = useState( '' );
+	const [ search, setSearch ] = useState( '' );
+	const [ searchDraft, setSearchDraft ] = useState( '' );
+	const [ result, setResult ] = useState< ReportRecipientPage | null >( null );
+	const [ loading, setLoading ] = useState( false );
+	const [ selected, setSelected ] = useState< number[] >( [] );
+	const [ allMatching, setAllMatching ] = useState( false );
+	const [ tagId, setTagId ] = useState( 0 );
+	const [ confirmAction, setConfirmAction ] = useState< ReportAction | null >( null );
+	const [ running, setRunning ] = useState( false );
+	const [ feedback, setFeedback ] = useState( '' );
+	const [ error, setError ] = useState( '' );
+
+	const load = ( nextPage = page ) => {
+		setLoading( true );
+		setError( '' );
+		fetchReportRecipients( { filter, link, search, page: nextPage } )
+			.then( ( next ) => {
+				setResult( next );
+				setSelected( [] );
+				if ( tagId === 0 && next.tags.length ) {
+					setTagId( Number( next.tags[ 0 ].id ) );
+				}
+			} )
+			.catch( ( reason: unknown ) => setError( messageOf( reason ) || __( '無法載入收件人。', 'now-mailer' ) ) )
+			.finally( () => setLoading( false ) );
+	};
+
+	useEffect( () => {
+		load( page );
+	}, [ page, filter, link, search ] ); // eslint-disable-line react-hooks/exhaustive-deps
+
+	const counts = result?.counts ?? {};
+	const rows = result?.items ?? [];
+	const pageIds = rows.map( ( row ) => row.id );
+	const selectedRows = rows.filter( ( row ) => selected.includes( row.id ) );
+	const totalSelected = allMatching ? ( result?.total ?? 0 ) : selected.length;
+	const canRetry = allMatching ? ( counts.retryable ?? 0 ) > 0 : selectedRows.some( ( row ) => row.retryable );
+	const canTag = totalSelected > 0 && tagId > 0;
+
+	const togglePage = ( checked: boolean ) => {
+		setAllMatching( false );
+		setSelected( checked ? pageIds : [] );
+	};
+
+	const perform = async ( action: ReportAction ) => {
+		setRunning( true );
+		setError( '' );
+		setFeedback( '' );
+
+		try {
+			let after = 0;
+			let upper = 0;
+			let done = false;
+			let contacts = 0;
+			let changed = 0;
+			let retried = 0;
+			let skipped = 0;
+			const reasons: Record< string, number > = {};
+
+			while ( ! done ) {
+				const previous = after;
+				const payload: Record< string, unknown > = {
+					action,
+					filter,
+					link,
+					search,
+					all_matching: allMatching,
+					job_ids: allMatching ? [] : selected,
+					tag_id: tagId,
+					after,
+					upper,
+				};
+				const next = await runReportAction( payload );
+
+				contacts += next.contacts ?? 0;
+				changed += next.changed ?? 0;
+				retried += next.retried ?? 0;
+				skipped += next.skipped ?? 0;
+				Object.entries( next.reasons ?? {} ).forEach( ( [ reason, count ] ) => {
+					reasons[ reason ] = ( reasons[ reason ] ?? 0 ) + count;
+				} );
+				done = next.done;
+				after = next.next_after;
+				upper = next.upper ?? upper;
+
+				if ( ! allMatching || after <= 0 ) {
+					done = true;
+				} else if ( ! Number.isFinite( after ) || after <= previous ) {
+					break;
+				}
+			}
+
+			if ( 'retry' === action ) {
+				const skippedText = skipped > 0
+					? sprintf(
+						/* translators: 1: retried count, 2: skipped count, 3: reason summary. */
+						__( '已重新排入 %1$d 封；略過 %2$d 封（%3$s）。', 'now-mailer' ),
+						retried,
+						skipped,
+						Object.entries( reasons ).map( ( [ reason, count ] ) => reason + ': ' + count ).join( ', ' ) || __( '不符合重試條件', 'now-mailer' )
+					)
+					: sprintf( __( '已重新排入 %1$d 封。', 'now-mailer' ), retried );
+
+				setFeedback( done ? skippedText : skippedText + ' ' + __( '尚有未處理批次，請再次執行。', 'now-mailer' ) );
+			} else {
+				const message = sprintf( __( '已處理 %1$d 位收件人，實際變更 %2$d 位。', 'now-mailer' ), contacts, changed );
+				setFeedback( done ? message : message + ' ' + __( '尚有未處理批次，請再次執行。', 'now-mailer' ) );
+			}
+
+			setConfirmAction( null );
+			setSelected( [] );
+			setAllMatching( false );
+			load( page );
+		} catch ( reason: unknown ) {
+			setError( messageOf( reason ) || __( '批次操作失敗。', 'now-mailer' ) );
+		} finally {
+			setRunning( false );
+		}
+	};
+
+	const statusLabel = ( row: ReportRecipient ) => {
+		if ( row.delivery_status ) {
+			return row.delivery_status;
+		}
+
+		const labels: Record< string, string > = {
+			queued: __( '等待寄送', 'now-mailer' ),
+			sending: __( '處理中', 'now-mailer' ),
+			accepted: __( '已交付郵件系統', 'now-mailer' ),
+			failed: __( '失敗', 'now-mailer' ),
+			unknown: __( '結果不明', 'now-mailer' ),
+			suppressed: __( '已抑制', 'now-mailer' ),
+			cancelled: __( '已取消', 'now-mailer' ),
+		};
+
+		return labels[ row.status ] ?? row.status;
+	};
+
+	return (
+		<section className="nowcrm-workspace__panel">
+			<h2>{ __( '收件人管理', 'now-mailer' ) }</h2>
+			<p className="description">{ __( '依原始寄送紀錄篩選與批次操作；不會重新執行受眾條件。', 'now-mailer' ) }</p>
+			{ error && <p className="nowcrm-workspace__error" role="alert">{ error }</p> }
+			{ feedback && <p role="status">{ feedback }</p> }
+
+			<div className="nowcrm-report-recipients__filters">
+				<label>
+					<span>{ __( '篩選', 'now-mailer' ) }</span>
+					<select value={ filter } onChange={ ( event ) => { setFilter( event.target.value ); setPage( 1 ); setAllMatching( false ); } }>
+						{ Object.entries( result?.filters ?? { all: __( '全部收件人', 'now-mailer' ) } ).map( ( [ value, label ] ) => (
+							<option key={ value } value={ value }>
+								{ label }{ counts[ value ] !== undefined ? ` (${ counts[ value ] })` : '' }
+							</option>
+						) ) }
+					</select>
+				</label>
+				{ 'link' === filter && (
+					<label>
+						<span>{ __( '連結', 'now-mailer' ) }</span>
+						<select value={ link } onChange={ ( event ) => { setLink( event.target.value ); setPage( 1 ); } }>
+							<option value="">{ __( '選擇連結', 'now-mailer' ) }</option>
+							{ ( result?.links ?? data.links ).map( ( item ) => (
+								<option key={ item.url } value={ item.url }>{ item.url } ({ item.recipients })</option>
+							) ) }
+						</select>
+					</label>
+				) }
+				<form
+					className="nowcrm-report-recipients__search"
+					onSubmit={ ( event ) => {
+						event.preventDefault();
+						setPage( 1 );
+						setSearch( searchDraft.trim() );
+						setAllMatching( false );
+					} }
+				>
+					<label>
+						<span>{ __( '搜尋收件人', 'now-mailer' ) }</span>
+						<input
+							type="search"
+							value={ searchDraft }
+							placeholder={ __( '姓名或 Email', 'now-mailer' ) }
+							onChange={ ( event ) => setSearchDraft( event.target.value ) }
+						/>
+					</label>
+					<button type="submit" className="button">{ __( '搜尋', 'now-mailer' ) }</button>
+					{ search && (
+						<button
+							type="button"
+							className="button"
+							onClick={ () => {
+								setSearchDraft( '' );
+								setSearch( '' );
+								setPage( 1 );
+							} }
+						>
+							{ __( '清除', 'now-mailer' ) }
+						</button>
+					) }
+				</form>
+			</div>
+
+			<div className="nowcrm-report-recipients__bulk">
+				<label>
+					<input type="checkbox" checked={ allMatching } onChange={ ( event ) => { setAllMatching( event.target.checked ); setSelected( [] ); } } />
+					{ __( '選取全部符合條件的收件人', 'now-mailer' ) }
+				</label>
+				{ ! allMatching && (
+					<label>
+						<input
+							type="checkbox"
+							checked={ pageIds.length > 0 && pageIds.every( ( id ) => selected.includes( id ) ) }
+							onChange={ ( event ) => togglePage( event.target.checked ) }
+						/>
+						{ __( '選取目前頁面', 'now-mailer' ) }
+					</label>
+				) }
+				<span>{ sprintf( __( '已選 %d 位', 'now-mailer' ), totalSelected ) }</span>
+			</div>
+
+			<div className="nowcrm-report-recipients__actions">
+				<label>
+					<span>{ __( '標籤', 'now-mailer' ) }</span>
+					<select value={ tagId } onChange={ ( event ) => setTagId( Number( event.target.value ) ) }>
+						<option value={ 0 }>{ __( '選擇標籤', 'now-mailer' ) }</option>
+						{ ( result?.tags ?? [] ).map( ( tag ) => <option key={ tag.id } value={ tag.id }>{ tag.name }</option> ) }
+					</select>
+				</label>
+				<button type="button" className="button" disabled={ ! canTag || running } onClick={ () => setConfirmAction( 'add_tag' ) }>{ __( '加入標籤', 'now-mailer' ) }</button>
+				<button type="button" className="button" disabled={ ! canTag || running } onClick={ () => setConfirmAction( 'remove_tag' ) }>{ __( '移除標籤', 'now-mailer' ) }</button>
+				<button type="button" className="button" disabled={ ! canRetry || running } onClick={ () => setConfirmAction( 'retry' ) }>{ __( '重試失敗郵件', 'now-mailer' ) }</button>
+				<button type="button" className="button" disabled={ loading || running } onClick={ () => load( page ) }>{ __( '重新整理', 'now-mailer' ) }</button>
+			</div>
+			<p className="description">{ __( '重試只接受尚未交付給寄送服務的終態失敗；Accepted、Unknown、已抑制與已有 provider 結果的郵件會被略過。', 'now-mailer' ) }</p>
+
+			<table className="widefat striped nowcrm-contacts-table">
+				<thead>
+					<tr>
+						<th scope="col"><span className="screen-reader-text">{ __( '選取', 'now-mailer' ) }</span></th>
+						<th scope="col">{ __( '收件人', 'now-mailer' ) }</th>
+						<th scope="col">{ __( '寄送狀態', 'now-mailer' ) }</th>
+						<th scope="col">{ __( '互動', 'now-mailer' ) }</th>
+						<th scope="col">{ __( '可重試', 'now-mailer' ) }</th>
+						<th scope="col">{ __( '備註', 'now-mailer' ) }</th>
+					</tr>
+				</thead>
+				<tbody>
+					{ rows.map( ( row ) => (
+						<tr key={ row.id }>
+							<td>
+								<input
+									type="checkbox"
+									aria-label={ sprintf( __( '選取 %s', 'now-mailer' ), row.email ) }
+									checked={ allMatching || selected.includes( row.id ) }
+									disabled={ allMatching }
+									onChange={ ( event ) => setSelected( event.target.checked ? [ ...selected, row.id ] : selected.filter( ( id ) => id !== row.id ) ) }
+								/>
+							</td>
+							<td>
+								<strong>{ row.name || row.email }</strong>
+								{ row.name && <><br /><span className="description">{ row.email }</span></> }
+								{ row.recipient !== row.email && <><br /><span className="description">{ sprintf( __( '原寄送地址：%s', 'now-mailer' ), row.recipient ) }</span></> }
+							</td>
+							<td>{ statusLabel( row ) }</td>
+							<td>
+								{ row.opened ? __( '已開信', 'now-mailer' ) : result?.tracking.open ? __( '未開信', 'now-mailer' ) : '—' }
+								{ ' · ' }
+								{ row.clicked
+									? sprintf( __( '已點擊 %d 次', 'now-mailer' ), row.click_count )
+									: result?.tracking.click ? __( '未點擊', 'now-mailer' ) : '—' }
+							</td>
+							<td>{ 'failed' === row.status && '' === row.delivery_status ? __( '可', 'now-mailer' ) : '—' }</td>
+							<td>{ row.last_error || '—' }</td>
+						</tr>
+					) ) }
+					{ ! loading && rows.length === 0 && (
+						<tr><td colSpan={ 6 }>{ __( '沒有符合條件的收件人。', 'now-mailer' ) }</td></tr>
+					) }
+				</tbody>
+			</table>
+
+			{ loading && <p role="status">{ __( '正在載入收件人…', 'now-mailer' ) }</p> }
+			{ result && result.pages > 1 && (
+				<div className="nowcrm-report-recipients__pager">
+					<button type="button" className="button" disabled={ page <= 1 || loading } onClick={ () => setPage( page - 1 ) }>{ __( '上一頁', 'now-mailer' ) }</button>
+					<span>{ page } / { result.pages }</span>
+					<button type="button" className="button" disabled={ page >= result.pages || loading } onClick={ () => setPage( page + 1 ) }>{ __( '下一頁', 'now-mailer' ) }</button>
+				</div>
+			) }
+
+			{ confirmAction && (
+				<Modal
+					title={ 'retry' === confirmAction ? __( '重試失敗郵件？', 'now-mailer' ) : ( 'add_tag' === confirmAction ? __( '加入標籤？', 'now-mailer' ) : __( '移除標籤？', 'now-mailer' ) ) }
+					onRequestClose={ () => { if ( ! running ) setConfirmAction( null ); } }
+				>
+					<p>
+						{ 'retry' === confirmAction
+							? sprintf( __( '將重新排入 %d 封可安全重試的失敗郵件。', 'now-mailer' ), allMatching ? ( counts.retryable ?? 0 ) : selectedRows.filter( ( row ) => row.retryable ).length )
+							: sprintf( __( '將對 %d 位收件人變更標籤。', 'now-mailer' ), totalSelected ) }
+					</p>
+					<button type="button" className="button button-primary" disabled={ running } onClick={ () => perform( confirmAction ) }>
+						{ running ? __( '處理中…', 'now-mailer' ) : __( '確認', 'now-mailer' ) }
+					</button>
+				</Modal>
+			) }
+		</section>
+	);
+}
+
 function DeliveryReport( { data, busy, delivery, cancel }: { data: Report; busy: boolean; delivery: ( op: Operation ) => void; cancel: () => void } ) {
 	const jobs = data.jobs;
 	const metrics = data.metrics;
@@ -948,6 +1317,7 @@ function DeliveryReport( { data, busy, delivery, cancel }: { data: Report; busy:
 					<a href={ config.emailLogUrl }>{ __( '查看收件人寄送紀錄', 'now-mailer' ) }</a>
 				</div>
 			</section>
+			<RecipientReportPanel data={ data } />
 			{ data.variants && (
 				<section className="nowcrm-workspace__panel">
 					<h2>{ __( '主旨 A／B 結果', 'now-mailer' ) }</h2>

@@ -386,10 +386,34 @@ final class EmailJobRepository {
 		return array(
 			"(%i.kind <> 'campaign' OR %i.campaign_id IS NULL OR EXISTS (
 				SELECT 1 FROM %i state
-				WHERE state.post_id = %i.campaign_id AND state.meta_key = %s AND state.meta_value = %s
+				WHERE state.post_id = %i.campaign_id AND state.meta_key = %s
+					AND (state.meta_value = %s OR (state.meta_value = %s AND %i.payload LIKE %s))
 			))",
-			array( $table, $table, $wpdb->postmeta, $table, Campaigns::META_STATUS, Campaigns::STATUS_SENDING ),
+			array( $table, $table, $wpdb->postmeta, $table, Campaigns::META_STATUS, Campaigns::STATUS_SENDING, Campaigns::STATUS_SENT, $table, '%"retry":true%' ),
 		);
+	}
+
+	/**
+	 * SQL predicate for a campaign job that is safe to retry.
+	 *
+	 * A retry is only safe when the previous transport definitively failed
+	 * before handoff (failed, no provider delivery fact) and the frozen
+	 * recipient is still subscribed, unchanged, and not suppressed. The UI,
+	 * batch selector and retry write all use this predicate.
+	 *
+	 * @param string $alias Job table alias.
+	 */
+	public function campaign_retry_sql( string $alias = 'j' ): string {
+		$contacts     = Schema::table( 'contacts' );
+		$suppressions = Schema::table( 'suppressions' );
+
+		return "({$alias}.status = 'failed' AND {$alias}.delivery_status = '' AND EXISTS (
+			SELECT 1 FROM {$contacts} rc
+			WHERE rc.id = {$alias}.contact_id AND rc.status = 'subscribed' AND rc.email = {$alias}.recipient
+		) AND NOT EXISTS (
+			SELECT 1 FROM {$suppressions} s
+			WHERE s.email_normalized = LOWER(TRIM({$alias}.recipient))
+		))";
 	}
 
 	/**
@@ -461,9 +485,15 @@ final class EmailJobRepository {
 	/**
 	 * Mark a claimed job as accepted by the transport.
 	 *
-	 * @param string $claim_token Claim guard; stale workers cannot overwrite.
+	 * Campaign jobs pass the open/click flags that were actually injected, so
+	 * later setting changes cannot reclassify that send as tracked or
+	 * untracked. The marker lives in the existing payload; no new table or
+	 * schema migration is needed.
+	 *
+	 * @param string                    $claim_token Claim guard; stale workers cannot overwrite.
+	 * @param array{open?: bool, click?: bool}|null $tracking Applied tracking flags.
 	 */
-	public function mark_accepted( int $id, string $claim_token, string $message_id = '', string $transport = '' ): bool {
+	public function mark_accepted( int $id, string $claim_token, string $message_id = '', string $transport = '', ?array $tracking = null ): bool {
 		global $wpdb;
 
 		$table = Schema::table( 'email_jobs' );
@@ -479,13 +509,39 @@ final class EmailJobRepository {
 			'lease_expires_at' => null,
 		);
 
+		$formats = array( '%s', '%s', '%s', '%s', '%s', '%s', '%s' );
+
+		if ( null !== $tracking ) {
+			$job = $this->get( $id );
+
+			if ( ! $job ) {
+				return false;
+			}
+
+			$payload = is_array( $job['payload'] ?? null ) ? $job['payload'] : array();
+
+			$payload['tracking'] = is_array( $payload['tracking'] ?? null ) ? $payload['tracking'] : array();
+			$payload['tracking']['sent'] = array(
+				'open'  => ! empty( $tracking['open'] ) ? 1 : 0,
+				'click' => ! empty( $tracking['click'] ) ? 1 : 0,
+				'at'    => $now,
+			);
+
+			$encoded = wp_json_encode( $payload );
+
+			if ( ! is_string( $encoded ) ) {
+				return false;
+			}
+
+			$data['payload'] = $encoded;
+			$formats[]       = '%s';
+		}
+
 		$where = array(
 			'id'          => $id,
 			'claim_token' => $claim_token,
 			'status'      => self::STATUS_SENDING,
 		);
-
-		$formats = array( '%s', '%s', '%s', '%s', '%s', '%s', '%s' );
 
 		return (bool) $wpdb->update( $table, $data, $where, $formats, array( '%d', '%s', '%s' ) );
 	}
@@ -742,6 +798,83 @@ final class EmailJobRepository {
 				self::STATUS_FAILED,
 				self::STATUS_UNKNOWN,
 				self::STATUS_SUPPRESSED
+			)
+		);
+	}
+
+	/**
+	 * Operator retry of a campaign job that definitively failed before handoff.
+	 *
+	 * Campaign jobs are intentionally excluded from the generic retry path: a
+	 * sent campaign must not be reset to sending, and unknown/accepted rows
+	 * must never be requeued. This method accepts only a terminal `failed` row
+	 * with no provider delivery record, marks the frozen payload as a retry,
+	 * and lets the queue's campaign gate admit exactly those rows.
+	 *
+	 * @param int $id          Job ID.
+	 * @param int $campaign_id Campaign that owns the job.
+	 */
+	public function retry_campaign( int $id, int $campaign_id ): bool {
+		global $wpdb;
+
+		if ( $id <= 0 || $campaign_id <= 0 ) {
+			return false;
+		}
+
+		$job = $this->get( $id );
+
+		if (
+			! $job
+			|| 'campaign' !== (string) $job['kind']
+			|| (int) $job['campaign_id'] !== $campaign_id
+			|| self::STATUS_FAILED !== (string) $job['status']
+			|| '' !== (string) ( $job['delivery_status'] ?? '' )
+		) {
+			return false;
+		}
+
+		$table = Schema::table( 'email_jobs' );
+		$retry = $this->campaign_retry_sql( 'j' );
+		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared -- the predicate is built from trusted table names and fixed literals; the values use prepare().
+		$eligible = $wpdb->get_var(
+			$wpdb->prepare(
+				"SELECT 1 FROM %i j WHERE j.id = %d AND j.campaign_id = %d AND j.kind = 'campaign' AND {$retry}",
+				$table,
+				$id,
+				$campaign_id
+			)
+		);
+		// phpcs:enable
+
+		if ( null === $eligible ) {
+			return false;
+		}
+
+		$payload = is_array( $job['payload'] ?? null ) ? $job['payload'] : array();
+		$payload['retry'] = true;
+		$json = wp_json_encode( $payload );
+
+		if ( ! is_string( $json ) ) {
+			return false;
+		}
+
+		$now = gmdate( 'Y-m-d H:i:s' );
+
+		return (bool) $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE %i
+				SET status = %s, attempts = 0, available_at = %s, claim_token = NULL, claimed_at = NULL,
+					lease_expires_at = NULL, ses_correlation = NULL, last_error = NULL, delivery_status = '', delivery_at = NULL,
+					delivery_error = NULL, payload = %s, updated_at = %s
+				WHERE id = %d AND campaign_id = %d AND kind = 'campaign' AND status = %s AND delivery_status = ''",
+				$table,
+				self::STATUS_QUEUED,
+				$now,
+				$json,
+				$now,
+				$id,
+				$campaign_id,
+				self::STATUS_FAILED
 			)
 		);
 	}
@@ -1073,24 +1206,18 @@ final class EmailJobRepository {
 	public function due_count(): int {
 		global $wpdb;
 		$table = Schema::table( 'email_jobs' );
+		[ $gate, $gate_params ] = $this->campaign_gate();
 
+		// phpcs:ignore PluginCheck.Security.DirectDB.UnescapedDBParameter -- $gate is assembled by campaign_gate() from fixed clauses and prepared values.
 		return (int) $wpdb->get_var(
 			$wpdb->prepare(
 				"SELECT COUNT(*) FROM %i
 				WHERE status = %s AND available_at <= %s AND attempts < max_attempts
-					AND (%i.kind <> 'campaign' OR %i.campaign_id IS NULL OR EXISTS (
-						SELECT 1 FROM %i state
-						WHERE state.post_id = %i.campaign_id AND state.meta_key = %s AND state.meta_value = %s
-					))",
-				$table,
-				self::STATUS_QUEUED,
-				gmdate( 'Y-m-d H:i:s' ),
-				$table,
-				$table,
-				$wpdb->postmeta,
-				$table,
-				Campaigns::META_STATUS,
-				Campaigns::STATUS_SENDING
+					AND {$gate}",
+				array_merge(
+					array( $table, self::STATUS_QUEUED, gmdate( 'Y-m-d H:i:s' ) ),
+					$gate_params
+				)
 			)
 		);
 	}

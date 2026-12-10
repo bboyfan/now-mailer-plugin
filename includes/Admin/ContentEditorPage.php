@@ -12,6 +12,7 @@ use NowCRM\Campaign\Campaigns;
 use NowCRM\Editor\DummyPost;
 use NowCRM\Email\DesignTokens;
 use NowCRM\Email\EmailDesign;
+use NowCRM\Email\Smartcodes;
 use NowCRM\Sequences\SequenceRepository;
 use NowCRM\Support\Capabilities;
 use NowCRM\Templates\TemplateRepository;
@@ -161,7 +162,7 @@ final class ContentEditorPage {
 				'targetType' => $type,
 				'campaignId' => 'campaign' === $type ? $id : 0,
 				'design'     => $design,
-				'smartcodes' => self::smartcodes(),
+				'smartcodes' => self::smartcodes( ! empty( $target['order_context'] ), ! empty( $target['coupon_context'] ) ),
 				'labels'     => array(
 					'save'    => __( '儲存並返回', 'now-mailer' ),
 					'back'    => __( '返回', 'now-mailer' ),
@@ -230,38 +231,18 @@ final class ContentEditorPage {
 	}
 
 	/**
-	 * Campaign smartcodes that the renderer actually substitutes.
+	 * Smartcodes the renderer substitutes for this editor context.
 	 *
-	 * Woo order and recovery codes are intentionally absent: campaign mail does
-	 * not render them.
+	 * Current-order and coupon groups are only offered where the owner has an
+	 * order trigger or a create-coupon action. Templates and campaigns omit
+	 * them, so an author never sees a token that can only be empty.
 	 *
+	 * @param bool $order_context  Include current-order tokens.
+	 * @param bool $coupon_context Include coupon tokens.
 	 * @return array<int, array{label: string, items: array<int, array{token: string, label: string}>}>
 	 */
-	public static function smartcodes(): array {
-		return array(
-			array(
-				'label' => __( '收件人', 'now-mailer' ),
-				'items' => array(
-					array( 'token' => '{{first_name}}', 'label' => __( '名字', 'now-mailer' ) ),
-					array( 'token' => '{{last_name}}', 'label' => __( '姓氏', 'now-mailer' ) ),
-					array( 'token' => '{{full_name}}', 'label' => __( '全名', 'now-mailer' ) ),
-					array( 'token' => '{{email}}', 'label' => __( '電子郵件', 'now-mailer' ) ),
-				),
-			),
-			array(
-				'label' => __( '網站', 'now-mailer' ),
-				'items' => array(
-					array( 'token' => '{{site_name}}', 'label' => __( '網站名稱', 'now-mailer' ) ),
-					array( 'token' => '{{site_url}}', 'label' => __( '網站網址', 'now-mailer' ) ),
-				),
-			),
-			array(
-				'label' => __( '訂閱管理', 'now-mailer' ),
-				'items' => array(
-					array( 'token' => '{{unsubscribe_url}}', 'label' => __( '取消訂閱網址', 'now-mailer' ) ),
-				),
-			),
-		);
+	public static function smartcodes( bool $order_context = false, bool $coupon_context = false ): array {
+		return Smartcodes::groups( $order_context, $coupon_context );
 	}
 
 	/**
@@ -331,13 +312,31 @@ final class ContentEditorPage {
 			return Campaigns::error( 'not_found', __( '找不到自動化。', 'now-mailer' ), 404 );
 		}
 
+		$order_triggers = array(
+			\NowCRM\Automation\TriggerRegistry::ORDER_COMPLETED,
+			\NowCRM\Automation\TriggerRegistry::ORDER_REFUNDED,
+			\NowCRM\Automation\TriggerRegistry::ORDER_CANCELLED,
+			\NowCRM\Automation\TriggerRegistry::ORDER_STATUS_CHANGED,
+		);
+		$order_context  = in_array( (string) $automation['trigger_key'], $order_triggers, true );
+		$coupon_context = false;
+
+		foreach ( ( new AutomationRepository() )->steps( $id ) as $step ) {
+			if ( 'action' === ( $step['kind'] ?? '' ) && \NowCRM\Automation\ActionRegistry::CREATE_COUPON === ( $step['action_key'] ?? '' ) ) {
+				$coupon_context = true;
+				break;
+			}
+		}
+
 		return array(
-			'title'      => (string) $automation['name'],
-			'mode'       => Campaigns::MODE_BLOCKS,
-			'design'     => array(),
-			'revision'   => '',
-			'save_url'   => '',
-			'return_url' => Menu::page_url( Menu::AUTOMATIONS_SLUG, array( 'id' => $id ) ),
+			'title'          => (string) $automation['name'],
+			'mode'           => Campaigns::MODE_BLOCKS,
+			'design'         => array(),
+			'revision'       => '',
+			'save_url'       => '',
+			'return_url'     => Menu::page_url( Menu::AUTOMATIONS_SLUG, array( 'id' => $id ) ),
+			'order_context'  => $order_context,
+			'coupon_context' => $coupon_context,
 		);
 	}
 

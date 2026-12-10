@@ -40,6 +40,8 @@
 	var changeVersion = 0;
 	var invalid = false;
 	var collectErrors = [];
+	var triggerConditionInvalid = false;
+	var triggerConditionErrorText = '';
 
 	var strings = config.strings || {};
 	var saveFailedText = strings.saveFailed || '';
@@ -77,7 +79,13 @@
 		set_status: 'status',
 		apply_company: 'company',
 		detach_company: 'company',
-		add_to_sequence: 'sequence'
+		add_to_sequence: 'sequence',
+		update_contact: 'update_contact',
+		add_note: 'note',
+		cancel_sequence: 'cancel_sequence',
+		outgoing_webhook: 'webhook',
+		create_coupon: 'coupon',
+		add_order_note: 'order_note'
 	};
 
 	var conditionSchema = {};
@@ -322,6 +330,10 @@
 	function selectedOptions( card, name ) {
 		var select = fieldEl( card, name );
 
+		if ( ! select ) {
+			select = ownNode( card, '[data-nowcrm-input="' + name + '"]' );
+		}
+
 		if ( ! select || ! select.options ) {
 			return [];
 		}
@@ -348,6 +360,27 @@
 		} ).filter( function ( value, index, list ) {
 			return value && list.indexOf( value ) === index;
 		} );
+	}
+
+	function parseLines( value ) {
+		var out = {};
+
+		String( value || '' ).split( /\r?\n/ ).forEach( function ( line ) {
+			var at = line.indexOf( '=' );
+
+			if ( at <= 0 ) {
+				return;
+			}
+
+			var key = line.slice( 0, at ).trim();
+			var item = line.slice( at + 1 ).trim();
+
+			if ( key ) {
+				out[ key ] = item;
+			}
+		} );
+
+		return out;
 	}
 
 	function durationText( seconds ) {
@@ -478,6 +511,29 @@
 				if ( companyField && companyField.value !== '0' ) {
 					detail = optionText( companyField );
 				}
+			} else if ( 'update_contact' === group ) {
+				var contactFields = fieldEl( card, 'contact_fields' );
+				detail = Object.keys( parseLines( contactFields ? contactFields.value : '' ) ).length + ' ' + ( text.fields || 'fields' );
+			} else if ( 'note' === group ) {
+				var noteKind = fieldEl( card, 'note_kind' );
+				detail = noteKind ? optionText( noteKind ) : '';
+			} else if ( 'cancel_sequence' === group ) {
+				var cancelField = fieldEl( card, 'cancel_sequence_id' );
+
+				if ( cancelField && cancelField.value !== '0' ) {
+					detail = optionText( cancelField );
+				}
+			} else if ( 'webhook' === group ) {
+				var methodField = fieldEl( card, 'webhook_method' );
+				var urlField = fieldEl( card, 'webhook_url' );
+				detail = ( methodField ? methodField.value : 'POST' ) + ' ' + ( urlField ? urlField.value : '' );
+			} else if ( 'coupon' === group ) {
+				var prefixField = fieldEl( card, 'coupon_prefix' );
+				var amountField = fieldEl( card, 'coupon_amount' );
+				detail = ( prefixField ? prefixField.value : '' ) + ' · ' + ( amountField ? amountField.value : '' );
+			} else if ( 'order_note' === group ) {
+				var orderNoteField = fieldEl( card, 'order_note' );
+				detail = orderNoteField ? orderNoteField.value.slice( 0, 40 ) : '';
 			}
 
 			return detail ? label + '：' + detail : label;
@@ -1275,6 +1331,23 @@
 			return '<input type="text" data-cond="value" value="' + esc( selected[0] || '' ) + '" placeholder="' + esc( text.dateHint ) + '" />';
 		}
 
+		if ( definition && definition.lookup ) {
+			var field = definition.provider + '.' + definition.field;
+			var html = '<div class="nowcrm-lookup" data-nowcrm-lookup data-field="' + esc( field ) + '">';
+			html += '<select multiple size="4" data-cond="value">';
+
+			selected.forEach( function ( value ) {
+				html += '<option value="' + esc( value ) + '" selected="selected">' + esc( value ) + '</option>';
+			} );
+
+			html += '</select>';
+			html += '<input type="search" data-nowcrm-lookup-search placeholder="' + esc( text.lookupSearch || '' ) + '" />';
+			html += '<p class="description" data-nowcrm-lookup-status role="status"></p>';
+			html += '</div>';
+
+			return html;
+		}
+
 		if ( ! isOptionType( definition ) ) {
 			return '<input type="text" data-cond="value" value="' + esc( selected[0] || '' ) + '" />';
 		}
@@ -1305,7 +1378,12 @@
 		} ).join( '' );
 		operatorSelect.value = current;
 
-		row.querySelector( '[data-cond="value-wrap"]' ).innerHTML = valueControlHtml( definition, value === undefined ? '' : value );
+		var valueWrap = row.querySelector( '[data-cond="value-wrap"]' );
+		valueWrap.innerHTML = valueControlHtml( definition, value === undefined ? '' : value );
+
+		if ( window.nowcrmFilterLookup ) {
+			window.nowcrmFilterLookup.enhance( valueWrap );
+		}
 
 		var control = row.querySelector( '[data-cond="value"]' );
 
@@ -1402,8 +1480,7 @@
 		reindexConditionGroups( builder );
 	}
 
-	function conditionPlan( card ) {
-		var builder = ownNode( card, '[data-role="condition-builder"]' );
+	function conditionPlanFromBuilder( builder, allowEmpty ) {
 		var groups = [];
 		var incomplete = false;
 
@@ -1470,21 +1547,29 @@
 		}
 
 		if ( ! groups.length ) {
-			return { plan: null, error: text.empty };
+			return allowEmpty
+				? { plan: { version: 1, groups: [] }, error: '' }
+				: { plan: null, error: text.empty };
 		}
 
 		return { plan: { version: 1, groups: groups }, error: '' };
 	}
 
-	function showConditionError( card, message ) {
-		var errorField = ownNode( card, '[data-role="condition-error"]' );
+	function conditionPlan( card ) {
+		return conditionPlanFromBuilder( ownNode( card, '[data-role="condition-builder"]' ), false );
+	}
+
+	function showConditionError( scope, message ) {
+		var errorField = scope ? scope.querySelector( '[data-role="condition-error"], [data-role="trigger-condition-error"]' ) : null;
 
 		if ( errorField ) {
 			errorField.textContent = message || '';
 			errorField.hidden = ! message;
 		}
 
-		card.classList.toggle( 'nowcrm-step-card--invalid', !! message );
+		if ( scope && scope.classList ) {
+			scope.classList.toggle( 'nowcrm-step-card--invalid', !! message && scope.classList.contains( 'nowcrm-step-card' ) );
+		}
 	}
 
 	function setConditionMode( card, mode ) {
@@ -1562,7 +1647,7 @@
 					return { plan: null, error: text.unsupported };
 				}
 
-				if ( isOptionType( definition ) ) {
+				if ( isOptionType( definition ) && ! definition.lookup ) {
 					var options = valueOptions( definition );
 
 					for ( var valueIndex = 0; valueIndex < values.length; valueIndex++ ) {
@@ -1597,33 +1682,11 @@
 		showConditionError( card, result.error );
 	}
 
-	function ensureConditionBuilder( card ) {
-		var builder = ownNode( card, '[data-role="condition-builder"]' );
-
-		if ( ! builder || builder.dataset.ready === '1' ) {
-			return;
-		}
-
-		var hiddenField = fieldEl( card, 'conditions_plan' );
-		var jsonField = fieldEl( card, 'conditions_json' );
-		var stored = hiddenField ? hiddenField.value : '';
-		var parsed = planFromJson( stored );
-
-		if ( stored && parsed.error ) {
-			renderConditionPlan( builder, null );
-			setConditionMode( card, 'json' );
-			showConditionError( card, text.unsupported );
-		} else {
-			renderConditionPlan( builder, parsed.plan );
-			setConditionMode( card, 'visual' );
-		}
-
-		builder.dataset.ready = '1';
-
+	function bindConditionBuilderControls( builder, isLocked, onChange ) {
 		builder.addEventListener( 'click', function ( event ) {
 			var button = event.target.closest( '[data-action]' );
 
-			if ( ! button || ! builder.contains( button ) || card.dataset.conditionMode === 'json' ) {
+			if ( ! button || ! builder.contains( button ) || isLocked() ) {
 				return;
 			}
 
@@ -1653,17 +1716,13 @@
 				}
 			}
 
-			if ( ! changed ) {
-				return;
+			if ( changed ) {
+				onChange();
 			}
-
-			syncConditionTransport( card );
-			markDirty();
-			refreshSummary( card );
 		} );
 
 		builder.addEventListener( 'change', function ( event ) {
-			if ( card.dataset.conditionMode === 'json' ) {
+			if ( isLocked() ) {
 				return;
 			}
 
@@ -1687,10 +1746,44 @@
 				}
 			}
 
-			syncConditionTransport( card );
-			markDirty();
-			refreshSummary( card );
+			onChange();
 		} );
+	}
+
+	function ensureConditionBuilder( card ) {
+		var builder = ownNode( card, '[data-role="condition-builder"]' );
+
+		if ( ! builder || builder.dataset.ready === '1' ) {
+			return;
+		}
+
+		var hiddenField = fieldEl( card, 'conditions_plan' );
+		var jsonField = fieldEl( card, 'conditions_json' );
+		var stored = hiddenField ? hiddenField.value : '';
+		var parsed = planFromJson( stored );
+
+		if ( stored && parsed.error ) {
+			renderConditionPlan( builder, null );
+			setConditionMode( card, 'json' );
+			showConditionError( card, text.unsupported );
+		} else {
+			renderConditionPlan( builder, parsed.plan );
+			setConditionMode( card, 'visual' );
+		}
+
+		builder.dataset.ready = '1';
+
+		bindConditionBuilderControls(
+			builder,
+			function () {
+				return card.dataset.conditionMode === 'json';
+			},
+			function () {
+				syncConditionTransport( card );
+				markDirty();
+				refreshSummary( card );
+			}
+		);
 
 		if ( jsonField ) {
 			jsonField.addEventListener( 'input', function () {
@@ -1736,6 +1829,54 @@
 				refreshSummary( card );
 			} );
 		}
+	}
+
+	function bindTriggerConditionBuilder() {
+		var builder = document.querySelector( '[data-role="trigger-condition-builder"]' );
+
+		if ( ! builder || builder.dataset.ready === '1' ) {
+			return;
+		}
+
+		var jsonField = document.querySelector( '[data-role="trigger-conditions-json"]' );
+		var scope = builder.closest( '[data-trigger-group="conditions"]' ) || builder.parentElement;
+		var stored = jsonField ? jsonField.value.trim() : '';
+		var parsed = stored ? planFromJson( stored ) : { plan: null, error: '' };
+
+		if ( stored && parsed.error ) {
+			triggerConditionInvalid = true;
+			triggerConditionErrorText = parsed.error;
+			renderConditionPlan( builder, null );
+			showConditionError( scope, parsed.error );
+		} else {
+			triggerConditionInvalid = false;
+			triggerConditionErrorText = '';
+			renderConditionPlan( builder, parsed.plan );
+			showConditionError( scope, '' );
+		}
+
+		builder.dataset.ready = '1';
+
+		bindConditionBuilderControls(
+			builder,
+			function () {
+				return false;
+			},
+			function () {
+				var result = conditionPlanFromBuilder( builder, true );
+				var hasRows = ! ! ( result.plan && result.plan.groups && result.plan.groups.length );
+
+				triggerConditionInvalid = ! ! result.error;
+				triggerConditionErrorText = result.error || '';
+
+				if ( jsonField ) {
+					jsonField.value = result.error || ! hasRows ? '' : JSON.stringify( result.plan );
+				}
+
+				showConditionError( scope, result.error );
+				markDirty();
+			}
+		);
 	}
 
 	function toggle( card ) {
@@ -1989,7 +2130,41 @@
 				} else if ( actionGroup[ actionKey ] === 'sequence' ) {
 					var sequenceField = fieldEl( card, 'sequence_id' );
 					config.sequence_id = sequenceField ? ( parseInt( sequenceField.value, 10 ) || 0 ) : 0;
-				} else {
+				} else if ( actionGroup[ actionKey ] === 'update_contact' ) {
+					config.fields = parseLines( ( fieldEl( card, 'contact_fields' ) || {} ).value || '' );
+				} else if ( actionGroup[ actionKey ] === 'note' ) {
+					config.kind = ( fieldEl( card, 'note_kind' ) || {} ).value || 'note';
+					config.title = ( fieldEl( card, 'note_title' ) || {} ).value || '';
+					config.body = ( fieldEl( card, 'note_body' ) || {} ).value || '';
+				} else if ( actionGroup[ actionKey ] === 'cancel_sequence' ) {
+					var cancelField = fieldEl( card, 'cancel_sequence_id' );
+					config.sequence_id = cancelField ? ( parseInt( cancelField.value, 10 ) || 0 ) : 0;
+				} else if ( actionGroup[ actionKey ] === 'webhook' ) {
+					config.url = ( fieldEl( card, 'webhook_url' ) || {} ).value || '';
+					config.method = ( fieldEl( card, 'webhook_method' ) || {} ).value || 'POST';
+					config.format = ( fieldEl( card, 'webhook_format' ) || {} ).value || 'json';
+					config.headers = parseLines( ( fieldEl( card, 'webhook_headers' ) || {} ).value || '' );
+					config.payload = parseLines( ( fieldEl( card, 'webhook_payload' ) || {} ).value || '' );
+				} else if ( actionGroup[ actionKey ] === 'coupon' ) {
+					var couponAmount = fieldEl( card, 'coupon_amount' );
+					var couponExpiry = fieldEl( card, 'coupon_expiry_days' );
+					var couponUsage = fieldEl( card, 'coupon_usage_limit' );
+					var couponRestrict = fieldEl( card, 'coupon_restrict_email' );
+					config.prefix = ( fieldEl( card, 'coupon_prefix' ) || {} ).value || 'NOW';
+					config.discount_type = ( fieldEl( card, 'coupon_type' ) || {} ).value || 'percent';
+					config.amount = couponAmount ? ( parseFloat( couponAmount.value ) || 0 ) : 0;
+					config.expiry_days = couponExpiry ? ( parseInt( couponExpiry.value, 10 ) || 0 ) : 0;
+					config.usage_limit = couponUsage ? ( parseInt( couponUsage.value, 10 ) || 0 ) : 0;
+					config.restrict_email = !!( couponRestrict && couponRestrict.checked );
+					config.product_ids = selectedOptions( card, 'coupon_products' ).map( function ( option ) {
+						return parseInt( option.value, 10 ) || 0;
+					} ).filter( Boolean );
+					config.category_ids = selectedOptions( card, 'coupon_categories' ).map( function ( option ) {
+						return parseInt( option.value, 10 ) || 0;
+					} ).filter( Boolean );
+				} else if ( actionGroup[ actionKey ] === 'order_note' ) {
+					config.note = ( fieldEl( card, 'order_note' ) || {} ).value || '';
+				} else if ( actionGroup[ actionKey ] === 'company' ) {
 					var companyField = fieldEl( card, 'company_id' );
 					config.company_id = companyField ? ( parseInt( companyField.value, 10 ) || 0 ) : 0;
 				}
@@ -2328,6 +2503,7 @@
 		} );
 	}
 
+	bindTriggerConditionBuilder();
 	refreshTriggerSummary();
 	refreshAllLists();
 
@@ -2360,12 +2536,26 @@
 			invalid = true;
 		}
 
+		if ( triggerConditionInvalid ) {
+			invalid = true;
+		}
+
 		if ( invalid ) {
 			event.preventDefault();
-			showSaveError( invalidAlert );
+			showSaveError( triggerConditionInvalid ? ( triggerConditionErrorText || invalidAlert ) : invalidAlert );
 
 			if ( nameMissing && nameField ) {
 				nameField.focus( { preventScroll: true } );
+			} else if ( triggerConditionInvalid ) {
+				var firstTriggerCondition = document.querySelector( '[data-role="trigger-condition-builder"] [data-cond="field"]' );
+
+				if ( firstTriggerCondition ) {
+					if ( firstTriggerCondition.scrollIntoView ) {
+						firstTriggerCondition.scrollIntoView( { block: 'center' } );
+					}
+
+					firstTriggerCondition.focus( { preventScroll: true } );
+				}
 			} else if ( collectErrors.length ) {
 				var firstError = collectErrors[ 0 ];
 				openDrawer( firstError.card );

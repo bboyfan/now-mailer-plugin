@@ -17,7 +17,7 @@ final class OrderLinkRepository {
 	/**
 	 * Insert or update the link of an order. Idempotent by the order_id unique key.
 	 *
-	 * @param array<string, mixed> $data order_id, contact_id, billing_email, status, total, net_total, currency, is_counted, marketing_optin, date_created, date_paid, date_completed.
+	 * @param array<string, mixed> $data order_id, contact_id, billing_email, status, total, net_total, currency, is_counted, marketing_optin, date_created, date_paid, date_completed, attribution.
 	 * @return bool|WP_Error
 	 */
 	public function upsert( array $data ) {
@@ -39,13 +39,26 @@ final class OrderLinkRepository {
 			'date_completed' => $data['date_completed'] ?? null,
 		);
 
+		$attribution     = isset( $data['attribution'] ) && is_array( $data['attribution'] ) ? $data['attribution'] : array();
+		$attr_source     = substr( (string) ( $attribution['source_type'] ?? '' ), 0, 20 );
+		$attr_source_id  = absint( $attribution['source_id'] ?? 0 );
+		$attr_step       = substr( (string) ( $attribution['step'] ?? '' ), 0, 64 );
+		$attr_job_id     = absint( $attribution['job_id'] ?? 0 );
+		$attr_run_id     = absint( $attribution['run_id'] ?? 0 );
+		$attr_model      = substr( (string) ( $attribution['model'] ?? '' ), 0, 20 );
+		$attr_clicked    = (string) ( $attribution['clicked_at'] ?? '' );
+		$attr_attributed = (string) ( $attribution['attributed_at'] ?? '' );
+		$attr_window     = max( 0, min( 65535, (int) ( $attribution['window_days'] ?? 0 ) ) );
+
 		// Missing dates and consent must be stored as SQL NULL: binding null or ''
 		// through %s produces a zero date, which MySQL in strict mode rejects.
 		$result = $wpdb->query(
 			$wpdb->prepare(
 				'INSERT INTO %i
-				(order_id, contact_id, billing_email, status, total, net_total, currency, is_counted, marketing_optin, date_created, date_paid, date_completed, synced_at, sync_version)
-				VALUES (%d, %d, %s, %s, %f, %f, %s, %d, CASE WHEN %d = 1 THEN %d ELSE NULL END, NULLIF(%s, \'\'), NULLIF(%s, \'\'), NULLIF(%s, \'\'), %s, 1)
+				(order_id, contact_id, billing_email, status, total, net_total, currency, is_counted, marketing_optin, date_created, date_paid, date_completed, synced_at, sync_version,
+				 attribution_source, attribution_source_id, attribution_step, attribution_job_id, attribution_run_id, attribution_model, attribution_clicked_at, attribution_attributed_at, attribution_window_days)
+				VALUES (%d, %d, %s, %s, %f, %f, %s, %d, CASE WHEN %d = 1 THEN %d ELSE NULL END, NULLIF(%s, \'\'), NULLIF(%s, \'\'), NULLIF(%s, \'\'), %s, 1,
+				 %s, NULLIF(%d, 0), %s, NULLIF(%d, 0), NULLIF(%d, 0), %s, NULLIF(%s, \'\'), NULLIF(%s, \'\'), %d)
 				ON DUPLICATE KEY UPDATE
 					contact_id = VALUES(contact_id),
 					billing_email = VALUES(billing_email),
@@ -59,7 +72,16 @@ final class OrderLinkRepository {
 					date_paid = VALUES(date_paid),
 					date_completed = VALUES(date_completed),
 					synced_at = VALUES(synced_at),
-					sync_version = sync_version + 1',
+					sync_version = sync_version + 1,
+					attribution_source = IF(VALUES(attribution_source) = \'\', attribution_source, VALUES(attribution_source)),
+					attribution_source_id = IF(VALUES(attribution_source) = \'\', attribution_source_id, VALUES(attribution_source_id)),
+					attribution_step = IF(VALUES(attribution_source) = \'\', attribution_step, VALUES(attribution_step)),
+					attribution_job_id = IF(VALUES(attribution_source) = \'\', attribution_job_id, VALUES(attribution_job_id)),
+					attribution_run_id = IF(VALUES(attribution_source) = \'\', attribution_run_id, VALUES(attribution_run_id)),
+					attribution_model = IF(VALUES(attribution_source) = \'\', attribution_model, VALUES(attribution_model)),
+					attribution_clicked_at = IF(VALUES(attribution_source) = \'\', attribution_clicked_at, VALUES(attribution_clicked_at)),
+					attribution_attributed_at = IF(VALUES(attribution_source) = \'\', attribution_attributed_at, VALUES(attribution_attributed_at)),
+					attribution_window_days = IF(VALUES(attribution_source) = \'\', attribution_window_days, VALUES(attribution_window_days))',
 				$table,
 				$order_id,
 				$contact_id,
@@ -74,7 +96,16 @@ final class OrderLinkRepository {
 				$dates['date_created'] ? (string) $dates['date_created'] : '',
 				$dates['date_paid'] ? (string) $dates['date_paid'] : '',
 				$dates['date_completed'] ? (string) $dates['date_completed'] : '',
-				gmdate( 'Y-m-d H:i:s' )
+				gmdate( 'Y-m-d H:i:s' ),
+				$attr_source,
+				$attr_source_id,
+				$attr_step,
+				$attr_job_id,
+				$attr_run_id,
+				$attr_model,
+				$attr_clicked,
+				$attr_attributed,
+				$attr_window
 			)
 		);
 
@@ -184,7 +215,15 @@ final class OrderLinkRepository {
 		$row['sync_version']    = (int) $row['sync_version'];
 		$row['marketing_optin'] = null === $row['marketing_optin'] ? null : (int) $row['marketing_optin'];
 
-		foreach ( array( 'date_created', 'date_paid', 'date_completed' ) as $column ) {
+		$row['attribution_source']       = (string) ( $row['attribution_source'] ?? '' );
+		$row['attribution_source_id']    = empty( $row['attribution_source_id'] ) ? null : (int) $row['attribution_source_id'];
+		$row['attribution_step']         = (string) ( $row['attribution_step'] ?? '' );
+		$row['attribution_job_id']       = empty( $row['attribution_job_id'] ) ? null : (int) $row['attribution_job_id'];
+		$row['attribution_run_id']       = empty( $row['attribution_run_id'] ) ? null : (int) $row['attribution_run_id'];
+		$row['attribution_model']        = (string) ( $row['attribution_model'] ?? '' );
+		$row['attribution_window_days']  = (int) ( $row['attribution_window_days'] ?? 0 );
+
+		foreach ( array( 'date_created', 'date_paid', 'date_completed', 'attribution_clicked_at', 'attribution_attributed_at' ) as $column ) {
 			if ( empty( $row[ $column ] ) || str_starts_with( (string) $row[ $column ], '0000-00-00' ) ) {
 				$row[ $column ] = null;
 			}

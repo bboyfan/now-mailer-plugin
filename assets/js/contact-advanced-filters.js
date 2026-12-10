@@ -69,6 +69,9 @@
 				}
 			}
 		} );
+		node.querySelectorAll( '[data-nowcrm-lookup]' ).forEach( function ( lookup ) {
+			lookup.removeAttribute( 'data-nowcrm-lookup-ready' );
+		} );
 		node.querySelectorAll( 'select' ).forEach( function ( select ) {
 			if ( select.multiple ) {
 				Array.prototype.forEach.call( select.options, function ( option ) {
@@ -99,6 +102,43 @@
 		var definition = key && schema[ key ] ? schema[ key ] : null;
 		var type = definition ? definition.type : 'text';
 		var control;
+
+		if ( definition && definition.lookup ) {
+			var wrap = document.createElement( 'div' );
+			wrap.className = 'nowcrm-lookup';
+			wrap.setAttribute( 'data-nowcrm-lookup', '' );
+			wrap.setAttribute( 'data-field', key );
+
+			var lookupSelect = document.createElement( 'select' );
+			lookupSelect.multiple = true;
+			lookupSelect.size = 6;
+			lookupSelect.name = valueName( row, true );
+			lookupSelect.setAttribute( 'data-nowcrm-lookup-select', '' );
+
+			var lookupSearch = document.createElement( 'input' );
+			lookupSearch.type = 'search';
+			lookupSearch.className = 'regular-text';
+			lookupSearch.setAttribute( 'data-nowcrm-lookup-search', '' );
+			lookupSearch.placeholder = config.lookupSearch || '';
+
+			var lookupStatus = document.createElement( 'p' );
+			lookupStatus.className = 'description';
+			lookupStatus.setAttribute( 'data-nowcrm-lookup-status', '' );
+			lookupStatus.setAttribute( 'role', 'status' );
+
+			wrap.appendChild( lookupSelect );
+			wrap.appendChild( lookupSearch );
+			wrap.appendChild( lookupStatus );
+			holder.innerHTML = '';
+			holder.appendChild( wrap );
+
+			if ( window.nowcrmFilterLookup ) {
+				window.nowcrmFilterLookup.enhance( wrap );
+			}
+
+			row.setAttribute( 'data-nowcrm-value-key', key || '' );
+			return;
+		}
 
 		if ( 'number' === type || 'custom_number' === type ) {
 			control = document.createElement( 'input' );
@@ -145,9 +185,32 @@
 		}
 
 		var valueless = operator && ( 'is_null' === operator.value || 'not_null' === operator.value );
+		var multi = ! operator || '' === operator.value || [ 'in', 'not_in', 'in_all', 'not_in_all' ].indexOf( operator.value ) >= 0;
 
 		row.querySelectorAll( '[name*="[value]"]' ).forEach( function ( control ) {
 			control.disabled = !! valueless;
+
+			if ( 'SELECT' === control.tagName ) {
+				if ( multi && ! control.multiple ) {
+					control.multiple = true;
+					control.size = 6;
+				} else if ( ! multi && control.multiple ) {
+					control.multiple = false;
+					control.size = 1;
+
+					var first = null;
+
+					Array.prototype.forEach.call( control.options, function ( option ) {
+						if ( option.selected && null === first ) {
+							first = option;
+						}
+					} );
+
+					Array.prototype.forEach.call( control.options, function ( option ) {
+						option.selected = option === first;
+					} );
+				}
+			}
 		} );
 	}
 

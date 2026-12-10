@@ -25,6 +25,7 @@ final class TriggerRegistry {
 	public const TERM_DETACHED         = 'term_detached';
 	public const CSV_IMPORTED          = 'csv_imported';
 	public const ORDER_COMPLETED       = 'order_completed';
+	public const ORDER_STATUS_CHANGED  = 'order_status_changed';
 	public const ORDER_REFUNDED        = 'order_refunded';
 	public const ORDER_CANCELLED       = 'order_cancelled';
 	public const CART_ABANDONED        = 'cart_abandoned';
@@ -42,6 +43,32 @@ final class TriggerRegistry {
 	public const BIRTHDAY_SECONDS = 20;
 
 	/**
+	 * WooCommerce order statuses without the `wc-` prefix.
+	 *
+	 * Empty when WooCommerce is unavailable, so callers fail closed instead of
+	 * offering statuses that can never match.
+	 *
+	 * @return array<string, string>
+	 */
+	public static function order_statuses(): array {
+		if ( ! function_exists( 'wc_get_order_statuses' ) ) {
+			return array();
+		}
+
+		$statuses = array();
+
+		foreach ( (array) wc_get_order_statuses() as $key => $label ) {
+			$status = sanitize_key( str_replace( 'wc-', '', (string) $key ) );
+
+			if ( '' !== $status ) {
+				$statuses[ $status ] = (string) $label;
+			}
+		}
+
+		return $statuses;
+	}
+
+	/**
 	 * Stable trigger keys and labels. These keys are the persistence contract.
 	 *
 	 * @return array<string, string>
@@ -55,6 +82,7 @@ final class TriggerRegistry {
 			self::TERM_DETACHED     => __( '移出名單或標籤', 'now-mailer' ),
 			self::CSV_IMPORTED      => __( 'CSV 匯入聯絡人', 'now-mailer' ),
 			self::ORDER_COMPLETED   => __( '訂單完成', 'now-mailer' ),
+			self::ORDER_STATUS_CHANGED => __( '訂單狀態變更', 'now-mailer' ),
 			self::ORDER_REFUNDED    => __( '訂單退款', 'now-mailer' ),
 			self::ORDER_CANCELLED   => __( '訂單取消', 'now-mailer' ),
 			self::CART_ABANDONED    => __( '購物車放棄', 'now-mailer' ),
@@ -78,6 +106,7 @@ final class TriggerRegistry {
 			self::TERM_DETACHED     => __( '聯絡人移出名單或標籤後執行。', 'now-mailer' ),
 			self::CSV_IMPORTED      => __( 'CSV 匯入建立聯絡人後執行。', 'now-mailer' ),
 			self::ORDER_COMPLETED   => __( '訂單完成後執行。', 'now-mailer' ),
+			self::ORDER_STATUS_CHANGED => __( '訂單狀態變更後執行；可依原狀態、新狀態及當次訂單內容篩選。', 'now-mailer' ),
 			self::ORDER_REFUNDED    => __( '訂單退款後執行。', 'now-mailer' ),
 			self::ORDER_CANCELLED   => __( '訂單取消後執行。', 'now-mailer' ),
 			self::CART_ABANDONED    => __( '購物車放棄後執行。', 'now-mailer' ),
@@ -106,6 +135,7 @@ final class TriggerRegistry {
 		add_action( 'nowcrm_term_detached', array( $this, 'on_term_detached' ), 10, 3 );
 		add_action( 'nowcrm_csv_contact_imported', array( $this, 'on_csv_imported' ), 10, 3 );
 		add_action( 'nowcrm_order_completed', array( $this, 'on_order_completed' ), 10, 2 );
+		add_action( 'nowcrm_order_status_changed', array( $this, 'on_order_status_changed' ), 10, 4 );
 		add_action( 'nowcrm_order_refunded', array( $this, 'on_order_refunded' ), 10, 3 );
 		add_action( 'nowcrm_order_cancelled', array( $this, 'on_order_cancelled' ), 10, 2 );
 		add_action( 'nowcrm_cart_abandoned', array( $this, 'on_cart_abandoned' ), 10, 2 );
@@ -144,6 +174,12 @@ final class TriggerRegistry {
 		$context = is_array( $context ) ? $context : array();
 
 		if ( array() === ( $context['fields'] ?? array() ) ) {
+			return;
+		}
+
+		// An automation updating a contact must not re-enter the
+		// contact_updated trigger and loop through the same workflow.
+		if ( str_starts_with( (string) ( $context['source'] ?? '' ), 'automation:' ) ) {
 			return;
 		}
 
@@ -252,6 +288,31 @@ final class TriggerRegistry {
 				'contact_id' => (int) $contact_id,
 				'order_id'   => (int) $order_id,
 				'source_ref' => 'order:' . (int) $order_id,
+			)
+		);
+	}
+
+	/**
+	 * Hook: any order status transition.
+	 *
+	 * The generic trigger keeps the specific completed/cancelled triggers
+	 * intact. A site can opt into one or both; filters decide which changes
+	 * are relevant.
+	 *
+	 * @param int    $order_id   Order ID.
+	 * @param string $old_status Previous status without the `wc-` prefix.
+	 * @param string $new_status New status without the `wc-` prefix.
+	 * @param int    $contact_id Contact ID.
+	 */
+	public function on_order_status_changed( $order_id, $old_status = '', $new_status = '', $contact_id = 0 ): void {
+		$this->fire(
+			self::ORDER_STATUS_CHANGED,
+			array(
+				'contact_id' => (int) $contact_id,
+				'order_id'   => (int) $order_id,
+				'old_status' => sanitize_key( (string) $old_status ),
+				'new_status' => sanitize_key( (string) $new_status ),
+				'source_ref' => 'order:' . (int) $order_id . ':status:' . sanitize_key( (string) $old_status ) . '>' . sanitize_key( (string) $new_status ),
 			)
 		);
 	}
@@ -534,6 +595,86 @@ final class TriggerRegistry {
 	}
 
 	/**
+	 * Order for a trigger context.
+	 *
+	 * The order ID is the only cross-request reference. Loading it here keeps
+	 * the event context small and makes the current-order distinction explicit.
+	 *
+	 * @param array<string, mixed> $context Event context.
+	 */
+	private static function order_from_context( array $context ): ?\WC_Order {
+		$order_id = absint( $context['order_id'] ?? 0 );
+
+		if ( $order_id <= 0 || ! function_exists( 'wc_get_order' ) ) {
+			return null;
+		}
+
+		$order = wc_get_order( $order_id );
+
+		return $order instanceof \WC_Order ? $order : null;
+	}
+
+	/**
+	 * Whether the current order contains any of the requested product or variation IDs.
+	 *
+	 * @param \WC_Order $order Order.
+	 * @param int[]     $ids   Product and variation IDs.
+	 */
+	private static function order_has_product( \WC_Order $order, array $ids ): bool {
+		foreach ( $order->get_items() as $item ) {
+			if ( ! is_object( $item ) || ! method_exists( $item, 'get_product_id' ) ) {
+				continue;
+			}
+
+			$product_id   = (int) $item->get_product_id();
+			$variation_id = method_exists( $item, 'get_variation_id' ) ? (int) $item->get_variation_id() : 0;
+
+			if ( in_array( $product_id, $ids, true ) || ( $variation_id > 0 && in_array( $variation_id, $ids, true ) ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Whether any current order item belongs to one of the requested categories.
+	 *
+	 * @param \WC_Order $order Order.
+	 * @param int[]     $ids   Product category term IDs.
+	 */
+	private static function order_has_category( \WC_Order $order, array $ids ): bool {
+		if ( ! taxonomy_exists( 'product_cat' ) ) {
+			return false;
+		}
+
+		$cache = array();
+
+		foreach ( $order->get_items() as $item ) {
+			if ( ! is_object( $item ) || ! method_exists( $item, 'get_product_id' ) ) {
+				continue;
+			}
+
+			$product_id = (int) $item->get_product_id();
+
+			if ( $product_id <= 0 ) {
+				continue;
+			}
+
+			if ( ! isset( $cache[ $product_id ] ) ) {
+				$terms = wp_get_post_terms( $product_id, 'product_cat', array( 'fields' => 'ids' ) );
+				$cache[ $product_id ] = is_wp_error( $terms ) ? array() : array_map( 'absint', (array) $terms );
+			}
+
+			if ( array() !== array_intersect( $ids, $cache[ $product_id ] ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * Whether a trigger filter accepts this event.
 	 *
 	 * @param array<string, mixed> $config     Trigger config.
@@ -575,6 +716,55 @@ final class TriggerRegistry {
 
 		if ( array() !== $term_types && ! in_array( (string) ( $context['term_type'] ?? '' ), $term_types, true ) ) {
 			return false;
+		}
+
+		$order_keys = array( 'order_status_from', 'order_status_to', 'order_product_ids', 'order_category_ids' );
+		$has_order_filter = false;
+
+		foreach ( $order_keys as $key ) {
+			if ( ! empty( $config[ $key ] ) ) {
+				$has_order_filter = true;
+				break;
+			}
+		}
+
+		if ( $has_order_filter ) {
+			$order = self::order_from_context( $context );
+
+			if ( ! $order ) {
+				return false;
+			}
+
+			$from = array_map( 'sanitize_key', (array) ( $config['order_status_from'] ?? array() ) );
+			$to   = array_map( 'sanitize_key', (array) ( $config['order_status_to'] ?? array() ) );
+
+			if ( array() !== $from ) {
+				$old = sanitize_key( (string) ( $context['old_status'] ?? '' ) );
+
+				if ( '' === $old || ! in_array( $old, $from, true ) ) {
+					return false;
+				}
+			}
+
+			if ( array() !== $to ) {
+				$new = sanitize_key( (string) ( $context['new_status'] ?? '' ) );
+
+				if ( '' === $new || ! in_array( $new, $to, true ) ) {
+					return false;
+				}
+			}
+
+			$products = array_map( 'absint', (array) ( $config['order_product_ids'] ?? array() ) );
+
+			if ( array() !== $products && ! self::order_has_product( $order, $products ) ) {
+				return false;
+			}
+
+			$categories = array_map( 'absint', (array) ( $config['order_category_ids'] ?? array() ) );
+
+			if ( array() !== $categories && ! self::order_has_category( $order, $categories ) ) {
+				return false;
+			}
 		}
 
 		if ( ! empty( $config['conditions'] ) ) {

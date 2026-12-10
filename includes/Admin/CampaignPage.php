@@ -58,8 +58,9 @@ final class CampaignPage {
 			'nowcrm-campaign-workspace',
 			'nowcrmCampaignWorkspace',
 			array(
-				'endpoint'     => rest_url( 'nowcrm/v1/campaigns/' . $id ),
-				'nonce'        => wp_create_nonce( 'wp_rest' ),
+				'endpoint'       => rest_url( 'nowcrm/v1/campaigns/' . $id ),
+				'filterEndpoint' => rest_url( 'nowcrm/v1/filter-options' ),
+				'nonce'          => wp_create_nonce( 'wp_rest' ),
 				'listUrl'      => '' !== $list_url ? $list_url : Menu::page_url( Menu::CAMPAIGNS_SLUG ),
 				'listLabel'    => '' !== $list_label ? $list_label : __( '← 電子報', 'now-mailer' ),
 				'recurring'    => $recurring,

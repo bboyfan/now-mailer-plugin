@@ -5,6 +5,8 @@
  * Only `sequence` jobs are counted. Opens and clicks are counted once per
  * accepted job, so repeat pixel loads and repeat link clicks do not inflate
  * the report. The denominator is the number of jobs the transport accepted.
+ * Attributed orders and revenue come from the locked order_links attribution
+ * columns and are matched to a step by UUID, never by display position.
  *
  * @package NowCRM
  */
@@ -12,6 +14,7 @@
 namespace NowCRM\Sequences;
 
 use NowCRM\Email\EmailJobRepository;
+use NowCRM\Reports\ReportService;
 use NowCRM\Support\Schema;
 
 defined( 'ABSPATH' ) || exit;
@@ -26,7 +29,7 @@ final class StepStats {
 	 * current step.
 	 *
 	 * @param int $sequence_id Sequence post ID.
-	 * @return array{steps: array<string, array<string, int>>, legacy: array<int, array<string, int>>, totals: array<string, int>}
+	 * @return array{steps: array<string, array<string, mixed>>, legacy: array<int, array<string, int>>, totals: array<string, mixed>}
 	 */
 	public function for_sequence( int $sequence_id ): array {
 		global $wpdb;
@@ -92,6 +95,8 @@ final class StepStats {
 
 			$this->add_engagement( $prefix, $steps, $legacy, $totals );
 		}
+
+		$this->add_attribution( $sequence_id, $steps, $totals );
 
 		ksort( $steps );
 		ksort( $legacy );
@@ -171,6 +176,55 @@ final class StepStats {
 			$totals['clicks'] += (int) $row['clicks'];
 
 			unset( $step_counts );
+		}
+	}
+
+	/**
+	 * Attach attributed orders and revenue to the current step UUID buckets.
+	 *
+	 * Revenue is matched by step UUID only: reordering or deleting a step
+	 * cannot move money to another row. An attributed UUID with no current job
+	 * still gets a bucket so the page can show it, while legacy positions and
+	 * empty UUIDs only feed the totals.
+	 *
+	 * @param int                                 $sequence_id Sequence post ID.
+	 * @param array<string, array<string, mixed>> $steps       UUID buckets, by reference.
+	 * @param array<string, mixed>                $totals      Totals, by reference.
+	 */
+	private function add_attribution( int $sequence_id, array &$steps, array &$totals ): void {
+		$totals['attributed_orders']  = 0;
+		$totals['attributed_revenue'] = array();
+
+		foreach ( array_keys( $steps ) as $uuid ) {
+			$steps[ $uuid ]['attributed_orders']  = 0;
+			$steps[ $uuid ]['attributed_revenue'] = array();
+		}
+
+		if ( $sequence_id < 1 ) {
+			return;
+		}
+
+		foreach ( ( new ReportService() )->sequence_step_attribution( $sequence_id ) as $uuid => $data ) {
+			$uuid    = (string) $uuid;
+			$orders  = (int) ( $data['orders'] ?? 0 );
+			$revenue = (array) ( $data['by_currency'] ?? array() );
+
+			$totals['attributed_orders'] += $orders;
+
+			foreach ( $revenue as $currency => $amount ) {
+				$totals['attributed_revenue'][ $currency ] = (float) ( $totals['attributed_revenue'][ $currency ] ?? 0 ) + (float) $amount;
+			}
+
+			if ( '' === $uuid ) {
+				continue;
+			}
+
+			if ( ! isset( $steps[ $uuid ] ) ) {
+				$steps[ $uuid ] = $this->empty_counts();
+			}
+
+			$steps[ $uuid ]['attributed_orders']  = $orders;
+			$steps[ $uuid ]['attributed_revenue'] = $revenue;
 		}
 	}
 

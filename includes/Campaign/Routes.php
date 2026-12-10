@@ -8,10 +8,12 @@
 namespace NowCRM\Campaign;
 
 use NowCRM\Admin\CampaignPage;
+use NowCRM\Contacts\AdvancedFilters;
 use NowCRM\Admin\Menu;
 use NowCRM\Email\EmailJobRepository;
 use NowCRM\Email\EmailDesign;
 use NowCRM\Email\EmailRenderer;
+use NowCRM\Email\Queue;
 use NowCRM\Email\Tracking;
 use NowCRM\Segments\SegmentRepository;
 use NowCRM\Support\Settings;
@@ -70,10 +72,20 @@ final class Routes {
 			'schedule_end' => array( 'type' => 'string', 'default' => '' ),
 		) ) );
 		register_rest_route( 'nowcrm/v1', $base . '/duplicate', $this->route( 'POST', 'duplicate' ) );
-		register_rest_route( 'nowcrm/v1', $base . '/recipient-options', $this->route( 'GET', 'recipient_options', array(
-			'field'    => array( 'type' => 'string', 'required' => true ),
-			'search'   => array( 'type' => 'string', 'default' => '' ),
-			'selected' => array( 'type' => 'string', 'default' => '' ),
+		register_rest_route( 'nowcrm/v1', $base . '/report-recipients', $this->route( 'GET', 'report_recipients', array(
+			'filter'   => array( 'type' => 'string', 'default' => 'all' ),
+			'link'     => array( 'type' => 'string', 'default' => '' ),
+			'page'     => array( 'type' => 'integer', 'default' => 1 ),
+			'per_page' => array( 'type' => 'integer', 'default' => 20 ),
+		) ) );
+		register_rest_route( 'nowcrm/v1', $base . '/report-recipients/actions', $this->route( 'POST', 'report_recipient_action', array(
+			'action'      => array( 'type' => 'string', 'enum' => array( 'add_tag', 'remove_tag', 'retry' ), 'required' => true ),
+			'tag_id'      => array( 'type' => 'integer', 'default' => 0 ),
+			'filter'      => array( 'type' => 'string', 'default' => 'all' ),
+			'link'        => array( 'type' => 'string', 'default' => '' ),
+			'job_ids'     => array( 'type' => 'array', 'default' => array(), 'items' => array( 'type' => 'integer' ) ),
+			'all_matching' => array( 'type' => 'boolean', 'default' => false ),
+			'after'       => array( 'type' => 'integer', 'default' => 0 ),
 		) ) );
 		register_rest_route( 'nowcrm/v1', $base . '/recipients', $this->route( 'POST', 'recipients', array(
 			'audience'   => array( 'type' => 'object', 'required' => true ),
@@ -171,7 +183,7 @@ final class Routes {
 
 			if ( 'GET' === $request->get_method() ) {
 				$data['templates'] = $this->template_options();
-				$data['advanced']  = RecipientFilters::catalog();
+				$data['advanced']  = AdvancedFilters::catalog();
 			}
 
 			return $data;
@@ -399,53 +411,182 @@ final class Routes {
 	}
 
 	/**
-	 * Bounded option rows for one lookup field in the advanced rule picker.
+	 * Read one page of original campaign recipients.
 	 *
-	 * Draft-only and read-only: unknown fields return 422, and saved IDs ride
-	 * along with the search hits so a stored value stays visible.
+	 * @param \WP_REST_Request $request Request.
+	 * @return array|\WP_Error
 	 */
-	public function recipient_options( \WP_REST_Request $request ) {
-		$post = $this->draft_post( self::id( $request ) );
-		if ( is_wp_error( $post ) ) {
-			return $post;
+	public function report_recipients( \WP_REST_Request $request ) {
+		$id      = self::id( $request );
+		$report  = new RecipientReport();
+		$state   = $report->tracking_state( $id );
+		$filter  = sanitize_key( (string) $request->get_param( 'filter' ) );
+
+		if ( ! $report->allows_filter( $filter, $state ) ) {
+			return Campaigns::error( 'tracking_disabled', __( '這封電子報沒有可用的開信或點擊追蹤資料，無法使用這個篩選。', 'now-mailer' ) );
 		}
 
-		$field = mb_substr( sanitize_text_field( (string) $request->get_param( 'field' ) ), 0, 120 );
-		$catalog = RecipientFilters::catalog();
-		$fields = isset( $catalog['fields'] ) && is_array( $catalog['fields'] ) ? $catalog['fields'] : array();
-		if ( '' === $field || ! isset( $fields[ $field ] ) ) {
-			return Campaigns::error( 'invalid_field', __( '不支援的篩選欄位。', 'now-mailer' ) );
+		$result = $report->query(
+			$id,
+			array(
+				'filter'   => $filter,
+				'link'     => (string) $request->get_param( 'link' ),
+				'search'   => (string) $request->get_param( 'search' ),
+				'page'     => (int) $request->get_param( 'page' ),
+				'per_page' => (int) $request->get_param( 'per_page' ),
+			)
+		);
+
+		if ( is_wp_error( $result ) ) {
+			return $result;
 		}
 
-		$selected = array();
-		foreach ( explode( ',', (string) $request->get_param( 'selected' ) ) as $piece ) {
-			$piece = trim( (string) $piece );
-			if ( '' !== $piece ) {
-				$selected[] = mb_substr( $piece, 0, 120 );
+		$result['filters']          = RecipientReport::filters( $state );
+		$result['tracking_enabled'] = ! empty( $state['open'] ) || ! empty( $state['click'] ) || ! empty( $state['has_open'] ) || ! empty( $state['has_click'] );
+		$result['tracking']         = $state;
+		$result['links']            = ( new Tracking() )->campaign_links( $id );
+		$result['tags']             = $this->terms( 'tag' );
+
+		return $result;
+	}
+
+	/**
+	 * One bounded batch of tag or safe failed retry on original recipients.
+	 *
+	 * `all_matching` callers advance the returned cursor; an explicit
+	 * `job_ids` selection completes in one request.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array|\WP_Error
+	 */
+	public function report_recipient_action( \WP_REST_Request $request ) {
+		$id      = self::id( $request );
+		$action  = sanitize_key( (string) $request->get_param( 'action' ) );
+		$filter  = sanitize_key( (string) $request->get_param( 'filter' ) );
+		$link    = (string) $request->get_param( 'link' );
+		$job_ids = array_values( array_filter( array_map( 'absint', (array) $request->get_param( 'job_ids' ) ) ) );
+		$all     = rest_sanitize_boolean( $request->get_param( 'all_matching' ) );
+		$after   = absint( $request->get_param( 'after' ) );
+		$upper   = absint( $request->get_param( 'upper' ) );
+		$search  = (string) $request->get_param( 'search' );
+		$report  = new RecipientReport();
+		$state   = $report->tracking_state( $id );
+
+		if ( ! $report->allows_filter( $filter, $state ) ) {
+			return Campaigns::error( 'tracking_disabled', __( '這封電子報沒有可用的開信或點擊追蹤資料，無法使用這個篩選。', 'now-mailer' ) );
+		}
+
+		if ( $all && $upper <= 0 ) {
+			$upper = $report->max_job_id( $id );
+		}
+
+		if ( 'retry' === $action ) {
+			$done = true;
+
+			if ( $all ) {
+				$batch = $report->retry_batch( $id, $after, RecipientReport::BATCH, $search, $upper, $filter, $link );
+
+				if ( is_wp_error( $batch ) ) {
+					return $batch;
+				}
+
+				$job_ids = $batch['job_ids'];
+				$after   = $batch['next_after'];
+				$done    = $batch['done'];
 			}
-		}
-		$selected = array_slice( array_values( array_unique( $selected ) ), 0, 100 );
-		$search = mb_substr( sanitize_text_field( (string) $request->get_param( 'search' ) ), 0, 80 );
 
-		$options = RecipientFilters::options( $field, $search, $selected );
-		if ( is_wp_error( $options ) ) {
-			$message = $options->get_error_message();
-			return Campaigns::error( 'invalid_field', '' !== $message ? $message : __( '不支援的篩選欄位。', 'now-mailer' ) );
-		}
+			if ( array() === $job_ids ) {
+				if ( $all && $after > 0 ) {
+					return array(
+						'action'     => 'retry',
+						'retried'    => 0,
+						'skipped'    => 0,
+						'reasons'    => array(),
+						'done'       => true,
+						'next_after' => $after,
+						'upper'      => $upper,
+					);
+				}
 
-		$list = isset( $options['options'] ) && is_array( $options['options'] ) ? $options['options'] : (array) $options;
-		$rows = array();
-		foreach ( array_slice( $list, 0, 100 ) as $option ) {
-			if ( ! is_array( $option ) ) {
-				continue;
+				return Campaigns::error( 'no_retryable_jobs', __( '沒有可安全重試的失敗郵件。', 'now-mailer' ) );
 			}
-			$rows[] = array(
-				'value' => (string) ( $option['value'] ?? '' ),
-				'label' => (string) ( $option['label'] ?? '' ),
+
+			$result = $report->retry_jobs( $job_ids, $id );
+
+			if ( $result['retried'] > 0 ) {
+				Queue::schedule( 1 );
+			}
+
+			return array_merge(
+				$result,
+				array(
+					'action'     => 'retry',
+					'done'       => $done,
+					'next_after' => $after,
+					'upper'      => $upper,
+				)
 			);
 		}
 
-		return array( 'options' => $rows );
+		$tag_id = absint( $request->get_param( 'tag_id' ) );
+		$tag    = $tag_id > 0 ? ( new TermRepository() )->get( $tag_id ) : null;
+
+		if ( ! $tag || TermRepository::TYPE_TAG !== ( $tag['type'] ?? '' ) ) {
+			return Campaigns::error( 'invalid_tag', __( '請選擇有效的標籤。', 'now-mailer' ) );
+		}
+
+		$done = true;
+
+		if ( $all ) {
+			$batch = $report->contact_batch( $id, $filter, $link, $after, RecipientReport::BATCH, $search, $upper );
+
+			if ( is_wp_error( $batch ) ) {
+				return $batch;
+			}
+
+			$contacts = $batch['contact_ids'];
+			$after    = $batch['next_after'];
+			$done     = $batch['done'];
+		} else {
+			$contacts = $report->contacts_for_jobs( $job_ids, $id );
+		}
+
+		if ( array() === $contacts ) {
+			if ( $all && $after > 0 ) {
+				return array(
+					'action'     => $action,
+					'contacts'   => 0,
+					'changed'    => 0,
+					'done'       => true,
+					'next_after' => $after,
+					'upper'      => $upper,
+				);
+			}
+
+			return Campaigns::error( 'no_recipients', __( '沒有符合條件的收件人。', 'now-mailer' ) );
+		}
+
+		$terms   = new TermRepository();
+		$changed = 0;
+
+		foreach ( $contacts as $contact_id ) {
+			$ok = 'add_tag' === $action
+				? $terms->attach( (int) $contact_id, $tag_id )
+				: $terms->detach( (int) $contact_id, $tag_id );
+
+			if ( $ok ) {
+				++$changed;
+			}
+		}
+
+		return array(
+			'action'     => $action,
+			'contacts'   => count( $contacts ),
+			'changed'    => $changed,
+			'done'       => $done,
+			'next_after' => $after,
+			'upper'      => $upper,
+		);
 	}
 
 	/**

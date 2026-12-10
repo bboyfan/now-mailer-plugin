@@ -330,7 +330,7 @@ function StaticSetPicker( { label, options, values, operator, maxValues, busy, o
 
 /**
  * Server-backed multi picker for term and lookup fields. Search hits and the
- * labels of already-selected values come from `recipient-options`, debounced,
+ * labels of already-selected values come from `filter-options`, debounced,
  * and stale responses are ignored.
  */
 function RemoteSetPicker( { label, fieldKey, values, maxValues, busy, staticLabels, fetchOptions, onChange }: {

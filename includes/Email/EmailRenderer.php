@@ -260,59 +260,14 @@ final class EmailRenderer {
 	/**
 	 * Replace {{placeholders}} with escaped values.
 	 *
+	 * All contact, custom-field, Woo customer, current-order and coupon
+	 * tokens go through Smartcodes::replace(). The replacement is one pass, so
+	 * a contact value that happens to contain another token is not re-parsed.
+	 *
 	 * @param array<string, mixed> $context Values.
 	 */
 	public function personalize( string $text, array $context, bool $escape ): string {
-		$first = (string) ( $context['first_name'] ?? '' );
-		$last  = (string) ( $context['last_name'] ?? '' );
-		$name  = trim( $first . ' ' . $last );
-
-		$site_url = (string) ( $context['site_url'] ?? home_url( '/' ) );
-		$manage   = (string) ( $context['manage_url'] ?? '' );
-		$values   = array(
-			'first_name'             => $first,
-			'last_name'              => $last,
-			'full_name'              => $name ?: __( '您好', 'now-mailer' ),
-			'email'                  => (string) ( $context['email'] ?? '' ),
-			'site_name'              => (string) ( $context['site_name'] ?? get_bloginfo( 'name' ) ),
-			'site_url'               => $site_url,
-			'unsubscribe_url'        => (string) ( $context['unsubscribe_url'] ?? '' ),
-			'manage_url'             => $manage,
-			'manage_subscription_url' => $manage,
-			'web_preview_url'        => (string) ( $context['web_preview_url'] ?? $site_url ),
-			'cart_url'               => (string) ( $context['cart_url'] ?? ( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/' ) ) ),
-			'recovery_url'           => (string) ( $context['recovery_url'] ?? '' ),
-			'order_id'               => (string) ( $context['order_id'] ?? '' ),
-			'order_total'            => (string) ( $context['order_total'] ?? '' ),
-		);
-
-		$replacements = array();
-
-		foreach ( $values as $key => $value ) {
-			$replacements[ '{{' . $key . '}}' ] = $escape ? esc_html( $value ) : $value;
-		}
-
-		// FluentCRM imports use ##crm.*## and {{crm.*}} smartcodes. Accept the
-		// recipient/link subset NOW can resolve so a pasted campaign keeps its
-		// real unsubscribe and personalization links.
-		$crm = array(
-			'crm.first_name'              => $values['first_name'],
-			'crm.last_name'               => $values['last_name'],
-			'crm.full_name'               => $values['full_name'],
-			'crm.email'                   => $values['email'],
-			'crm.unsubscribe_url'         => $values['unsubscribe_url'],
-			'crm.manage_subscription_url' => $values['manage_subscription_url'],
-			'web_preview_url'             => $values['web_preview_url'],
-		);
-
-		foreach ( $crm as $key => $value ) {
-			$escaped = $escape ? esc_html( (string) $value ) : (string) $value;
-
-			$replacements[ '{{' . $key . '}}' ] = $escaped;
-			$replacements[ '##' . $key . '##' ] = $escaped;
-		}
-
-		return strtr( $text, $replacements );
+		return Smartcodes::replace( $text, $context, $escape );
 	}
 
 	/**

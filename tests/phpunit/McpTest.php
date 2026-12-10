@@ -443,4 +443,34 @@ final class McpTest extends NowCrmTestCase {
 	}
 
 
+
+	public function test_list_contacts_accepts_the_shared_advanced_filter_plan(): void {
+		$subscribed = $this->make_contact( array( 'status' => 'subscribed' ) );
+		$pending    = $this->make_contact( array( 'status' => 'pending' ) );
+
+		$result = ContactTools::listContacts(
+			array(
+				'filters' => array(
+					'version' => 1,
+					'groups'  => array(
+						array(
+							array(
+								'provider' => 'segment',
+								'field'    => 'status',
+								'operator' => 'in',
+								'value'    => array( 'subscribed' ),
+							),
+						),
+					),
+				),
+			)
+		);
+
+		$this->assertIsArray( $result );
+		$ids = array_map( static fn( array $row ): int => (int) $row['id'], (array) $result['items'] );
+
+		$this->assertContains( $subscribed, $ids );
+		$this->assertNotContains( $pending, $ids );
+	}
+
 }

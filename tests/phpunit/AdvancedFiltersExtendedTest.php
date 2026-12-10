@@ -10,17 +10,20 @@
  */
 
 use NowCRM\Automation\AutomationRepository;
+use NowCRM\Automation\ConditionEvaluator;
 use NowCRM\Campaign\Campaigns;
-use NowCRM\Campaign\RecipientFilters;
+use NowCRM\Contacts\AdvancedFilters;
 use NowCRM\Contacts\Status;
 use NowCRM\Email\EmailJobRepository;
 use NowCRM\Email\Tracking;
+use NowCRM\Segments\SegmentRepository;
+use NowCRM\Segments\SegmentResolver;
 use NowCRM\Support\Schema;
 
 /**
- * @covers \NowCRM\Campaign\RecipientFilters
+ * @covers \NowCRM\Contacts\AdvancedFilters
  */
-final class RecipientFiltersTest extends NowCrmTestCase {
+final class AdvancedFiltersExtendedTest extends NowCrmTestCase {
 
 	private EmailJobRepository $jobs;
 
@@ -37,11 +40,11 @@ final class RecipientFiltersTest extends NowCrmTestCase {
 	 * @return int[]
 	 */
 	private function run_plan( array $groups ): array {
-		$plan = RecipientFilters::normalize( $groups );
+		$plan = AdvancedFilters::normalize( $groups );
 
 		$this->assertNotWPError( $plan );
 
-		$compiled = RecipientFilters::compile( $plan );
+		$compiled = AdvancedFilters::compile( $plan );
 
 		global $wpdb;
 
@@ -237,7 +240,7 @@ final class RecipientFiltersTest extends NowCrmTestCase {
 
 	public function test_current_eligibility_stays_outside_the_fragment(): void {
 		$world    = $this->email_world();
-		$plan     = RecipientFilters::normalize(
+		$plan     = AdvancedFilters::normalize(
 			array(
 				array(
 					array(
@@ -249,7 +252,7 @@ final class RecipientFiltersTest extends NowCrmTestCase {
 				),
 			)
 		);
-		$compiled = RecipientFilters::compile( $plan );
+		$compiled = AdvancedFilters::compile( $plan );
 
 		$this->assertStringNotContainsString( 'suppressions', $compiled['sql'] );
 		$this->assertStringNotContainsString( 'c.status', $compiled['sql'] );
@@ -406,7 +409,7 @@ final class RecipientFiltersTest extends NowCrmTestCase {
 	}
 
 	public function test_normalize_returns_typed_values(): void {
-		$plan = RecipientFilters::normalize(
+		$plan = AdvancedFilters::normalize(
 			array(
 				array(
 					array(
@@ -486,7 +489,7 @@ final class RecipientFiltersTest extends NowCrmTestCase {
 		);
 
 		foreach ( $bad as $groups ) {
-			$result = RecipientFilters::normalize( $groups );
+			$result = AdvancedFilters::normalize( $groups );
 
 			$this->assertWPError( $result );
 			$this->assertSame( 'nowcrm_advanced_filter_invalid', $result->get_error_code() );
@@ -496,7 +499,7 @@ final class RecipientFiltersTest extends NowCrmTestCase {
 
 	public function test_catalog_shares_ui_metadata_only(): void {
 		$world   = $this->email_world();
-		$catalog = RecipientFilters::catalog();
+		$catalog = AdvancedFilters::catalog();
 
 		$this->assertSame( 5, $catalog['limits']['groups'] );
 		$this->assertSame( 100, $catalog['limits']['values'] );
@@ -532,7 +535,7 @@ final class RecipientFiltersTest extends NowCrmTestCase {
 		$job     = $this->queue_job( $contact, 'option-test@example.test', $only_test, 'test' );
 		$this->accept_job( $job );
 
-		$result = RecipientFilters::options( 'email.sent', 'broadcast alpha', array() );
+		$result = AdvancedFilters::options( 'email.sent', 'broadcast alpha', array() );
 
 		$this->assertNotWPError( $result );
 
@@ -541,12 +544,12 @@ final class RecipientFiltersTest extends NowCrmTestCase {
 		$this->assertContains( (string) $world['campaign'], $values );
 		$this->assertNotContains( (string) $only_test, $values );
 
-		$marked = RecipientFilters::options( 'email.sent', '', array( $world['campaign'] ) );
+		$marked = AdvancedFilters::options( 'email.sent', '', array( $world['campaign'] ) );
 
 		$this->assertNotWPError( $marked );
 		$this->assertContains( (string) $world['campaign'], wp_list_pluck( $marked['options'], 'value' ) );
 
-		$this->assertWPError( RecipientFilters::options( 'email.nope', '', array() ) );
+		$this->assertWPError( AdvancedFilters::options( 'email.nope', '', array() ) );
 	}
 
 	/**
@@ -675,7 +678,7 @@ final class RecipientFiltersTest extends NowCrmTestCase {
 		$currency = strtolower( (string) $aggregate['currency'] );
 		$field    = 'woo.total_spent_' . $currency;
 
-		$this->assertArrayHasKey( $field, RecipientFilters::catalog()['fields'] );
+		$this->assertArrayHasKey( $field, AdvancedFilters::catalog()['fields'] );
 
 		$spent = $this->run_plan(
 			array(
@@ -812,22 +815,22 @@ final class RecipientFiltersTest extends NowCrmTestCase {
 	public function test_woo_option_lookups(): void {
 		$world = $this->woo_world();
 
-		$products = RecipientFilters::options( 'woo.products', 'Fixture simple', array() );
+		$products = AdvancedFilters::options( 'woo.products', 'Fixture simple', array() );
 
 		$this->assertNotWPError( $products );
 		$this->assertContains( (string) $world['simple'], wp_list_pluck( $products['options'], 'value' ) );
 
-		$selected = RecipientFilters::options( 'woo.products', '', array( $world['variation'] ) );
+		$selected = AdvancedFilters::options( 'woo.products', '', array( $world['variation'] ) );
 
 		$this->assertNotWPError( $selected );
 		$this->assertContains( (string) $world['variation'], wp_list_pluck( $selected['options'], 'value' ) );
 
-		$categories = RecipientFilters::options( 'woo.categories', 'Buyer Cat', array() );
+		$categories = AdvancedFilters::options( 'woo.categories', 'Buyer Cat', array() );
 
 		$this->assertNotWPError( $categories );
 		$this->assertContains( (string) $world['category'], wp_list_pluck( $categories['options'], 'value' ) );
 
-		$coupons = RecipientFilters::options( 'woo.coupons', 'FIXTURE', array( 'fixture10' ) );
+		$coupons = AdvancedFilters::options( 'woo.coupons', 'FIXTURE', array( 'fixture10' ) );
 
 		$this->assertNotWPError( $coupons );
 
@@ -990,12 +993,12 @@ final class RecipientFiltersTest extends NowCrmTestCase {
 
 		$this->assertSame( array(), $stale );
 
-		$auto_options = RecipientFilters::options( 'automation.activity', 'Fixture flow', array( $automation ) );
+		$auto_options = AdvancedFilters::options( 'automation.activity', 'Fixture flow', array( $automation ) );
 
 		$this->assertNotWPError( $auto_options );
 		$this->assertContains( (string) $automation, wp_list_pluck( $auto_options['options'], 'value' ) );
 
-		$seq_options = RecipientFilters::options( 'sequence.activity', '', array( $sequence ) );
+		$seq_options = AdvancedFilters::options( 'sequence.activity', '', array( $sequence ) );
 
 		$this->assertNotWPError( $seq_options );
 		$this->assertContains( (string) $sequence, wp_list_pluck( $seq_options['options'], 'value' ) );
@@ -1037,4 +1040,48 @@ final class RecipientFiltersTest extends NowCrmTestCase {
 
 		return $ids;
 	}
+
+	public function test_extended_filter_is_shared_by_contacts_segments_and_conditions(): void {
+		$world = $this->woo_world();
+		$plan  = AdvancedFilters::normalize(
+			array(
+				array(
+					array(
+						'provider' => 'woo',
+						'field'    => 'products',
+						'operator' => 'in',
+						'value'    => array( $world['variation'] ),
+					),
+				),
+			)
+		);
+
+		$this->assertNotWPError( $plan );
+
+		$listed = $this->contacts->search( array( 'filters' => $plan, 'per_page' => 100 ) );
+		$ids    = array_map( static fn( array $row ): int => (int) $row['id'], (array) $listed['items'] );
+
+		$this->assertContains( $world['buyer'], $ids );
+		$this->assertNotContains( $world['other'], $ids );
+
+		$this->assertTrue( ConditionEvaluator::matches( $plan, $world['buyer'] ) );
+		$this->assertFalse( ConditionEvaluator::matches( $plan, $world['other'] ) );
+
+		$segments = new SegmentRepository();
+		$segment  = $segments->create(
+			array(
+				'name'    => 'Fixture variation buyers ' . wp_generate_password( 4, false ),
+				'filters' => $plan,
+			)
+		);
+
+		$this->assertIsInt( $segment );
+
+		$resolver = new SegmentResolver();
+
+		$this->assertTrue( $resolver->contains( (int) $segment, $world['buyer'] ) );
+		$this->assertFalse( $resolver->contains( (int) $segment, $world['other'] ) );
+		$this->assertContains( $world['buyer'], $resolver->ids( (int) $segment, 0, 0, 100 ) );
+	}
+
 }

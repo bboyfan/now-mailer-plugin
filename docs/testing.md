@@ -131,14 +131,14 @@ tests/bin/run-tests.sh --multisite --filter MultisiteTest
 | 區域 | 代表測試 |
 |---|---|
 | Schema 與生命週期 | `SchemaTest`、`SettingsTest`、`LifecycleTest` |
-| 聯絡人與名單 | `ContactsTest`、`TermsTest`、`StatusTest`、`ContactBulkTest`、`ContactCsvTest` |
+| 聯絡人與名單 | `ContactsTest`、`TermsTest`、`StatusTest`、`ContactBulkTest`、`ContactCsvTest`、`AdvancedFiltersExtendedTest` |
 | WooCommerce | `WooSyncTest`、`HposOrderTest`、`OrderAccountingTest`、`CheckoutOptinTest` |
 | 寄送佇列 | `EmailJobRepositoryTest`、`EmailQueueTest`、`EmailBlocksTest`、`TrackingTest` |
-| Campaign 與受眾 | `CampaignTest`、`EditorTest`、`AudienceTest`、`RecurringCampaignTest` |
-| 自動化與序列 | `AutomationTest`、`AutomationWorkflowTest`、`SequencesTest`、`WorkflowEmailTest` |
+| Campaign 與受眾 | `CampaignTest`、`EditorTest`、`AudienceTest`、`RecurringCampaignTest`、`CampaignRecipientsTest` |
+| 自動化與序列 | `AutomationTest`、`AutomationWorkflowTest`、`AutomationOrderTriggerTest`、`AutomationActionsTest`、`SequencesTest`、`WorkflowEmailTest` |
 | 購物車 | `CartTest`、`CartCaptureStateTest`、`CartSourcePaymentTest`、`CartRecoverySafetyTest`、`CartAdminTest` |
 | 同意與隱私 | `ConsentTest`、`ConsentSettingsTest`、`UnsubscribeTest`、`PrivacyExportTest` |
-| 整合 | `SesTest`、`WebhooksTest`、`FormsTest`、`SmartLinksTest` |
+| 整合 | `SesTest`、`WebhooksTest`、`FormsTest`、`SmartLinksTest`、`SmartcodesTest` |
 | 權限與站台 | `SecurityTest`、`MultisiteTest` |
 | MCP | `McpTest`（工具目錄、唯讀過濾、權限、contact、campaign token、設定頁） |
 

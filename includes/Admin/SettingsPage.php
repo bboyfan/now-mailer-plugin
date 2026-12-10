@@ -171,6 +171,14 @@ final class SettingsPage {
 
 					<table class="form-table" role="presentation"><tbody>
 						<tr>
+							<th><label for="nowcrm-attribution-window"><?php esc_html_e( '歸因窗口（天）', 'now-mailer' ); ?></label></th>
+							<td><input type="number" id="nowcrm-attribution-window" name="attribution_window_days" min="1" max="90" value="<?php echo esc_attr( (string) $settings['attribution_window_days'] ); ?>">
+								<p class="description"><?php esc_html_e( '點擊站內連結後，在這段時間內完成的訂單會歸因給該封郵件。', 'now-mailer' ); ?></p></td>
+						</tr>
+					</tbody></table>
+
+					<table class="form-table" role="presentation"><tbody>
+						<tr>
 							<th><label for="nowcrm-transport"><?php esc_html_e( '寄送方式', 'now-mailer' ); ?></label></th>
 							<td>
 								<select id="nowcrm-transport" name="email_transport">

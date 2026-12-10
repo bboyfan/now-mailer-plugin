@@ -14,6 +14,7 @@ use NowCRM\Campaign\Delivery;
 use NowCRM\Cart\CartRepository;
 use NowCRM\Cart\Reminder;
 use NowCRM\Contacts\ContactRepository;
+use NowCRM\Contacts\CustomFieldValues;
 use NowCRM\Contacts\Status;
 use NowCRM\Consent\Config as ConsentConfig;
 use NowCRM\Consent\Tokens as ConsentTokens;
@@ -337,6 +338,36 @@ final class Queue {
 			'cart_url'   => function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/' ),
 		);
 
+		if ( $contact ) {
+			$context = array_merge( $context, Smartcodes::contact_values( (array) $contact ) );
+		}
+
+		$needs = Smartcodes::needs(
+			(string) ( $template['subject'] ?? '' ),
+			(string) ( $template['preheader'] ?? '' ),
+			(string) ( $template['content'] ?? '' )
+		);
+
+		if ( $contact && $needs['custom'] ) {
+			$context['custom_fields'] = ( new CustomFieldValues() )->for_contact( (int) $contact['id'] );
+		}
+
+		if ( $contact && $needs['customer'] ) {
+			$context['customer'] = $this->contacts->purchase_summary( (int) $contact['id'] );
+		}
+
+		if ( isset( $job['payload']['order'] ) && is_array( $job['payload']['order'] ) ) {
+			$context['order'] = $job['payload']['order'];
+
+			if ( '' === (string) $context['order_id'] ) {
+				$context['order_id'] = (string) ( $context['order']['id'] ?? '' );
+			}
+		}
+
+		if ( isset( $job['payload']['coupon'] ) && is_array( $job['payload']['coupon'] ) ) {
+			$context['coupon'] = $job['payload']['coupon'];
+		}
+
 		if ( 'cart' === $kind && ! empty( $job['payload']['recovery_url'] ) ) {
 			$context['recovery_url'] = (string) $job['payload']['recovery_url'];
 		}
@@ -371,10 +402,17 @@ final class Queue {
 
 		$rendered = $this->renderer->render( $template, $context );
 		$html     = $rendered['html'];
+		$applied_tracking = array();
 
 		if ( 'campaign' === $kind ) {
+			$retry = ! empty( $job['payload']['retry'] );
 			$job['payload'] = $template;
-			$html = ( new Tracking() )->inject( $html, $job, (array) $contact );
+
+			if ( $retry ) {
+				$job['payload']['retry'] = true;
+			}
+
+			$html = ( new Tracking() )->inject( $html, $job, (array) $contact, $applied_tracking );
 
 			$blocked = $this->campaign_gate( $job, $token );
 			if ( $blocked ) {
@@ -395,6 +433,15 @@ final class Queue {
 			// after it is turned off.
 			if ( ! empty( $tracking['sequence'] ) && Settings::bool( 'sequence_tracking_enabled' ) ) {
 				$html = ( new Tracking() )->inject_sequence( $html, $job, (array) $contact );
+			}
+		} elseif ( 'automation' === $kind && $contact ) {
+			$payload  = isset( $job['payload'] ) && is_array( $job['payload'] ) ? $job['payload'] : array();
+			$tracking = isset( $payload['tracking'] ) && is_array( $payload['tracking'] ) ? $payload['tracking'] : array();
+
+			// Same two-sided gate as sequences: the enqueue marker stops old jobs
+			// from gaining tracking, the live setting stops new ones after opt-out.
+			if ( ! empty( $tracking['automation'] ) && Settings::bool( 'campaign_tracking_enabled' ) ) {
+				$html = ( new Tracking() )->inject( $html, $job, (array) $contact );
 			}
 		}
 
@@ -430,7 +477,13 @@ final class Queue {
 		);
 
 		if ( $dispatch['ok'] ) {
-			$stored = $this->jobs->mark_accepted( (int) $job['id'], $token, $dispatch['message_id'], $dispatch['transport'] );
+			$stored = $this->jobs->mark_accepted(
+				(int) $job['id'],
+				$token,
+				$dispatch['message_id'],
+				$dispatch['transport'],
+				'campaign' === $kind ? $applied_tracking : null
+			);
 
 			if ( ! $stored ) {
 				// Another claim or terminal transition won the row; never book
@@ -662,6 +715,14 @@ final class Queue {
 		if ( Campaigns::STATUS_SENDING === $state ) {
 			return null;
 		}
+
+		// An operator retry is the only campaign job allowed to send after the
+		// campaign has finished. Every ordinary queued row still falls through
+		// to the not-sending suppression.
+		if ( Campaigns::STATUS_SENT === $state && ! empty( $job['payload']['retry'] ) ) {
+			return null;
+		}
+
 		if ( Campaigns::STATUS_PAUSED === $state ) {
 			$this->jobs->defer( (int) $job['id'], $token, 0, 'campaign_paused' );
 			$this->recheck_cancelled( $id );

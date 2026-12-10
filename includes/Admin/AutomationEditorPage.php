@@ -19,6 +19,7 @@ use NowCRM\Automation\TriggerRegistry;
 use NowCRM\Cart\Automation as CartAutomation;
 use NowCRM\Companies\CompanyRepository;
 use NowCRM\Contacts\AdvancedFilters;
+use NowCRM\Contacts\NoteRepository;
 use NowCRM\Contacts\Status;
 use NowCRM\Sequences\SequenceRepository;
 use NowCRM\Support\Capabilities;
@@ -74,10 +75,12 @@ final class AutomationEditorPage {
 			$trigger_descriptions[ $trigger_key ] = TriggerRegistry::description( $trigger_key );
 		}
 
+		$lookup = FilterLookupAssets::enqueue();
+
 		wp_enqueue_script(
 			'nowcrm-automation-editor',
 			plugins_url( 'assets/js/automation-editor.js', NOWCRM_FILE ),
-			array(),
+			array( $lookup ),
 			(string) filemtime( NOWCRM_DIR . '/assets/js/automation-editor.js' ),
 			true
 		);
@@ -114,6 +117,7 @@ final class AutomationEditorPage {
 				),
 				'text'                => array(
 					'chooseField'    => __( '選擇欄位', 'now-mailer' ),
+					'lookupSearch'   => __( '輸入關鍵字搜尋…', 'now-mailer' ),
 					'chooseOperator' => __( '選擇運算子', 'now-mailer' ),
 					'remove'         => __( '移除', 'now-mailer' ),
 					'addRow'         => __( '＋ 新增條件', 'now-mailer' ),
@@ -124,6 +128,7 @@ final class AutomationEditorPage {
 					'field'          => __( '欄位', 'now-mailer' ),
 					'operator'       => __( '運算子', 'now-mailer' ),
 					'value'          => __( '值', 'now-mailer' ),
+					'fields'         => __( '個欄位', 'now-mailer' ),
 					'empty'          => __( '至少要有一個完整條件：欄位、運算子與值。', 'now-mailer' ),
 					'incomplete'     => __( '有條件尚未填完，請補上欄位、運算子與值。', 'now-mailer' ),
 					'dirtyLost'      => __( '有未儲存的變更，這個操作不會儲存它們。要繼續嗎？', 'now-mailer' ),
@@ -202,6 +207,12 @@ final class AutomationEditorPage {
 		foreach ( Status::all() as $status_option ) {
 			$status_labels[ $status_option ] = Status::label( $status_option );
 		}
+
+		$order_statuses    = TriggerRegistry::order_statuses();
+		$order_from        = array_map( 'sanitize_key', (array) ( $config['order_status_from'] ?? array() ) );
+		$order_to          = array_map( 'sanitize_key', (array) ( $config['order_status_to'] ?? array() ) );
+		$order_products    = array_map( 'absint', (array) ( $config['order_product_ids'] ?? array() ) );
+		$order_categories  = array_map( 'absint', (array) ( $config['order_category_ids'] ?? array() ) );
 
 		$chip_data = array(
 			'statuses'  => $status_labels,
@@ -497,6 +508,52 @@ final class AutomationEditorPage {
 											placeholder="woocommerce, csv" />
 									</label>
 								</div>
+
+								<div class="nowcrm-automation__filter-group" data-trigger-group="order_status"<?php echo in_array( 'order_status', $filter_groups, true ) ? '' : ' hidden'; ?>>
+									<p class="description"><?php esc_html_e( '只比對本次狀態變更的原狀態與新狀態；留空表示全部。', 'now-mailer' ); ?></p>
+									<label class="nowcrm-automation__field">
+										<span><?php esc_html_e( '原狀態', 'now-mailer' ); ?></span>
+										<select name="trigger_order_status_from[]" multiple size="5">
+											<?php foreach ( $order_statuses as $status_key => $status_label ) : ?>
+												<option value="<?php echo esc_attr( $status_key ); ?>" <?php echo in_array( $status_key, $order_from, true ) ? 'selected' : ''; ?>>
+													<?php echo esc_html( $status_label ); ?>
+												</option>
+											<?php endforeach; ?>
+										</select>
+									</label>
+									<label class="nowcrm-automation__field">
+										<span><?php esc_html_e( '新狀態', 'now-mailer' ); ?></span>
+										<select name="trigger_order_status_to[]" multiple size="5">
+											<?php foreach ( $order_statuses as $status_key => $status_label ) : ?>
+												<option value="<?php echo esc_attr( $status_key ); ?>" <?php echo in_array( $status_key, $order_to, true ) ? 'selected' : ''; ?>>
+													<?php echo esc_html( $status_label ); ?>
+												</option>
+											<?php endforeach; ?>
+										</select>
+									</label>
+								</div>
+
+								<div class="nowcrm-automation__filter-group" data-trigger-group="order_items"<?php echo in_array( 'order_items', $filter_groups, true ) ? '' : ' hidden'; ?>>
+									<p class="description"><?php esc_html_e( '只比對觸發事件的當次訂單。若要判斷聯絡人過去是否買過，請在流程中的「條件分支」使用共用進階篩選。', 'now-mailer' ); ?></p>
+									<label class="nowcrm-automation__field">
+										<span><?php esc_html_e( '當次訂單包含商品', 'now-mailer' ); ?></span>
+										<?php FilterLookupAssets::render( 'woo.products', 'trigger_order_products[]', array_map( 'strval', $order_products ), __( '當次訂單包含商品', 'now-mailer' ) ); ?>
+									</label>
+									<label class="nowcrm-automation__field">
+										<span><?php esc_html_e( '當次訂單包含商品分類', 'now-mailer' ); ?></span>
+										<?php FilterLookupAssets::render( 'woo.categories', 'trigger_order_categories[]', array_map( 'strval', $order_categories ), __( '當次訂單包含商品分類', 'now-mailer' ) ); ?>
+									</label>
+								</div>
+
+								<div class="nowcrm-automation__filter-group" data-trigger-group="conditions">
+									<div class="nowcrm-automation__field">
+										<span><?php esc_html_e( '觸發前聯絡人條件', 'now-mailer' ); ?></span>
+										<p class="description"><?php esc_html_e( '只有符合這些條件的聯絡人才會建立執行；留空表示不限制。條件使用與流程中「條件分支」相同的篩選目錄。', 'now-mailer' ); ?></p>
+										<div class="nowcrm-condition-builder" data-role="trigger-condition-builder" data-testid="automation-trigger-condition-builder"></div>
+										<p class="description" data-role="trigger-condition-error" role="alert" hidden></p>
+										<input type="hidden" name="trigger_conditions_json" data-role="trigger-conditions-json" value="<?php echo esc_attr( array() === (array) ( $config['conditions'] ?? array() ) ? '' : (string) wp_json_encode( $config['conditions'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ); ?>" />
+									</div>
+								</div>
 							</div>
 						</section>
 					</aside>
@@ -651,7 +708,7 @@ final class AutomationEditorPage {
 	 * @return array<int, string>
 	 */
 	private static function trigger_filter_groups( string $trigger ): array {
-		$groups = array();
+		$groups = array( 'conditions' );
 
 		if ( in_array( $trigger, array( TriggerRegistry::CONTACT_STATUS, TriggerRegistry::CONTACT_CREATED ), true ) ) {
 			$groups[] = 'statuses';
@@ -663,6 +720,23 @@ final class AutomationEditorPage {
 
 		if ( in_array( $trigger, array( TriggerRegistry::CONTACT_CREATED, TriggerRegistry::CONTACT_UPDATED, TriggerRegistry::CSV_IMPORTED, TriggerRegistry::CONTACT_STATUS ), true ) ) {
 			$groups[] = 'sources';
+		}
+
+		$order_triggers = array(
+			TriggerRegistry::ORDER_COMPLETED,
+			TriggerRegistry::ORDER_REFUNDED,
+			TriggerRegistry::ORDER_CANCELLED,
+			TriggerRegistry::ORDER_STATUS_CHANGED,
+		);
+
+		if ( in_array( $trigger, $order_triggers, true ) ) {
+			if ( AdvancedFilters::woo_available() ) {
+				$groups[] = 'order_items';
+			}
+
+			if ( TriggerRegistry::ORDER_STATUS_CHANGED === $trigger && array() !== TriggerRegistry::order_statuses() ) {
+				$groups[] = 'order_status';
+			}
 		}
 
 		return $groups;
@@ -701,6 +775,38 @@ final class AutomationEditorPage {
 
 		foreach ( (array) ( $config['sources'] ?? array() ) as $source ) {
 			$chips[] = (string) $source;
+		}
+
+		$statuses = TriggerRegistry::order_statuses();
+		$order_labels = array(
+			'order_status_from' => __( '原狀態', 'now-mailer' ),
+			'order_status_to'   => __( '新狀態', 'now-mailer' ),
+		);
+
+		foreach ( $order_labels as $key => $prefix ) {
+			foreach ( (array) ( $config[ $key ] ?? array() ) as $status ) {
+				if ( isset( $statuses[ $status ] ) ) {
+					$chips[] = $prefix . '：' . $statuses[ $status ];
+				}
+			}
+		}
+
+		foreach ( (array) ( $config['order_product_ids'] ?? array() ) as $product_id ) {
+			if ( function_exists( 'wc_get_product' ) ) {
+				$product = wc_get_product( (int) $product_id );
+
+				if ( $product ) {
+					$chips[] = __( '商品', 'now-mailer' ) . '：' . $product->get_formatted_name();
+				}
+			}
+		}
+
+		foreach ( (array) ( $config['order_category_ids'] ?? array() ) as $term_id ) {
+			$term = get_term( (int) $term_id, 'product_cat' );
+
+			if ( $term && ! is_wp_error( $term ) ) {
+				$chips[] = __( '商品分類', 'now-mailer' ) . '：' . $term->name;
+			}
 		}
 
 		$chips[] = ! empty( $entry['run_once'] )
@@ -756,6 +862,7 @@ final class AutomationEditorPage {
 				'ops'       => array_values( (array) ( $definition['ops'] ?? array() ) ),
 				'options'   => 'terms' === $type ? array() : (array) ( $definition['options'] ?? array() ),
 				'term_type' => (string) ( $definition['term_type'] ?? '' ),
+				'lookup'    => ! empty( $definition['lookup'] ),
 			);
 		}
 
@@ -770,7 +877,7 @@ final class AutomationEditorPage {
 	private static function picker_groups(): array {
 		return array(
 			__( '執行動作', 'now-mailer' ) => array(
-				AutomationRepository::KIND_ACTION => __( '加入或移除名單／標籤、變更狀態、加入序列或公司。', 'now-mailer' ),
+				AutomationRepository::KIND_ACTION => __( '更新聯絡人、加入或移除名單／標籤、變更狀態、序列、HTTP、優惠券或訂單備註。', 'now-mailer' ),
 				AutomationRepository::KIND_WAIT   => __( '暫停流程指定時間後再繼續。', 'now-mailer' ),
 				AutomationRepository::KIND_EMAIL  => __( '寄送一封電子郵件。', 'now-mailer' ),
 			),
@@ -837,16 +944,45 @@ final class AutomationEditorPage {
 		$company_card   = in_array( $action, array( ActionRegistry::APPLY_COMPANY, ActionRegistry::DETACH_COMPANY ), true );
 		$companies      = $company_card ? self::companies() : array();
 		$sequence_card  = ActionRegistry::ADD_TO_SEQUENCE === $action;
-		$sequences      = self::sequences();
+		$update_card    = ActionRegistry::UPDATE_CONTACT === $action;
+		$note_card      = ActionRegistry::ADD_NOTE === $action;
+		$cancel_card    = ActionRegistry::CANCEL_SEQUENCE === $action;
+		$webhook_card   = ActionRegistry::OUTGOING_WEBHOOK === $action;
+		$coupon_card    = ActionRegistry::CREATE_COUPON === $action;
+		$order_note_card = ActionRegistry::ADD_ORDER_NOTE === $action;
+		$sequences      = ( $sequence_card || $cancel_card ) ? self::sequences() : array();
 		$sequence_id    = (int) ( $config['sequence_id'] ?? 0 );
 		$sequence_ids   = array_map( static fn( $sequence ) => (int) $sequence['id'], $sequences );
 		$saved_sequence = null;
 
-		if ( $sequence_card && $sequence_id > 0 && ! in_array( $sequence_id, $sequence_ids, true ) ) {
+		if ( ( $sequence_card || $cancel_card ) && $sequence_id > 0 && ! in_array( $sequence_id, $sequence_ids, true ) ) {
 			$saved_sequence = ( new SequenceRepository() )->get( $sequence_id );
 		}
-		$action_group   = in_array( $action, $term_actions, true ) ? 'term' : ( ActionRegistry::SET_STATUS === $action ? 'status' : ( $company_card ? 'company' : ( $sequence_card ? 'sequence' : '' ) ) );
+		$action_group   = in_array( $action, $term_actions, true )
+			? 'term'
+			: ( ActionRegistry::SET_STATUS === $action
+				? 'status'
+				: ( $company_card
+					? 'company'
+					: ( $sequence_card
+						? 'sequence'
+						: ( $update_card
+							? 'update_contact'
+							: ( $note_card
+								? 'note'
+								: ( $cancel_card
+									? 'cancel_sequence'
+									: ( $webhook_card
+										? 'webhook'
+										: ( $coupon_card ? 'coupon' : ( $order_note_card ? 'order_note' : '' ) ) ) ) ) ) ) ) );
 		$action_options = ActionRegistry::actions();
+		$field_lines    = self::map_lines( array_merge( (array) ( $config['fields'] ?? array() ), (array) ( $config['custom'] ?? array() ) ) );
+		$note_kinds     = NoteRepository::kinds();
+		$note_kind      = (string) ( $config['kind'] ?? NoteRepository::KIND_NOTE );
+		$webhook_headers = self::map_lines( (array) ( $config['headers'] ?? array() ) );
+		$webhook_payload = self::map_lines( (array) ( $config['payload'] ?? array() ) );
+		$coupon_products = array_map( 'absint', (array) ( $config['product_ids'] ?? array() ) );
+		$coupon_categories = array_map( 'absint', (array) ( $config['category_ids'] ?? array() ) );
 
 		if ( ! $company_card ) {
 			unset( $action_options[ ActionRegistry::APPLY_COMPANY ], $action_options[ ActionRegistry::DETACH_COMPANY ] );
@@ -962,6 +1098,131 @@ final class AutomationEditorPage {
 							<?php endif; ?>
 						</label>
 						<p class="description"><?php esc_html_e( '只會加入目前這一位聯絡人。未訂閱、已抑制或已有進行中追蹤紀錄時會略過。', 'now-mailer' ); ?></p>
+					</div>
+
+					<div data-action-config="update_contact" <?php echo 'update_contact' === $action_group ? '' : 'hidden'; ?>>
+						<label>
+							<span><?php esc_html_e( '要更新或覆寫的欄位', 'now-mailer' ); ?></span>
+							<textarea data-field="contact_fields" rows="6" class="large-text" placeholder="first_name=Mei&#10;city=Taipei&#10;my_field=value"><?php echo esc_textarea( $field_lines ); ?></textarea>
+						</label>
+						<p class="description"><?php esc_html_e( '每行一個「欄位=值」。一般欄位、地址、生日與既有自訂欄位都可使用；不包含 Email 與訂閱狀態。', 'now-mailer' ); ?></p>
+					</div>
+
+					<div data-action-config="note" <?php echo 'note' === $action_group ? '' : 'hidden'; ?>>
+						<label>
+							<span><?php esc_html_e( '筆記類型', 'now-mailer' ); ?></span>
+							<select data-field="note_kind">
+								<?php foreach ( $note_kinds as $kind_key => $kind_label ) : ?>
+									<option value="<?php echo esc_attr( $kind_key ); ?>" <?php selected( $note_kind, $kind_key ); ?>><?php echo esc_html( $kind_label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</label>
+						<label>
+							<span><?php esc_html_e( '標題（選填）', 'now-mailer' ); ?></span>
+							<input type="text" data-field="note_title" class="regular-text" value="<?php echo esc_attr( (string) ( $config['title'] ?? '' ) ); ?>" />
+						</label>
+						<label>
+							<span><?php esc_html_e( '內容', 'now-mailer' ); ?></span>
+							<textarea data-field="note_body" rows="4" class="large-text"><?php echo esc_textarea( (string) ( $config['body'] ?? '' ) ); ?></textarea>
+						</label>
+						<p class="description"><?php esc_html_e( '可使用聯絡人與自訂欄位 Smartcodes。重試會沿用同一個步驟標記，不重複新增。', 'now-mailer' ); ?></p>
+					</div>
+
+					<div data-action-config="cancel_sequence" <?php echo 'cancel_sequence' === $action_group ? '' : 'hidden'; ?>>
+						<label>
+							<span><?php esc_html_e( '要取消的序列', 'now-mailer' ); ?></span>
+							<select data-field="cancel_sequence_id">
+								<option value="0"><?php esc_html_e( '選擇序列', 'now-mailer' ); ?></option>
+								<?php if ( $saved_sequence ) : ?>
+									<option value="<?php echo esc_attr( (string) $saved_sequence['id'] ); ?>" selected="selected">
+										<?php echo esc_html( (string) $saved_sequence['name'] . '（' . SequenceListPage::status_label( (string) $saved_sequence['status'] ) . '）' ); ?>
+									</option>
+								<?php endif; ?>
+								<?php foreach ( $sequences as $sequence_option ) : ?>
+									<option value="<?php echo esc_attr( (string) $sequence_option['id'] ); ?>" <?php selected( $sequence_id, (int) $sequence_option['id'] ); ?>>
+										<?php echo esc_html( (string) $sequence_option['name'] ); ?>
+									</option>
+								<?php endforeach; ?>
+							</select>
+						</label>
+						<p class="description"><?php esc_html_e( '只取消這位聯絡人在指定序列中的後續郵件與等待；已寄出的紀錄與統計不會刪除。', 'now-mailer' ); ?></p>
+					</div>
+
+					<div data-action-config="webhook" <?php echo 'webhook' === $action_group ? '' : 'hidden'; ?>>
+						<label>
+							<span><?php esc_html_e( 'URL', 'now-mailer' ); ?></span>
+							<input type="url" data-field="webhook_url" class="large-text" value="<?php echo esc_attr( (string) ( $config['url'] ?? '' ) ); ?>" placeholder="https://example.com/hook" />
+						</label>
+						<label>
+							<span><?php esc_html_e( '方法', 'now-mailer' ); ?></span>
+							<select data-field="webhook_method">
+								<option value="POST" <?php selected( (string) ( $config['method'] ?? 'POST' ), 'POST' ); ?>>POST</option>
+								<option value="GET" <?php selected( (string) ( $config['method'] ?? '' ), 'GET' ); ?>>GET</option>
+							</select>
+						</label>
+						<label>
+							<span><?php esc_html_e( '格式', 'now-mailer' ); ?></span>
+							<select data-field="webhook_format">
+								<option value="json" <?php selected( (string) ( $config['format'] ?? 'json' ), 'json' ); ?>>JSON</option>
+								<option value="form" <?php selected( (string) ( $config['format'] ?? '' ), 'form' ); ?>>Form Data</option>
+							</select>
+						</label>
+						<label>
+							<span><?php esc_html_e( 'Headers（每行 key=value）', 'now-mailer' ); ?></span>
+							<textarea data-field="webhook_headers" rows="3" class="large-text"><?php echo esc_textarea( $webhook_headers ); ?></textarea>
+						</label>
+						<label>
+							<span><?php esc_html_e( '資料（每行 key=value，可使用 Smartcodes）', 'now-mailer' ); ?></span>
+							<textarea data-field="webhook_payload" rows="5" class="large-text"><?php echo esc_textarea( $webhook_payload ); ?></textarea>
+						</label>
+						<p class="description"><?php esc_html_e( '只送出你列出的欄位。請求逾時或結果不明會標示失敗，不會自動重送；每次請求都帶固定的 Idempotency-Key。', 'now-mailer' ); ?></p>
+					</div>
+
+					<div data-action-config="coupon" <?php echo 'coupon' === $action_group ? '' : 'hidden'; ?>>
+						<label>
+							<span><?php esc_html_e( '優惠碼前綴', 'now-mailer' ); ?></span>
+							<input type="text" data-field="coupon_prefix" class="regular-text" value="<?php echo esc_attr( (string) ( $config['prefix'] ?? 'NOW' ) ); ?>" maxlength="20" />
+						</label>
+						<label>
+							<span><?php esc_html_e( '折扣類型', 'now-mailer' ); ?></span>
+							<select data-field="coupon_type">
+								<option value="percent" <?php selected( (string) ( $config['discount_type'] ?? 'percent' ), 'percent' ); ?>><?php esc_html_e( '百分比', 'now-mailer' ); ?></option>
+								<option value="fixed_cart" <?php selected( (string) ( $config['discount_type'] ?? '' ), 'fixed_cart' ); ?>><?php esc_html_e( '固定金額', 'now-mailer' ); ?></option>
+							</select>
+						</label>
+						<label>
+							<span><?php esc_html_e( '折扣金額', 'now-mailer' ); ?></span>
+							<input type="number" min="0" step="0.01" data-field="coupon_amount" value="<?php echo esc_attr( (string) ( $config['amount'] ?? '' ) ); ?>" />
+						</label>
+						<label>
+							<span><?php esc_html_e( '有效天數（0 表示不過期）', 'now-mailer' ); ?></span>
+							<input type="number" min="0" max="3650" step="1" data-field="coupon_expiry_days" value="<?php echo esc_attr( (string) ( $config['expiry_days'] ?? 0 ) ); ?>" />
+						</label>
+						<label>
+							<span><?php esc_html_e( '使用次數上限（0 表示不限）', 'now-mailer' ); ?></span>
+							<input type="number" min="0" step="1" data-field="coupon_usage_limit" value="<?php echo esc_attr( (string) ( $config['usage_limit'] ?? 0 ) ); ?>" />
+						</label>
+						<label>
+							<input type="checkbox" data-field="coupon_restrict_email" value="1" <?php checked( ! empty( $config['restrict_email'] ) ); ?> />
+							<?php esc_html_e( '只允許目前聯絡人的 Email 使用', 'now-mailer' ); ?>
+						</label>
+						<label>
+							<span><?php esc_html_e( '適用商品', 'now-mailer' ); ?></span>
+							<?php FilterLookupAssets::render( 'woo.products', 'coupon_products[]', array_map( 'strval', $coupon_products ), __( '適用商品', 'now-mailer' ), 'coupon_products' ); ?>
+						</label>
+						<label>
+							<span><?php esc_html_e( '適用商品分類', 'now-mailer' ); ?></span>
+							<?php FilterLookupAssets::render( 'woo.categories', 'coupon_categories[]', array_map( 'strval', $coupon_categories ), __( '適用商品分類', 'now-mailer' ), 'coupon_categories' ); ?>
+						</label>
+						<p class="description"><?php esc_html_e( '同一個 Run／Step 只會建立一張優惠券；重試會重用相同代碼。', 'now-mailer' ); ?></p>
+					</div>
+
+					<div data-action-config="order_note" <?php echo 'order_note' === $action_group ? '' : 'hidden'; ?>>
+						<label>
+							<span><?php esc_html_e( '私人訂單備註', 'now-mailer' ); ?></span>
+							<textarea data-field="order_note" rows="4" class="large-text"><?php echo esc_textarea( (string) ( $config['note'] ?? '' ) ); ?></textarea>
+						</label>
+						<p class="description"><?php esc_html_e( '只寫入觸發本次流程的訂單；沒有訂單 context 時會略過。顧客備註會觸發 WooCommerce 通知，因此不提供。', 'now-mailer' ); ?></p>
 					</div>
 				</div>
 
@@ -1189,6 +1450,23 @@ final class AutomationEditorPage {
 	}
 
 	/**
+	 * Join a scalar map as `key=value` lines for textarea editing.
+	 *
+	 * @param array<string, mixed> $map Map.
+	 */
+	private static function map_lines( array $map ): string {
+		$lines = array();
+
+		foreach ( $map as $key => $value ) {
+			if ( is_scalar( $value ) ) {
+				$lines[] = (string) $key . '=' . (string) $value;
+			}
+		}
+
+		return implode( "\n", $lines );
+	}
+
+	/**
 	 * Plain-text one-line summary for a step card.
 	 *
 	 * @param array<string, mixed> $step Step data.
@@ -1232,6 +1510,26 @@ final class AutomationEditorPage {
 			} elseif ( in_array( $key, array( ActionRegistry::APPLY_COMPANY, ActionRegistry::DETACH_COMPANY ), true ) ) {
 				$companies = self::company_name_map();
 				$detail    = $companies[ (int) ( $config['company_id'] ?? 0 ) ] ?? '';
+			} elseif ( ActionRegistry::UPDATE_CONTACT === $key ) {
+				$count  = count( (array) ( $config['fields'] ?? array() ) ) + count( (array) ( $config['custom'] ?? array() ) );
+				$detail = sprintf(
+					/* translators: %d: number of fields. */
+					__( '%d 個欄位', 'now-mailer' ),
+					$count
+				);
+			} elseif ( ActionRegistry::ADD_NOTE === $key ) {
+				$kind   = (string) ( $config['kind'] ?? NoteRepository::KIND_NOTE );
+				$detail = NoteRepository::label( $kind );
+			} elseif ( ActionRegistry::CANCEL_SEQUENCE === $key ) {
+				$sequence_id = (int) ( $config['sequence_id'] ?? 0 );
+				$sequences   = self::sequence_name_map();
+				$detail      = $sequences[ $sequence_id ] ?? '';
+			} elseif ( ActionRegistry::OUTGOING_WEBHOOK === $key ) {
+				$detail = (string) ( $config['method'] ?? 'POST' ) . ' ' . (string) wp_parse_url( (string) ( $config['url'] ?? '' ), PHP_URL_HOST );
+			} elseif ( ActionRegistry::CREATE_COUPON === $key ) {
+				$detail = (string) ( $config['prefix'] ?? 'NOW' ) . ' · ' . (string) ( $config['amount'] ?? '' );
+			} elseif ( ActionRegistry::ADD_ORDER_NOTE === $key ) {
+				$detail = mb_substr( trim( (string) ( $config['note'] ?? '' ) ), 0, 40 );
 			}
 
 			return '' !== $detail ? $label . '：' . $detail : $label;

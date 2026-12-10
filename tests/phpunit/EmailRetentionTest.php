@@ -5,6 +5,8 @@
  * @package NowCRM
  */
 
+use NowCRM\Campaign\RecipientReport;
+use NowCRM\Email\Attribution;
 use NowCRM\Email\ContactHistory;
 use NowCRM\Email\EmailJobRepository;
 use NowCRM\Privacy\Retention;
@@ -259,6 +261,75 @@ final class EmailRetentionTest extends NowCrmTestCase {
 		$preview = ( new Retention() )->preview( Retention::DEFAULT_DAYS );
 		$this->assertSame( 0, $preview['jobs'] );
 		$this->assertSame( 0, $preview['ses'] );
+	}
+
+	public function test_retention_keeps_sent_tracking_state_without_the_body(): void {
+		$campaign = $this->make_campaign( array( 'title' => 'Retained tracking campaign' ) );
+		$payload  = array(
+			'template' => array( 'content' => 'SECRET-JOB-BODY' ),
+			'tracking' => array(
+				'open'  => true,
+				'click' => true,
+				'sent'  => array(
+					'open'  => 1,
+					'click' => 1,
+					'at'    => '2020-01-01 00:00:00',
+				),
+			),
+		);
+
+		$job = $this->make_job(
+			array(
+				'campaign_id' => $campaign,
+				'payload'     => wp_json_encode( $payload ),
+			)
+		);
+
+		$result = ( new Retention() )->apply( Retention::DEFAULT_DAYS, 10 );
+
+		$this->assertSame( 1, $result['jobs']['cleared'] );
+
+		$kept = json_decode( (string) $this->job_payload( $job ), true );
+
+		$this->assertSame( 1, $kept['_nowcrm_retained'] );
+		$this->assertSame( 1, $kept['tracking']['sent']['open'] );
+		$this->assertSame( 1, $kept['tracking']['sent']['click'] );
+		$this->assertSame( '2020-01-01 00:00:00', $kept['tracking']['sent']['at'] );
+		$this->assertStringNotContainsString( 'SECRET-JOB-BODY', (string) $this->job_payload( $job ) );
+
+		$state = ( new RecipientReport() )->tracking_state( $campaign );
+
+		$this->assertTrue( $state['open'], 'Retention must not make a reliably tracked send unclassifiable.' );
+		$this->assertTrue( $state['click'] );
+	}
+
+	public function test_retention_keeps_sequence_source_identifiers(): void {
+		$job = $this->make_job(
+			array(
+				'kind'    => 'sequence',
+				'payload' => wp_json_encode(
+					array(
+						'template'    => array( 'content' => 'SECRET-JOB-BODY' ),
+						'sequence_id' => 77,
+						'step_uuid'   => 'step-fixture',
+						'tracking'    => array( 'sequence' => true ),
+					)
+				),
+			)
+		);
+
+		$result = ( new Retention() )->apply( Retention::DEFAULT_DAYS, 10 );
+
+		$this->assertSame( 1, $result['jobs']['cleared'] );
+
+		$row = ( new EmailJobRepository() )->get( $job );
+		$source = ( new Attribution() )->source_from_job( $row );
+
+		$this->assertNotNull( $source );
+		$this->assertSame( 'sequence', $source['source_type'] );
+		$this->assertSame( 77, $source['source_id'] );
+		$this->assertSame( 'step-fixture', $source['step'] );
+		$this->assertStringNotContainsString( 'SECRET-JOB-BODY', (string) $this->job_payload( $job ) );
 	}
 
 	public function test_reduced_linked_payloads_do_not_starve_plain_jobs(): void {

@@ -7,14 +7,14 @@
 
 namespace NowCRM\MCP\Tools;
 
-use NowCRM\Admin\ContentEditorPage;
 use NowCRM\Automation\AutomationRepository;
 use NowCRM\Automation\TriggerRegistry;
 use NowCRM\Campaign\Campaigns;
-use NowCRM\Campaign\RecipientFilters;
+use NowCRM\Contacts\AdvancedFilters;
 use NowCRM\Contacts\CustomFieldDefinitions;
 use NowCRM\Contacts\Status;
 use NowCRM\Email\EmailDispatcher;
+use NowCRM\Email\Smartcodes;
 use NowCRM\MCP\AbilitiesRegistrar;
 use NowCRM\MCP\Helpers\McpHelper;
 use NowCRM\MCP\McpSettings;
@@ -82,11 +82,11 @@ final class ContextTools {
 		}
 
 		if ( in_array( 'smart_codes', $requested, true ) ) {
-			$out['smart_codes'] = ContentEditorPage::smartcodes();
+			$out['smart_codes'] = Smartcodes::groups( true, true );
 		}
 
 		if ( in_array( 'advanced_filters', $requested, true ) ) {
-			$out['advanced_filters'] = RecipientFilters::catalog();
+			$out['advanced_filters'] = AdvancedFilters::catalog();
 		}
 
 		if ( in_array( 'safety', $requested, true ) ) {

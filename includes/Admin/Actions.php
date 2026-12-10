@@ -281,6 +281,7 @@ final class Actions {
 				'email_lease_minutes',
 				'campaign_tracking_enabled',
 				'sequence_tracking_enabled',
+				'attribution_window_days',
 				'ses_configuration_set',
 				'ses_topic_arn',
 			),
@@ -1698,6 +1699,64 @@ final class Actions {
 					array_map( 'sanitize_text_field', array_map( 'trim', explode( ',', $sources ) ) )
 				)
 			);
+		}
+
+		$conditions_json = self::post_textarea( 'trigger_conditions_json' );
+
+		if ( '' !== trim( $conditions_json ) ) {
+			$decoded = json_decode( $conditions_json, true );
+
+			// Pass malformed JSON through as a string so the repository rejects
+			// it instead of silently dropping a condition the operator wrote.
+			$config['conditions'] = is_array( $decoded ) ? $decoded : $conditions_json;
+		}
+
+		$order_trigger = in_array(
+			$trigger,
+			array(
+				TriggerRegistry::ORDER_COMPLETED,
+				TriggerRegistry::ORDER_REFUNDED,
+				TriggerRegistry::ORDER_CANCELLED,
+				TriggerRegistry::ORDER_STATUS_CHANGED,
+			),
+			true
+		);
+
+		if ( $order_trigger ) {
+			$products = self::post_id_array( 'trigger_order_products' );
+
+			if ( array() !== $products ) {
+				$config['order_product_ids'] = $products;
+			}
+
+			$categories = self::post_id_array( 'trigger_order_categories' );
+
+			if ( array() !== $categories ) {
+				$config['order_category_ids'] = $categories;
+			}
+		}
+
+		if ( TriggerRegistry::ORDER_STATUS_CHANGED === $trigger ) {
+			// phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce is checked by guard().
+			$from = isset( $_POST['trigger_order_status_from'] ) && is_array( $_POST['trigger_order_status_from'] )
+				? map_deep( wp_unslash( $_POST['trigger_order_status_from'] ), 'sanitize_key' )
+				: array();
+			$to   = isset( $_POST['trigger_order_status_to'] ) && is_array( $_POST['trigger_order_status_to'] )
+				? map_deep( wp_unslash( $_POST['trigger_order_status_to'] ), 'sanitize_key' )
+				: array();
+			// phpcs:enable
+
+			$from = array_values( array_filter( $from, static fn( $v ): bool => is_string( $v ) && '' !== $v ) );
+
+			if ( array() !== $from ) {
+				$config['order_status_from'] = $from;
+			}
+
+			$to = array_values( array_filter( $to, static fn( $v ): bool => is_string( $v ) && '' !== $v ) );
+
+			if ( array() !== $to ) {
+				$config['order_status_to'] = $to;
+			}
 		}
 
 		return $config;

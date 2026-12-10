@@ -10,12 +10,15 @@
  *   retried or resolved.
  * - SES events are eligible only when processed and older than the cutoff.
  *   Pending or failed events keep their raw payload for diagnosis and replay.
- * - Automation and cart jobs keep the linkage keys that read paths use
- *   (automation_id, run_id, step_id, cart_id, cart_version), so run details and
- *   admin links still work. The reduced JSON starts with the reserved
- *   `_nowcrm_retained` marker; later previews and batches skip it by prefix
- *   predicate, so linked rows never block newer plain rows. The frozen body
- *   snapshot and signed recovery URL are removed, and the existing preview
+ * - Automation, sequence and cart jobs keep the linkage keys that read paths
+ *   use (automation_id, run_id, step_id, cart_id, cart_version, sequence_id,
+ *   step_uuid), so run details, admin links and later attribution validation
+ *   still work. Campaign jobs also keep the frozen `tracking`
+ *   state, which contains the send-time `sent` flags; recipient reports must
+ *   not become unclassifiable after retention. The reduced JSON starts with the
+ *   reserved `_nowcrm_retained` marker; later previews and batches skip it by
+ *   prefix predicate, so linked rows never block newer plain rows. The frozen
+ *   body snapshot and signed recovery URL are removed, and the existing preview
  *   screen reports the body as unavailable.
  * - email_events, campaign metrics, job keys, recipients and token relations
  *   are immutable audit records and are not changed. Every Tracking::record()
@@ -44,7 +47,7 @@ final class Retention {
 	 *
 	 * @var string[]
 	 */
-	private const JOB_PAYLOAD_KEYS = array( 'automation_id', 'run_id', 'step_id', 'cart_id', 'cart_version' );
+	private const JOB_PAYLOAD_KEYS = array( 'automation_id', 'run_id', 'step_id', 'cart_id', 'cart_version', 'sequence_id', 'step_uuid', 'tracking' );
 
 	/**
 	 * Canonical first key of a reduced payload. Its presence marks the row as

@@ -87,6 +87,13 @@ final class AdvancedFilters {
 	public const PROVIDER_CUSTOM  = 'custom_fields';
 
 	/**
+	 * Option sources that stay small enough for a catalog preview map.
+	 *
+	 * @var string[]
+	 */
+	private const CATALOG_OPTION_SOURCES = array( 'campaigns', 'automations', 'sequences' );
+
+	/**
 	 * Operand text pattern for a custom-field number.
 	 */
 	private const NUMBER_PATTERN = '^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)$';
@@ -109,24 +116,27 @@ final class AdvancedFilters {
 	 * @return array<string, string>
 	 */
 	public static function operator_labels(): array {
-		return array(
-			'='            => __( '等於', 'now-mailer' ),
-			'!='           => __( '不等於', 'now-mailer' ),
-			'contains'     => __( '包含', 'now-mailer' ),
-			'not_contains' => __( '不包含', 'now-mailer' ),
-			'>'            => __( '大於', 'now-mailer' ),
-			'<'            => __( '小於', 'now-mailer' ),
-			'before'       => __( '早於日期', 'now-mailer' ),
-			'after'        => __( '晚於日期', 'now-mailer' ),
-			'date_equal'   => __( '在當天', 'now-mailer' ),
-			'days_before'  => __( '早於（天數）', 'now-mailer' ),
-			'days_within'  => __( '最近（天數）內', 'now-mailer' ),
-			'in'           => __( '是其中之一', 'now-mailer' ),
-			'not_in'       => __( '不是其中之一', 'now-mailer' ),
-			'in_all'       => __( '包含全部', 'now-mailer' ),
-			'not_in_all'   => __( '未包含全部', 'now-mailer' ),
-			'is_null'      => __( '空白', 'now-mailer' ),
-			'not_null'     => __( '非空白', 'now-mailer' ),
+		return array_merge(
+			array(
+				'='            => __( '等於', 'now-mailer' ),
+				'!='           => __( '不等於', 'now-mailer' ),
+				'contains'     => __( '包含', 'now-mailer' ),
+				'not_contains' => __( '不包含', 'now-mailer' ),
+				'>'            => __( '大於', 'now-mailer' ),
+				'<'            => __( '小於', 'now-mailer' ),
+				'before'       => __( '早於日期', 'now-mailer' ),
+				'after'        => __( '晚於日期', 'now-mailer' ),
+				'date_equal'   => __( '在當天', 'now-mailer' ),
+				'days_before'  => __( '早於（天數）', 'now-mailer' ),
+				'days_within'  => __( '最近（天數）內', 'now-mailer' ),
+				'in'           => __( '是其中之一', 'now-mailer' ),
+				'not_in'       => __( '不是其中之一', 'now-mailer' ),
+				'in_all'       => __( '包含全部', 'now-mailer' ),
+				'not_in_all'   => __( '未包含全部', 'now-mailer' ),
+				'is_null'      => __( '空白', 'now-mailer' ),
+				'not_null'     => __( '非空白', 'now-mailer' ),
+			),
+			FilterFields::operator_labels()
 		);
 	}
 
@@ -136,16 +146,255 @@ final class AdvancedFilters {
 	 * @return array<string, string>
 	 */
 	public static function provider_labels(): array {
-		return array(
-			self::PROVIDER_CONTACT => __( '聯絡人欄位', 'now-mailer' ),
-			self::PROVIDER_SEGMENT => __( '狀態、名單與標籤', 'now-mailer' ),
-			self::PROVIDER_CUSTOM  => __( '自訂欄位', 'now-mailer' ),
+		return array_merge(
+			array(
+				self::PROVIDER_CONTACT => __( '聯絡人欄位', 'now-mailer' ),
+				self::PROVIDER_SEGMENT => __( '狀態、名單與標籤', 'now-mailer' ),
+				self::PROVIDER_CUSTOM  => __( '自訂欄位', 'now-mailer' ),
+			),
+			FilterFields::provider_labels()
 		);
 	}
 
 	/**
 	 * Whether an operator takes no value.
 	 */
+	/**
+	 * Shared contract for every advanced-filter surface.
+	 *
+	 * Definitions carry closures for validation and SQL compilation. This
+	 * projection deliberately keeps those closures private and returns only
+	 * UI metadata.
+	 *
+	 * @return array{fields: array<string, array<string, mixed>>, operators: array<string, string>, providers: array<string, string>, limits: array<string, int>}
+	 */
+	public static function catalog(): array {
+		$fields = array();
+
+		foreach ( self::fields() as $key => $definition ) {
+			$public = array(
+				'provider' => (string) $definition['provider'],
+				'field'    => (string) $definition['field'],
+				'label'    => (string) $definition['label'],
+				'type'     => (string) $definition['type'],
+				'ops'      => array_values( (array) $definition['ops'] ),
+			);
+
+			foreach ( array( 'options', 'term_type', 'number_kind', 'lookup', 'help', 'taxonomy', 'currency' ) as $name ) {
+				if ( isset( $definition[ $name ] ) ) {
+					$public[ $name ] = $definition[ $name ];
+				}
+			}
+
+			$source = $definition['options_source'] ?? null;
+
+			if ( is_string( $source ) && '' !== $source ) {
+				$public['lookup'] = true;
+
+				if ( in_array( $source, self::CATALOG_OPTION_SOURCES, true ) ) {
+					$result = self::options( $key, '', array() );
+
+					if ( ! is_wp_error( $result ) ) {
+						$map = array();
+
+						foreach ( $result['options'] as $row ) {
+							$map[ (string) $row['value'] ] = (string) $row['label'];
+						}
+
+						$public['options'] = $map;
+					}
+				}
+			}
+
+			$fields[ $key ] = $public;
+		}
+
+		return array(
+			'fields'    => $fields,
+			'operators' => self::operator_labels(),
+			'providers' => self::provider_labels(),
+			'limits'    => array(
+				'groups'     => self::MAX_GROUPS,
+				'conditions' => self::MAX_CONDITIONS,
+				'values'     => self::MAX_VALUES,
+				'days'       => self::MAX_DAYS,
+			),
+		);
+	}
+
+	/**
+	 * Bounded option rows for one lookup or static choice field.
+	 *
+	 * `$field` is a full `provider.field` key. Selected references are
+	 * returned next to the search hits, so the UI can keep their labels.
+	 *
+	 * @param string $field    Full `provider.field` key.
+	 * @param string $search   Free text filter.
+	 * @param array  $selected References to keep.
+	 * @return array{options: array<int, array{value: string, label: string}>}|WP_Error
+	 */
+	public static function options( string $field, string $search = '', array $selected = array() ) {
+		$key    = strtolower( trim( $field ) );
+		$fields = self::fields();
+
+		if ( ! isset( $fields[ $key ] ) ) {
+			return new WP_Error(
+				'nowcrm_advanced_filter_invalid',
+				sprintf(
+					/* translators: %s: field name from the request. */
+					__( '不支援的篩選欄位：%s。', 'now-mailer' ),
+					$field
+				)
+			);
+		}
+
+		$definition = $fields[ $key ];
+		$source     = $definition['options_source'] ?? null;
+
+		if ( is_string( $source ) && '' !== $source ) {
+			return FilterFields::options( $field, $search, $selected );
+		}
+
+		if ( 'terms' === (string) ( $definition['type'] ?? '' ) ) {
+			return self::term_options( (string) ( $definition['term_type'] ?? '' ), $search, $selected );
+		}
+
+		if ( isset( $definition['options'] ) && is_array( $definition['options'] ) ) {
+			return self::static_options( $definition['options'], $search, $selected );
+		}
+
+		return new WP_Error(
+			'nowcrm_advanced_filter_invalid',
+			__( '此欄位沒有選項。', 'now-mailer' )
+		);
+	}
+
+	/**
+	 * Whether WooCommerce is active and its tables exist.
+	 */
+	public static function woo_available(): bool {
+		return FilterFields::woo_available();
+	}
+
+	/**
+	 * Terms for one taxonomy, in search order.
+	 *
+	 * @param string $term_type List or tag type.
+	 * @param string $search    Free text filter.
+	 * @param array  $selected  Selected IDs to keep.
+	 * @return array{options: array<int, array{value: string, label: string}>}
+	 */
+	private static function term_options( string $term_type, string $search, array $selected ): array {
+		$rows = ( new TermRepository() )->all( $term_type );
+		$hits = array();
+		$seen = array();
+
+		foreach ( $rows as $row ) {
+			$id    = (string) (int) $row['id'];
+			$label = (string) $row['name'];
+
+			if ( '' !== $search && false === mb_stripos( $label, $search ) && false === mb_stripos( (string) ( $row['slug'] ?? '' ), $search ) ) {
+				continue;
+			}
+
+			$hits[] = array(
+				'value' => $id,
+				'label' => $label,
+			);
+			$seen[ $id ] = true;
+
+			if ( count( $hits ) >= FilterFields::OPTIONS_SEARCH_LIMIT ) {
+				break;
+			}
+		}
+
+		$by_id = array();
+
+		foreach ( $rows as $row ) {
+			$by_id[ (string) (int) $row['id'] ] = (string) $row['name'];
+		}
+
+		foreach ( array_slice( self::selected_strings( $selected ), 0, FilterFields::OPTIONS_SELECTED_LIMIT ) as $id ) {
+			if ( isset( $seen[ $id ] ) || ! isset( $by_id[ $id ] ) ) {
+				continue;
+			}
+
+			$hits[] = array(
+				'value' => $id,
+				'label' => $by_id[ $id ],
+			);
+		}
+
+		return array( 'options' => $hits );
+	}
+
+	/**
+	 * Static choice options, filtered by label and supplemented with selected values.
+	 *
+	 * @param array<string, string> $options  Option map.
+	 * @param string                $search   Free text filter.
+	 * @param array                 $selected Selected values to keep.
+	 * @return array{options: array<int, array{value: string, label: string}>}
+	 */
+	private static function static_options( array $options, string $search, array $selected ): array {
+		$hits = array();
+		$seen = array();
+
+		foreach ( $options as $value => $label ) {
+			$value = (string) $value;
+			$label = (string) $label;
+
+			if ( '' !== $search && false === mb_stripos( $label, $search ) && false === mb_stripos( $value, $search ) ) {
+				continue;
+			}
+
+			$hits[] = array(
+				'value' => $value,
+				'label' => $label,
+			);
+			$seen[ $value ] = true;
+
+			if ( count( $hits ) >= FilterFields::OPTIONS_SEARCH_LIMIT ) {
+				break;
+			}
+		}
+
+		foreach ( array_slice( self::selected_strings( $selected ), 0, FilterFields::OPTIONS_SELECTED_LIMIT ) as $value ) {
+			if ( isset( $seen[ $value ] ) || ! isset( $options[ $value ] ) ) {
+				continue;
+			}
+
+			$hits[] = array(
+				'value' => $value,
+				'label' => (string) $options[ $value ],
+			);
+		}
+
+		return array( 'options' => $hits );
+	}
+
+	/**
+	 * Scalar selected values as strings.
+	 *
+	 * @param array $selected Raw selected values.
+	 * @return string[]
+	 */
+	private static function selected_strings( array $selected ): array {
+		$values = array();
+
+		foreach ( $selected as $value ) {
+			if ( is_scalar( $value ) ) {
+				$value = trim( (string) $value );
+
+				if ( '' !== $value && ! in_array( $value, $values, true ) ) {
+					$values[] = $value;
+				}
+			}
+		}
+
+		return $values;
+	}
+
 	public static function is_valueless( string $operator ): bool {
 		return in_array( $operator, self::VALUELESS, true );
 	}
@@ -393,6 +642,10 @@ final class AdvancedFilters {
 			$fields[ $key ] = $definition;
 		}
 
+		foreach ( FilterFields::definitions() as $key => $definition ) {
+			$fields[ $key ] = $definition;
+		}
+
 		return $fields;
 	}
 
@@ -488,10 +741,9 @@ final class AdvancedFilters {
 	 * Accepts a list of groups, or a plan from this method.
 	 *
 	 * @param mixed $raw Groups of conditions.
-	 * @param array<string, array<string, mixed>> $extra_fields Extra field definitions keyed by `provider.field`. Lets campaign recipients add email, order, automation and sequence fields without exposing them to Contacts or Segments.
 	 * @return array{version: int, groups: array<int, array<int, array<string, mixed>>>}|WP_Error
 	 */
-	public static function normalize( $raw, array $extra_fields = array() ) {
+	public static function normalize( $raw ) {
 		$groups = self::unwrap( $raw );
 
 		if ( is_wp_error( $groups ) ) {
@@ -515,7 +767,7 @@ final class AdvancedFilters {
 			);
 		}
 
-		$fields  = self::with_extra( self::fields(), $extra_fields );
+		$fields  = self::fields();
 		$plan    = array();
 		$groupNo = 0;
 
@@ -576,38 +828,6 @@ final class AdvancedFilters {
 			'version' => self::VERSION,
 			'groups'  => $plan,
 		);
-	}
-
-	/**
-	 * Field catalog with appended definitions for one call only.
-	 *
-	 * The extra map is never stored, so Contacts and Segments keep their own
-	 * fields unless the caller passes the same map again.
-	 *
-	 * @param array<string, array<string, mixed>> $fields Field catalog.
-	 * @param array<string, array<string, mixed>> $extra  Extra definitions keyed by `provider.field`.
-	 * @return array<string, array<string, mixed>>
-	 */
-	private static function with_extra( array $fields, array $extra ): array {
-		foreach ( $extra as $key => $definition ) {
-			if ( ! is_string( $key ) || '' === $key || ! is_array( $definition ) ) {
-				continue;
-			}
-
-			if ( ! isset( $definition['provider'], $definition['field'], $definition['ops'] ) ) {
-				continue;
-			}
-
-			$fields[ $key ] = $definition;
-
-			$lower = strtolower( $key );
-
-			if ( $lower !== $key && ! isset( $fields[ $lower ] ) ) {
-				$fields[ $lower ] = $definition;
-			}
-		}
-
-		return $fields;
 	}
 
 	/**
@@ -1055,10 +1275,9 @@ final class AdvancedFilters {
 	 * `1=0`. That keeps an unknown condition from widening the result.
 	 *
 	 * @param mixed $plan Plan from normalize(), a bare group list, or a plan-like array.
-	 * @param array<string, array<string, mixed>> $extra_fields Extra field definitions keyed by `provider.field`.
 	 * @return array{sql: string, params: array<int, mixed>}
 	 */
-	public static function compile( $plan, array $extra_fields = array() ): array {
+	public static function compile( $plan ): array {
 		$groups = self::compile_groups( $plan );
 
 		if ( null === $groups || array() === $groups ) {
@@ -1068,7 +1287,7 @@ final class AdvancedFilters {
 			);
 		}
 
-		$fields = self::with_extra( self::fields(), $extra_fields );
+		$fields = self::fields();
 		$parts  = array();
 		$params = array();
 

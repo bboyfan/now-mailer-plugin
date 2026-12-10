@@ -553,6 +553,44 @@ final class AutomationWorkflowTest extends NowCrmTestCase {
 		return (int) $id;
 	}
 
+	public function test_save_accepts_trigger_before_contact_conditions(): void {
+		$automation = $this->make_automation( 'Trigger conditions' );
+		$plan       = array(
+			'version' => 1,
+			'groups'  => array(
+				array(
+					array(
+						'provider' => 'segment',
+						'field'    => 'status',
+						'operator' => 'in',
+						'value'    => array( 'subscribed' ),
+					),
+				),
+			),
+		);
+
+		$this->post(
+			array(
+				'action'      => 'nowcrm_save_automation',
+				'id'          => $automation,
+				'name'        => 'Trigger conditions saved',
+				'trigger_key' => TriggerRegistry::ORDER_COMPLETED,
+				'status'      => AutomationRepository::STATUS_DRAFT,
+				'trigger_conditions_json' => wp_json_encode( $plan ),
+				'steps_json'  => wp_slash( (string) wp_json_encode( array( array( 'kind' => 'end' ) ) ) ),
+				'_wpnonce'    => wp_create_nonce( 'nowcrm_save_automation' ),
+			)
+		);
+
+		$location = $this->capture_redirect( static fn() => Actions::save_automation() );
+		$this->assertSame( 'automation_saved', $this->query_args( $location )['nowcrm_notice'] ?? '' );
+
+		$saved = $this->automations->get( $automation );
+
+		$this->assertSame( 'status', $saved['trigger_config']['conditions']['groups'][0][0]['field'] ?? '' );
+		$this->assertSame( array( 'subscribed' ), $saved['trigger_config']['conditions']['groups'][0][0]['value'] ?? array() );
+	}
+
 	public function test_email_step_save_preserves_a_complete_html_document(): void {
 		$automation = $this->make_automation( 'Full HTML automation' );
 		$document   = '<!DOCTYPE html><html><head><style>p > a { color: #fedcba; }</style></head><body><p>Automation {{first_name}}</p><a href="https://example.test/automation">Open</a><script>alert(1)</script><img src="x" onerror="alert(2)"><a href="javascript:alert(3)">Bad</a></body></html>';

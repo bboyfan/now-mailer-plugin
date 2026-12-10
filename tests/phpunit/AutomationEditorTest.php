@@ -382,4 +382,82 @@ final class AutomationEditorTest extends NowCrmTestCase {
 
 		$this->assertSame( AutomationRepository::STATUS_PAUSED, $saved['status'], 'Stale form status and unknown save_status values must not change state.' );
 	}
+
+	public function test_new_action_forms_are_rendered_and_summarized(): void {
+		$sequence = ( new SequenceRepository() )->create(
+			array(
+				'name'     => 'Action cancel fixture',
+				'status'   => SequenceRepository::STATUS_ACTIVE,
+				'audience' => array( 'type' => 'all' ),
+				'steps'    => array( array( 'name' => 'One', 'subject' => 'One', 'mode' => 'html', 'content' => '<p>One</p>', 'delay_seconds' => 0 ) ),
+			)
+		);
+		$this->assertIsInt( $sequence );
+
+		$automation = $this->make_automation(
+			array(
+				array(
+					'kind'       => 'action',
+					'action_key' => 'update_contact',
+					'config'     => array( 'fields' => array( 'first_name' => 'Mei' ) ),
+				),
+				array(
+					'kind'       => 'action',
+					'action_key' => 'add_note',
+					'config'     => array( 'kind' => 'note', 'body' => 'Called' ),
+				),
+				array(
+					'kind'       => 'action',
+					'action_key' => 'create_coupon',
+					'config'     => array( 'prefix' => 'TEST', 'discount_type' => 'percent', 'amount' => 10 ),
+				),
+				array(
+					'kind'       => 'action',
+					'action_key' => 'add_order_note',
+					'config'     => array( 'note' => 'Private note' ),
+				),
+				array(
+					'kind'       => 'action',
+					'action_key' => 'cancel_sequence',
+					'config'     => array( 'sequence_id' => (int) $sequence ),
+				),
+				array(
+					'kind'       => 'action',
+					'action_key' => 'outgoing_webhook',
+					'config'     => array(
+						'url'     => 'https://example.test/hook',
+						'method'  => 'POST',
+						'format'  => 'json',
+						'payload' => array( 'email' => '{{email}}' ),
+					),
+				),
+			)
+		);
+
+		$html = $this->render_editor( $automation );
+
+		$this->assertStringContainsString( '更新聯絡人欄位', $html );
+		$this->assertStringContainsString( '新增筆記／活動', $html );
+		$this->assertStringContainsString( '建立優惠券', $html );
+		$this->assertStringContainsString( '新增訂單備註', $html );
+		$this->assertStringContainsString( 'data-action-config="update_contact"', $html );
+		$this->assertStringContainsString( 'data-field="contact_fields"', $html );
+		$this->assertStringContainsString( 'data-action-config="note"', $html );
+		$this->assertStringContainsString( 'data-field="note_body"', $html );
+		$this->assertStringContainsString( 'data-action-config="coupon"', $html );
+		$this->assertStringContainsString( 'data-field="coupon_prefix"', $html );
+		$this->assertStringContainsString( 'data-action-config="order_note"', $html );
+		$this->assertStringContainsString( '更新聯絡人欄位：1 個欄位', $html );
+		$this->assertStringContainsString( '取消序列郵件', $html );
+		$this->assertStringContainsString( '傳送 HTTP 請求', $html );
+		$this->assertStringContainsString( 'data-action-config="cancel_sequence"', $html );
+		$this->assertStringContainsString( 'data-action-config="webhook"', $html );
+		$this->assertStringContainsString( 'data-field="webhook_url"', $html );
+		$this->assertStringContainsString( 'name="trigger_conditions_json"', $html );
+		$this->assertStringContainsString( 'data-role="trigger-condition-builder"', $html );
+		$this->assertStringContainsString( 'data-testid="automation-trigger-condition-builder"', $html );
+		$this->assertStringContainsString( 'type="hidden" name="trigger_conditions_json"', $html );
+		$this->assertStringNotContainsString( '<textarea name="trigger_conditions_json"', $html, 'Trigger conditions must use the visual builder, not a JSON textarea.' );
+	}
+
 }

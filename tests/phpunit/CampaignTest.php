@@ -38,6 +38,13 @@ final class CampaignTest extends NowCrmTestCase {
 		return rest_do_request( $request );
 	}
 
+	private function filterOptions( array $query ): WP_REST_Response {
+		$request = new WP_REST_Request( 'GET', '/nowcrm/v1/filter-options' );
+		$request->set_query_params( $query );
+
+		return rest_do_request( $request );
+	}
+
 	private function review( int $id ): array {
 		$revision = $this->api( 'GET', $id )->get_data()['revision'];
 		$response = $this->api( 'GET', $id, '/review', array( 'revision' => $revision ) );
@@ -643,7 +650,7 @@ final class CampaignTest extends NowCrmTestCase {
 		$this->assertStringContainsString( 'color:#445566', $rendered, 'Links use the frozen link colour.' );
 	}
 
-	public function test_draft_read_exposes_advanced_catalog_and_recipient_options_are_draft_only(): void {
+	public function test_draft_read_exposes_advanced_catalog_and_shared_filter_options(): void {
 		$id = $this->make_campaign();
 		$read = $this->api( 'GET', $id )->get_data();
 
@@ -661,10 +668,10 @@ final class CampaignTest extends NowCrmTestCase {
 		$this->assertSame( 5, $read['advanced']['limits']['groups'] );
 		$this->assertArrayHasKey( 'contact', $read['advanced']['providers'] );
 
-		$unknown = $this->api( 'GET', $id, '/recipient-options', array( 'field' => 'contact.shoe_size' ) );
+		$unknown = $this->filterOptions( array( 'field' => 'contact.shoe_size' ) );
 		$this->assertSame( 422, $unknown->get_status() );
-		$this->assertSame( 'nowcrm_invalid_field', $unknown->get_data()['code'] );
-		$this->assertSame( 422, $this->api( 'GET', $id, '/recipient-options', array( 'field' => 'contact.first_name' ) )->get_status(), 'A field without options must not invent any.' );
+		$this->assertSame( 'nowcrm_advanced_filter_invalid', $unknown->get_data()['code'] );
+		$this->assertSame( 422, $this->filterOptions( array( 'field' => 'contact.first_name' ) )->get_status(), 'A field without options must not invent any.' );
 
 		$sent = $this->make_campaign( array( 'title' => 'Lookupable Broadcast' ) );
 		$this->make_contact();
@@ -672,20 +679,19 @@ final class CampaignTest extends NowCrmTestCase {
 		( new Queue() )->run();
 		$this->assertSame( 'sent', Campaigns::state( $sent ) );
 
-		$options = $this->api( 'GET', $id, '/recipient-options', array( 'field' => 'email.sent', 'search' => 'Lookupable' ) );
+		$options = $this->filterOptions( array( 'field' => 'email.sent', 'search' => 'Lookupable' ) );
 		$this->assertSame( 200, $options->get_status() );
 		$this->assertContains( (string) $sent, array_column( $options->get_data()['options'], 'value' ) );
 		$this->assertStringContainsString( 'Lookupable Broadcast', implode( ' ', array_column( $options->get_data()['options'], 'label' ) ) );
 
-		$selected = $this->api( 'GET', $id, '/recipient-options', array( 'field' => 'email.sent', 'search' => 'no-such-title', 'selected' => (string) $sent ) );
+		$selected = $this->filterOptions( array( 'field' => 'email.sent', 'search' => 'no-such-title', 'selected' => (string) $sent ) );
 		$this->assertSame( 200, $selected->get_status() );
 		$this->assertContains( (string) $sent, array_column( $selected->get_data()['options'], 'value' ), 'Selected values load next to the search hits.' );
 
-		$this->assertSame( 409, $this->api( 'GET', $sent, '/recipient-options', array( 'field' => 'email.sent' ) )->get_status(), 'Options are draft-only.' );
 		$this->assertSame( 409, $this->api( 'POST', $sent, '/recipients', array( 'audience' => array( 'scope' => 'all', 'include' => array(), 'exclude' => array() ) ) )->get_status() );
 
 		wp_set_current_user( 0 );
-		$this->assertContains( $this->api( 'GET', $id, '/recipient-options', array( 'field' => 'email.sent' ) )->get_status(), array( 401, 403 ) );
+		$this->assertContains( $this->filterOptions( array( 'field' => 'email.sent' ) )->get_status(), array( 401, 403 ) );
 		$this->assertContains( $this->api( 'POST', $id, '/recipients', array( 'audience' => array( 'scope' => 'all', 'include' => array(), 'exclude' => array() ) ) )->get_status(), array( 401, 403 ) );
 	}
 

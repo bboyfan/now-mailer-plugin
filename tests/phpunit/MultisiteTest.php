@@ -5,6 +5,8 @@
  * @package NowCRM
  */
 
+use NowCRM\Email\Attribution;
+use NowCRM\Email\Tracking;
 use NowCRM\Support\Multisite;
 use NowCRM\Support\Schema;
 
@@ -43,6 +45,63 @@ final class MultisiteTest extends NowCrmTestCase {
 
 			$this->assertNotSame( $table, $found, 'A foreign site must not receive CRM tables.' );
 		} finally {
+			restore_current_blog();
+		}
+	}
+
+	public function test_tracking_and_attribution_tokens_are_site_scoped(): void {
+		if ( ! is_multisite() ) {
+			$this->markTestSkipped( 'Requires the multisite test run (tests/bin/run-tests.sh --multisite).' );
+		}
+
+		$tracking = new Tracking();
+		$payload  = $tracking->verify(
+			$tracking->sign(
+				array(
+					'j' => 1,
+					'c' => 2,
+					't' => 3,
+					'u' => home_url( '/offer' ),
+				)
+			)
+		);
+
+		$this->assertIsArray( $payload );
+		$this->assertTrue( $tracking->site_matches( $payload ) );
+		$this->assertSame( get_current_blog_id(), (int) $payload['b'] );
+
+		$source = array(
+			'job_id'      => 1,
+			'source_type' => 'campaign',
+			'source_id'   => 2,
+			'step'        => '',
+			'run_id'      => 0,
+			'window_days' => 14,
+		);
+		$cookie_name = Attribution::cookie_name();
+		$token       = ( new Attribution() )->issue_token( $source, time() );
+		$order       = $this->make_order(
+			array(
+				'billing_email' => 'site-scope@example.test',
+				'total'         => 100,
+			)
+		);
+
+		$blog_id = self::factory()->blog->create();
+
+		switch_to_blog( $blog_id );
+
+		try {
+			$this->assertNotSame( $cookie_name, Attribution::cookie_name() );
+			$this->assertFalse( $tracking->site_matches( $payload ) );
+			$this->assertFalse( ( new Attribution() )->remember_click( $payload, home_url( '/offer' ) ) );
+
+			$_COOKIE[ Attribution::cookie_name() ] = $token;
+
+			$this->assertFalse( ( new Attribution() )->lock_order( $order ) );
+			$this->assertSame( array(), ( new Attribution() )->order_meta( $order ) );
+		} finally {
+			unset( $_COOKIE[ Attribution::cookie_name() ] );
 			restore_current_blog();
 		}
 	}

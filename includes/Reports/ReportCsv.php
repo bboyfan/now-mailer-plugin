@@ -39,6 +39,8 @@ final class ReportCsv {
 			__( '退信率 (%)', 'now-mailer' ),
 			__( '投訴率 (%)', 'now-mailer' ),
 			__( '退訂率 (%)', 'now-mailer' ),
+			__( '歸因訂單', 'now-mailer' ),
+			__( '歸因營收', 'now-mailer' ),
 		);
 	}
 
@@ -64,6 +66,8 @@ final class ReportCsv {
 			self::percent( $row['bounce_rate'] ?? null ),
 			self::percent( $row['complaint_rate'] ?? null ),
 			self::percent( $row['unsubscribe_rate'] ?? null ),
+			(int) ( $row['attributed_orders'] ?? 0 ),
+			self::revenue( $row['attributed_revenue'] ?? array() ),
 		);
 
 		return array_map( array( CsvExport::class, 'safe_cell' ), $cells );
@@ -87,5 +91,34 @@ final class ReportCsv {
 		}
 
 		return number_format( (float) $rate * 100, 2, '.', '' );
+	}
+
+	/**
+	 * Stable one-cell revenue encoding: `EUR:25.00;TWD:150.00`.
+	 *
+	 * Sorted by currency so the same data always exports the same text.
+	 * Amounts are never summed across currencies; an empty map is an empty
+	 * cell.
+	 *
+	 * @param mixed $revenue Currency => amount map.
+	 */
+	private static function revenue( $revenue ): string {
+		if ( ! is_array( $revenue ) || array() === $revenue ) {
+			return '';
+		}
+
+		ksort( $revenue );
+
+		$parts = array();
+
+		foreach ( $revenue as $currency => $amount ) {
+			if ( ! is_numeric( $amount ) ) {
+				continue;
+			}
+
+			$parts[] = (string) $currency . ':' . number_format( (float) $amount, 2, '.', '' );
+		}
+
+		return implode( ';', $parts );
 	}
 }

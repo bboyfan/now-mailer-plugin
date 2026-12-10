@@ -12,6 +12,7 @@
 
 namespace NowCRM\Automation;
 
+use NowCRM\Contacts\AdvancedFilters;
 use NowCRM\Contacts\Status;
 use NowCRM\Support\Schema;
 use NowCRM\Terms\TermRepository;
@@ -496,7 +497,7 @@ final class AutomationRepository {
 			return new WP_Error( 'nowcrm_automation_trigger', __( '請選擇有效的觸發事件。', 'now-mailer' ) );
 		}
 
-		$trigger_config = $this->normalize_trigger_config( $data['trigger_config'] ?? array() );
+		$trigger_config = $this->normalize_trigger_config( $data['trigger_config'] ?? array(), $trigger_key );
 
 		if ( is_wp_error( $trigger_config ) ) {
 			return $trigger_config;
@@ -1066,17 +1067,25 @@ final class AutomationRepository {
 	/**
 	 * Validate trigger filters.
 	 *
-	 * @param mixed $raw Raw config.
+	 * @param mixed  $raw         Raw config.
+	 * @param string $trigger_key Trigger key.
 	 * @return array<string, mixed>|WP_Error
 	 */
-	private function normalize_trigger_config( $raw ) {
+	private function normalize_trigger_config( $raw, string $trigger_key = '' ) {
 		if ( ! is_array( $raw ) ) {
 			return new WP_Error( 'nowcrm_automation_trigger_config', __( '觸發條件格式不正確。', 'now-mailer' ) );
 		}
 
-		$config = array();
+		$order_triggers = array(
+			TriggerRegistry::ORDER_COMPLETED,
+			TriggerRegistry::ORDER_REFUNDED,
+			TriggerRegistry::ORDER_CANCELLED,
+			TriggerRegistry::ORDER_STATUS_CHANGED,
+		);
+		$is_order       = in_array( $trigger_key, $order_triggers, true );
+		$config         = array();
 
-		foreach ( array( 'statuses', 'term_ids', 'term_types', 'sources', 'conditions' ) as $key ) {
+		foreach ( array( 'statuses', 'term_ids', 'term_types', 'sources', 'conditions', 'order_status_from', 'order_status_to', 'order_product_ids', 'order_category_ids' ) as $key ) {
 			if ( ! array_key_exists( $key, $raw ) ) {
 				continue;
 			}
@@ -1092,8 +1101,50 @@ final class AutomationRepository {
 				continue;
 			}
 
+			if ( str_starts_with( $key, 'order_' ) && ! $is_order ) {
+				return new WP_Error( 'nowcrm_automation_trigger_config', __( '這個觸發事件不支援訂單條件。', 'now-mailer' ) );
+			}
+
 			if ( ! is_array( $raw[ $key ] ) ) {
 				return new WP_Error( 'nowcrm_automation_trigger_config', __( '觸發條件格式不正確。', 'now-mailer' ) );
+			}
+
+			if ( in_array( $key, array( 'order_status_from', 'order_status_to' ), true ) && TriggerRegistry::ORDER_STATUS_CHANGED !== $trigger_key ) {
+				return new WP_Error( 'nowcrm_automation_trigger_config', __( '原狀態與新狀態條件只適用於訂單狀態變更。', 'now-mailer' ) );
+			}
+
+			if ( in_array( $key, array( 'order_status_from', 'order_status_to' ), true ) ) {
+				$statuses = TriggerRegistry::order_statuses();
+
+				if ( array() === $statuses ) {
+					return new WP_Error( 'nowcrm_automation_trigger_config', __( 'WooCommerce 未啟用，無法設定訂單狀態條件。', 'now-mailer' ) );
+				}
+
+				$values = array_values( array_unique( array_filter( array_map( 'sanitize_key', array_map( 'strval', $raw[ $key ] ) ) ) ) );
+
+				foreach ( $values as $status ) {
+					if ( ! isset( $statuses[ $status ] ) ) {
+						return new WP_Error( 'nowcrm_automation_trigger_config', __( '觸發條件包含無效的訂單狀態。', 'now-mailer' ) );
+					}
+				}
+
+				$config[ $key ] = $values;
+				continue;
+			}
+
+			if ( in_array( $key, array( 'order_product_ids', 'order_category_ids' ), true ) ) {
+				if ( ! function_exists( 'wc_get_product' ) ) {
+					return new WP_Error( 'nowcrm_automation_trigger_config', __( 'WooCommerce 未啟用，無法設定訂單商品條件。', 'now-mailer' ) );
+				}
+
+				$values = array_values( array_unique( array_filter( array_map( 'absint', $raw[ $key ] ) ) ) );
+
+				if ( count( $values ) > AdvancedFilters::MAX_VALUES ) {
+					return new WP_Error( 'nowcrm_automation_trigger_config', __( '訂單商品條件超過上限。', 'now-mailer' ) );
+				}
+
+				$config[ $key ] = $values;
+				continue;
 			}
 
 			$values = array_values( array_unique( array_filter( array_map( 'strval', $raw[ $key ] ) ) ) );

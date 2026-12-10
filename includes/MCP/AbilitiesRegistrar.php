@@ -77,6 +77,10 @@ final class AbilitiesRegistrar {
 						'orderby'              => array( 'type' => 'string', 'enum' => array( 'id', 'email', 'first_name', 'last_name', 'status', 'created_at', 'updated_at' ), 'default' => 'id' ),
 						'order'                => array( 'type' => 'string', 'enum' => array( 'ASC', 'DESC' ), 'default' => 'DESC' ),
 						'include_custom_fields' => array( 'type' => 'boolean', 'default' => false ),
+						'filters'              => array(
+							'type'        => 'object',
+							'description' => 'Advanced filter plan with the same fields and operators as the advanced_filters context section.',
+						),
 					),
 				),
 				'execute_callback'  => array( ContactTools::class, 'listContacts' ),

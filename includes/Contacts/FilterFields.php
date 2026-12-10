@@ -1,21 +1,12 @@
 <?php
 /**
- * Advanced recipient filters for campaign review and preview.
+ * Extended contact filter definitions shared by every filter surface.
  *
- * The catalog covers data the contact filters do not: accepted broadcast
- * sends with local open and click events, counted WooCommerce order links
- * and order items, and native automation and sequence runs. Contact columns,
- * terms and custom fields stay in Contacts\AdvancedFilters. A campaign plan
- * may mix both kinds, and this class compiles the union.
- *
- * Interface:
- * - normalize( $raw ) returns a typed plan or WP_Error.
- * - compile( array $plan ) returns `array( 'sql', 'params' )` for the contact
- *   alias `c`.
- * - catalog() returns the shared contract: fields, operators, providers and
- *   limits. The catalog carries UI metadata only, never raw SQL.
- * - options( $field, $search, $selected ) returns bounded option rows for a
- *   lookup field, or WP_Error.
+ * AdvancedFilters owns the public catalog, validation, and SQL engine. This
+ * class supplies the fields that read broadcast email history, counted
+ * WooCommerce orders, automation runs, and sequence runs. Keeping the
+ * definitions here keeps the base engine small without creating a second
+ * compiler: every closure is invoked by AdvancedFilters.
  *
  * Every predicate fails closed. An unknown, stale or unavailable reference
  * makes its group match nothing. "Not opened" and "not clicked" require an
@@ -26,11 +17,11 @@
  * @package NowCRM
  */
 
-namespace NowCRM\Campaign;
+namespace NowCRM\Contacts;
 
 use DateTimeImmutable;
 use NowCRM\Automation\AutomationRepository;
-use NowCRM\Contacts\AdvancedFilters;
+use NowCRM\Campaign\Campaigns;
 use NowCRM\Email\EmailJobRepository;
 use NowCRM\Sequences\SequenceRepository;
 use NowCRM\Support\Schema;
@@ -38,7 +29,7 @@ use WP_Error;
 
 defined( 'ABSPATH' ) || exit;
 
-final class RecipientFilters {
+final class FilterFields {
 
 	public const PROVIDER_EMAIL      = 'email';
 	public const PROVIDER_WOO        = 'woo';
@@ -60,73 +51,9 @@ final class RecipientFilters {
 	 */
 	public const MAX_CURRENCIES = 20;
 
-	/**
-	 * Option sources that stay small enough for a catalog preview map.
-	 *
-	 * @var string[]
-	 */
-	private const CATALOG_OPTION_SOURCES = array( 'campaigns', 'automations', 'sequences' );
-
 	// ------------------------------------------------------------------
 	// Public interface
 	// ------------------------------------------------------------------
-
-	/**
-	 * Validate raw groups and return the typed plan.
-	 *
-	 * Accepts a list of groups, or a plan from this method. Campaign field
-	 * definitions are appended for this call only; Contacts and Segments
-	 * never see them.
-	 *
-	 * @param mixed $raw Groups of conditions.
-	 * @return array{version: int, groups: array<int, array<int, array<string, mixed>>>}|WP_Error
-	 */
-	public static function normalize( $raw ) {
-		return AdvancedFilters::normalize( $raw, self::definitions() );
-	}
-
-	/**
-	 * Compile a plan into a WHERE fragment with contact alias `c`.
-	 *
-	 * A group that contains any condition the compiler cannot resolve becomes
-	 * `1=0`. Eligibility stays outside: this fragment never filters by
-	 * status or suppressions.
-	 *
-	 * @param array<string, mixed> $plan Validated plan.
-	 * @return array{sql: string, params: array<int, mixed>}
-	 */
-	public static function compile( array $plan ): array {
-		return AdvancedFilters::compile( $plan, self::definitions() );
-	}
-
-	/**
-	 * Shared contract for the advanced rule builder.
-	 *
-	 * @return array{fields: array<string, array<string, mixed>>, operators: array<string, string>, providers: array<string, string>, limits: array<string, int>}
-	 */
-	public static function catalog(): array {
-		$fields = array();
-
-		foreach ( AdvancedFilters::fields() as $key => $definition ) {
-			$fields[ $key ] = self::public_builtin_field( $definition );
-		}
-
-		foreach ( self::definitions() as $key => $definition ) {
-			$fields[ $key ] = self::public_field( $key, $definition );
-		}
-
-		return array(
-			'fields'    => $fields,
-			'operators' => self::operator_labels(),
-			'providers' => self::provider_labels(),
-			'limits'    => array(
-				'groups'     => AdvancedFilters::MAX_GROUPS,
-				'conditions' => AdvancedFilters::MAX_CONDITIONS,
-				'values'     => AdvancedFilters::MAX_VALUES,
-				'days'       => AdvancedFilters::MAX_DAYS,
-			),
-		);
-	}
 
 	/**
 	 * Bounded option rows for one lookup field.
@@ -198,14 +125,11 @@ final class RecipientFilters {
 	 * @return array<string, string>
 	 */
 	public static function operator_labels(): array {
-		return array_merge(
-			AdvancedFilters::operator_labels(),
-			array(
-				'completed' => __( '已完成', 'now-mailer' ),
-				'active'    => __( '進行中', 'now-mailer' ),
-				'cancelled' => __( '已取消', 'now-mailer' ),
-				'waiting'   => __( '等待中', 'now-mailer' ),
-			)
+		return array(
+			'completed' => __( '已完成', 'now-mailer' ),
+			'active'    => __( '進行中', 'now-mailer' ),
+			'cancelled' => __( '已取消', 'now-mailer' ),
+			'waiting'   => __( '等待中', 'now-mailer' ),
 		);
 	}
 
@@ -215,14 +139,11 @@ final class RecipientFilters {
 	 * @return array<string, string>
 	 */
 	public static function provider_labels(): array {
-		return array_merge(
-			AdvancedFilters::provider_labels(),
-			array(
-				self::PROVIDER_EMAIL      => __( 'Email 互動', 'now-mailer' ),
-				self::PROVIDER_WOO        => __( 'WooCommerce 訂購', 'now-mailer' ),
-				self::PROVIDER_AUTOMATION => __( '自動化', 'now-mailer' ),
-				self::PROVIDER_SEQUENCE   => __( '序列郵件', 'now-mailer' ),
-			)
+		return array(
+			self::PROVIDER_EMAIL      => __( 'Email 互動', 'now-mailer' ),
+			self::PROVIDER_WOO        => __( 'WooCommerce 訂購', 'now-mailer' ),
+			self::PROVIDER_AUTOMATION => __( '自動化', 'now-mailer' ),
+			self::PROVIDER_SEQUENCE   => __( '序列郵件', 'now-mailer' ),
 		);
 	}
 
@@ -231,11 +152,11 @@ final class RecipientFilters {
 	// ------------------------------------------------------------------
 
 	/**
-	 * Campaign field definitions appended to AdvancedFilters for one call.
+	 * Extended field definitions merged into the public AdvancedFilters catalog.
 	 *
-	 * Every definition carries `validate` and `compile` closures. The
-	 * catalog projection strips those keys, so raw SQL never leaves this
-	 * class.
+	 * Every definition carries `validate` and `compile` closures. The public
+	 * catalog projection strips those keys, so raw SQL never leaves the
+	 * filter subsystem.
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
@@ -1314,79 +1235,6 @@ final class RecipientFilters {
 		}
 
 		return $reference;
-	}
-
-	// ------------------------------------------------------------------
-	// Catalog
-	// ------------------------------------------------------------------
-
-	/**
-	 * UI metadata for one built-in contact field.
-	 *
-	 * @param array<string, mixed> $definition Raw definition.
-	 * @return array<string, mixed>
-	 */
-	private static function public_builtin_field( array $definition ): array {
-		$public = array(
-			'provider' => (string) $definition['provider'],
-			'field'    => (string) $definition['field'],
-			'label'    => (string) $definition['label'],
-			'type'     => (string) $definition['type'],
-			'ops'      => array_values( (array) $definition['ops'] ),
-		);
-
-		foreach ( array( 'options', 'term_type', 'number_kind' ) as $key ) {
-			if ( isset( $definition[ $key ] ) ) {
-				$public[ $key ] = $definition[ $key ];
-			}
-		}
-
-		return $public;
-	}
-
-	/**
-	 * UI metadata for one campaign field. Raw SQL never leaves this class.
-	 *
-	 * @param string               $key        Full `provider.field` key.
-	 * @param array<string, mixed> $definition Raw definition.
-	 * @return array<string, mixed>
-	 */
-	private static function public_field( string $key, array $definition ): array {
-		$public = array(
-			'provider' => (string) $definition['provider'],
-			'field'    => (string) $definition['field'],
-			'label'    => (string) $definition['label'],
-			'type'     => (string) $definition['type'],
-			'ops'      => array_values( (array) $definition['ops'] ),
-		);
-
-		foreach ( array( 'number_kind', 'lookup', 'help' ) as $name ) {
-			if ( isset( $definition[ $name ] ) ) {
-				$public[ $name ] = $definition[ $name ];
-			}
-		}
-
-		$source = $definition['options_source'] ?? null;
-
-		if ( is_string( $source ) && '' !== $source ) {
-			$public['lookup'] = true;
-
-			if ( in_array( $source, self::CATALOG_OPTION_SOURCES, true ) ) {
-				$result = self::options( $key, '', array() );
-
-				if ( ! is_wp_error( $result ) ) {
-					$map = array();
-
-					foreach ( $result['options'] as $row ) {
-						$map[ (string) $row['value'] ] = (string) $row['label'];
-					}
-
-					$public['options'] = $map;
-				}
-			}
-		}
-
-		return $public;
 	}
 
 	// ------------------------------------------------------------------

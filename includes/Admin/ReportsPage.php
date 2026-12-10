@@ -706,10 +706,12 @@ final class ReportsPage {
 					<th scope="col"><?php esc_html_e( '退信率', 'now-mailer' ); ?></th>
 					<th scope="col"><?php esc_html_e( '投訴率', 'now-mailer' ); ?></th>
 					<th scope="col"><?php esc_html_e( '退訂率', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '歸因訂單', 'now-mailer' ); ?></th>
+					<th scope="col"><?php esc_html_e( '歸因營收', 'now-mailer' ); ?></th>
 				</tr></thead>
 				<tbody>
 				<?php if ( ! $table['rows'] ) : ?>
-					<tr><td colspan="13">
+					<tr><td colspan="15">
 						<?php
 						if ( $missing ) {
 							esc_html_e( '找不到這封電子報，沒有可顯示的資料。', 'now-mailer' );
@@ -749,6 +751,8 @@ final class ReportsPage {
 						<td><?php echo esc_html( self::percent( $row['bounce_rate'] ) ); ?></td>
 						<td><?php echo esc_html( self::percent( $row['complaint_rate'] ) ); ?></td>
 						<td><?php echo esc_html( self::percent( $row['unsubscribe_rate'] ) ); ?></td>
+						<td><?php echo esc_html( (string) (int) $row['attributed_orders'] ); ?></td>
+						<td><?php self::render_revenue( (array) $row['attributed_revenue'] ); ?></td>
 					</tr>
 				<?php endforeach; ?>
 				</tbody>
@@ -790,7 +794,7 @@ final class ReportsPage {
 			<?php esc_html_e( '開信率與點擊率沿用既有契約：期間內不重複事件數除以期間內已交付數。事件可能來自期間之前寄出的電子報，所以比率可能超過 100%，此讀數不是修正後的隊列比率。', 'now-mailer' ); ?>
 		</p>
 		<p class="description">
-			<?php esc_html_e( '營收無法歸因到單一電子報：order_links 沒有 campaign 欄位，因此本表不列每檔營收，也不以推測補值。', 'now-mailer' ); ?>
+			<?php esc_html_e( '歸因訂單與營收只讀已計入 order_links 的鎖定來源；期間前寄送、期間內才建立的訂單仍會列入。購物車復原優先於電子郵件歸因，已在來源明細中排除，避免與 Commerce 重複計算。', 'now-mailer' ); ?>
 		</p>
 		<p class="description">
 			<?php esc_html_e( '沒有 campaign_id 的退訂（例如偏好中心）不列入電子報表。', 'now-mailer' ); ?>
@@ -860,12 +864,12 @@ final class ReportsPage {
 
 		self::render_panel_open( 'nowcrm-report-automation', __( '自動化', 'now-mailer' ) );
 		?>
-		<p class="nowcrm-analytics__subtle"><?php esc_html_e( '只計算目前保留的自動化＋聯絡人列，開始時間落在範圍內；不是完整註冊歷史，也不顯示步驟漏斗。', 'now-mailer' ); ?></p>
+		<p class="nowcrm-analytics__subtle"><?php esc_html_e( '開始數只計算目前保留的自動化＋聯絡人列，開始時間落在範圍內；另列入同期有歸因營收但無開始紀錄的自動化，其執行次數為 0。這不是完整註冊歷史，也不顯示步驟漏斗。', 'now-mailer' ); ?></p>
 		<?php
 		self::render_metrics(
 			array(
 				array( 'label' => __( '期間內開始的執行（僅保留列）', 'now-mailer' ), 'current' => $summary['total'], 'previous' => $previous['total'] ?? null, 'type' => 'int' ),
-				array( 'label' => __( '有開始紀錄的自動化（僅保留列）', 'now-mailer' ), 'current' => $summary['automations'], 'previous' => $previous['automations'] ?? null, 'type' => 'int' ),
+				array( 'label' => __( '有開始紀錄或歸因營收的自動化（僅保留列）', 'now-mailer' ), 'current' => $summary['automations'], 'previous' => $previous['automations'] ?? null, 'type' => 'int' ),
 			),
 			$compare
 		);
@@ -884,6 +888,8 @@ final class ReportsPage {
 						<th scope="col"><?php esc_html_e( '目前狀態分佈', 'now-mailer' ); ?></th>
 						<th scope="col"><?php esc_html_e( '最近開始', 'now-mailer' ); ?></th>
 						<th scope="col"><?php esc_html_e( '紀錄', 'now-mailer' ); ?></th>
+						<th scope="col"><?php esc_html_e( '歸因訂單', 'now-mailer' ); ?></th>
+						<th scope="col"><?php esc_html_e( '歸因營收', 'now-mailer' ); ?></th>
 					</tr></thead>
 					<tbody>
 					<?php foreach ( $summary['rows'] as $row ) : ?>
@@ -905,6 +911,8 @@ final class ReportsPage {
 							</td>
 							<td><?php echo esc_html( Menu::format_datetime( (string) $row['last_start'] ) ); ?></td>
 							<td><a href="<?php echo esc_url( Menu::page_url( Menu::AUTOMATION_RUNS_SLUG, array( 'id' => (int) $row['automation_id'] ) ) ); ?>"><?php esc_html_e( '執行紀錄', 'now-mailer' ); ?></a></td>
+							<td><?php echo esc_html( (string) (int) $row['attributed_orders'] ); ?></td>
+							<td><?php self::render_revenue( (array) $row['attributed_revenue'] ); ?></td>
 						</tr>
 					<?php endforeach; ?>
 					</tbody>
@@ -942,9 +950,10 @@ final class ReportsPage {
 	 * @param DateRange|null $compare Comparison range, when valid.
 	 */
 	private static function render_commerce( ReportService $service, DateRange $range, ?DateRange $compare ): void {
-		$orders   = $service->order_summary( $range );
-		$previous = null !== $compare ? $service->order_summary( $compare ) : null;
-		$trend    = $service->order_trend( $range );
+		$attribution = $service->commerce_attribution( $range );
+		$orders      = $attribution['total'];
+		$previous    = null !== $compare ? $service->order_summary( $compare ) : null;
+		$trend       = $service->order_trend( $range );
 
 		self::render_panel_open( 'nowcrm-report-orders', __( '訂單與營收', 'now-mailer' ) );
 		self::render_metrics(
@@ -1016,7 +1025,51 @@ final class ReportsPage {
 			<p><?php esc_html_e( '範圍內沒有計入營收的訂單。', 'now-mailer' ); ?></p>
 		<?php endif; ?>
 		<p class="description"><?php esc_html_e( '只使用 is_counted=1 的 order_links，並依幣別分開，不跨幣別加總；平均客單也只依幣別計算。', 'now-mailer' ); ?></p>
-		<p class="description"><?php esc_html_e( '電子報營收無法歸因：order_links 沒有 campaign 欄位，不以推測補值。', 'now-mailer' ); ?></p>
+		<?php
+		$attributed_currencies = array_keys( (array) ( $attribution['total']['by_currency'] ?? array() ) );
+		$categories            = array(
+			'email'          => __( '電子郵件歸因', 'now-mailer' ),
+			'cart_recovered' => __( '購物車復原', 'now-mailer' ),
+			'unattributed'   => __( '未歸因', 'now-mailer' ),
+		);
+
+		sort( $attributed_currencies );
+
+		if ( array() !== $attributed_currencies ) :
+			?>
+			<h3><?php esc_html_e( '營收歸因', 'now-mailer' ); ?></h3>
+			<div class="nowcrm-contacts-surface">
+				<table class="widefat striped nowcrm-contacts-table" data-testid="report-attribution">
+					<thead>
+						<tr>
+							<th scope="col"><?php esc_html_e( '幣別', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '類別', 'now-mailer' ); ?></th>
+							<th scope="col"><?php esc_html_e( '營收', 'now-mailer' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+					<?php foreach ( $attributed_currencies as $currency ) : ?>
+						<?php $code = '—' === $currency ? '' : (string) $currency; ?>
+						<?php foreach ( $categories as $key => $label ) : ?>
+							<tr data-nowcrm-attribution="<?php echo esc_attr( $key ); ?>" data-nowcrm-currency="<?php echo esc_attr( (string) $currency ); ?>">
+								<td><?php echo esc_html( (string) $currency ); ?></td>
+								<td><?php echo esc_html( $label ); ?></td>
+								<td><?php echo esc_html( Menu::format_amount( (float) ( $attribution[ $key ]['by_currency'][ $currency ] ?? 0 ), $code ) ); ?></td>
+							</tr>
+						<?php endforeach; ?>
+						<tr data-nowcrm-attribution="total" data-nowcrm-currency="<?php echo esc_attr( (string) $currency ); ?>">
+							<td><strong><?php echo esc_html( (string) $currency ); ?></strong></td>
+							<td><strong><?php esc_html_e( '合計', 'now-mailer' ); ?></strong></td>
+							<td><strong><?php echo esc_html( Menu::format_amount( (float) ( $attribution['total']['by_currency'][ $currency ]['revenue'] ?? 0 ), $code ) ); ?></strong></td>
+						</tr>
+					<?php endforeach; ?>
+					</tbody>
+				</table>
+			</div>
+			<p class="description"><?php esc_html_e( '每筆計入營收的訂單只歸入一個類別：購物車復原優先於電子郵件歸因；每列合計與上方依幣別的計入營收一致。', 'now-mailer' ); ?></p>
+		<?php else : ?>
+			<p class="description"><?php esc_html_e( '範圍內沒有可歸因的計入營收訂單。', 'now-mailer' ); ?></p>
+		<?php endif; ?>
 		<?php
 		self::render_panel_close();
 	}
@@ -1670,6 +1723,30 @@ final class ReportsPage {
 	 */
 	private static function percent( ?float $rate ): string {
 		return null === $rate ? '—' : number_format_i18n( $rate * 100, 1 ) . '%';
+	}
+
+	/**
+	 * One amount per currency, stacked; never summed across currencies.
+	 *
+	 * @param array<string, float> $revenue Currency => amount.
+	 */
+	private static function render_revenue( array $revenue ): void {
+		if ( array() === $revenue ) {
+			echo '<span class="description">—</span>';
+
+			return;
+		}
+
+		ksort( $revenue );
+
+		foreach ( $revenue as $currency => $amount ) {
+			$code = '—' === $currency ? '' : (string) $currency;
+
+			printf(
+				'<div>%s</div>',
+				esc_html( Menu::format_amount( (float) $amount, $code ) )
+			);
+		}
 	}
 
 	/**

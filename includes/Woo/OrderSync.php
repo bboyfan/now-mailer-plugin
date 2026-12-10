@@ -80,7 +80,11 @@ final class OrderSync {
 			return;
 		}
 
-		$status = str_replace( 'wc-', '', (string) $new_status );
+		$old = str_replace( 'wc-', '', (string) $old_status );
+		$new = str_replace( 'wc-', '', (string) $new_status );
+		$status = $new;
+
+		do_action( 'nowcrm_order_status_changed', (int) $order_id, $old, $new, (int) $result['contact_id'] );
 
 		if ( 'completed' === $status ) {
 			do_action( 'nowcrm_order_completed', (int) $order_id, (int) $result['contact_id'] );
@@ -213,6 +217,12 @@ final class OrderSync {
 
 			$payload['contact_id']      = (int) $contact['id'];
 			$payload['marketing_optin'] = $optin;
+
+			$attribution = ( new \NowCRM\Email\Attribution() )->order_meta( $order );
+
+			if ( array() !== $attribution ) {
+				$payload['attribution'] = $attribution;
+			}
 
 			$upserted = $links->upsert( $payload );
 

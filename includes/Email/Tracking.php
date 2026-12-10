@@ -16,6 +16,22 @@ defined( 'ABSPATH' ) || exit;
 final class Tracking {
 
 	/**
+	 * Existing public endpoints that are operations, not marketing content.
+	 *
+	 * These query vars are produced by the unsubscribe endpoint, preference
+	 * center, double opt-in and cart recovery. They are matched by parsed
+	 * query argument rather than by a broad substring search.
+	 *
+	 * @var string[]
+	 */
+	private const SYSTEM_QUERY_VARS = array(
+		'nowcrm_unsubscribe',
+		'nowcrm_preferences',
+		'nowcrm_recover',
+		'nowcrm_recovered',
+	);
+
+	/**
 	 * Register public tracking routes.
 	 */
 	public function register(): void {
@@ -53,6 +69,9 @@ final class Tracking {
 	 * @param array<string, mixed> $payload Payload (j, c, t, u).
 	 */
 	public function sign( array $payload ): string {
+		// New tokens always name their site. Old tokens without this field are
+		// still verifiable for navigation, but callbacks never attribute them.
+		$payload['b'] = (int) ( $payload['b'] ?? get_current_blog_id() );
 		$json = wp_json_encode( $payload );
 		$body = rtrim( strtr( base64_encode( (string) $json ), '+/', '-_' ), '=' );
 		$sig  = hash_hmac( 'sha256', $body, $this->secret(), true );
@@ -89,6 +108,61 @@ final class Tracking {
 		$payload = json_decode( $json, true );
 
 		return is_array( $payload ) ? $payload : null;
+	}
+
+	/**
+	 * Whether a verified token names the current site.
+	 *
+	 * Legacy tokens have no blog id and therefore fail this check. Their
+	 * destination still redirects, but they cannot create events or a new
+	 * attribution source on an arbitrary site in the network.
+	 *
+	 * @param array<string, mixed> $payload Verified token payload.
+	 */
+	public function site_matches( array $payload ): bool {
+		return isset( $payload['b'] ) && (int) $payload['b'] === (int) get_current_blog_id();
+	}
+
+	/**
+	 * Whether interaction callbacks may record this token.
+	 *
+	 * Tokens issued before Blog IDs were added have no `b` claim. On a
+	 * single-site install those legacy links keep recording opens and clicks;
+	 * on Multisite they are rejected. Attribution separately requires the
+	 * strict `site_matches()` check, so legacy tokens never create revenue
+	 * attribution even when their interaction is still recorded.
+	 *
+	 * @param array<string, mixed> $payload Verified token payload.
+	 */
+	private function tracking_site_matches( array $payload ): bool {
+		if ( array_key_exists( 'b', $payload ) ) {
+			return (int) $payload['b'] === (int) get_current_blog_id();
+		}
+
+		return ! is_multisite();
+	}
+
+	/**
+	 * Whether a URL belongs to an existing operational endpoint.
+	 *
+	 * @param string $url Destination URL.
+	 */
+	public static function is_system_url( string $url ): bool {
+		$query = wp_parse_url( $url, PHP_URL_QUERY );
+
+		if ( ! is_string( $query ) || '' === $query ) {
+			return false;
+		}
+
+		parse_str( $query, $args );
+
+		foreach ( self::SYSTEM_QUERY_VARS as $key ) {
+			if ( isset( $args[ $key ] ) && '1' === (string) $args[ $key ] ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -134,14 +208,24 @@ final class Tracking {
 	 *
 	 * @param array<string, mixed> $job     Job row.
 	 * @param array<string, mixed> $contact Contact row.
+	 * @param array<string, bool>|null $applied Receives the flags actually used.
 	 */
-	public function inject( string $html, array $job, array $contact ): string {
+	public function inject( string $html, array $job, array $contact, ?array &$applied = null ): string {
 		$payload  = isset( $job['payload'] ) && is_array( $job['payload'] ) ? $job['payload'] : array();
-		$tracking = isset( $payload['tracking'] ) && is_array( $payload['tracking'] ) ? $payload['tracking'] : array();
+		$tracking = isset( $payload['tracking'] ) && is_array( $payload['tracking'] )
+			? $payload['tracking']
+			: ( isset( $payload['template']['tracking'] ) && is_array( $payload['template']['tracking'] ) ? $payload['template']['tracking'] : array() );
 		$enabled  = Settings::bool( 'campaign_tracking_enabled' );
 		$open     = $enabled && ( ! array_key_exists( 'open', $tracking ) || (bool) $tracking['open'] );
 		$click    = $enabled && ( ! array_key_exists( 'click', $tracking ) || (bool) $tracking['click'] );
 		$utm      = $enabled ? $this->utm_args( $job ) : array();
+
+		if ( null !== $applied ) {
+			$applied = array(
+				'open'  => $open,
+				'click' => $click,
+			);
+		}
 
 		return $this->apply_tracking( $html, $job, $contact, $open, $click, $utm );
 	}
@@ -171,7 +255,7 @@ final class Tracking {
 			$tags = new \WP_HTML_Tag_Processor( $html );
 			while ( $tags->next_tag( 'A' ) ) {
 				$url = $tags->get_attribute( 'href' );
-				if ( ! is_string( $url ) || ! preg_match( '#^https?://#i', $url ) || str_contains( $url, 'nowcrm_unsubscribe=1' ) ) {
+				if ( ! is_string( $url ) || ! preg_match( '#^https?://#i', $url ) || self::is_system_url( $url ) ) {
 					continue;
 				}
 				$url = $utm ? $this->with_utm( $url, $utm ) : $url;
@@ -271,7 +355,7 @@ final class Tracking {
 	public function open_pixel( \WP_REST_Request $request ) {
 		$payload = $this->verify( (string) $request->get_param( 'token' ) );
 
-		if ( ! $payload ) {
+		if ( ! is_array( $payload ) || ! $this->tracking_site_matches( $payload ) ) {
 			return new \WP_REST_Response( null, 404 );
 		}
 
@@ -298,7 +382,22 @@ final class Tracking {
 			return new \WP_REST_Response( null, 404 );
 		}
 
-		$this->record_click_callback( $payload, $url, (string) $request->get_header( 'user_agent' ) );
+		// Tokens that fail the tracking site check (for example legacy tokens on
+		// Multisite) and operational links still navigate, but never create a
+		// current-site event or attribution source.
+		if ( ! $this->tracking_site_matches( $payload ) || self::is_system_url( $url ) ) {
+			wp_redirect( $url, 302 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- target is signed and scheme-checked.
+			exit;
+		}
+
+		$job = ( new EmailJobRepository() )->get( (int) ( $payload['j'] ?? 0 ) );
+
+		if ( is_array( $job ) ) {
+			$this->record_click_callback( $payload, $url, (string) $request->get_header( 'user_agent' ), $job );
+
+			// Duplicate clicks still move the last-click cookie forward.
+			( new Attribution() )->remember_click( $payload, $url, $job );
+		}
 
 		wp_redirect( $url, 302 ); // phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- target is signed and scheme-checked.
 		exit;
@@ -308,13 +407,23 @@ final class Tracking {
 	 * Record an open callback only while the persisted job allows tracking.
 	 *
 	 * The token carries no kind. Read the stored job so a request cannot choose
-	 * the setting that gates recording. A missing job records nothing.
+	 * the setting that gates recording. A missing job or another site's token
+	 * records nothing.
 	 *
 	 * @param array<string, mixed> $payload    Verified token payload.
 	 * @param string               $user_agent Request user agent.
+	 * @param array<string, mixed>|null $job   Already-read job row.
 	 */
-	public function record_open_callback( array $payload, string $user_agent = '' ): bool {
-		return $this->job_allows_tracking( $payload ) && $this->record_open( $payload, $user_agent );
+	public function record_open_callback( array $payload, string $user_agent = '', ?array $job = null ): bool {
+		if ( ! $this->tracking_site_matches( $payload ) ) {
+			return false;
+		}
+
+		$job = $job ?? ( new EmailJobRepository() )->get( (int) ( $payload['j'] ?? 0 ) );
+
+		return is_array( $job )
+			&& $this->job_allows_tracking( $job )
+			&& $this->record_open( $payload, $user_agent );
 	}
 
 	/**
@@ -323,9 +432,18 @@ final class Tracking {
 	 * @param array<string, mixed> $payload    Verified token payload.
 	 * @param string               $url        Signed destination URL.
 	 * @param string               $user_agent Request user agent.
+	 * @param array<string, mixed>|null $job   Already-read job row.
 	 */
-	public function record_click_callback( array $payload, string $url, string $user_agent = '' ): bool {
-		return $this->job_allows_tracking( $payload ) && $this->record_click( $payload, $url, $user_agent );
+	public function record_click_callback( array $payload, string $url, string $user_agent = '', ?array $job = null ): bool {
+		if ( ! $this->tracking_site_matches( $payload ) || self::is_system_url( $url ) ) {
+			return false;
+		}
+
+		$job = $job ?? ( new EmailJobRepository() )->get( (int) ( $payload['j'] ?? 0 ) );
+
+		return is_array( $job )
+			&& $this->job_allows_tracking( $job )
+			&& $this->record_click( $payload, $url, $user_agent );
 	}
 
 	/**
@@ -334,12 +452,10 @@ final class Tracking {
 	 * Sequence jobs use the sequence setting. Campaign, cart, custom and
 	 * automation jobs use the campaign setting, the same gate as injection.
 	 *
-	 * @param array<string, mixed> $payload Verified token payload.
+	 * @param array<string, mixed> $job Stored job row.
 	 */
-	private function job_allows_tracking( array $payload ): bool {
-		$job = ( new EmailJobRepository() )->get( (int) ( $payload['j'] ?? 0 ) );
-
-		if ( ! $job ) {
+	private function job_allows_tracking( array $job ): bool {
+		if ( array() === $job ) {
 			return false;
 		}
 

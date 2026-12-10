@@ -18,7 +18,9 @@ use NowCRM\Campaign\Campaigns;
 use NowCRM\Email\EmailDispatcher;
 use NowCRM\Email\EmailJobRepository;
 use NowCRM\Email\EmailRenderer;
+use NowCRM\Email\Smartcodes;
 use NowCRM\Email\Queue;
+use NowCRM\Contacts\ContactRepository;
 use NowCRM\Sequences\SequenceRepository;
 use NowCRM\Support\Capabilities;
 use NowCRM\Support\Settings;
@@ -234,17 +236,28 @@ final class WorkflowEmail {
 			'subject'   => (string) ( $input['subject'] ?? '' ),
 			'preheader' => (string) ( $input['preheader'] ?? '' ),
 		);
-		$rendered = ( new EmailRenderer() )->render(
-			$template,
-			array(
-				'first_name'      => $user->first_name ?: __( '示範', 'now-mailer' ),
-				'last_name'       => $user->last_name,
-				'email'           => $user->user_email,
-				'site_name'       => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
-				'site_url'        => home_url( '/' ),
-				'unsubscribe_url' => '#unsubscribe',
-			)
-		);
+		$contact  = $user->user_email ? ( new ContactRepository() )->find_by_email( (string) $user->user_email ) : null;
+		$context  = $contact
+			? Smartcodes::context_for_contact( (int) $contact['id'] )
+			: array(
+				'first_name' => $user->first_name ?: __( '示範', 'now-mailer' ),
+				'last_name'  => $user->last_name,
+				'email'      => $user->user_email,
+				'site_name'  => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
+				'site_url'   => home_url( '/' ),
+			);
+		$needs    = Smartcodes::needs( (string) $template['subject'], (string) $template['preheader'], $content );
+
+		if ( $needs['order'] ) {
+			$context['order'] = self::sample_order();
+		}
+
+		if ( $needs['coupon'] ) {
+			$context['coupon'] = self::sample_coupon();
+		}
+
+		$context['unsubscribe_url'] = '#unsubscribe';
+		$rendered = ( new EmailRenderer() )->render( $template, $context );
 
 		$csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src https: http: data:; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">';
 
@@ -252,6 +265,14 @@ final class WorkflowEmail {
 			'subject'   => $rendered['subject'],
 			'preheader' => (string) ( $input['preheader'] ?? '' ),
 			'html'      => (string) preg_replace( '/<head>/i', '<head>' . $csp, $rendered['html'], 1 ),
+			'warnings'  => array_merge(
+				self::smartcode_warnings(
+					(string) ( $input['subject'] ?? '' ),
+					(string) ( $input['preheader'] ?? '' ),
+					$content
+				),
+				self::sample_notices( $needs['order'], $needs['coupon'] )
+			),
 		);
 	}
 
@@ -322,24 +343,37 @@ final class WorkflowEmail {
 
 		$sender = EmailDispatcher::sender( array() );
 
+		$contact = ( new ContactRepository() )->find_by_email( $email );
+		$needs   = Smartcodes::needs( $subject, $preheader, $content );
+		$payload = array(
+			'template' => array(
+				'mode'         => Campaigns::MODE_BLOCKS === $mode ? Campaigns::MODE_BLOCKS : Campaigns::MODE_HTML,
+				'content'      => $content,
+				'subject'      => '[測試] ' . $subject,
+				'preheader'    => $preheader,
+				'from_name'    => $sender['from_name'],
+				'from_address' => $sender['from_address'],
+				'reply_to'     => $sender['reply_to'],
+				'footer_text'  => '',
+			),
+		);
+
+		if ( $needs['order'] ) {
+			$payload['order'] = self::sample_order();
+		}
+
+		if ( $needs['coupon'] ) {
+			$payload['coupon'] = self::sample_coupon();
+		}
+
 		$job = ( new EmailJobRepository() )->enqueue(
 			array(
 				'job_key'    => 'test:' . wp_generate_uuid4(),
 				'kind'       => 'test',
+				'contact_id' => $contact ? (int) $contact['id'] : 0,
 				'recipient'  => $email,
 				'subject'    => '[測試] ' . $subject,
-				'payload'    => array(
-					'template' => array(
-						'mode'         => Campaigns::MODE_BLOCKS === $mode ? Campaigns::MODE_BLOCKS : Campaigns::MODE_HTML,
-						'content'      => $content,
-						'subject'      => '[測試] ' . $subject,
-						'preheader'    => $preheader,
-						'from_name'    => $sender['from_name'],
-						'from_address' => $sender['from_address'],
-						'reply_to'     => $sender['reply_to'],
-						'footer_text'  => '',
-					),
-				),
+				'payload'    => $payload,
 				'priority'   => 1,
 			)
 		);
@@ -354,6 +388,10 @@ final class WorkflowEmail {
 			'job_id'    => (int) $job,
 			'recipient' => $email,
 			'subject'   => '[測試] ' . $subject,
+			'warnings'  => array_merge(
+				self::smartcode_warnings( $subject, $preheader, $content ),
+				self::sample_notices( $needs['order'], $needs['coupon'] )
+			),
 		);
 	}
 
@@ -521,6 +559,99 @@ final class WorkflowEmail {
 					'failed'    => __( '無法完成操作，請再試一次。', 'now-mailer' ),
 				),
 			)
+		);
+	}
+
+	/**
+	 * Explicit sample order for preview and test sends.
+	 *
+	 * This is never read from or written to WooCommerce. It exists so order
+	 * tokens can be verified without guessing a recipient's "latest order".
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function sample_order(): array {
+		$currency = function_exists( 'get_woocommerce_currency' ) ? (string) get_woocommerce_currency() : 'USD';
+
+		return array(
+			'id'             => 0,
+			'number'         => 'TEST-0001',
+			'date'           => gmdate( 'Y-m-d' ),
+			'status'         => 'processing',
+			'status_label'   => __( '測試訂單', 'now-mailer' ),
+			'total'          => 100.0,
+			'currency'       => $currency,
+			'payment_method' => __( '測試付款方式', 'now-mailer' ),
+			'item_count'     => 2,
+			'url'            => home_url( '/' ),
+			'items'          => array(
+				array(
+					'name'     => __( '測試商品 A', 'now-mailer' ),
+					'quantity' => 1,
+					'total'    => 50.0,
+					'url'      => home_url( '/' ),
+					'image'    => '',
+				),
+				array(
+					'name'     => __( '測試商品 B', 'now-mailer' ),
+					'quantity' => 1,
+					'total'    => 50.0,
+					'url'      => home_url( '/' ),
+					'image'    => '',
+				),
+			),
+		);
+	}
+
+	/**
+	 * Explicit sample coupon for preview and test sends.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function sample_coupon(): array {
+		return array(
+			'code'       => 'TEST-CODE',
+			'expires_at' => gmdate( 'Y-m-d', time() + 30 * DAY_IN_SECONDS ),
+		);
+	}
+
+	/**
+	 * Notices that explain intentionally synthetic preview/test context.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function sample_notices( bool $order, bool $coupon ): array {
+		$notices = array();
+
+		if ( $order ) {
+			$notices[] = __( '預覽／測試使用範例訂單資料，不會讀取或修改真實訂單。', 'now-mailer' );
+		}
+
+		if ( $coupon ) {
+			$notices[] = __( '預覽／測試使用範例優惠券，不會建立真實優惠券。', 'now-mailer' );
+		}
+
+		return $notices;
+	}
+
+	/**
+	 * Human-readable warnings for unknown smartcodes in unsaved fields.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function smartcode_warnings( string ...$texts ): array {
+		$unknown = Smartcodes::unknown_tokens( ...$texts );
+
+		if ( array() === $unknown ) {
+			return array();
+		}
+
+		return array(
+			sprintf(
+				/* translators: %s: comma-separated smartcode names. */
+				__( '未辨識的 Smartcode：%s。寄送前請確認拼寫，或改用 Smartcode 選擇器插入。', 'now-mailer' ),
+				implode( '、', $unknown )
+			),
 		);
 	}
 

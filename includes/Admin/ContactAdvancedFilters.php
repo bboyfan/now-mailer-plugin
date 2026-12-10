@@ -317,10 +317,12 @@ final class ContactAdvancedFilters {
 			return;
 		}
 
+		$lookup = FilterLookupAssets::enqueue();
+
 		wp_enqueue_script(
 			'nowcrm-advanced-filters',
 			plugins_url( 'assets/js/contact-advanced-filters.js', NOWCRM_FILE ),
-			array(),
+			array( $lookup ),
 			(string) filemtime( NOWCRM_DIR . '/assets/js/contact-advanced-filters.js' ),
 			true
 		);
@@ -330,6 +332,7 @@ final class ContactAdvancedFilters {
 			array(
 				'orLabel'          => __( '或 (OR)', 'now-mailer' ),
 				'valuePlaceholder' => __( 'YYYY-MM-DD，或天數', 'now-mailer' ),
+				'lookupSearch'     => __( '輸入關鍵字搜尋…', 'now-mailer' ),
 				/* translators: %d: group number. */
 				'groupLabel'       => __( '群組 %d（條件之間：AND）', 'now-mailer' ),
 				'maxConditions'    => (int) AdvancedFilters::MAX_CONDITIONS,
@@ -391,6 +394,7 @@ final class ContactAdvancedFilters {
 			$schema[ $field_key ] = array(
 				'type'    => $type,
 				'options' => $options,
+				'lookup'  => ! empty( $definition['lookup'] ),
 			);
 		}
 
@@ -599,7 +603,7 @@ final class ContactAdvancedFilters {
 			</label>
 
 			<span class="nowcrm-advanced-value">
-				<?php self::render_value( $fields[ $key ] ?? null, $value, $name, $terms ); ?>
+				<?php self::render_value( $fields[ $key ] ?? null, $value, $name, $terms, $key ); ?>
 			</span>
 
 			<button type="submit" class="button-link nowcrm-advanced-remove" name="<?php echo esc_attr( self::REMOVE ); ?>"
@@ -618,7 +622,7 @@ final class ContactAdvancedFilters {
 	 * @param string                   $name       Input name prefix.
 	 * @param array<string, array<int, array<string, mixed>>> $terms Terms by type.
 	 */
-	private static function render_value( ?array $definition, $value, string $name, array $terms ): void {
+	private static function render_value( ?array $definition, $value, string $name, array $terms, string $field_key = '' ): void {
 		$selected = array();
 
 		foreach ( (array) ( is_array( $value ) ? $value : array( $value ) ) as $item ) {
@@ -651,6 +655,17 @@ final class ContactAdvancedFilters {
 				value="<?php echo esc_attr( (string) ( $selected[0] ?? '' ) ); ?>"
 				placeholder="<?php esc_attr_e( 'YYYY-MM-DD，或天數', 'now-mailer' ); ?>" />
 			<?php
+			return;
+		}
+
+		if ( ! empty( $definition['lookup'] ) ) {
+			FilterLookupAssets::render(
+				$field_key,
+				$name . '[value][]',
+				$selected,
+				(string) ( $definition['label'] ?? '' )
+			);
+
 			return;
 		}
 
@@ -688,4 +703,6 @@ final class ContactAdvancedFilters {
 		</select>
 		<?php
 	}
+
 }
+

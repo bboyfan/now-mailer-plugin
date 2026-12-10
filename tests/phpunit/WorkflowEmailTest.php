@@ -212,6 +212,45 @@ final class WorkflowEmailTest extends NowCrmTestCase {
 		$this->assertSame( '<!-- wp:paragraph --><p>Stored</p><!-- /wp:paragraph -->', $this->templates->get( $id )['blocks'], 'Preview must not save.' );
 	}
 
+	public function test_preview_and_test_use_explicit_sample_order_and_coupon_context(): void {
+		$id   = $this->make_template();
+		$input = array(
+			'source'    => 'template',
+			'source_id' => $id,
+			'subject'   => 'Order {{order.number}}',
+			'preheader' => 'Coupon {{coupon.code}}',
+			'mode'      => Campaigns::MODE_HTML,
+			'content'   => '<p>{{order.items}}</p><p>{{coupon.code}}</p><p>{{unknown_token}}</p>',
+		);
+
+		$preview = WorkflowEmail::preview_payload( $input );
+
+		$this->assertNotWPError( $preview );
+		$this->assertSame( 'Order TEST-0001', $preview['subject'] );
+		$this->assertStringContainsString( '測試商品 A', (string) $preview['html'] );
+		$this->assertStringContainsString( 'TEST-CODE', (string) $preview['html'] );
+
+		$preview_warnings = implode( ' ', (array) $preview['warnings'] );
+		$this->assertStringContainsString( 'unknown_token', $preview_warnings );
+		$this->assertStringContainsString( '範例訂單', $preview_warnings );
+		$this->assertStringContainsString( '範例優惠券', $preview_warnings );
+
+		$input['confirm'] = '1';
+		$test             = WorkflowEmail::test_payload( $input );
+
+		$this->assertNotWPError( $test );
+
+		$job = ( new EmailJobRepository() )->get( (int) $test['job_id'] );
+
+		$this->assertSame( 'TEST-0001', (string) ( $job['payload']['order']['number'] ?? '' ) );
+		$this->assertSame( 'TEST-CODE', (string) ( $job['payload']['coupon']['code'] ?? '' ) );
+
+		$test_warnings = implode( ' ', (array) $test['warnings'] );
+		$this->assertStringContainsString( 'unknown_token', $test_warnings );
+		$this->assertStringContainsString( '範例訂單', $test_warnings );
+		$this->assertStringContainsString( '範例優惠券', $test_warnings );
+	}
+
 	public function test_full_html_request_preview_and_test_send_keep_the_document(): void {
 		$id = $this->make_template( array( 'mode' => Campaigns::MODE_HTML, 'html' => '<p>Stored</p>' ) );
 		$document = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Full</title><style>p > a { color: #123456; }</style></head><body><p>Hello {{first_name}}</p><p><a href="https://example.test/recover">Recover</a></p><script>alert(1)</script><img src="x" onerror="alert(2)"><a href="javascript:alert(3)">Bad</a></body></html>';

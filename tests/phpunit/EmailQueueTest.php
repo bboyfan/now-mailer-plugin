@@ -11,6 +11,7 @@ use NowCRM\Automation\TriggerRegistry;
 use NowCRM\Cart\Automation as CartAutomation;
 use NowCRM\Cart\CartRepository;
 use NowCRM\Campaign\Campaigns;
+use NowCRM\Campaign\RecipientReport;
 use NowCRM\Contacts\Status;
 use NowCRM\Email\EmailDispatcher;
 use NowCRM\Email\EmailJobRepository;
@@ -240,6 +241,85 @@ final class EmailQueueTest extends NowCrmTestCase {
 		$this->assertStringContainsString( 'nowcrm_unsubscribe', $log[0]['html'] );
 		$this->assertStringContainsString( '/nowcrm/v1/open/', $log[0]['html'] );
 		$this->assertContains( 'List-Unsubscribe-Post: List-Unsubscribe=One-Click', $log[0]['headers'] );
+	}
+
+	public function test_capture_transport_stores_the_tracking_flags_actually_sent(): void {
+		$this->set_settings( array( 'campaign_tracking_enabled' => false ) );
+
+		$campaign = $this->make_campaign();
+		update_post_meta( $campaign, Campaigns::META_TRACKING, wp_slash( (string) wp_json_encode( array( 'open' => true, 'click' => true ) ) ) );
+		$this->activate_campaign( $campaign );
+
+		$email   = 'tracking-off-send@example.test';
+		$contact = $this->make_contact( array( 'email' => $email ) );
+		$job_id  = $this->enqueue_job( $campaign, $contact, $email );
+
+		( new Queue() )->run();
+
+		$job = $this->jobs->get( $job_id );
+
+		$this->assertSame( EmailJobRepository::STATUS_ACCEPTED, $job['status'] );
+		$this->assertSame( 0, (int) $job['payload']['tracking']['sent']['open'] );
+		$this->assertSame( 0, (int) $job['payload']['tracking']['sent']['click'] );
+
+		// Turning tracking on later must not turn this send into unopened mail.
+		$this->set_settings( array( 'campaign_tracking_enabled' => true ) );
+
+		$state = ( new RecipientReport() )->tracking_state( $campaign );
+
+		$this->assertFalse( $state['open'] );
+		$this->assertFalse( $state['click'] );
+		$this->assertArrayNotHasKey( RecipientReport::FILTER_UNOPENED, RecipientReport::filters( $state ) );
+
+		// A send with tracking on keeps its classification after tracking is
+		// turned off again.
+		$campaign_on = $this->make_campaign( array( 'title' => 'Tracked at send' ) );
+		update_post_meta( $campaign_on, Campaigns::META_TRACKING, wp_slash( (string) wp_json_encode( array( 'open' => true, 'click' => true ) ) ) );
+		$this->activate_campaign( $campaign_on );
+
+		$email_on   = 'tracking-on-send@example.test';
+		$contact_on = $this->make_contact( array( 'email' => $email_on ) );
+		$job_on     = $this->enqueue_job( $campaign_on, $contact_on, $email_on );
+
+		( new Queue() )->run();
+
+		$job_on_row = $this->jobs->get( $job_on );
+
+		$this->assertSame( 1, (int) $job_on_row['payload']['tracking']['sent']['open'] );
+		$this->assertSame( 1, (int) $job_on_row['payload']['tracking']['sent']['click'] );
+
+		$this->set_settings( array( 'campaign_tracking_enabled' => false ) );
+
+		$tracked = ( new RecipientReport() )->tracking_state( $campaign_on );
+
+		$this->assertTrue( $tracked['open'] );
+		$this->assertTrue( $tracked['click'] );
+		$this->assertArrayHasKey( RecipientReport::FILTER_UNOPENED, RecipientReport::filters( $tracked ) );
+
+		// Open-only campaigns expose unopened, never unclicked.
+		$this->set_settings( array( 'campaign_tracking_enabled' => true ) );
+
+		$campaign_open = $this->make_campaign( array( 'title' => 'Open only' ) );
+		update_post_meta( $campaign_open, Campaigns::META_TRACKING, wp_slash( (string) wp_json_encode( array( 'open' => true, 'click' => false ) ) ) );
+		$this->activate_campaign( $campaign_open );
+
+		$email_open   = 'open-only@example.test';
+		$contact_open = $this->make_contact( array( 'email' => $email_open ) );
+		$job_open     = $this->enqueue_job( $campaign_open, $contact_open, $email_open );
+
+		( new Queue() )->run();
+
+		$job_open_row = $this->jobs->get( $job_open );
+
+		$this->assertSame( 1, (int) $job_open_row['payload']['tracking']['sent']['open'] );
+		$this->assertSame( 0, (int) $job_open_row['payload']['tracking']['sent']['click'] );
+
+		$open_state = ( new RecipientReport() )->tracking_state( $campaign_open );
+
+		$this->assertTrue( $open_state['open'] );
+		$this->assertFalse( $open_state['click'] );
+		$this->assertArrayHasKey( RecipientReport::FILTER_UNOPENED, RecipientReport::filters( $open_state ) );
+		$this->assertArrayNotHasKey( RecipientReport::FILTER_UNCLICKED, RecipientReport::filters( $open_state ) );
 	}
 
 	public function test_wp_mail_handoff_emits_exactly_one_message_id(): void {

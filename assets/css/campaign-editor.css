@@ -1001,3 +1001,46 @@
 .nowcrm-preview-modal__status {
 	margin: 14px 0 0;
 }
+
+.nowcrm-report-recipients__filters,
+.nowcrm-report-recipients__bulk,
+.nowcrm-report-recipients__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: end;
+	margin: 12px 0;
+}
+
+.nowcrm-report-recipients__filters label,
+.nowcrm-report-recipients__actions label,
+.nowcrm-report-recipients__search label {
+	display: grid;
+	gap: 4px;
+}
+
+.nowcrm-report-recipients__search {
+	display: flex;
+	gap: 8px;
+	align-items: end;
+	margin: 0;
+}
+
+.nowcrm-report-recipients__bulk label {
+	display: inline-flex;
+	gap: 6px;
+	align-items: center;
+}
+
+.nowcrm-report-recipients__bulk span {
+	margin-inline-start: auto;
+	color: #646970;
+}
+
+.nowcrm-report-recipients__pager {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	justify-content: flex-end;
+	margin-top: 12px;
+}

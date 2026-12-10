@@ -207,10 +207,11 @@ final class ContactRepository {
 	/**
 	 * Update profile fields. Status changes must go through set_status().
 	 *
-	 * @param array<string, mixed> $data email, first_name, last_name, phone, wp_user_id, plus any ProfileFields::keys().
+	 * @param array<string, mixed> $data   email, first_name, last_name, phone, wp_user_id, plus any ProfileFields::keys().
+	 * @param string               $source Mutation source for the updated hook.
 	 * @return bool|WP_Error
 	 */
-	public function update( int $id, array $data ) {
+	public function update( int $id, array $data, string $source = 'repository' ) {
 		global $wpdb;
 
 		$contact = $this->get( $id );
@@ -290,7 +291,7 @@ final class ContactRepository {
 				$id,
 				array(
 					'fields' => array_values( array_diff( array_keys( $fields ), array( 'updated_at' ) ) ),
-					'source' => 'repository',
+					'source' => $source,
 				)
 			);
 		}
@@ -699,6 +700,62 @@ final class ContactRepository {
 		}
 
 		return $counts;
+	}
+
+	/**
+	 * Purchase summary grouped by currency.
+	 *
+	 * Used by email smartcodes. One query keeps the per-send cost bounded and
+	 * never adds different currencies together; `currency` is only populated
+	 * when every counted order uses the same currency.
+	 *
+	 * @return array{order_count: int, first_order_date: string, last_order_date: string, totals: array<string, float>, currency: string}
+	 */
+	public function purchase_summary( int $contact_id ): array {
+		global $wpdb;
+
+		$table = Schema::table( 'order_links' );
+		$rows  = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT currency, COUNT(*) AS order_count, COALESCE(SUM(net_total), 0) AS total, MIN(date_created) AS first_order, MAX(date_created) AS last_order FROM %i WHERE contact_id = %d AND is_counted = 1 GROUP BY currency ORDER BY currency ASC',
+				$table,
+				$contact_id
+			),
+			ARRAY_A
+		);
+
+		$totals = array();
+		$count  = 0;
+		$first  = '';
+		$last   = '';
+
+		foreach ( (array) $rows as $row ) {
+			$currency = strtoupper( (string) ( $row['currency'] ?? '' ) );
+
+			if ( '' !== $currency ) {
+				$totals[ $currency ] = (float) ( $row['total'] ?? 0 );
+			}
+
+			$count += (int) ( $row['order_count'] ?? 0 );
+			$row_first = (string) ( $row['first_order'] ?? '' );
+			$row_last  = (string) ( $row['last_order'] ?? '' );
+
+			if ( '' !== $row_first && ( '' === $first || $row_first < $first ) ) {
+				$first = $row_first;
+			}
+
+			if ( '' !== $row_last && ( '' === $last || $row_last > $last ) ) {
+				$last = $row_last;
+			}
+		}
+
+		return array(
+			'order_count'      => $count,
+			'first_order_date' => '' !== $first ? substr( $first, 0, 10 ) : '',
+			'last_order_date'  => '' !== $last ? substr( $last, 0, 10 ) : '',
+			'totals'           => $totals,
+			'currency'         => 1 === count( $totals ) ? (string) array_key_first( $totals ) : '',
+		);
 	}
 
 	/**

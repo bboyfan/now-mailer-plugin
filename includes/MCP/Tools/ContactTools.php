@@ -7,6 +7,7 @@
 
 namespace NowCRM\MCP\Tools;
 
+use NowCRM\Contacts\AdvancedFilters;
 use NowCRM\Contacts\ContactRepository;
 use NowCRM\Contacts\CustomFieldValues;
 use NowCRM\Contacts\NoteRepository;
@@ -53,6 +54,16 @@ final class ContactTools {
 
 		$order = 'ASC' === $order ? 'ASC' : 'DESC';
 
+		$filters = null;
+
+		if ( array_key_exists( 'filters', $params ) ) {
+			$filters = AdvancedFilters::normalize( $params['filters'] );
+
+			if ( is_wp_error( $filters ) ) {
+				return McpHelper::error( 'invalid_param', $filters->get_error_message(), array( 'field' => 'filters' ) );
+			}
+		}
+
 		$term_id = 0;
 		$list_id = McpHelper::integer( $params, 'list_id', 0, 0 );
 		$tag_id  = McpHelper::integer( $params, 'tag_id', 0, 0 );
@@ -94,6 +105,7 @@ final class ContactTools {
 				'per_page' => $per_page,
 				'orderby'  => $orderby,
 				'order'    => $order,
+				'filters'  => $filters,
 			)
 		);
 

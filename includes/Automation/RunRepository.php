@@ -1298,6 +1298,42 @@ final class RunRepository {
 	}
 
 	/**
+	 * Latest completed payload for one action key in a run.
+	 *
+	 * Used by later email steps to read the coupon created earlier in the same
+	 * run without replaying the action.
+	 *
+	 * @param int    $run_id     Run ID.
+	 * @param string $action_key Stable action key.
+	 * @return array<string, mixed>|null
+	 */
+	public function action_payload( int $run_id, string $action_key ): ?array {
+		global $wpdb;
+
+		$events = Schema::table( 'automation_run_events' );
+		$steps  = Schema::table( 'automation_steps' );
+		$row    = $wpdb->get_row(
+			$wpdb->prepare(
+				'SELECT e.payload FROM %i e INNER JOIN %i s ON s.id = e.step_id WHERE e.run_id = %d AND s.action_key = %s AND e.status = %s ORDER BY e.id DESC LIMIT 1',
+				$events,
+				$steps,
+				$run_id,
+				$action_key,
+				self::EVENT_COMPLETED
+			),
+			ARRAY_A
+		);
+
+		if ( ! $row ) {
+			return null;
+		}
+
+		$payload = json_decode( (string) ( $row['payload'] ?? '' ), true );
+
+		return is_array( $payload ) ? $payload : null;
+	}
+
+	/**
 	 * Move a run to its next step.
 	 *
 	 * @param int                $run_id   Run ID.

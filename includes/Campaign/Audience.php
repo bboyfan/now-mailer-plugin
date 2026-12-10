@@ -7,6 +7,7 @@
 
 namespace NowCRM\Campaign;
 
+use NowCRM\Contacts\AdvancedFilters;
 use NowCRM\Contacts\Status;
 use NowCRM\Segments\SegmentRepository;
 use NowCRM\Segments\SegmentResolver;
@@ -135,7 +136,7 @@ final class Audience {
 			if ( self::filters_empty( $value['filters'] ?? null ) ) {
 				$stored['filters'] = null;
 			} else {
-				$plan = RecipientFilters::normalize( $value['filters'] );
+				$plan = AdvancedFilters::normalize( $value['filters'] );
 				if ( is_wp_error( $plan ) ) {
 					$message = $plan->get_error_message();
 					return Campaigns::error(
@@ -422,13 +423,13 @@ final class Audience {
 			return null;
 		}
 
-		$plan = RecipientFilters::normalize( $filters );
+		$plan = AdvancedFilters::normalize( $filters );
 
 		if ( is_wp_error( $plan ) || empty( $plan['groups'] ) ) {
 			return null;
 		}
 
-		$compiled = RecipientFilters::compile( $plan );
+		$compiled = AdvancedFilters::compile( $plan );
 		$sql      = is_array( $compiled ) ? trim( (string) ( $compiled['sql'] ?? '' ) ) : '';
 
 		if ( '' === $sql || 1 === preg_match( '/^1\s*=\s*1$/', $sql ) ) {

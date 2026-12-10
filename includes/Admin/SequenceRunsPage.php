@@ -232,7 +232,7 @@ final class SequenceRunsPage {
 	 * Per-step delivery and unique engagement table.
 	 *
 	 * @param array<int, array<string, mixed>> $steps Current sequence steps.
-	 * @param array{steps: array<string, array<string, int>>, legacy: array<int, array<string, int>>, totals: array<string, int>} $stats Step stats.
+	 * @param array{steps: array<string, array<string, mixed>>, legacy: array<int, array<string, int>>, totals: array<string, mixed>} $stats Step stats.
 	 */
 	private static function render_step_stats( array $steps, array $stats ): void {
 		$rows      = (array) ( $stats['steps'] ?? array() );
@@ -253,6 +253,8 @@ final class SequenceRunsPage {
 					<th class="nowcrm-col-number"><?php esc_html_e( '已接受', 'now-mailer' ); ?></th>
 					<th class="nowcrm-col-number"><?php esc_html_e( '開啟', 'now-mailer' ); ?></th>
 					<th class="nowcrm-col-number"><?php esc_html_e( '點擊', 'now-mailer' ); ?></th>
+					<th class="nowcrm-col-number"><?php esc_html_e( '歸因訂單', 'now-mailer' ); ?></th>
+					<th class="nowcrm-col-number"><?php esc_html_e( '歸因營收', 'now-mailer' ); ?></th>
 					<th class="nowcrm-col-number"><?php esc_html_e( '開啟率', 'now-mailer' ); ?></th>
 					<th class="nowcrm-col-number"><?php esc_html_e( '點擊率', 'now-mailer' ); ?></th>
 					<th class="nowcrm-col-number"><?php esc_html_e( '待寄', 'now-mailer' ); ?></th>
@@ -263,7 +265,7 @@ final class SequenceRunsPage {
 			</thead>
 			<tbody>
 				<?php if ( ! $has_rows ) : ?>
-					<tr><td colspan="11"><?php esc_html_e( '還沒有步驟佇列紀錄。', 'now-mailer' ); ?></td></tr>
+					<tr><td colspan="13"><?php esc_html_e( '還沒有步驟佇列紀錄。', 'now-mailer' ); ?></td></tr>
 				<?php else : ?>
 					<?php foreach ( $steps as $index => $step ) : ?>
 						<?php
@@ -281,6 +283,8 @@ final class SequenceRunsPage {
 						<?php foreach ( array( 'accepted', 'opens', 'clicks' ) as $metric ) : ?>
 							<td class="nowcrm-col-number"><strong><?php echo esc_html( number_format_i18n( (int) ( $totals[ $metric ] ?? 0 ) ) ); ?></strong></td>
 						<?php endforeach; ?>
+						<td class="nowcrm-col-number"><strong><?php echo esc_html( number_format_i18n( (int) ( $totals['attributed_orders'] ?? 0 ) ) ); ?></strong></td>
+						<td class="nowcrm-col-number"><strong><?php self::render_revenue( (array) ( $totals['attributed_revenue'] ?? array() ) ); ?></strong></td>
 						<td class="nowcrm-col-number"><strong><?php echo esc_html( self::rate_label( $totals, 'opens' ) ); ?></strong></td>
 						<td class="nowcrm-col-number"><strong><?php echo esc_html( self::rate_label( $totals, 'clicks' ) ); ?></strong></td>
 						<?php foreach ( array( 'queued', 'failed', 'suppressed', 'cancelled' ) as $metric ) : ?>
@@ -299,7 +303,7 @@ final class SequenceRunsPage {
 	 *
 	 * @param int                  $index  Current display position.
 	 * @param array<string, mixed> $step   Current step.
-	 * @param array<string, int>   $counts Step counters keyed by UUID.
+	 * @param array<string, mixed> $counts Step counters keyed by UUID.
 	 */
 	private static function render_step_stat_row( int $index, array $step, array $counts ): void {
 		$subject = (string) ( $step['subject'] ?? '' );
@@ -339,13 +343,15 @@ final class SequenceRunsPage {
 	/**
 	 * Numeric columns shared by current and legacy rows.
 	 *
-	 * @param array<string, int> $counts Step counters.
+	 * @param array<string, mixed> $counts Step counters.
 	 */
 	private static function render_stat_numbers( array $counts ): void {
 		foreach ( array( 'accepted', 'opens', 'clicks' ) as $metric ) :
 			?>
 			<td class="nowcrm-col-number"><?php echo esc_html( number_format_i18n( (int) ( $counts[ $metric ] ?? 0 ) ) ); ?></td>
 		<?php endforeach; ?>
+		<td class="nowcrm-col-number"><?php echo esc_html( number_format_i18n( (int) ( $counts['attributed_orders'] ?? 0 ) ) ); ?></td>
+		<td class="nowcrm-col-number"><?php self::render_revenue( (array) ( $counts['attributed_revenue'] ?? array() ) ); ?></td>
 		<td class="nowcrm-col-number"><?php echo esc_html( self::rate_label( $counts, 'opens' ) ); ?></td>
 		<td class="nowcrm-col-number"><?php echo esc_html( self::rate_label( $counts, 'clicks' ) ); ?></td>
 		<?php foreach ( array( 'queued', 'failed', 'suppressed', 'cancelled' ) as $metric ) : ?>
@@ -363,5 +369,29 @@ final class SequenceRunsPage {
 		$rate = StepStats::rate( $counts, $metric );
 
 		return null === $rate ? '—' : number_format_i18n( $rate, 1 ) . '%';
+	}
+
+	/**
+	 * One amount per currency, stacked; never summed across currencies.
+	 *
+	 * @param array<string, float> $revenue Currency => amount.
+	 */
+	private static function render_revenue( array $revenue ): void {
+		if ( array() === $revenue ) {
+			echo '<span class="description">—</span>';
+
+			return;
+		}
+
+		ksort( $revenue );
+
+		foreach ( $revenue as $currency => $amount ) {
+			$code = '—' === $currency ? '' : (string) $currency;
+
+			printf(
+				'<div>%s</div>',
+				esc_html( Menu::format_amount( (float) $amount, $code ) )
+			);
+		}
 	}
 }
