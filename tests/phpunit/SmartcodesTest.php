@@ -208,9 +208,10 @@ final class SmartcodesTest extends NowCrmTestCase {
 		$renderer = new EmailRenderer();
 		$result   = $renderer->render(
 			array(
-				'mode'    => 'html',
-				'content' => '<p>Hi {{first_name}}</p><p>{{order.items}}</p>',
-				'subject' => 'Order {{order.number}} for {{first_name}}',
+				'mode'      => 'html',
+				'content'   => '<p>Hi {{first_name}}</p><p>{{order.items}}</p>',
+				'subject'   => 'Order {{order.number}} for {{first_name}}',
+				'preheader' => 'Preview {{order.number}} for {{first_name}}',
 			),
 			$this->context()
 		);
@@ -218,6 +219,9 @@ final class SmartcodesTest extends NowCrmTestCase {
 		$this->assertSame( 'Order 99 for Mei', $result['subject'] );
 		$this->assertStringContainsString( 'Hi Mei</p>', $result['html'] );
 		$this->assertStringContainsString( 'T-shirt', $result['html'] );
+		$this->assertStringContainsString( '<title>Order 99 for Mei</title>', $result['html'] );
+		$this->assertStringContainsString( 'Preview 99 for Mei', $result['html'] );
+		$this->assertStringNotContainsString( '{{order.number}}', $result['html'] );
 	}
 
 	public function test_queue_renders_custom_order_and_coupon_context(): void {

@@ -4,7 +4,7 @@ Tags: email marketing, newsletter, crm, marketing automation, contacts
 Requires at least: 6.7
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,6 +92,9 @@ A message marked as sent has been accepted by your mail provider. Open counts ar
 
 == Changelog ==
 
+= 1.3.1 =
+* Personalize subject and preheader Smartcodes in the HTML title and hidden preview text.
+
 = 1.3.0 =
 * Add campaign recipient management with safe failed retries and batch tag actions.
 * Share advanced filters across campaigns, segments, sequences and automations, including order status conditions.
@@ -137,6 +140,9 @@ A message marked as sent has been accepted by your mail provider. Open counts ar
 * First release candidate.
 
 == Upgrade Notice ==
+
+= 1.3.1 =
+Fixes personalized subject and preview text in rendered email HTML. Existing data and links are kept.
 
 = 1.3.0 =
 Adds recipient management, shared filters and Smartcodes, and attributed revenue. Existing data and links are kept.

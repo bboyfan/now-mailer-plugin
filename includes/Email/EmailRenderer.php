@@ -42,6 +42,13 @@ final class EmailRenderer {
 			}
 
 			$inner = $this->personalize( $inner, $context, true );
+			// The subject and preheader are also part of the HTML document
+			// (title and hidden preview text), so personalize them before wrap.
+			$subject               = $this->personalize( (string) ( $template['subject'] ?? '' ), $context, false );
+			$preheader             = $this->personalize( (string) ( $template['preheader'] ?? '' ), $context, false );
+			$template['subject']   = $subject;
+			$template['preheader'] = $preheader;
+
 			// Only block snapshots carry design; Raw HTML has no design key.
 			$design = EmailDesign::normalize( $template['design'] ?? array() );
 
@@ -54,7 +61,7 @@ final class EmailRenderer {
 				: $this->wrap( $inner, $template, $context, $design );
 
 			return array(
-				'subject' => $this->personalize( (string) ( $template['subject'] ?? '' ), $context, false ),
+				'subject' => $subject,
 				'html'    => $html,
 				'text'    => $this->html_to_text( $html ),
 			);
